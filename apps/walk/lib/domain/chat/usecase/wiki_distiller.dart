@@ -10,6 +10,8 @@ import '../../diary/repository/diary_repository.dart';
 import '../chat_history_settings.dart';
 import '../chat_connection.dart';
 import '../chat_model.dart';
+import '../chat_model_catalog.dart';
+import '../chat_model_rules.dart';
 import '../chat_settings.dart';
 import '../chat_usage_log.dart';
 import '../entity/conversation.dart';
@@ -60,8 +62,9 @@ class WikiDistiller {
     this._diary,
     this._usage,
     this._ids,
-    this._clock,
-  );
+    this._clock, {
+    ChatModelCatalog? catalog,
+  }) : _catalog = catalog;
 
   final ChatModelRegistry _registry;
   final ChatSettings _settings;
@@ -75,7 +78,13 @@ class WikiDistiller {
   final IdGenerator _ids;
   final Clock _clock;
 
+  /// 자동 기억이 연결 벤더의 초안 모델을 고를 때 쓴다. null(테스트)이면 지금 모델.
+  final ChatModelCatalog? _catalog;
+
   static const maxCandidates = 8;
+
+  /// 자동 기억 한 번의 후보 상한.
+  static const maxMemoryCandidates = 4;
   static const maxRounds = 4;
 
   /// 진행 중인 요청들. [cancel] 이 모두 끊는다.
@@ -149,9 +158,91 @@ class WikiDistiller {
         ? turns.sublist(turns.length - ChatSession.resumeTurns)
         : turns;
     if (recent.isEmpty) return const WikiDistillResult.candidates([]);
+    return _request(
+      apiKey: apiKey,
+      target: target,
+      run: run,
+      fresh: recent,
+      earlier: const [],
+      instruction: _instruction,
+      forgotten: const [],
+      purpose: ChatUsagePurpose.wikiDistill,
+      fastMode: _choice.fastModeOn,
+      limit: maxCandidates,
+    );
+  }
 
+  /// 대화 자동 기억(2026-11-21) — [fresh] 턴에서 오래 쓸 사실만 뽑는다. 연결 벤더의 **초안 모델**로
+  /// 보내고 사용량은 autoMemory 로 남긴다. [earlier] 는 이미 정리한 앞 턴(참고만).
+  /// [forgotten] 은 사용자가 지운 자동 메모 제목 — 다시 만들지 말라고 알린다.
+  /// [cancel] 은 이 요청을 멈추지 않는다(수동 정리 시트의 것만). 던지지 않는다.
+  Future<WikiDistillResult> memorize({
+    required List<ChatTurnRecord> fresh,
+    List<ChatTurnRecord> earlier = const [],
+    List<String> forgotten = const [],
+  }) async {
+    final run = _Run();
+    try {
+      final apiKey = await _settings.apiKey();
+      final vendor = _settings.connectedVendor;
+      if (apiKey == null || vendor == null) {
+        return const WikiDistillResult.failed(ChatFailure.noKey);
+      }
+      final catalog = _catalog;
+      final model = catalog == null
+          ? _choice.currentModel
+          : draftModelOf(
+              vendor,
+              catalog.vendor == vendor ? catalog.models : const <ModelInfo>[],
+            );
+      if (model == null) {
+        return const WikiDistillResult.failed(ChatFailure.noModels);
+      }
+      if (fresh.isEmpty) return const WikiDistillResult.candidates([]);
+      run
+        ..apiKey = apiKey
+        ..model = model;
+      return await _request(
+        apiKey: apiKey,
+        target: (vendor: vendor, model: model),
+        run: run,
+        fresh: fresh.length > ChatSession.resumeTurns
+            ? fresh.sublist(fresh.length - ChatSession.resumeTurns)
+            : fresh,
+        earlier: earlier,
+        instruction: _memoryInstruction,
+        forgotten: forgotten,
+        purpose: ChatUsagePurpose.autoMemory,
+        fastMode: false,
+        limit: maxMemoryCandidates,
+      );
+    } on ChatModelException catch (e) {
+      final failure = chatFailureOf(e.kind);
+      final key = run.apiKey;
+      if (failure == ChatFailure.invalidKey && key != null) {
+        _recordInvalidKey(key);
+      }
+      return WikiDistillResult.failed(failure);
+    } catch (_) {
+      return const WikiDistillResult.failed(ChatFailure.unknown);
+    }
+  }
+
+  Future<WikiDistillResult> _request({
+    required String apiKey,
+    required ChatTarget target,
+    required _Run run,
+    required List<ChatTurnRecord> fresh,
+    required List<ChatTurnRecord> earlier,
+    required String instruction,
+    required List<String> forgotten,
+    required ChatUsagePurpose purpose,
+    required bool fastMode,
+    required int limit,
+  }) async {
+    const cancelled = WikiDistillResult.cancelled();
     final dates = <String, String?>{};
-    for (final turn in recent) {
+    for (final turn in [...earlier, ...fresh]) {
       for (final id in turn.citedEntryIds) {
         if (!dates.containsKey(id)) dates[id] = await _diaryDate(id);
       }
@@ -168,11 +259,10 @@ class WikiDistiller {
     final noteIds = {for (final n in notes) n.id};
 
     final model = _registry.of(target.vendor);
-    final fastMode = _choice.fastModeOn;
-    final system = _systemPrompt(index);
+    final system = _systemPrompt(index, instruction, forgotten);
     final tools = notes.isEmpty ? const <ToolSpec>[] : const [WikiTools.spec];
     final messages = <ChatMessage>[
-      ChatMessage.user(_conversationText(recent, dates)),
+      ChatMessage.user(_conversationText(fresh, earlier, dates)),
     ];
     final questionKey = _ids.newId();
 
@@ -188,7 +278,15 @@ class WikiDistiller {
         webSearch: false,
       );
       final done = await _round(model, request, run, (event) {
-        _recordUsage(questionKey, round, target, fastMode, index, event);
+        _recordUsage(
+          questionKey,
+          round,
+          target,
+          fastMode,
+          index,
+          event,
+          purpose,
+        );
       });
       if (run.cancelled) return cancelled;
       if (done == null) {
@@ -226,7 +324,7 @@ class WikiDistiller {
               .whereType<TextPart>()
               .map((p) => p.text)
               .join();
-          return _parse(text, allowedEntryIds, noteIds);
+          return _parse(text, allowedEntryIds, noteIds, limit);
       }
     }
     return const WikiDistillResult.failed(ChatFailure.tooManySteps);
@@ -316,24 +414,28 @@ class WikiDistiller {
 
   static String _conversationText(
     List<ChatTurnRecord> turns,
+    List<ChatTurnRecord> earlier,
     Map<String, String?> dates,
   ) {
-    final blocks = <String>[];
-    for (final turn in turns) {
-      final answer = turn.stopped
-          ? '${turn.answer}\n${ChatSession.stoppedNote}'
-          : turn.answer;
-      final cited = [
-        for (final id in {...turn.citedEntryIds})
-          if (dates[id] case final date?) '$id($date)',
-      ];
-      blocks.add(
-        '질문: ${turn.question}\n답: $answer'
-        '${cited.isEmpty ? '' : '\n[근거 일기: ${cited.join(', ')}]'}',
-      );
-    }
+    String text(List<ChatTurnRecord> list) =>
+        [for (final turn in list) _turnText(turn, dates)].join('\n\n');
+    final before = earlier.isEmpty
+        ? ''
+        : '<earlier>\n${text(earlier)}\n</earlier>\n\n';
     return '아래 대화에서 위키 후보를 뽑아라.\n\n'
-        '<conversation>\n${blocks.join('\n\n')}\n</conversation>';
+        '$before<conversation>\n${text(turns)}\n</conversation>';
+  }
+
+  static String _turnText(ChatTurnRecord turn, Map<String, String?> dates) {
+    final answer = turn.stopped
+        ? '${turn.answer}\n${ChatSession.stoppedNote}'
+        : turn.answer;
+    final cited = [
+      for (final id in {...turn.citedEntryIds})
+        if (dates[id] case final date?) '$id($date)',
+    ];
+    return '질문: ${turn.question}\n답: $answer'
+        '${cited.isEmpty ? '' : '\n[근거 일기: ${cited.join(', ')}]'}';
   }
 
   static const _instruction =
@@ -343,15 +445,45 @@ class WikiDistiller {
       '관련된 메모가 있으면 본문에 [[id]] 를, 근거가 된 일기가 있으면 [[일기:id]] 를 넣는다. '
       '위에 적힌 근거 일기 id 만 쓴다. 일기 문장을 옮겨 적지 않는다. 없으면 빈 목록.\n'
       '출력은 아래 형식의 JSON 하나만, 다른 글 없이:\n'
+      '$_outputFormat';
+
+  static const _outputFormat =
       '{"candidates":[{"action":"new"|"update","id":<update 일 때 메모 id>,'
       '"title":"…","summary":"한 줄","body":"…"}]}';
 
+  /// 자동 기억의 지시. 확인 없이 위키에 들어가므로 수동 정리보다 좁게 남긴다.
+  static const _memoryInstruction =
+      '너는 사용자의 개인 기록 앱 Life Log 의 기억 정리 도우미다. 사용자가 도우미와 나눈 '
+      '대화에서, 다음 대화에서도 도움이 될 **사용자에 대한 오래 쓸 정보**만 위키 메모로 남긴다. '
+      '남긴 메모는 확인 없이 위키에 저장된다.\n'
+      '남길 것: 사용자에 대한 사실(가족 · 일 · 건강 · 사는 곳 · 가진 것 등), 취향 · 선호 · '
+      '싫어하는 것, 진행 중인 일 · 계획 · 목표, 사용자가 내린 결정과 그 이유.\n'
+      '버릴 것: 인사 · 잡담, 일반 지식 질문과 그 답, 한 번 쓰고 말 질문(계산 · 번역 · 오늘 날씨 등), '
+      '사용자가 받아들이지 않은 도우미의 제안, 위키에 이미 같은 내용이 있는 것. 애매하면 남기지 않는다.\n'
+      '색인에 같은 주제의 메모가 있으면 새로 만들지 말고 read_wiki 로 읽은 뒤 update 후보로 합친다 — '
+      '기존 내용을 지우지 말고 고치거나 더한 전체 본문을 쓴다.\n'
+      '메모 하나는 주제 하나. 제목은 짧은 명사구, 본문은 사실을 짧은 문장 몇 줄로, 필요하면 알게 된 날짜를 적는다. '
+      '근거가 된 일기가 있으면 [[일기:id]] 를, 관련 메모가 있으면 [[id]] 를 넣는다(대화에 적힌 근거 일기 id 만).\n'
+      '<earlier> 는 이미 정리한 앞부분이라 참고만 하고, <conversation> 에서만 뽑는다. '
+      '남길 것이 없으면 빈 목록. 최대 4개.\n'
+      '출력은 아래 형식의 JSON 하나만, 다른 글 없이:\n'
+      '$_outputFormat';
+
   /// 날짜 줄은 맨 끝.
-  String _systemPrompt(WikiIndex index) {
+  String _systemPrompt(
+    WikiIndex index,
+    String instruction,
+    List<String> forgotten,
+  ) {
     final lines = index.lines.isEmpty ? '(아직 메모 없음)' : index.lines;
-    return '$_instruction\n'
+    final gone = forgotten.isEmpty
+        ? ''
+        : '사용자가 지운 주제(같은 주제를 다시 만들지 않는다): '
+              '${forgotten.join(' · ')}\n';
+    return '$instruction\n'
         '지금 위키 색인(id · 제목 · 한 줄 요약):\n'
         '<wiki_index>\n$lines\n</wiki_index>\n'
+        '$gone'
         '오늘은 ${_day.format(_clock.now())} 이다.';
   }
 
@@ -369,6 +501,7 @@ class WikiDistiller {
     String text,
     Set<String> allowedEntryIds,
     Set<int> noteIds,
+    int limit,
   ) {
     final start = text.indexOf('{');
     final end = text.lastIndexOf('}');
@@ -388,7 +521,7 @@ class WikiDistiller {
     };
     final candidates = <WikiCandidate>[];
     for (final item in decoded['candidates'] as List) {
-      if (candidates.length >= maxCandidates) break;
+      if (candidates.length >= limit) break;
       if (item is! Map) continue;
       final title = item['title'];
       final summary = item['summary'];
@@ -430,6 +563,7 @@ class WikiDistiller {
     bool fastMode,
     WikiIndex index,
     ModelCompleted event,
+    ChatUsagePurpose purpose,
   ) {
     final usage = event.usage;
     if (usage == null) return;
@@ -439,7 +573,7 @@ class WikiDistiller {
       vendor: target.vendor,
       model: target.model,
       fastMode: fastMode,
-      purpose: ChatUsagePurpose.wikiDistill,
+      purpose: purpose,
       round: round,
       temporary: false,
       inputTokens: usage.inputTokens,

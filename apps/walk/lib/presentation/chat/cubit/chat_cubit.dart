@@ -14,6 +14,7 @@ import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/entity/conversation.dart';
+import '../../../domain/chat/memory/chat_memorizer.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/tool/tool_summary.dart';
 import '../../../domain/chat/tool/write_plan.dart';
@@ -68,9 +69,13 @@ class ChatCubit extends Cubit<ChatState> {
     this._loader,
     this._pickerCache, {
     ChatHistorySettings? historySettings,
+    ChatMemorizer? memorizer,
+    bool Function()? canMemorize,
     void Function(VoidCallback) schedulePostFrame = _addPostFrame,
     Duration tick = const Duration(seconds: 1),
   }) : _historySettings = historySettings,
+       _memorizer = memorizer,
+       _canMemorize = canMemorize,
        _schedulePostFrame = schedulePostFrame,
        _tick = tick,
        super(
@@ -121,6 +126,14 @@ class ChatCubit extends Cubit<ChatState> {
 
   /// [내 기록 참고] 선택을 기억하는 곳. 없으면 늘 켬으로 시작하고 저장하지 않는다.
   final ChatHistorySettings? _historySettings;
+
+  /// 대화 자동 기억. 저장된 대화를 떠날 때(새 대화 · 다른 대화 열기 · [leave] · 닫기) 돌린다.
+  /// null(테스트)이면 돌리지 않는다.
+  final ChatMemorizer? _memorizer;
+
+  /// 지금 자동 기억을 돌려도 되는가(잠기지 않았나). 떠나는 순간에 한 번 본다 — 앱이 백그라운드로
+  /// 가며 곧 잠기더라도 떠날 때 보던 대화는 정리한다. null 이면 늘 된다.
+  final bool Function()? _canMemorize;
 
   /// 경과 초를 다시 재는 간격.
   final Duration _tick;
@@ -1153,6 +1166,7 @@ class ChatCubit extends Cubit<ChatState> {
     bool loading = false,
     String? openId,
   }) {
+    leave();
     _flushText();
     _stopTicker();
     _generation++;
@@ -1508,8 +1522,21 @@ class ChatCubit extends Cubit<ChatState> {
     if (running != null && !running.isCompleted) running.complete();
   }
 
+  /// 지금 대화를 떠난다(탭 이동 · 앱 백그라운드 · 새 대화 · 다른 대화 · 닫기) — 저장된 대화였으면
+  /// 줄 선 저장이 끝난 뒤 자동 기억을 돌린다. 임시 대화 · 아직 저장된 턴이 없으면 아무것도 안 한다.
+  /// 정리할 턴이 있는지는 자동 기억이 본다(같은 대화는 새 턴이 있을 때만).
+  void leave() {
+    final memorizer = _memorizer;
+    if (memorizer == null || _thread.temporary || _thread.id == null) return;
+    final allowed = _canMemorize?.call() ?? true;
+    if (!allowed) return;
+    Future<void> run() => memorizer.run();
+    unawaited(_saveTail.then((_) => run(), onError: (Object _) => run()));
+  }
+
   @override
   Future<void> close() async {
+    leave();
     _flushText();
     _stopTicker();
     _generation++;

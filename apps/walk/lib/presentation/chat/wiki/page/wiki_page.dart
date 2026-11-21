@@ -11,6 +11,7 @@ import '../../../../domain/chat/chat_history_settings.dart';
 import '../../../../domain/chat/chat_settings.dart';
 import '../../../../domain/chat/chat_vendor.dart';
 import '../../../../domain/chat/entity/wiki_note.dart';
+import '../../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../../domain/chat/repository/wiki_repository.dart';
 import '../../../../domain/chat/usecase/chat_session.dart';
 import '../../../settings/widget/wiki_index_size_sheet.dart';
@@ -32,8 +33,13 @@ class WikiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        WikiCubit(getIt<WikiRepository>(), getIt<ChatHistorySettings>()),
+    create: (_) => WikiCubit(
+      getIt<WikiRepository>(),
+      getIt<ChatHistorySettings>(),
+      memory: getIt.isRegistered<ChatMemorySettings>()
+          ? getIt<ChatMemorySettings>()
+          : null,
+    ),
     child: const _WikiView(),
   );
 }
@@ -305,7 +311,11 @@ class _NoteRow extends StatelessWidget {
     return AppListTile(
       key: Key('wiki-note-${note.id}'),
       title: Text(note.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${note.summary}\n${l10n.walkChatWikiUpdated(date)}'),
+      subtitle: Text(
+        '${note.summary}\n'
+        '${note.autoMemory ? '${l10n.walkChatWikiAutoBadge} · ' : ''}'
+        '${l10n.walkChatWikiUpdated(date)}',
+      ),
       trailing: indexed
           ? null
           : Icon(

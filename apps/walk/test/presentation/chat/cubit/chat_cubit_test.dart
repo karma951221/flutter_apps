@@ -12,6 +12,7 @@ import 'package:walk/domain/chat/chat_model_rules.dart';
 import 'package:walk/domain/chat/chat_trace.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
+import 'package:walk/domain/chat/memory/chat_memorizer.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/tool/tool_summary.dart';
@@ -33,6 +34,8 @@ import '../../../support/recording_chat_trace.dart';
 import '../../../support/unused_chat_attachments.dart';
 
 class _MockSession extends Mock implements ChatSession {}
+
+class _MockMemorizer extends Mock implements ChatMemorizer {}
 
 class _MockDiary extends Mock implements DiaryRepository {}
 
@@ -165,6 +168,104 @@ void main() {
   });
 
   tearDown(() => cubit.close());
+
+  group('대화 자동 기억', () {
+    late _MockMemorizer memorizer;
+    late bool unlocked;
+    late ChatCubit c;
+
+    setUp(() async {
+      memorizer = _MockMemorizer();
+      unlocked = true;
+      when(
+        () => memorizer.run(canRun: any(named: 'canRun')),
+      ).thenAnswer((_) async {});
+      c = ChatCubit(
+        session,
+        settings,
+        diary,
+        const NoopChatTrace(),
+        choice,
+        history,
+        open,
+        const Clock(),
+        const UnusedWorkspace(),
+        const UnusedAttachmentLoader(),
+        FakePickedFileCache(),
+        memorizer: memorizer,
+        canMemorize: () => unlocked,
+      );
+      await c.refresh();
+    });
+    tearDown(() => c.close());
+
+    Future<void> saveTurn() {
+      when(() => session.ask('질문')).thenAnswer(
+        (_) => Stream.fromIterable(const [
+          ChatEvent.text('답'),
+          ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+      return c.send('질문');
+    }
+
+    void verifyRuns(int n) {
+      if (n == 0) {
+        verifyNever(() => memorizer.run(canRun: any(named: 'canRun')));
+      } else {
+        verify(() => memorizer.run(canRun: any(named: 'canRun'))).called(n);
+      }
+    }
+
+    test('저장된 대화를 떠나면(새 대화) 저장 뒤에 돌린다', () async {
+      await saveTurn();
+
+      c.newConversation();
+      await pumpEventQueue();
+
+      verifyRuns(1);
+    });
+
+    test('다른 대화를 열거나 탭을 떠나도(leave) 돌린다', () async {
+      when(() => history.turns(any())).thenAnswer((_) async => []);
+      await saveTurn();
+
+      c.leave();
+      await pumpEventQueue();
+      verifyRuns(1);
+
+      await c.open('c9');
+      await pumpEventQueue();
+      verifyRuns(1);
+    });
+
+    test('아직 저장된 턴이 없거나 임시 대화면 돌리지 않는다', () async {
+      c.newConversation();
+      c.startTemporary();
+      when(() => session.ask('질문')).thenAnswer(
+        (_) => Stream.fromIterable(const [
+          ChatEvent.text('답'),
+          ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+      await c.send('질문');
+      c.leave();
+      c.newConversation();
+      await pumpEventQueue();
+
+      verifyRuns(0);
+    });
+
+    test('떠나는 순간 잠겨 있으면 돌리지 않는다', () async {
+      await saveTurn();
+      unlocked = false;
+
+      c.leave();
+      await pumpEventQueue();
+
+      verifyRuns(0);
+    });
+  });
 
   group('확인 전 키 재확인', () {
     test('refresh 가 ready 면 확인 전 키 재확인을 부른다', () async {

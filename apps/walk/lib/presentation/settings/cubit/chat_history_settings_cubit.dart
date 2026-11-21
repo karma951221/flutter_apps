@@ -1,20 +1,33 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/chat/chat_history_settings.dart';
+import '../../../domain/chat/memory/chat_memorizer.dart';
+import '../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/repository/wiki_repository.dart';
 import '../../../domain/chat/wiki/wiki_index.dart';
 import 'chat_history_settings_state.dart';
 
-/// 대화 보관 기간 · 대화 모두 지우기 · 위키 색인 크기 · 위키 모두 지우기.
+/// 대화 보관 기간 · 대화 모두 지우기 · 위키 색인 크기 · 위키 모두 지우기 · 대화 자동 기억.
 /// 저장소 실패는 호출한 쪽(화면)으로 그대로 던진다.
 class ChatHistorySettingsCubit extends Cubit<ChatHistorySettingsState> {
-  ChatHistorySettingsCubit(this._settings, this._history, this._wiki)
-    : super(const ChatHistorySettingsState());
+  ChatHistorySettingsCubit(
+    this._settings,
+    this._history,
+    this._wiki, {
+    ChatMemorySettings? memory,
+    ChatMemorizer? memorizer,
+  }) : _memory = memory,
+       _memorizer = memorizer,
+       super(const ChatHistorySettingsState());
 
   final ChatHistorySettings _settings;
   final ChatHistoryRepository _history;
   final WikiRepository _wiki;
+
+  /// 자동 기억 스위치 · 지운 제목. null(테스트)이면 켬으로 보이고 바꾸지 않는다.
+  final ChatMemorySettings? _memory;
+  final ChatMemorizer? _memorizer;
 
   /// 보관 기간 · 대화 수 · 색인 크기 · 위키 수 · 색인 글자 수를 읽는다.
   /// 수를 못 읽으면 0 으로 둔다(모두 지우기 행이 꺼진다).
@@ -36,8 +49,21 @@ class ChatHistorySettingsCubit extends Cubit<ChatHistorySettingsState> {
         wikiIndexSize: size,
         wikiCount: wikiCount,
         wikiIndexChars: indexChars,
+        autoMemory: _memory?.autoMemory ?? true,
       ),
     );
+  }
+
+  /// 대화 자동 기억 켜기 · 끄기. 켤 때 지금까지의 대화는 정리한 것으로 둔다([ChatMemorizer.setEnabled]).
+  Future<void> setAutoMemory(bool value) async {
+    final memorizer = _memorizer;
+    if (memorizer != null) {
+      await memorizer.setEnabled(value);
+    } else {
+      await _memory?.setAutoMemory(value);
+    }
+    if (isClosed) return;
+    emit(state.copyWith(autoMemory: value));
   }
 
   Future<void> setRetention(ChatRetention value) async {
@@ -72,6 +98,10 @@ class ChatHistorySettingsCubit extends Cubit<ChatHistorySettingsState> {
   /// 지운 메모 수. 뒤에 위키 수 · 색인 글자 수를 다시 읽는다(못 읽으면 0). 대화는 그대로.
   Future<int> deleteAllWiki() async {
     final deleted = await _wiki.deleteAll();
+    // 처음부터 다시 — 지운 자동 메모 제목도 잊는다.
+    try {
+      await _memory?.clearForgotten();
+    } on Object catch (_) {}
     final (wikiCount, indexChars) = await _readWiki(state.wikiIndexSize);
     if (!isClosed) {
       emit(state.copyWith(wikiCount: wikiCount, wikiIndexChars: indexChars));

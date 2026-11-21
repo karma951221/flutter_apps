@@ -12,6 +12,8 @@ class ChatDatabase extends _$ChatDatabase {
 
   /// 1: conversations · chat_turns · chat_usage. 2(위키 단계): wiki_notes 를 더한다.
   /// 3(첨부): chat_turns.attachments(첨부 ref JSON)를 더한다.
+  /// 4(자동 기억): conversations.memorized_seq · wiki_notes.auto_memory 를 더한다(둘 다 null 허용 —
+  /// 예전 대화는 null 로 남아 자동 기억이 돌아보지 않는다).
   /// drift_schemas/chat/ 에 버전마다 덤프를 두고, 그 덤프에서 만든
   /// test/data/chat/database/generated/ 의 도우미로 migration 테스트를 한다.
   ///
@@ -31,7 +33,7 @@ class ChatDatabase extends _$ChatDatabase {
   /// migration 테스트는 도우미로 옛 DB 를 만들고 PRAGMA 로 스키마를 비교한다.
   /// (임시 패키지에서는 SchemaVerifier.migrateAndValidate 로도 한 번 확인한다.)
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   DriftDatabaseOptions get options =>
@@ -50,6 +52,13 @@ class ChatDatabase extends _$ChatDatabase {
       }
       if (from < 3) {
         await m.addColumn(chatTurns, chatTurns.attachments);
+      }
+      if (from < 4) {
+        await transaction(() async {
+          await m.addColumn(conversations, conversations.memorizedSeq);
+          // from < 2 면 위에서 지금 모양(이 열 포함)으로 만들었다.
+          if (from >= 2) await m.addColumn(wikiNotes, wikiNotes.autoMemory);
+        });
       }
     },
     // 꺼져 있으면 대화를 지울 때 턴이 cascade 로 지워지지 않는다.

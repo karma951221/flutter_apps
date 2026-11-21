@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WikiNote {
 
- int get id; String get title; String get summary; String get body; String? get sourceConversationId; DateTime get createdAt; DateTime get updatedAt;
+ int get id; String get title; String get summary; String get body; String? get sourceConversationId; DateTime get createdAt; DateTime get updatedAt; bool get autoMemory;
 /// Create a copy of WikiNote
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,12 +25,12 @@ $WikiNoteCopyWith<WikiNote> get copyWith => _$WikiNoteCopyWithImpl<WikiNote>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WikiNote&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.body, body) || other.body == body)&&(identical(other.sourceConversationId, sourceConversationId) || other.sourceConversationId == sourceConversationId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WikiNote&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.body, body) || other.body == body)&&(identical(other.sourceConversationId, sourceConversationId) || other.sourceConversationId == sourceConversationId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.autoMemory, autoMemory) || other.autoMemory == autoMemory));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,summary,body,sourceConversationId,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,title,summary,body,sourceConversationId,createdAt,updatedAt,autoMemory);
 
 
 
@@ -41,7 +41,7 @@ abstract mixin class $WikiNoteCopyWith<$Res>  {
   factory $WikiNoteCopyWith(WikiNote value, $Res Function(WikiNote) _then) = _$WikiNoteCopyWithImpl;
 @useResult
 $Res call({
- int id, String title, String summary, String body, String? sourceConversationId, DateTime createdAt, DateTime updatedAt
+ int id, String title, String summary, String body, String? sourceConversationId, DateTime createdAt, DateTime updatedAt, bool autoMemory
 });
 
 
@@ -58,7 +58,7 @@ class _$WikiNoteCopyWithImpl<$Res>
 
 /// Create a copy of WikiNote
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? summary = null,Object? body = null,Object? sourceConversationId = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? summary = null,Object? body = null,Object? sourceConversationId = freezed,Object? createdAt = null,Object? updatedAt = null,Object? autoMemory = null,}) {
   return _then(WikiNote(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -67,7 +67,8 @@ as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non
 as String,sourceConversationId: freezed == sourceConversationId ? _self.sourceConversationId : sourceConversationId // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,autoMemory: null == autoMemory ? _self.autoMemory : autoMemory // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -201,7 +202,7 @@ case _:
 /// @nodoc
 mixin _$WikiNoteDraft {
 
- String get title; String get summary; String get body; String? get sourceConversationId;
+ String get title; String get summary; String get body; String? get sourceConversationId; bool get autoMemory;
 /// Create a copy of WikiNoteDraft
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -212,12 +213,12 @@ $WikiNoteDraftCopyWith<WikiNoteDraft> get copyWith => _$WikiNoteDraftCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WikiNoteDraft&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.body, body) || other.body == body)&&(identical(other.sourceConversationId, sourceConversationId) || other.sourceConversationId == sourceConversationId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WikiNoteDraft&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.body, body) || other.body == body)&&(identical(other.sourceConversationId, sourceConversationId) || other.sourceConversationId == sourceConversationId)&&(identical(other.autoMemory, autoMemory) || other.autoMemory == autoMemory));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,title,summary,body,sourceConversationId);
+int get hashCode => Object.hash(runtimeType,title,summary,body,sourceConversationId,autoMemory);
 
 
 
@@ -228,7 +229,7 @@ abstract mixin class $WikiNoteDraftCopyWith<$Res>  {
   factory $WikiNoteDraftCopyWith(WikiNoteDraft value, $Res Function(WikiNoteDraft) _then) = _$WikiNoteDraftCopyWithImpl;
 @useResult
 $Res call({
- String title, String summary, String body, String? sourceConversationId
+ String title, String summary, String body, String? sourceConversationId, bool autoMemory
 });
 
 
@@ -245,13 +246,14 @@ class _$WikiNoteDraftCopyWithImpl<$Res>
 
 /// Create a copy of WikiNoteDraft
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? summary = null,Object? body = null,Object? sourceConversationId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? summary = null,Object? body = null,Object? sourceConversationId = freezed,Object? autoMemory = null,}) {
   return _then(WikiNoteDraft(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
 as String,sourceConversationId: freezed == sourceConversationId ? _self.sourceConversationId : sourceConversationId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,autoMemory: null == autoMemory ? _self.autoMemory : autoMemory // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

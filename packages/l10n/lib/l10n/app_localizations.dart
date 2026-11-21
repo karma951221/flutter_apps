@@ -10062,6 +10062,48 @@ abstract class AppLocalizations {
   /// **'그림 만들기'**
   String get walkChatUsageImageGenerate;
 
+  /// 채팅 탭 진행 줄: search_chats 도구 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 대화 찾는 중'**
+  String get walkChatToolSearchChats;
+
+  /// 채팅 탭 진행 줄: search_chats 결과 개수
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 대화 {count}개'**
+  String walkChatToolFoundChats(int count);
+
+  /// 사용량 화면: 대화 자동 기억 쓰임 줄 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 기억'**
+  String get walkChatUsageAutoMemory;
+
+  /// 물어보기 설정 › 위키: 자동 기억 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 자동 기억'**
+  String get walkChatAutoMemory;
+
+  /// 물어보기 설정 › 위키: 자동 기억 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 떠나면(새 대화 · 다른 대화 · 탭 이동 · 앱 닫기) 그 대화에서 오래 쓸 내용(나에 대한 사실 · 선호 · 진행 중인 일 · 결정)을 위키에 저장하고, 다음 대화에서 지난 대화를 찾아 참고해요. 정리할 때 대화 글이 연결한 벤더의 저렴한 모델로 보내져요.'**
+  String get walkChatAutoMemoryNote;
+
+  /// 물어보기 설정: 자동 기억 저장 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 바꾸지 못했어요'**
+  String get walkChatAutoMemoryFailed;
+
+  /// 위키 목록 · 메모: 자동 기억이 만든 메모 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'자동'**
+  String get walkChatWikiAutoBadge;
+
   /// 대화 설정 시트 · 물어보기 설정: 말투 행 제목 · 고르기 시트 제목
   ///
   /// In ko, this message translates to:

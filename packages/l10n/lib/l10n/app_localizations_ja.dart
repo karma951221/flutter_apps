@@ -5560,6 +5560,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatUsageImageGenerate => '画像作成';
 
   @override
+  String get walkChatToolSearchChats => '過去の会話を検索中';
+
+  @override
+  String walkChatToolFoundChats(int count) {
+    return '過去の会話$count件';
+  }
+
+  @override
+  String get walkChatUsageAutoMemory => '自動メモリ';
+
+  @override
+  String get walkChatAutoMemory => '会話を自動で記憶';
+
+  @override
+  String get walkChatAutoMemoryNote =>
+      '会話を離れると(新しい会話・別の会話・タブ移動・アプリを閉じる)、その会話から長く使える内容(あなたについての事実・好み・進行中のこと・決めたこと)をWikiに保存し、次の会話で過去の会話を検索して参考にします。整理のため会話の文章が接続したベンダーの低価格モデルに送られます。';
+
+  @override
+  String get walkChatAutoMemoryFailed => '設定を変更できませんでした';
+
+  @override
+  String get walkChatWikiAutoBadge => '自動';
+
+  @override
   String get walkChatToneTitle => '口調';
 
   @override

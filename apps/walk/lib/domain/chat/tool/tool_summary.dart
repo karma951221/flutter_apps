@@ -25,6 +25,9 @@ enum ChatToolKind {
   /// read_wiki
   wiki,
 
+  /// search_chats — 지난 대화 찾기.
+  searchChats,
+
   /// list_files
   listFiles,
 
@@ -59,6 +62,7 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'list_alarms' => ChatToolKind.alarms,
   'weather_forecast' => ChatToolKind.weather,
   'read_wiki' => ChatToolKind.wiki,
+  'search_chats' => ChatToolKind.searchChats,
   'list_files' => ChatToolKind.listFiles,
   'read_file' => ChatToolKind.readFile,
   'write_file' => ChatToolKind.writeFile,

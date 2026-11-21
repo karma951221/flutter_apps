@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../domain/chat/chat_history_settings.dart';
 import '../../../../domain/chat/entity/wiki_note.dart';
+import '../../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../../domain/chat/repository/wiki_repository.dart';
 import '../../../../domain/chat/wiki/wiki_index.dart';
 import 'wiki_state.dart';
@@ -22,7 +23,9 @@ class WikiCubit extends Cubit<WikiState> {
     this._settings, {
     this.pageSize = 30,
     Duration debounce = const Duration(milliseconds: 300),
+    ChatMemorySettings? memory,
   }) : _debounce = debounce,
+       _memory = memory,
        _limit = pageSize,
        super(WikiState(size: _settings.wikiIndexSize)) {
     _countSub = _wiki.watchCount().listen((n) {
@@ -34,6 +37,9 @@ class WikiCubit extends Cubit<WikiState> {
   }
 
   final WikiRepository _wiki;
+
+  /// 모두 지우면 자동 기억의 지운 제목도 잊는다. null 이면 그대로.
+  final ChatMemorySettings? _memory;
   final ChatHistorySettings _settings;
 
   /// 한 번에 더 읽는 메모 수.
@@ -122,7 +128,13 @@ class WikiCubit extends Cubit<WikiState> {
   }
 
   /// 지운 수. 저장소가 던지면 그대로 던진다 — 화면이 실패를 알린다.
-  Future<int> deleteAll() => _wiki.deleteAll();
+  Future<int> deleteAll() async {
+    final deleted = await _wiki.deleteAll();
+    try {
+      await _memory?.clearForgotten();
+    } on Object catch (_) {}
+    return deleted;
+  }
 
   /// 색인 크기 시트에서 돌아온 뒤 — 설정을 다시 읽어 색인 표시를 고친다.
   void refreshSize() {

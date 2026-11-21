@@ -11,6 +11,7 @@ import '../../../domain/backup/backup_failure.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../chat/database/chat_database.dart';
 import '../../chat/prefs_chat_history_settings.dart';
+import '../../chat/prefs_chat_memory_settings.dart';
 import '../../chat/prefs_chat_style_settings.dart';
 import 'area_io.dart';
 import 'dir_swap.dart';
@@ -23,8 +24,9 @@ const _wikiLinksFile = 'wiki_links.json';
 const _workspace = 'workspace';
 
 /// 대화 설정 중 백업에 담는 키. 동의 · 키 상태 · 모델 캐시(`chat.*`)와 위키 설정은 담지 않는다.
-/// 말투 · 그림 만들기 스위치는 담는다(2026-11-21).
+/// 말투 · 그림 만들기 스위치 · 대화 자동 기억 스위치는 담는다(2026-11-21).
 const _prefKeys = {
+  PrefsChatMemorySettings.autoMemoryKey,
   PrefsChatHistorySettings.retentionKey,
   PrefsChatHistorySettings.useRecordsKey,
   PrefsChatStyleSettings.toneKey,

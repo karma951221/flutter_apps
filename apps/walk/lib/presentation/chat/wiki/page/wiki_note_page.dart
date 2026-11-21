@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../../domain/chat/entity/wiki_note.dart';
+import '../../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../../domain/chat/repository/wiki_repository.dart';
 import '../../../../domain/diary/repository/diary_repository.dart';
@@ -36,6 +37,9 @@ class WikiNotePage extends StatelessWidget {
       getIt<DiaryRepository>(),
       getIt<ChatHistoryRepository>(),
       id: id,
+      memory: getIt.isRegistered<ChatMemorySettings>()
+          ? getIt<ChatMemorySettings>()
+          : null,
     ),
     child: BlocConsumer<WikiNoteCubit, WikiNoteState>(
       listenWhen: (a, b) => !a.deleted && b.deleted,
@@ -125,7 +129,10 @@ class WikiNotePage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  l10n.walkChatWikiUpdated(date),
+                  note.autoMemory
+                      ? '${l10n.walkChatWikiAutoBadge} · '
+                            '${l10n.walkChatWikiUpdated(date)}'
+                      : l10n.walkChatWikiUpdated(date),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

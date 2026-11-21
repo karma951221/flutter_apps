@@ -261,6 +261,8 @@ class _ModelRow extends StatelessWidget {
         title.write(' · ${l10n.walkChatUsageStoryClassify}');
       case ChatUsagePurpose.imageGenerate:
         title.write(' · ${l10n.walkChatUsageImageGenerate}');
+      case ChatUsagePurpose.autoMemory:
+        title.write(' · ${l10n.walkChatUsageAutoMemory}');
     }
     return AppListTile(
       title: Text(title.toString()),

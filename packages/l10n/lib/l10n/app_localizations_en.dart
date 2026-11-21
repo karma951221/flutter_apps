@@ -6032,6 +6032,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatUsageImageGenerate => 'Picture';
 
   @override
+  String get walkChatToolSearchChats => 'Searching past chats';
+
+  @override
+  String walkChatToolFoundChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count past chats',
+      one: '1 past chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkChatUsageAutoMemory => 'Auto memory';
+
+  @override
+  String get walkChatAutoMemory => 'Remember chats automatically';
+
+  @override
+  String get walkChatAutoMemoryNote =>
+      'When you leave a chat (new chat, another chat, switching tabs, closing the app), lasting details from it (facts about you, preferences, ongoing work, decisions) are saved to the wiki, and later chats can search past chats. The chat text is sent to the connected vendor\'s low-cost model to do this.';
+
+  @override
+  String get walkChatAutoMemoryFailed => 'Couldn\'t change the setting';
+
+  @override
+  String get walkChatWikiAutoBadge => 'Auto';
+
+  @override
   String get walkChatToneTitle => 'Tone';
 
   @override

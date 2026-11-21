@@ -59,6 +59,7 @@ String _toolLabel(AppLocalizations l10n, String locale, StepTool step) {
     ChatToolKind.alarms => l10n.walkChatToolAlarms,
     ChatToolKind.weather => l10n.walkChatToolWeather,
     ChatToolKind.wiki => l10n.walkChatToolReadWiki,
+    ChatToolKind.searchChats => l10n.walkChatToolSearchChats,
     ChatToolKind.webSearch => l10n.walkChatToolWebSearch,
     ChatToolKind.generateImage => l10n.walkChatToolGenerateImage,
     ChatToolKind.listFiles => l10n.walkChatToolListFiles,
@@ -191,6 +192,7 @@ String? _resultText(AppLocalizations l10n, StepTool step) {
     ChatToolKind.frequentPlaces => l10n.walkChatToolFoundFrequent(count),
     ChatToolKind.alarms => l10n.walkChatToolFoundAlarms(count),
     ChatToolKind.wiki => l10n.walkChatToolFoundWiki(count),
+    ChatToolKind.searchChats => l10n.walkChatToolFoundChats(count),
     ChatToolKind.listFiles => l10n.walkChatToolFoundFiles(count),
     // 웹 검색은 결과를 세지 않는다 · 파일 읽기는 늘 한 건이라 이름 라벨 그대로 ·
     // 알 수 없는 도구는 개수 단위를 모른다 — 라벨 그대로.

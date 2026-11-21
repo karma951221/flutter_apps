@@ -158,7 +158,9 @@ class LifeTools {
     final kind = chatToolKindOf(name);
     String? query;
     // 웹 검색(벤더 서버 도구)도 같은 모양으로 — 세션이 진행 표시에 쓴다.
-    if (kind == ChatToolKind.searchDiary || kind == ChatToolKind.webSearch) {
+    if (kind == ChatToolKind.searchDiary ||
+        kind == ChatToolKind.searchChats ||
+        kind == ChatToolKind.webSearch) {
       query = _shortened(input['query']);
     }
     String? fileName;

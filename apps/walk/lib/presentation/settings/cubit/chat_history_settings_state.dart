@@ -25,7 +25,12 @@ class ChatHistorySettingsState with _$ChatHistorySettingsState {
   @override
   final int wikiIndexChars;
 
+  /// 대화 자동 기억 스위치.
+  @override
+  final bool autoMemory;
+
   const ChatHistorySettingsState({
+    this.autoMemory = true,
     this.retention = ChatRetention.fallback,
     this.conversationCount = 0,
     this.wikiIndexSize = WikiIndexSize.fallback,

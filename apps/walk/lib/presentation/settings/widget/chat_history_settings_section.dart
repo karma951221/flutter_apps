@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/chat/chat_history_settings.dart';
+import '../../../domain/chat/memory/chat_memorizer.dart';
+import '../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/repository/wiki_repository.dart';
 import '../../diary/page/diary_route.dart';
@@ -16,7 +18,8 @@ import 'wiki_index_size_sheet.dart';
 
 /// 물어보기 설정 화면에서 ChatSettingsSection 아래.
 ///
-/// 대화 보관 기간 · 사용량 화면 바로가기 · 대화 모두 지우기 · 위키 색인 크기 · 위키 모두 지우기.
+/// 대화 보관 기간 · 사용량 화면 바로가기 · 대화 모두 지우기 · 대화 자동 기억 · 위키 색인 크기 ·
+/// 위키 모두 지우기.
 /// cubit 은 이 섹션이 소유한다.
 class ChatHistorySettingsSection extends StatelessWidget {
   const ChatHistorySettingsSection({super.key});
@@ -27,6 +30,13 @@ class ChatHistorySettingsSection extends StatelessWidget {
       getIt<ChatHistorySettings>(),
       getIt<ChatHistoryRepository>(),
       getIt<WikiRepository>(),
+      // 테스트 셸에는 없을 수 있다 — 없으면 스위치는 켬으로 보이고 저장하지 않는다.
+      memory: getIt.isRegistered<ChatMemorySettings>()
+          ? getIt<ChatMemorySettings>()
+          : null,
+      memorizer: getIt.isRegistered<ChatMemorizer>()
+          ? getIt<ChatMemorizer>()
+          : null,
     )..load(),
     child: const _ChatHistorySettingsView(),
   );
@@ -57,6 +67,21 @@ class _ChatHistorySettingsView extends StatelessWidget {
       AppSnackBar.show(
         context,
         message: l10n.walkChatHistoryRetentionFailed,
+        type: AppSnackBarType.error,
+      );
+    }
+  }
+
+  Future<void> _setAutoMemory(BuildContext context, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<ChatHistorySettingsCubit>();
+    try {
+      await cubit.setAutoMemory(value);
+    } on Object {
+      if (!context.mounted) return;
+      AppSnackBar.show(
+        context,
+        message: l10n.walkChatAutoMemoryFailed,
         type: AppSnackBarType.error,
       );
     }
@@ -173,6 +198,14 @@ class _ChatHistorySettingsView extends StatelessWidget {
               enabled: count > 0,
               onTap: count > 0 ? () => _deleteAll(context, count) : null,
             ),
+            AppSwitchTile(
+              key: const Key('chat-history-auto-memory'),
+              leading: const Icon(Icons.psychology_outlined),
+              title: Text(l10n.walkChatAutoMemory),
+              value: state.autoMemory,
+              onChanged: (v) => _setAutoMemory(context, v),
+            ),
+            AppFootnote(l10n.walkChatAutoMemoryNote),
             AppListTile(
               key: const Key('chat-history-wiki-size'),
               leading: const Icon(Icons.format_list_numbered_outlined),

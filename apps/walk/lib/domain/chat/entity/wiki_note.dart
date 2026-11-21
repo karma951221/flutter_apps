@@ -26,6 +26,10 @@ class WikiNote with _$WikiNote {
   @override
   final DateTime updatedAt;
 
+  /// 대화 자동 기억이 만든 메모. 위키 화면이 '자동' 표시를 단다.
+  @override
+  final bool autoMemory;
+
   const WikiNote({
     required this.id,
     required this.title,
@@ -34,6 +38,7 @@ class WikiNote with _$WikiNote {
     this.sourceConversationId,
     required this.createdAt,
     required this.updatedAt,
+    this.autoMemory = false,
   });
 
   @override
@@ -54,11 +59,16 @@ class WikiNoteDraft with _$WikiNoteDraft {
   @override
   final String? sourceConversationId;
 
+  /// 자동 기억이 만든다. [WikiRepository.create] 만 읽는다 — 고쳐도 표시는 그대로다.
+  @override
+  final bool autoMemory;
+
   const WikiNoteDraft({
     required this.title,
     required this.summary,
     required this.body,
     this.sourceConversationId,
+    this.autoMemory = false,
   });
 
   @override
