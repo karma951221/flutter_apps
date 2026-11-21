@@ -4,6 +4,7 @@ import 'package:walk/domain/chat/wiki/wiki_index.dart';
 import 'package:walk/presentation/settings/cubit/chat_history_settings_cubit.dart';
 
 import '../../../support/fake_chat_history.dart';
+import '../../../support/fake_chat_memory.dart';
 import '../../../support/fake_wiki_repository.dart';
 
 void main() {
@@ -97,5 +98,34 @@ void main() {
 
     await expectLater(cubit.deleteAllWiki(), throwsStateError);
     expect(cubit.state.wikiCount, 60);
+  });
+
+  group('대화 자동 기억', () {
+    late FakeChatMemorySettings memory;
+    late ChatHistorySettingsCubit c;
+
+    setUp(() {
+      memory = FakeChatMemorySettings(autoMemory: false);
+      c = ChatHistorySettingsCubit(settings, history, wiki, memory: memory);
+    });
+    tearDown(() => c.close());
+
+    test('load 는 스위치 값을 읽고, setAutoMemory 는 저장한다', () async {
+      await c.load();
+      expect(c.state.autoMemory, isFalse);
+
+      await c.setAutoMemory(true);
+
+      expect(memory.autoMemory, isTrue);
+      expect(c.state.autoMemory, isTrue);
+    });
+
+    test('위키 모두 지우기는 지운 제목도 잊는다', () async {
+      await memory.forget('커피');
+
+      await c.deleteAllWiki();
+
+      expect(memory.forgottenTitles, isEmpty);
+    });
   });
 }

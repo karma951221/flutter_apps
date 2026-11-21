@@ -207,7 +207,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final area = WikiBackupArea(a, prefs);
     expect(area.id, BackupAreaId.wiki);
-    expect(area.schema, {'chat': 3});
+    expect(area.schema, {'chat': 4});
     expect(await area.estimatedBytes(), greaterThanOrEqualTo(0));
   });
 }

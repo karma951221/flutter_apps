@@ -16,6 +16,7 @@ import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/memory/chat_memorizer.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/secure_window.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
@@ -91,7 +92,11 @@ class ChatTab extends StatefulWidget {
   State<ChatTab> createState() => _ChatTabState();
 }
 
-class _ChatTabState extends State<ChatTab> with RouteAware {
+class _ChatTabState extends State<ChatTab>
+    with RouteAware, WidgetsBindingObserver {
+  /// 잠금 — 대화를 떠날 때 잠겨 있으면 자동 기억을 돌리지 않는다.
+  DiaryLockCubit? _lock;
+
   late final _cubit = ChatCubit(
     getIt<ChatSession>(),
     getIt<ChatSettings>(),
@@ -105,6 +110,11 @@ class _ChatTabState extends State<ChatTab> with RouteAware {
     getIt<AttachmentLoader>(),
     getIt<ChatFilePicker>(),
     historySettings: getIt<ChatHistorySettings>(),
+    // 테스트 셸에는 없을 수 있다 — 없으면 자동 기억을 돌리지 않는다.
+    memorizer: getIt.isRegistered<ChatMemorizer>()
+        ? getIt<ChatMemorizer>()
+        : null,
+    canMemorize: () => _lock?.state is LockUnlocked,
   );
 
   late final _secure = getIt<SecureWindow>();
@@ -185,6 +195,7 @@ class _ChatTabState extends State<ChatTab> with RouteAware {
   void initState() {
     super.initState();
     widget.back?.attach(_handleBack);
+    WidgetsBinding.instance.addObserver(this);
     // 보이지 않는 탭은 상태만 읽는다 — 키 확인(네트워크)은 탭이 보일 때.
     unawaited(_cubit.refresh(recheck: widget.active));
   }
@@ -194,6 +205,7 @@ class _ChatTabState extends State<ChatTab> with RouteAware {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _lock = context.read<DiaryLockCubit>();
     final route = ModalRoute.of(context);
     if (route != null && route != _route) {
       if (_route != null) appRouteObserver.unsubscribe(this);
@@ -239,6 +251,17 @@ class _ChatTabState extends State<ChatTab> with RouteAware {
       }
     }
     if (oldWidget.active != widget.active) _syncSecure();
+    // 탭을 떠나면 지금 대화를 자동 기억에 넘긴다.
+    if (oldWidget.active && !widget.active) _cubit.leave();
+  }
+
+  /// 앱이 백그라운드로 가면 지금 대화를 자동 기억에 넘긴다(잠기기 전에 본다).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (widget.active) _cubit.leave();
+    }
   }
 
   /// "고른 모델이 없어져 추천 모델로 바꿨어요"(스펙 §6.3) — 탭이 보일 때만, 한 번.
@@ -262,6 +285,7 @@ class _ChatTabState extends State<ChatTab> with RouteAware {
   @override
   void dispose() {
     widget.back?.detach(_handleBack);
+    WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
     if (_secureOn) unawaited(_secure.setSecure(false));
     unawaited(_cubit.close());

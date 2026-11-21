@@ -8,6 +8,7 @@ import '../../../domain/backup/restore_notice.dart';
 import '../../../domain/backup/backup_failure.dart';
 import '../../chat/database/chat_database.dart';
 import '../../chat/prefs_chat_history_settings.dart';
+import '../../chat/prefs_chat_memory_settings.dart';
 import 'area_io.dart';
 import 'drift_rows.dart';
 import 'prefs_snapshot.dart';
@@ -17,7 +18,7 @@ const _prefsFile = 'prefs.json';
 const _sourceColumn = 'source_conversation_id';
 
 /// LLM 위키 영역. `wiki/notes.json`(`wiki_notes` 행, 정수 id 그대로) ·
-/// `wiki/prefs.json`(`walk.chat.wikiIndexSize`)을 쓴다.
+/// `wiki/prefs.json`(`walk.chat.wikiIndexSize` · `walk.chat.memoryForgotten`)을 쓴다.
 ///
 /// 같은 DB 의 대화 테이블은 건드리지 않는다. 지금 기기에 없는 대화를 가리키는 출처는
 /// null 로 넣는다(대화를 지울 때의 규칙과 같다).
@@ -27,7 +28,11 @@ class WikiBackupArea implements BackupAreaSource {
   final ChatDatabase _db;
   final SharedPreferences _prefs;
 
-  static const _prefKeys = {PrefsChatHistorySettings.wikiIndexSizeKey};
+  /// 색인 크기 · 자동 기억이 다시 만들지 않을 지운 메모 제목.
+  static const _prefKeys = {
+    PrefsChatHistorySettings.wikiIndexSizeKey,
+    PrefsChatMemorySettings.forgottenKey,
+  };
 
   String get _table => _db.wikiNotes.actualTableName;
 

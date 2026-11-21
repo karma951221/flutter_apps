@@ -371,6 +371,8 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 작업 폴더 쓰기 도구 · 승인(3단계) | `data/chat/workspace/file_workspace_test`(`writeText` 새로 · 덮어쓰기 · 있음 예외 · 경계 · 임시 파일 안 남음) · `domain/chat/tool/workspace_tools_write_test`(경로 규칙 · 255바이트 · 보이지 않는 글자 · `read_only` · 100,000자 · `exists` · `no_match` · `not_unique` · `changed` · 실제 폴더 경계 · 바뀜 알림) · `domain/chat/usecase/chat_session_write_tools_test`(기록 켜짐에만 · 승인 · 거절 · 멈춤 · 초기화 · 승인과 멈춤 겹침 · 쓰기 둘 + 읽기 순서 · 엉뚱한 callId · 프롬프트 줄) · `presentation/chat/cubit/chat_cubit_approval_test`(pendingApproval · 한 번만 · 실제 세션으로 중단 네 경로) · `presentation/chat/workspace/widget/write_approval_sheet_test` · `format/reveal_invisible_test` · `chat_tab_test`(시트 열고 닫기 · 잠금 · 두 쓰기 · 스낵바) · `chat_progress_text_test`(쓰기 라벨) |
 | 답 모양 — 마크다운 · SVG | `domain/chat/answer/answer_segments_test`(닫힌 ```svg · ~~~ · 정보 없음/xml · 닫히지 않음(흐르는 중) · `</svg>` 없음 · 다른 울타리 안 · 크기 상한) · `presentation/chat/widget/answer_markdown_test`(커서 붙이기 · 표 줄 뒤 새 문단 · 작업 폴더 경로만 · `..` 거부) · `chat_bubble_view_test`(답은 마크다운 · 질문은 평문 · `SelectionArea` · SVG 그림 · 작업 폴더 그림 읽기 · 누르면 열기 · 없는 그림 · 웹 그림은 안 불러옴 · [더보기]) · `bubble_actions_sheet_test`([글 복사] 맨 위) · `chat_tab_test`(멈춘 부분 답은 마크다운 문단) |
 | 답 모양 — 그림 만들기 | `domain/chat/tool/image_tools_test`(out/ 저장 · 그림 줄 · 사용량 · 변경 알림 · shape · 잘못된 prompt · 생성 · 저장 실패 · alt 정리 · 경로 인코딩) · `data/chat/openai_image_generator_test`(요청 모양 · PNG · 사용량 · 404 면 다음 모델 · 다른 실패는 그대로 · 네트워크 · 오류 코드 매핑) · `chat_session_test`(OpenAI · 스위치 켬에만 도구 · 기록 꺼도 실림 · Anthropic · 도구 없음 · 성공하면 답 글에 그림 줄 + `imageGenerate` 사용량 · 실패면 오류 결과만) · `chat_progress_text_test`(그림 그리는 중 · 만듦 · 못 만듦) |
+| 대화 자동 기억 | `domain/chat/memory/chat_memorizer_test`(새 턴 정리 · 자동 표시 · 출처 · 끔 · 키 · 동의 · 잠금 · 예전 대화 제외 · 새 턴만 + 앞 턴 둘 · 새 턴 없으면 안 돎 · 같은 제목은 더하기 · update · 돌던 중 다시 부르면 한 번 더 · 지운 제목 · 실패는 표시 없음 · 못 읽음 3번 · 정리 사이 잠김 · 다시 켜면 지금까지를 정리한 것으로) · `usecase/wiki_distiller_test`(초안 모델 · `autoMemory` 사용량 · `<earlier>` · 지운 주제 · 4개 · cancel 무관 · 키 없음) · `data/chat/database/drift_chat_memory_store_test`(backlog · 표시 · null 제외 · 순서 · 모두 표시 · 찾기 · 이스케이프 · 날짜) · `chat_database_migration_test`(v3 → v4) · `presentation/chat/cubit/chat_cubit_test`(새 대화 · leave · 열기 · 임시 · 저장 전 · 잠김) · `wiki/cubit/wiki_note_cubit_test`(지운 자동 메모 제목) · 설정 cubit · 섹션(스위치) |
+| 지난 대화 찾기 · 기억과 기록 분리 | `domain/chat/tool/chat_search_tools_test`(낱말 · 날짜 · 결과 모양 · 글자 한도 · 오류 · 발췌) · `chat_session_test`(기록 꺼도 위키 · read_wiki 실행 · search_chats 켬/끔 · 기록 끈 질문에서 실행 · 임시 대화 제외 · 안내 줄) |
 | 답 모양 — 말투 | `domain/chat/chat_style_settings_test`(말투 문장 · 직접 입력 정리 · 상한) · `data/chat/prefs_chat_style_settings_test`(기본값 · 잘못된 값 · 저장 · 직접 입력 유지) · `chat_session_test`(말투 줄은 날짜 줄 바로 앞 · 직접 입력 · 기본이면 없음 · 같으면 system 같음 · 답 스타일 마크다운/svg 줄) · `chat_settings_sheet_test`(말투 행 · 고르기 · 직접 입력 저장/취소) · `presentation/settings/widget/chat_style_settings_section_test`('답' 묶음 · 그림 만들기 스위치) |
 | 작업 폴더 화면 | `presentation/chat/workspace/cubit/workspace_cubit_test` · `page/workspace_page_test`(구역 순서 · 사용량 줄 · 빈 상태 · 지우기 확인 · [물어보기에 첨부] · [공유] · 보기: 글 · 사진 · 그 밖은 공유) · `chat_tab_test`(⋮ [작업 폴더] · 작업 폴더에서 첨부 · 저장 → [보기]) |
 
@@ -739,6 +741,25 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AN6 | 물어보기 설정 › 그림 만들기 끄고 같은 요청 · Claude 연결로 같은 요청 | 그림을 만들지 않고 svg 나 글로 답한다 | 대기 |
 | AN7 | 대화 설정 › 말투 → 친구처럼 반말 → 질문, 직접 입력 "사투리로" → 질문 | 다음 답부터 그 말투. 물어보기 설정의 '말투' 행도 같은 값, 앱 재시작 뒤에도 남는다 | 대기 |
 | AN8 | 그림이 든 대화를 닫았다 대화 목록에서 다시 열기 · 백업(물어보기 대화) → 복원 | 그림 · 표가 그대로 보인다. 작업 폴더에서 그림 파일을 지우면 그 자리에 "그림을 찾을 수 없어요" | 대기 |
+
+### 물어보기 대화 자동 기억
+
+키 · 물어보기 동의가 있는 상태에서 본다. 정리는 백그라운드라 화면에 아무것도 뜨지 않는다 — 위키 화면과 사용량 화면으로 확인한다.
+자동 테스트: `test/domain/chat/memory/` · `test/domain/chat/tool/chat_search_tools_test.dart` · `test/data/chat/database/drift_chat_memory_store_test.dart`.
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| AM1 | 업데이트 뒤 처음 열기 | 예전 대화는 정리하지 않는다(위키 · 사용량에 '자동 기억' 줄이 생기지 않는다) | 대기 |
+| AM2 | 새 대화에서 "나 다음 달에 판교로 이사해, 회사는 강남이야" → [새 대화] | 잠시 뒤 위키에 '자동' 표시 메모(이사 · 회사 등)가 생기고 [대화 보기]로 그 대화가 열린다. 사용량에 "· 자동 기억" 줄(초안 모델 Haiku · mini) | 대기 |
+| AM3 | 같은 대화를 다시 열어 아무것도 묻지 않고 다른 탭으로 · 앱 백그라운드 | 새 턴이 없으니 정리 요청이 다시 가지 않는다(사용량 줄이 늘지 않는다) | 대기 |
+| AM4 | "오늘 날씨 어때" · "1+1" 같은 일회성 질문만 하고 떠나기 | 메모가 생기지 않는다(사용량 줄은 하나 생긴다) | 대기 |
+| AM5 | 그 대화에 "이사는 다음 달 말로 미뤘어" → 탭 이동 | 새 메모 대신 기존 '이사' 메모가 고쳐진다 | 대기 |
+| AM6 | 위키에서 자동 메모 하나 지우기 → 같은 이야기를 다른 대화에서 다시 하고 떠나기 | 같은 제목의 메모가 다시 생기지 않는다 | 대기 |
+| AM7 | [새 대화] 에서 "내가 이사 간다고 했던 데가 어디였지?" (내 기록 참고 끔) | 위키를 읽거나(진행 줄 "위키 읽는 중") 없으면 "지난 대화 찾는 중" → 답에 판교 | 대기 |
+| AM8 | 물어보기 설정 › 대화 자동 기억 끄기 → 대화하고 떠나기 → 다시 켜기 | 끈 동안에는 정리 · 지난 대화 찾기가 없다. 다시 켜도 끈 동안의 대화는 정리하지 않는다. 수동 [위키로 정리]는 그대로 된다 | 대기 |
+| AM9 | 임시 대화에서 대화하고 떠나기 | 아무것도 정리하지 않고, 임시 대화에는 위키 · 지난 대화 찾기가 없다 | 대기 |
+| AM10 | 비행기 모드로 대화를 떠난 뒤 → 네트워크 켜고 다른 대화를 떠나기 | 실패한 대화가 다음 기회에 정리된다 | 대기 |
+| AM11 | 일기 잠금(즉시 잠김)을 켜고 대화 중 앱을 백그라운드로 | 떠날 때 풀려 있었으니 그 대화는 정리된다. 잠긴 동안 다른 대화를 떠나는 일은 없다 | 대기 |
 
 ### 물어보기 AI 추천 질문
 

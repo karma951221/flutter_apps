@@ -94,6 +94,7 @@ class DriftWikiRepository implements WikiRepository {
               ),
               createdAt: now,
               updatedAt: now,
+              autoMemory: Value(draft.autoMemory),
             ),
           ),
     );
@@ -162,6 +163,7 @@ class DriftWikiRepository implements WikiRepository {
     sourceConversationId: r.sourceConversationId,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
+    autoMemory: r.autoMemory ?? false,
   );
 }
 

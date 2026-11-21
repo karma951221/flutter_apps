@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/chat/entity/wiki_note.dart';
 import 'package:walk/presentation/chat/wiki/cubit/wiki_note_cubit.dart';
 
+import '../../../../support/fake_chat_memory.dart';
 import '../../../../support/fake_wiki_repository.dart';
 import '../wiki_fakes.dart';
 
@@ -84,5 +86,38 @@ void main() {
     await pumpEventQueue();
     expect(wiki.deleted, [5]);
     expect(cubit.state.deleted, isTrue);
+  });
+
+  group('지운 자동 메모', () {
+    Future<FakeChatMemorySettings> deleteNote(WikiNote note) async {
+      wiki = MemoryWikiRepository([note]);
+      final memory = FakeChatMemorySettings();
+      final cubit = WikiNoteCubit(
+        wiki,
+        EntryOnlyDiary(),
+        ExistsOnlyHistory(),
+        id: note.id,
+        memory: memory,
+      );
+      addTearDown(cubit.close);
+      await pumpEventQueue();
+      await cubit.delete();
+      return memory;
+    }
+
+    test('자동 기억이 만든 메모를 지우면 제목을 기억한다', () async {
+      final memory = await deleteNote(
+        wikiNote(7, title: '커피 취향').copyWith(autoMemory: true),
+      );
+
+      expect(memory.forgottenTitles, ['커피 취향']);
+      expect(wiki.deleted, [7]);
+    });
+
+    test('직접 만든 메모는 기억하지 않는다', () async {
+      final memory = await deleteNote(wikiNote(7, title: '커피 취향'));
+
+      expect(memory.forgottenTitles, isEmpty);
+    });
   });
 }

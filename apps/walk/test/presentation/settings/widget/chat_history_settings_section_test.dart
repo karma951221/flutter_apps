@@ -7,6 +7,7 @@ import 'package:l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walk/data/lock/prefs_lock_repository.dart';
 import 'package:walk/domain/chat/chat_history_settings.dart';
+import 'package:walk/domain/chat/memory/chat_memory_settings.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/repository/chat_usage_repository.dart';
 import 'package:walk/domain/chat/repository/wiki_repository.dart';
@@ -17,6 +18,7 @@ import 'package:walk/presentation/settings/widget/chat_history_settings_section.
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/fake_chat_history.dart';
+import '../../../support/fake_chat_memory.dart';
 import '../../../support/fake_device_auth.dart';
 import '../../../support/fake_wiki_repository.dart';
 
@@ -79,6 +81,37 @@ void main() {
     of: find.byType(AlertDialog),
     matching: find.text('모두 지우기'),
   );
+
+  testWidgets('대화 자동 기억 스위치 — 처음엔 켬, 끄면 저장된다', (tester) async {
+    final memory = FakeChatMemorySettings();
+    getIt.registerSingleton<ChatMemorySettings>(memory);
+    await pump(tester);
+
+    expect(find.text('대화 자동 기억'), findsOneWidget);
+    expect(find.textContaining('저렴한 모델로 보내져요'), findsOneWidget);
+    final row = find.byKey(const Key('chat-history-auto-memory'));
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(of: row, matching: find.byType(Switch)),
+          )
+          .value,
+      isTrue,
+    );
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(memory.autoMemory, isFalse);
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(of: row, matching: find.byType(Switch)),
+          )
+          .value,
+      isFalse,
+    );
+  });
 
   testWidgets('보관 기간 행에 지금 값, 눌러 30일을 고르면 저장된다', (tester) async {
     await pump(tester);

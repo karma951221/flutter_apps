@@ -99,6 +99,8 @@ class DriftChatHistoryRepository implements ChatHistoryRepository {
               title: conversationTitleFrom(turn.question),
               createdAt: now,
               updatedAt: now,
+              // 자동 기억이 돌아볼 대화(null 은 v4 전 대화).
+              memorizedSeq: const Value(0),
             ),
           );
     } else {

@@ -427,7 +427,7 @@ void main() {
       settings,
     );
     expect(area.id, BackupAreaId.chat);
-    expect(area.schema, {'chat': 3});
+    expect(area.schema, {'chat': 4});
     expect(await area.estimatedBytes(), 0);
 
     _writeFile(wsA, 'inbox/x.bin', List.filled(100, 1));

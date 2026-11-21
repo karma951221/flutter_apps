@@ -17,6 +17,8 @@ import '../chat_trace.dart';
 import '../chat_usage_log.dart';
 import '../chat_vendor.dart';
 import '../entity/conversation.dart';
+import '../memory/chat_memory_settings.dart';
+import '../tool/chat_search_tools.dart';
 import '../tool/image_tools.dart';
 import '../tool/life_tools.dart';
 import '../tool/tool_result.dart';
@@ -154,7 +156,9 @@ typedef ChatTarget = ({ChatVendor vendor, String model});
 /// 모델만 바뀌면 그대로 보내고, 어댑터가 다른 모델의 턴을 다시 만든다.
 /// 사진 못 보는 모델에는 요청에서만 사진을 뺀다(메모리 문맥은 그대로).
 /// 질문마다 WikiContextPolicy 로 위키 색인 · read_wiki 를 붙인다 — 임시 대화는 붙이지 않는다.
-/// [useRecords] 가 꺼진 질문은 기록 도구 · 위키 · 기록 규칙 없이 일반 도우미로 묻는다.
+/// 위키(기억)는 [useRecords] 와 상관없이 싣는다. 대화 자동 기억이 켜졌으면 search_chats(지난 대화
+/// 찾기)도 싣는다(임시 대화 제외).
+/// [useRecords] 가 꺼진 질문은 기록 도구(일기 · 걸음 · 알람 · 위치 · 작업 폴더) · 기록 규칙 없이 묻는다.
 /// 웹 검색(벤더 서버 도구)은 늘 켠다 — 벤더가 실행하고, 세션은 진행 표시만 낸다.
 @lazySingleton
 class ChatSession {
@@ -173,9 +177,13 @@ class ChatSession {
     ProfileRepository? profile,
     ChatStyleSettings? style,
     ImageTools? imageTools,
+    ChatMemorySettings? memory,
+    ChatSearchTools? chatSearch,
   }) : _profile = profile,
        _style = style,
-       _imageTools = imageTools;
+       _imageTools = imageTools,
+       _memory = memory,
+       _chatSearch = chatSearch;
 
   final ChatModelRegistry _registry;
   final LifeTools _tools;
@@ -197,6 +205,12 @@ class ChatSession {
 
   /// 그림 만들기 도구. null 이면 싣지 않는다.
   final ImageTools? _imageTools;
+
+  /// 대화 자동 기억 스위치 — 켜졌으면 search_chats 를 싣는다. null(테스트)이면 싣지 않는다.
+  final ChatMemorySettings? _memory;
+
+  /// 지난 대화 찾기 도구. null 이면 싣지 않는다.
+  final ChatSearchTools? _chatSearch;
 
   static const maxRounds = 8;
 
@@ -565,10 +579,9 @@ class ChatSession {
       }
       requestTarget = target;
       // 질문마다 한 번 — 이 질문의 라운드 동안 system · 도구가 고정된다.
-      // 내 기록을 참고하지 않는 질문엔 위키도 붙이지 않는다.
-      final wiki = _temporary || !records
-          ? WikiContext.none
-          : await _safeWiki(question);
+      // 위키(기억)는 내 기록 참고와 따로 — 임시 대화에만 붙이지 않는다.
+      final wiki = _temporary ? WikiContext.none : await _safeWiki(question);
+      final searchOn = _chatSearchOn;
       if (stale()) return;
       final model = _registry.of(target.vendor);
       // 질문 동안 고정한다 — 그 사이 모델 · 빠른 출력을 바꾸면 다음 질문부터.
@@ -583,6 +596,7 @@ class ChatSession {
         records: records,
         wikiSection: wiki.systemSection,
         imageTool: imageOn,
+        chatSearch: searchOn,
       );
       // 위키 도구가 실린 질문에서만 read_wiki 를 WikiTools 로 보낸다.
       final wikiOn = wiki.tools.isNotEmpty;
@@ -620,14 +634,13 @@ class ChatSession {
             fastMode: fastMode,
             system: system,
             messages: _requestMessages(images: images),
-            tools: imageOn
-                ? [
-                    if (records) ..._toolsFor(images: images, wiki: wiki),
-                    ImageTools.spec,
-                  ]
-                : records
-                ? _toolsFor(images: images, wiki: wiki)
-                : const <ToolSpec>[],
+            tools: _requestTools(
+              records: records,
+              images: images,
+              wiki: wiki,
+              chatSearch: searchOn,
+              image: imageOn,
+            ),
             webSearch: true,
           );
           if (_trace.enabled) _trace.mark(ChatTraceMark.round, {'n': round});
@@ -788,6 +801,11 @@ class ChatSession {
                     target: target,
                     pictures: pictures,
                   )
+                // 위키 · 지난 대화 찾기는 기억이라 기록 참고와 상관없이 실행한다.
+                else if (wikiOn && c.name == WikiTools.readWikiName)
+                  _wikiTools.readWiki(c.input)
+                else if (searchOn && c.name == ChatSearchTools.searchChatsName)
+                  _chatSearch!.run(c.input)
                 // 기록을 끈 질문에 도구가 오면(지난 턴을 보고 부른 경우) 실행하지 않는다.
                 else if (!records)
                   Future.value(
@@ -801,8 +819,6 @@ class ChatSession {
                       ),
                     ),
                   )
-                else if (wikiOn && c.name == WikiTools.readWikiName)
-                  _wikiTools.readWiki(c.input)
                 else if (_workspaceToolNames.contains(c.name))
                   _workspaceTools.run(c.name, c.input)
                 else
@@ -1095,6 +1111,34 @@ class ChatSession {
     return outcome.result;
   }
 
+  /// 이번 요청의 도구 — 기록을 참고하면 [_toolsFor](위키 포함), 아니면 위키 도구만. 그 뒤
+  /// search_chats(켜졌으면) → 그림 만들기(켜졌으면). 기존 순서를 지켜 캐시 접두부를 흔들지 않는다.
+  List<ToolSpec> _requestTools({
+    required bool records,
+    required bool images,
+    required WikiContext wiki,
+    required bool chatSearch,
+    required bool image,
+  }) {
+    final base = records ? _toolsFor(images: images, wiki: wiki) : wiki.tools;
+    if (!chatSearch && !image) return base;
+    return [
+      ...base,
+      if (chatSearch) ChatSearchTools.spec,
+      if (image) ImageTools.spec,
+    ];
+  }
+
+  /// 지난 대화 찾기를 실을까 — 임시 대화가 아니고 자동 기억이 켜졌을 때.
+  bool get _chatSearchOn {
+    if (_temporary || _chatSearch == null) return false;
+    try {
+      return _memory?.autoMemory ?? false;
+    } on Object catch (_) {
+      return false;
+    }
+  }
+
   /// LifeTools 정의 → 위키 도구(있으면) → 작업 폴더 읽기 둘 → 쓰기 셋. 덧붙일 것이
   /// 없으면 LifeTools 정의 그대로. 기록을 참고하는 질문에서만 부른다.
   List<ToolSpec> _toolsFor({required bool images, required WikiContext wiki}) {
@@ -1304,14 +1348,15 @@ class ChatSession {
       '붙으니 경로나 그림 마크다운을 다시 쓰지 않는다.';
 
   /// 순서: 규약(첨부 줄 · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
-  /// → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
+  /// → 지난 대화 줄(있을 때) → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
   /// 날짜 줄은 맨 끝 — 그 앞까지가 날마다(위키 · [records] · 말투가 그대로면) 같은 캐시 접두부다.
-  /// [records] 가 false 면 기록 규칙 · 작업 폴더 줄 · 위키 절 없이 일반 도우미 규약만.
+  /// [records] 가 false 면 기록 규칙 · 작업 폴더 줄 없이 일반 도우미 규약에 위키(기억)만.
   String _systemPrompt({
     required bool progressNotes,
     required bool records,
     String? wikiSection,
     bool imageTool = false,
+    bool chatSearch = false,
   }) {
     final now = _clock.now();
     final today = DateFormat('yyyy-MM-dd (E)', 'ko').format(now);
@@ -1325,12 +1370,21 @@ class ChatSession {
         '$_attachmentRule\n'
         '${records ? '$_workspaceRule\n$_writeRule\n' : ''}'
         '${imageTool ? '$_imageRule\n' : ''}'
-        '${records && wikiSection != null ? '\n$wikiSection\n\n' : ''}'
+        '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'
+        '${chatSearch ? '${_memoryRule(wiki: wikiSection != null)}\n' : ''}'
         '${progressNotes ? '$_noteHint\n' : ''}'
         '${_toneLine()}'
         '${_nameLine()}'
         '오늘은 $today, 시간대는 ${now.timeZoneName} 이다.';
   }
+
+  /// 지난 대화를 찾는 순서(search_chats 가 실린 질문에만).
+  static String _memoryRule({required bool wiki}) => wiki
+      ? '사용자가 예전에 나눈 이야기(전에 말한 것 · 지난번 대화)를 물으면 먼저 위키 색인 · '
+            'read_wiki 를 보고, 없으면 search_chats 로 지난 대화를 찾는다. 둘 다 없으면 '
+            '기억나지 않는다고 말한다.'
+      : '사용자가 예전에 나눈 이야기(전에 말한 것 · 지난번 대화)를 물으면 search_chats 로 '
+            '지난 대화를 찾는다. 없으면 기억나지 않는다고 말한다.';
 
   /// 말투 줄(줄바꿈 포함). 기본 말투 · 빈 직접 입력이면 빈 문자열. 설정을 바꿀 때만 달라진다.
   String _toneLine() {

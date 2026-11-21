@@ -780,4 +780,135 @@ void main() {
     ]);
     expect(r.toString(), isNot(contains('비밀')));
   });
+
+  group('자동 기억(memorize)', () {
+    const haiku = 'claude-haiku-9-1';
+    late FakeChatModelCatalog catalog;
+
+    setUp(() async {
+      catalog = FakeChatModelCatalog();
+      await catalog.replace(ChatVendor.anthropic, [
+        ..._models,
+        ModelInfo(
+          id: haiku,
+          displayName: haiku,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      ], clock.value);
+    });
+
+    WikiDistiller memoryOf(ChatModel model) => WikiDistiller(
+      FakeChatModelRegistry({ChatVendor.anthropic: model}),
+      settings,
+      choice,
+      historySettings,
+      history,
+      wiki,
+      wikiTools,
+      diary,
+      usage,
+      ids,
+      clock,
+      catalog: catalog,
+    );
+
+    test('초안 모델로 보내고 사용량은 autoMemory 로 남긴다', () async {
+      final model = _FakeModel([
+        _json([
+          {'action': 'new', 'title': '이사', 'summary': '다음 달 이사', 'body': '…'},
+        ]),
+      ]);
+
+      final r = await memoryOf(
+        model,
+      ).memorize(fresh: [_turn(2, '다음 달에 이사해', '준비할 것을 볼게요')]);
+
+      expect(candidatesOf(r), hasLength(1));
+      final request = model.requests.single;
+      expect(request.model, haiku);
+      expect(request.fastMode, isFalse);
+      expect(request.webSearch, isFalse);
+      expect(request.system, contains('오래 쓸 정보'));
+      expect(request.system, contains('버릴 것'));
+      expect(usage.records.single.purpose, ChatUsagePurpose.autoMemory);
+      expect(usage.records.single.model, haiku);
+    });
+
+    test('앞 턴은 <earlier> 로, 지운 주제는 system 에 싣는다', () async {
+      final model = _FakeModel([_json([])]);
+
+      await memoryOf(model).memorize(
+        fresh: [_turn(3, '새 질문', '새 답')],
+        earlier: [_turn(2, '앞 질문', '앞 답')],
+        forgotten: ['커피 취향'],
+      );
+
+      final request = model.requests.single;
+      final text = _userText(request);
+      expect(text, contains('<earlier>\n질문: 앞 질문'));
+      expect(text, contains('<conversation>\n질문: 새 질문'));
+      expect(text.indexOf('앞 질문'), lessThan(text.indexOf('새 질문')));
+      expect(request.system, contains('사용자가 지운 주제'));
+      expect(request.system, contains('커피 취향'));
+    });
+
+    test('후보는 최대 4개', () async {
+      final model = _FakeModel([
+        _json([
+          for (var i = 0; i < 6; i++)
+            {'action': 'new', 'title': 't$i', 'summary': 's', 'body': ''},
+        ]),
+      ]);
+
+      final r = await memoryOf(model).memorize(fresh: [_turn(1, 'q', 'a')]);
+
+      expect(candidatesOf(r), hasLength(WikiDistiller.maxMemoryCandidates));
+    });
+
+    test('cancel() 은 자동 기억을 멈추지 않는다', () async {
+      final gate = Completer<void>();
+      final model = _GateModel(gate.future);
+      final distiller = memoryOf(model);
+
+      final pending = distiller.memorize(fresh: [_turn(1, 'q', 'a')]);
+      await pumpEventQueue();
+      distiller.cancel();
+      gate.complete();
+
+      expect(await pending, isA<WikiDistillCandidates>());
+    });
+
+    test('키가 없으면 보내지 않고 noKey', () async {
+      settings = FakeChatSettings(null);
+      final model = _FakeModel([]);
+
+      final r = await memoryOf(model).memorize(fresh: [_turn(1, 'q', 'a')]);
+
+      expect(r, const WikiDistillResult.failed(ChatFailure.noKey));
+      expect(model.requests, isEmpty);
+    });
+  });
+}
+
+/// [gate] 가 끝나면 빈 후보 답을 낸다.
+class _GateModel implements ChatModel {
+  _GateModel(this.gate);
+
+  final Future<void> gate;
+
+  @override
+  bool get progressNotes => false;
+
+  @override
+  ChatVendor get vendor => ChatVendor.anthropic;
+
+  @override
+  Future<ModelListResult> listModels(String apiKey) async =>
+      const ModelListResult.ok([]);
+
+  @override
+  Stream<ModelEvent> stream(ModelRequest request) async* {
+    await gate;
+    yield* Stream.fromIterable(_json([]).cast<ModelEvent>());
+  }
 }

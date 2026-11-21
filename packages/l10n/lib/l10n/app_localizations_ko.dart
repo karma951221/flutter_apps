@@ -5567,6 +5567,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatUsageImageGenerate => '그림 만들기';
 
   @override
+  String get walkChatToolSearchChats => '지난 대화 찾는 중';
+
+  @override
+  String walkChatToolFoundChats(int count) {
+    return '지난 대화 $count개';
+  }
+
+  @override
+  String get walkChatUsageAutoMemory => '자동 기억';
+
+  @override
+  String get walkChatAutoMemory => '대화 자동 기억';
+
+  @override
+  String get walkChatAutoMemoryNote =>
+      '대화를 떠나면(새 대화 · 다른 대화 · 탭 이동 · 앱 닫기) 그 대화에서 오래 쓸 내용(나에 대한 사실 · 선호 · 진행 중인 일 · 결정)을 위키에 저장하고, 다음 대화에서 지난 대화를 찾아 참고해요. 정리할 때 대화 글이 연결한 벤더의 저렴한 모델로 보내져요.';
+
+  @override
+  String get walkChatAutoMemoryFailed => '설정을 바꾸지 못했어요';
+
+  @override
+  String get walkChatWikiAutoBadge => '자동';
+
+  @override
   String get walkChatToneTitle => '말투';
 
   @override

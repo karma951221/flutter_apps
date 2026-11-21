@@ -51,11 +51,13 @@ import '../../data/chat/chat_model_registry.dart' as _i1037;
 import '../../data/chat/compressed_chat_image_source.dart' as _i957;
 import '../../data/chat/database/chat_database.dart' as _i933;
 import '../../data/chat/database/drift_chat_history_repository.dart' as _i991;
+import '../../data/chat/database/drift_chat_memory_store.dart' as _i8;
 import '../../data/chat/database/drift_chat_usage_log.dart' as _i1028;
 import '../../data/chat/database/drift_wiki_repository.dart' as _i3;
 import '../../data/chat/openai_chat_model.dart' as _i442;
 import '../../data/chat/openai_image_generator.dart' as _i857;
 import '../../data/chat/prefs_chat_history_settings.dart' as _i433;
+import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
 import '../../data/chat/prefs_chat_style_settings.dart' as _i452;
 import '../../data/chat/prefs_chat_suggestion_store.dart' as _i510;
@@ -119,6 +121,9 @@ import '../../domain/chat/chat_settings.dart' as _i111;
 import '../../domain/chat/chat_style_settings.dart' as _i367;
 import '../../domain/chat/chat_trace.dart' as _i825;
 import '../../domain/chat/chat_usage_log.dart' as _i520;
+import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
+import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
+import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
 import '../../domain/chat/repository/chat_history_repository.dart' as _i752;
 import '../../domain/chat/repository/chat_usage_repository.dart' as _i669;
 import '../../domain/chat/repository/wiki_repository.dart' as _i624;
@@ -127,6 +132,7 @@ import '../../domain/chat/suggest/chat_suggester.dart' as _i675;
 import '../../domain/chat/suggest/chat_suggestion_store.dart' as _i440;
 import '../../domain/chat/tool/alarm_tools.dart' as _i553;
 import '../../domain/chat/tool/chat_image_source.dart' as _i858;
+import '../../domain/chat/tool/chat_search_tools.dart' as _i382;
 import '../../domain/chat/tool/image_tools.dart' as _i935;
 import '../../domain/chat/tool/life_tools.dart' as _i70;
 import '../../domain/chat/tool/location_tools.dart' as _i361;
@@ -406,6 +412,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i142.PlaceRepository>(
       () => _i265.PrefsPlaceRepository(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i46.ChatMemoryStore>(
+      () => _i8.DriftChatMemoryStore(gh<_i933.ChatDatabase>()),
+    );
     gh.lazySingleton<_i645.LocationAccess>(
       () => registerModule.locationAccess(gh<_i645.LocationGateway>()),
     );
@@ -474,6 +483,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i611.DiaryDatabase>(
       () => registerModule.diaryDatabase(gh<_i494.Clock>()),
       dispose: _i291.disposeDiaryDatabase,
+    );
+    gh.lazySingleton<_i69.ChatMemorySettings>(
+      () => _i708.PrefsChatMemorySettings(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i227.HolidayCalendarAccess>(
       () => holidayModule.holidayCalendarAccess(
@@ -602,6 +614,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i858.ChatImageSource>(
       () => _i957.CompressedChatImageSource(gh<_i870.MediaStore>()),
+    );
+    gh.lazySingleton<_i382.ChatSearchTools>(
+      () => _i382.ChatSearchTools(gh<_i46.ChatMemoryStore>()),
     );
     gh.lazySingleton<_i809.ChatBackupArea>(
       () => registerModule.chatBackupArea(
@@ -798,13 +813,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i933.AlarmPermissions>(),
       ),
     );
-    gh.lazySingleton<_i626.RingArchiver>(
-      () => _i626.RingArchiver(
-        gh<_i353.RingLogSource>(),
-        gh<_i361.RingArchive>(),
-        gh<_i873.AlarmUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i870.WikiDistiller>(
       () => _i870.WikiDistiller(
         gh<_i1004.ChatModelRegistry>(),
@@ -818,6 +826,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i520.ChatUsageLog>(),
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
+        catalog: gh<_i880.ChatModelCatalog>(),
+      ),
+    );
+    gh.lazySingleton<_i626.RingArchiver>(
+      () => _i626.RingArchiver(
+        gh<_i353.RingLogSource>(),
+        gh<_i361.RingArchive>(),
+        gh<_i873.AlarmUseCase>(),
       ),
     );
     gh.factory<_i245.TransitCubit>(
@@ -826,6 +842,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceSource>(),
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
+      ),
+    );
+    gh.lazySingleton<_i640.ChatMemorizer>(
+      () => _i640.ChatMemorizer(
+        gh<_i870.WikiDistiller>(),
+        gh<_i46.ChatMemoryStore>(),
+        gh<_i752.ChatHistoryRepository>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
       ),
     );
     gh.lazySingleton<_i70.LifeTools>(
@@ -850,15 +876,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i764.LocationBackupArea>(),
       ),
     );
-    gh.lazySingleton<_i1000.BackupService>(
-      () => registerModule.backupService(
-        gh<List<_i355.BackupAreaSource>>(),
-        gh<_i497.Directory>(instanceName: 'appDocs'),
-        gh<_i497.Directory>(instanceName: 'appCache'),
-        gh<_i494.Clock>(),
-        gh<_i1041.BackupFiles>(),
-      ),
-    );
     gh.lazySingleton<_i502.ChatSession>(
       () => _i502.ChatSession(
         gh<_i1004.ChatModelRegistry>(),
@@ -875,6 +892,17 @@ extension GetItInjectableX on _i174.GetIt {
         profile: gh<_i716.ProfileRepository>(),
         style: gh<_i367.ChatStyleSettings>(),
         imageTools: gh<_i935.ImageTools>(),
+        memory: gh<_i69.ChatMemorySettings>(),
+        chatSearch: gh<_i382.ChatSearchTools>(),
+      ),
+    );
+    gh.lazySingleton<_i1000.BackupService>(
+      () => registerModule.backupService(
+        gh<List<_i355.BackupAreaSource>>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+        gh<_i497.Directory>(instanceName: 'appCache'),
+        gh<_i494.Clock>(),
+        gh<_i1041.BackupFiles>(),
       ),
     );
     gh.factory<_i221.BackupCubit>(
