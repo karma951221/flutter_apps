@@ -25,6 +25,10 @@ class Conversations extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// 자동 기억이 정리를 마친 마지막 턴 seq(v4). 새 대화는 0 으로 만든다. null 은 v4 전에
+  /// 있던 대화(또는 그런 백업에서 돌아온 대화) — 자동 기억이 돌아보지 않는다.
+  IntColumn get memorizedSeq => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -90,4 +94,7 @@ class WikiNotes extends Table {
   )();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// 대화 자동 기억이 만든 메모(v4). null 은 false — 예전 백업에는 열이 없다.
+  BoolColumn get autoMemory => boolean().nullable()();
 }

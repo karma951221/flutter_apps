@@ -64,6 +64,17 @@ class $ConversationsTable extends Conversations
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _memorizedSeqMeta = const VerificationMeta(
+    'memorizedSeq',
+  );
+  @override
+  late final GeneratedColumn<int> memorizedSeq = GeneratedColumn<int>(
+    'memorized_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -71,6 +82,7 @@ class $ConversationsTable extends Conversations
     titleEdited,
     createdAt,
     updatedAt,
+    memorizedSeq,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -122,6 +134,15 @@ class $ConversationsTable extends Conversations
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('memorized_seq')) {
+      context.handle(
+        _memorizedSeqMeta,
+        memorizedSeq.isAcceptableOrUnknown(
+          data['memorized_seq']!,
+          _memorizedSeqMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -151,6 +172,10 @@ class $ConversationsTable extends Conversations
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      memorizedSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}memorized_seq'],
+      ),
     );
   }
 
@@ -166,12 +191,17 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
   final bool titleEdited;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// 자동 기억이 정리를 마친 마지막 턴 seq(v4). 새 대화는 0 으로 만든다. null 은 v4 전에
+  /// 있던 대화(또는 그런 백업에서 돌아온 대화) — 자동 기억이 돌아보지 않는다.
+  final int? memorizedSeq;
   const ConversationRow({
     required this.id,
     required this.title,
     required this.titleEdited,
     required this.createdAt,
     required this.updatedAt,
+    this.memorizedSeq,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -181,6 +211,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     map['title_edited'] = Variable<bool>(titleEdited);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || memorizedSeq != null) {
+      map['memorized_seq'] = Variable<int>(memorizedSeq);
+    }
     return map;
   }
 
@@ -191,6 +224,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       titleEdited: Value(titleEdited),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      memorizedSeq: memorizedSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(memorizedSeq),
     );
   }
 
@@ -205,6 +241,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       titleEdited: serializer.fromJson<bool>(json['titleEdited']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      memorizedSeq: serializer.fromJson<int?>(json['memorizedSeq']),
     );
   }
   @override
@@ -216,6 +253,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       'titleEdited': serializer.toJson<bool>(titleEdited),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'memorizedSeq': serializer.toJson<int?>(memorizedSeq),
     };
   }
 
@@ -225,12 +263,14 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     bool? titleEdited,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<int?> memorizedSeq = const Value.absent(),
   }) => ConversationRow(
     id: id ?? this.id,
     title: title ?? this.title,
     titleEdited: titleEdited ?? this.titleEdited,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    memorizedSeq: memorizedSeq.present ? memorizedSeq.value : this.memorizedSeq,
   );
   ConversationRow copyWithCompanion(ConversationsCompanion data) {
     return ConversationRow(
@@ -241,6 +281,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           : this.titleEdited,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      memorizedSeq: data.memorizedSeq.present
+          ? data.memorizedSeq.value
+          : this.memorizedSeq,
     );
   }
 
@@ -251,13 +294,15 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           ..write('title: $title, ')
           ..write('titleEdited: $titleEdited, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('memorizedSeq: $memorizedSeq')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, title, titleEdited, createdAt, updatedAt);
+  int get hashCode =>
+      Object.hash(id, title, titleEdited, createdAt, updatedAt, memorizedSeq);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -266,7 +311,8 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           other.title == this.title &&
           other.titleEdited == this.titleEdited &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.memorizedSeq == this.memorizedSeq);
 }
 
 class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
@@ -275,6 +321,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
   final Value<bool> titleEdited;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<int?> memorizedSeq;
   final Value<int> rowid;
   const ConversationsCompanion({
     this.id = const Value.absent(),
@@ -282,6 +329,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     this.titleEdited = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.memorizedSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationsCompanion.insert({
@@ -290,6 +338,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     this.titleEdited = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.memorizedSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -301,6 +350,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     Expression<bool>? titleEdited,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<int>? memorizedSeq,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -309,6 +359,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
       if (titleEdited != null) 'title_edited': titleEdited,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (memorizedSeq != null) 'memorized_seq': memorizedSeq,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -319,6 +370,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     Value<bool>? titleEdited,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<int?>? memorizedSeq,
     Value<int>? rowid,
   }) {
     return ConversationsCompanion(
@@ -327,6 +379,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
       titleEdited: titleEdited ?? this.titleEdited,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      memorizedSeq: memorizedSeq ?? this.memorizedSeq,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -349,6 +402,9 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (memorizedSeq.present) {
+      map['memorized_seq'] = Variable<int>(memorizedSeq.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -363,6 +419,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
           ..write('titleEdited: $titleEdited, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('memorizedSeq: $memorizedSeq, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2063,6 +2120,20 @@ class $WikiNotesTable extends WikiNotes
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _autoMemoryMeta = const VerificationMeta(
+    'autoMemory',
+  );
+  @override
+  late final GeneratedColumn<bool> autoMemory = GeneratedColumn<bool>(
+    'auto_memory',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_memory" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2072,6 +2143,7 @@ class $WikiNotesTable extends WikiNotes
     sourceConversationId,
     createdAt,
     updatedAt,
+    autoMemory,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2137,6 +2209,12 @@ class $WikiNotesTable extends WikiNotes
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('auto_memory')) {
+      context.handle(
+        _autoMemoryMeta,
+        autoMemory.isAcceptableOrUnknown(data['auto_memory']!, _autoMemoryMeta),
+      );
+    }
     return context;
   }
 
@@ -2174,6 +2252,10 @@ class $WikiNotesTable extends WikiNotes
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      autoMemory: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_memory'],
+      ),
     );
   }
 
@@ -2191,6 +2273,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
   final String? sourceConversationId;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// 대화 자동 기억이 만든 메모(v4). null 은 false — 예전 백업에는 열이 없다.
+  final bool? autoMemory;
   const WikiNoteRow({
     required this.id,
     required this.title,
@@ -2199,6 +2284,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     this.sourceConversationId,
     required this.createdAt,
     required this.updatedAt,
+    this.autoMemory,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2212,6 +2298,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || autoMemory != null) {
+      map['auto_memory'] = Variable<bool>(autoMemory);
+    }
     return map;
   }
 
@@ -2226,6 +2315,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           : Value(sourceConversationId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      autoMemory: autoMemory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autoMemory),
     );
   }
 
@@ -2244,6 +2336,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      autoMemory: serializer.fromJson<bool?>(json['autoMemory']),
     );
   }
   @override
@@ -2257,6 +2350,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       'sourceConversationId': serializer.toJson<String?>(sourceConversationId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'autoMemory': serializer.toJson<bool?>(autoMemory),
     };
   }
 
@@ -2268,6 +2362,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     Value<String?> sourceConversationId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<bool?> autoMemory = const Value.absent(),
   }) => WikiNoteRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -2278,6 +2373,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
         : this.sourceConversationId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    autoMemory: autoMemory.present ? autoMemory.value : this.autoMemory,
   );
   WikiNoteRow copyWithCompanion(WikiNotesCompanion data) {
     return WikiNoteRow(
@@ -2290,6 +2386,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           : this.sourceConversationId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      autoMemory: data.autoMemory.present
+          ? data.autoMemory.value
+          : this.autoMemory,
     );
   }
 
@@ -2302,7 +2401,8 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           ..write('body: $body, ')
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('autoMemory: $autoMemory')
           ..write(')'))
         .toString();
   }
@@ -2316,6 +2416,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     sourceConversationId,
     createdAt,
     updatedAt,
+    autoMemory,
   );
   @override
   bool operator ==(Object other) =>
@@ -2327,7 +2428,8 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           other.body == this.body &&
           other.sourceConversationId == this.sourceConversationId &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.autoMemory == this.autoMemory);
 }
 
 class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
@@ -2338,6 +2440,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
   final Value<String?> sourceConversationId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<bool?> autoMemory;
   const WikiNotesCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -2346,6 +2449,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     this.sourceConversationId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.autoMemory = const Value.absent(),
   });
   WikiNotesCompanion.insert({
     this.id = const Value.absent(),
@@ -2355,6 +2459,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     this.sourceConversationId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.autoMemory = const Value.absent(),
   }) : title = Value(title),
        summary = Value(summary),
        body = Value(body),
@@ -2368,6 +2473,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     Expression<String>? sourceConversationId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? autoMemory,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2378,6 +2484,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
         'source_conversation_id': sourceConversationId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (autoMemory != null) 'auto_memory': autoMemory,
     });
   }
 
@@ -2389,6 +2496,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     Value<String?>? sourceConversationId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<bool?>? autoMemory,
   }) {
     return WikiNotesCompanion(
       id: id ?? this.id,
@@ -2398,6 +2506,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
       sourceConversationId: sourceConversationId ?? this.sourceConversationId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      autoMemory: autoMemory ?? this.autoMemory,
     );
   }
 
@@ -2427,6 +2536,9 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (autoMemory.present) {
+      map['auto_memory'] = Variable<bool>(autoMemory.value);
+    }
     return map;
   }
 
@@ -2439,7 +2551,8 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
           ..write('body: $body, ')
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('autoMemory: $autoMemory')
           ..write(')'))
         .toString();
   }
@@ -2501,6 +2614,7 @@ typedef $$ConversationsTableCreateCompanionBuilder =
       Value<bool> titleEdited,
       required DateTime createdAt,
       required DateTime updatedAt,
+      Value<int?> memorizedSeq,
       Value<int> rowid,
     });
 typedef $$ConversationsTableUpdateCompanionBuilder =
@@ -2510,6 +2624,7 @@ typedef $$ConversationsTableUpdateCompanionBuilder =
       Value<bool> titleEdited,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<int?> memorizedSeq,
       Value<int> rowid,
     });
 
@@ -2589,6 +2704,11 @@ class $$ConversationsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get memorizedSeq => $composableBuilder(
+    column: $table.memorizedSeq,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2676,6 +2796,11 @@ class $$ConversationsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get memorizedSeq => $composableBuilder(
+    column: $table.memorizedSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConversationsTableAnnotationComposer
@@ -2703,6 +2828,11 @@ class $$ConversationsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get memorizedSeq => $composableBuilder(
+    column: $table.memorizedSeq,
+    builder: (column) => column,
+  );
 
   Expression<T> chatTurnsRefs<T extends Object>(
     Expression<T> Function($$ChatTurnsTableAnnotationComposer a) f,
@@ -2788,6 +2918,7 @@ class $$ConversationsTableTableManager
                 Value<bool> titleEdited = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<int?> memorizedSeq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationsCompanion(
                 id: id,
@@ -2795,6 +2926,7 @@ class $$ConversationsTableTableManager
                 titleEdited: titleEdited,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                memorizedSeq: memorizedSeq,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2804,6 +2936,7 @@ class $$ConversationsTableTableManager
                 Value<bool> titleEdited = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<int?> memorizedSeq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationsCompanion.insert(
                 id: id,
@@ -2811,6 +2944,7 @@ class $$ConversationsTableTableManager
                 titleEdited: titleEdited,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                memorizedSeq: memorizedSeq,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3767,6 +3901,7 @@ typedef $$WikiNotesTableCreateCompanionBuilder =
       Value<String?> sourceConversationId,
       required DateTime createdAt,
       required DateTime updatedAt,
+      Value<bool?> autoMemory,
     });
 typedef $$WikiNotesTableUpdateCompanionBuilder =
     WikiNotesCompanion Function({
@@ -3777,6 +3912,7 @@ typedef $$WikiNotesTableUpdateCompanionBuilder =
       Value<String?> sourceConversationId,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<bool?> autoMemory,
     });
 
 final class $$WikiNotesTableReferences
@@ -3843,6 +3979,11 @@ class $$WikiNotesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get autoMemory => $composableBuilder(
+    column: $table.autoMemory,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ConversationsTableFilterComposer get sourceConversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3906,6 +4047,11 @@ class $$WikiNotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get autoMemory => $composableBuilder(
+    column: $table.autoMemory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ConversationsTableOrderingComposer get sourceConversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3956,6 +4102,11 @@ class $$WikiNotesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get autoMemory => $composableBuilder(
+    column: $table.autoMemory,
+    builder: (column) => column,
+  );
 
   $$ConversationsTableAnnotationComposer get sourceConversationId {
     final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
@@ -4016,6 +4167,7 @@ class $$WikiNotesTableTableManager
                 Value<String?> sourceConversationId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool?> autoMemory = const Value.absent(),
               }) => WikiNotesCompanion(
                 id: id,
                 title: title,
@@ -4024,6 +4176,7 @@ class $$WikiNotesTableTableManager
                 sourceConversationId: sourceConversationId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                autoMemory: autoMemory,
               ),
           createCompanionCallback:
               ({
@@ -4034,6 +4187,7 @@ class $$WikiNotesTableTableManager
                 Value<String?> sourceConversationId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<bool?> autoMemory = const Value.absent(),
               }) => WikiNotesCompanion.insert(
                 id: id,
                 title: title,
@@ -4042,6 +4196,7 @@ class $$WikiNotesTableTableManager
                 sourceConversationId: sourceConversationId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                autoMemory: autoMemory,
               ),
           withReferenceMapper: (p0) => p0
               .map(
