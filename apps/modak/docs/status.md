@@ -78,6 +78,8 @@ flutter build apk --release --dart-define=SUPABASE_URL=http://<Mac LAN IP>:54321
 
 로컬 Supabase 가 떠 있어야 한다(`supabase start`). 아이콘 · 스플래시 PNG 를 다시 만들려면 `python3 apps/modak/tool/render_brand_assets.py`.
 
+2026-11-22 빌드: `apps/modak/build/qa/modak-emulator.apk`(에뮬레이터) · `modak-phone-172.30.1.10.apk`(같은 와이파이 실기기, Mac 주소가 바뀌면 다시 빌드). 에뮬레이터에서 release APK 실행 확인. 로컬 DB 에 스모크용 계정 `modaka@test.com`(alice, 모닥 Book Club 모닥지기) · `modakb@test.com`(bob, 내보내진 상태), 비밀번호는 둘 다 `password123`(로컬 전용 테스트 값).
+
 ## 다음
 
 실기기 QA APK 로 두 기기 동시 시나리오(실시간 채팅을 앱끼리)를 확인한다.
