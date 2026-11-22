@@ -62,7 +62,10 @@
 - [x] QA 네트워크: 메인 매니페스트에 `INTERNET`, `network_security_config` 의 `base-config` 평문 허용(임의 LAN IP — 토이 프로젝트 QA 결정),
       release 는 템플릿 그대로 debug 서명(`flutter build apk --release` 가 된다)
 - [x] `flutter analyze` 0 · `flutter test` 모닥 **359** · core 69 · l10n 12 · 컨벤션(모닥 3 · 트레이더 5) · `flutter build apk --debug` 성공
-- [ ] 남은 것: 에뮬레이터 두 계정 시나리오(실기기 · 로컬 Supabase) · 모닥 끄기 때 대표사진 파일 지우기(지금은 남는다) ·
+- [x] 에뮬레이터 스모크(2026-11-22, 로컬 Supabase · 한 에뮬레이터에서 계정 바꿔 가며 + 실시간은 REST 로 보낸 메시지로 확인):
+      가입 · 시작하기 · 모닥 만들기(대표사진) · 채팅 · 불 지피기 · 곁에 앉기 · 참여 · 신고 · 차단/풀기 · 자리 뜨기 · 내보내기 통과.
+      고친 것: Scaffold body 에 바로 둔 `AppPlaceholder` 가 왼쪽 위에 붙음(`Center`), `AppConfirmDialog` · 날짜/시간 고르기 버튼이 세로로 쌓임(compact · 고르기 테마). `flutter test` 모닥 **361**
+- [ ] 남은 것: 모닥 끄기 때 대표사진 파일 지우기(지금은 남는다) ·
       iOS 에서 프로필 사진은 JPEG 라 `avatars`(webp 만) 가 거부한다(트레이더와 같은 한계, v1 은 Android QA) · gateway 통합 테스트
 
 ## QA 빌드
@@ -77,4 +80,4 @@ flutter build apk --release --dart-define=SUPABASE_URL=http://<Mac LAN IP>:54321
 
 ## 다음
 
-로컬 Supabase + 에뮬레이터(또는 실기기 QA APK)로 두 계정 시나리오(가입 → 찾기 → 곁에 앉기 → 채팅 → 불 지피기 참여 · 대표사진)를 돌려 실제 흐름을 확인한다.
+실기기 QA APK 로 두 기기 동시 시나리오(실시간 채팅을 앱끼리)를 확인한다.

@@ -2,6 +2,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'modak_colors.dart';
+import 'modak_size.dart';
 
 export 'modak_colors.dart';
 export 'modak_size.dart';
@@ -49,6 +50,23 @@ abstract final class ModakTheme {
         closeIconColor: scheme.onInverseSurface,
       ),
       dividerTheme: DividerThemeData(color: colors.outline),
+      // 날짜 · 시간 고르기의 취소 · 확인은 테마 TextButton(폭 꽉 채움)을 물려받아
+      // 세로로 쌓였다 — AppButton(compact: true) 와 같은 최소 크기로 되돌린다.
+      datePickerTheme: DatePickerThemeData(
+        cancelButtonStyle: _pickerAction,
+        confirmButtonStyle: _pickerAction,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        cancelButtonStyle: _pickerAction,
+        confirmButtonStyle: _pickerAction,
+      ),
     );
   }
+
+  static final _pickerAction = TextButton.styleFrom(
+    minimumSize: const Size(
+      ModakSize.dialogActionMinWidth,
+      ModakSize.dialogActionHeight,
+    ),
+  );
 }

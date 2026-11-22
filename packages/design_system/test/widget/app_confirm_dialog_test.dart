@@ -11,10 +11,12 @@ void main() {
     Locale locale = const Locale('ko'),
     String? cancelLabel,
     bool isDestructive = true,
+    ThemeData? theme,
   }) async {
     final result = <bool>[];
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -103,5 +105,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result.single, isFalse);
+  });
+
+  testWidgets('AppTheme 아래에서도 두 버튼이 한 줄에 놓인다', (tester) async {
+    // 테마의 TextButton 은 폭을 꽉 채워서(Size.fromHeight), compact 가 아니면
+    // 다이얼로그 버튼이 세로로 쌓였다.
+    await pumpAndOpen(tester, theme: AppTheme.light());
+
+    final cancel = tester.getRect(find.text('취소'));
+    final confirm = tester.getRect(find.text('삭제'));
+    expect(cancel.center.dy, closeTo(confirm.center.dy, 1));
+    expect(cancel.right, lessThan(confirm.left));
   });
 }
