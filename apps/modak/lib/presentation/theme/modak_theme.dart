@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'modak_colors.dart';
 
 export 'modak_colors.dart';
+export 'modak_size.dart';
 
-/// 모닥 테마. 1단계는 색만 브랜드 토큰으로 맞추고, 서체 · 컴포넌트 모양은 2단계에서 다듬는다.
+/// 모닥 테마. 컴포넌트 모양(버튼 · 입력칸 · 스낵바 · 목록 행)은 design_system [AppTheme]
+/// 을 그대로 물려받고, 색만 브랜드 토큰으로 바꾼다.
 abstract final class ModakTheme {
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
@@ -24,11 +26,29 @@ abstract final class ModakTheme {
       warning: pair(colors.warning),
       error: pair(colors.error),
     );
-    return ThemeData(
-      useMaterial3: true,
+    final base = brightness == Brightness.dark
+        ? AppTheme.dark()
+        : AppTheme.light();
+    return base.copyWith(
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.background,
       extensions: [status],
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: colors.background,
+        foregroundColor: colors.onSurface,
+        surfaceTintColor: colors.background,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.surfaceVariant,
+        surfaceTintColor: colors.surface,
+      ),
+      snackBarTheme: base.snackBarTheme.copyWith(
+        backgroundColor: scheme.inverseSurface,
+        contentTextStyle: TextStyle(color: scheme.onInverseSurface),
+        closeIconColor: scheme.onInverseSurface,
+      ),
+      dividerTheme: DividerThemeData(color: colors.outline),
     );
   }
 }
