@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:modak/core/splash/splash_seen_store.dart';
 
 /// 시각을 고정한 시계.
 class FixedClock extends Clock {
@@ -27,3 +28,16 @@ Failure? failureOf(Result<Object?> result) => switch (result) {
   Err(:final failure) => failure,
   Ok() => null,
 };
+
+/// 기억을 메모리에만 두는 스플래시 저장소.
+class MemorySplashSeenStore implements SplashSeenStore {
+  MemorySplashSeenStore({this.seen = false});
+
+  bool seen;
+
+  @override
+  Future<bool> hasSeen() async => seen;
+
+  @override
+  Future<void> markSeen() async => seen = true;
+}

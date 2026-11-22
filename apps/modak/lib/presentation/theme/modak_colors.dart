@@ -48,6 +48,9 @@ class ModakColors {
   static const flame = Color(0xFFF2762E);
   static const ember = Color(0xFFFFC15E);
   static const person = Color(0xFFFFD9A8);
+
+  /// 뒤에 앉은 사람 — 원근으로 한 톤 낮춘 사람색(아이콘 `#D9B48A`).
+  static const personBack = Color(0xFFD9B48A);
   static const firewood = Color(0xFFA8714D);
 
   /// 스플래시 바탕 — 라이트 · 다크와 상관없이 항상 밤이다.

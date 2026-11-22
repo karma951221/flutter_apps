@@ -6,6 +6,9 @@ import '../entity/modak_event.dart';
 
 /// 불 지피기 — 모닥 멤버만 본다. 서버 거부는 `FailureCode.event*` · `groupNotMember`.
 abstract interface class EventRepository {
+  /// 불 하나. 없거나 볼 수 없으면(멤버 아님) [FailureCode.targetNotFound].
+  Future<Result<ModakEvent>> fetch(String eventId);
+
   /// 시작 전인 불(꺼진 불 포함), 가까운 순.
   Future<Result<List<ModakEvent>>> upcoming(String groupId);
 

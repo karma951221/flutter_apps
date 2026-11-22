@@ -4,6 +4,9 @@ import '../common/keyset_cursor.dart';
 
 /// 불 지피기의 Supabase 경계. Supabase 예외는 그대로 던진다.
 abstract interface class SupabaseEventGateway {
+  /// `modak_events_with_stats` 의 한 행. 없거나 RLS 로 가려지면 null.
+  Future<Map<String, dynamic>?> fetchEvent(String eventId);
+
   /// `modak_events_with_stats` 에서 [now] 이후에 시작하는 불(꺼진 불 포함), 가까운 순.
   Future<List<Map<String, dynamic>>> fetchUpcoming({
     required String groupId,
@@ -31,6 +34,14 @@ class SupabaseClientEventGateway implements SupabaseEventGateway {
   final SupabaseClient _client;
 
   static const _view = 'modak_events_with_stats';
+
+  @override
+  Future<Map<String, dynamic>?> fetchEvent(String eventId) => _client
+      .from(_view)
+      .select()
+      .eq('id', eventId)
+      .maybeSingle()
+      .retry(enabled: false);
 
   @override
   Future<List<Map<String, dynamic>>> fetchUpcoming({
