@@ -146,4 +146,64 @@ void main() {
       expect(state.busyUserId, isNull);
     },
   );
+
+  group('refresh', () {
+    blocTest<GroupMembersCubit, GroupMembersState>(
+      '로딩을 거치지 않고 목록을 바꾼다',
+      setUp: () {
+        var calls = 0;
+        when(
+          () => groups.members('g1'),
+        ).thenAnswer((_) async => Ok(++calls == 1 ? [owner] : [owner, early]));
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load('g1');
+        await cubit.refresh();
+      },
+      expect: () => [
+        const GroupMembersState.loading(),
+        GroupMembersState.loaded(
+          members: [owner],
+          myUserId: 'me',
+          isOwner: true,
+        ),
+        GroupMembersState.loaded(
+          members: [owner, early],
+          myUserId: 'me',
+          isOwner: true,
+        ),
+      ],
+    );
+
+    blocTest<GroupMembersCubit, GroupMembersState>(
+      '실패하면 보이는 목록을 그대로 둔다',
+      setUp: () {
+        var calls = 0;
+        when(() => groups.members('g1')).thenAnswer(
+          (_) async => ++calls == 1 ? Ok([owner]) : const Err(network),
+        );
+      },
+      build: build,
+      act: (cubit) async {
+        await cubit.load('g1');
+        await cubit.refresh();
+      },
+      verify: (cubit) => expect(
+        cubit.state,
+        GroupMembersState.loaded(
+          members: [owner],
+          myUserId: 'me',
+          isOwner: true,
+        ),
+      ),
+    );
+
+    blocTest<GroupMembersCubit, GroupMembersState>(
+      '읽은 목록이 없으면 하지 않는다',
+      build: build,
+      act: (cubit) => cubit.refresh(),
+      verify: (_) => verifyNever(() => groups.members(any())),
+    );
+  });
 }

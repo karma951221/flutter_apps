@@ -28,6 +28,12 @@ abstract final class ModakPaths {
   static String event(String id) => '$events/$id';
   static String user(String id) => '$users/$id';
 
+  /// 홈 셸 탭 경로인지 — 로그인 뒤 돌아갈 때 탭은 `go`, 그 밖은 `push` 한다.
+  static bool isTab(String location) {
+    final path = Uri.parse(location).path;
+    return path == home || path == explore || path == me;
+  }
+
   /// 로그인 뒤 [from] 으로 돌아온다.
   static String signInFrom(String from) =>
       Uri(path: signIn, queryParameters: {'from': from}).toString();

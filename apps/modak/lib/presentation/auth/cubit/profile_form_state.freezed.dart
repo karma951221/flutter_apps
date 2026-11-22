@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProfileFormState {
 
- ProfileFormStatus get status; List<Interest> get interests; Set<String> get selected; ModakProfile? get profile; bool get ageConfirmed; Failure? get failure;
+ ProfileFormStatus get status; List<Interest> get interests; Set<String> get selected; ModakProfile? get profile; bool get ageConfirmed; String? get avatarUrl; bool get avatarBusy; Failure? get failure;
 /// Create a copy of ProfileFormState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ProfileFormStateCopyWith<ProfileFormState> get copyWith => _$ProfileFormStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileFormState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.interests, interests)&&const DeepCollectionEquality().equals(other.selected, selected)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.ageConfirmed, ageConfirmed) || other.ageConfirmed == ageConfirmed)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileFormState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.interests, interests)&&const DeepCollectionEquality().equals(other.selected, selected)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.ageConfirmed, ageConfirmed) || other.ageConfirmed == ageConfirmed)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.avatarBusy, avatarBusy) || other.avatarBusy == avatarBusy)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(interests),const DeepCollectionEquality().hash(selected),profile,ageConfirmed,failure);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(interests),const DeepCollectionEquality().hash(selected),profile,ageConfirmed,avatarUrl,avatarBusy,failure);
 
 @override
 String toString() {
-  return 'ProfileFormState(status: $status, interests: $interests, selected: $selected, profile: $profile, ageConfirmed: $ageConfirmed, failure: $failure)';
+  return 'ProfileFormState(status: $status, interests: $interests, selected: $selected, profile: $profile, ageConfirmed: $ageConfirmed, avatarUrl: $avatarUrl, avatarBusy: $avatarBusy, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ProfileFormStateCopyWith<$Res>  {
   factory $ProfileFormStateCopyWith(ProfileFormState value, $Res Function(ProfileFormState) _then) = _$ProfileFormStateCopyWithImpl;
 @useResult
 $Res call({
- ProfileFormStatus status, List<Interest> interests, Set<String> selected, ModakProfile? profile, bool ageConfirmed, Failure? failure
+ ProfileFormStatus status, List<Interest> interests, Set<String> selected, ModakProfile? profile, bool ageConfirmed, String? avatarUrl, bool avatarBusy, Failure? failure
 });
 
 
@@ -62,13 +62,15 @@ class _$ProfileFormStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileFormState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? interests = null,Object? selected = null,Object? profile = freezed,Object? ageConfirmed = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? interests = null,Object? selected = null,Object? profile = freezed,Object? ageConfirmed = null,Object? avatarUrl = freezed,Object? avatarBusy = null,Object? failure = freezed,}) {
   return _then(ProfileFormState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ProfileFormStatus,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
 as List<Interest>,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as Set<String>,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as ModakProfile?,ageConfirmed: null == ageConfirmed ? _self.ageConfirmed : ageConfirmed // ignore: cast_nullable_to_non_nullable
+as bool,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String?,avatarBusy: null == avatarBusy ? _self.avatarBusy : avatarBusy // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));

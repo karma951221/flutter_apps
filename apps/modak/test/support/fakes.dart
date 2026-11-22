@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
+import 'package:modak/domain/common/entity/image_draft.dart';
 import 'package:modak/core/splash/splash_seen_store.dart';
 
 /// 시각을 고정한 시계.
@@ -41,3 +44,10 @@ class MemorySplashSeenStore implements SplashSeenStore {
   @override
   Future<void> markSeen() async => seen = true;
 }
+
+/// 줄이기가 끝난 가짜 사진.
+ImageDraft testImage({String extension = 'webp'}) => ImageDraft(
+  bytes: Uint8List.fromList(const [1, 2, 3]),
+  contentType: extension == 'webp' ? 'image/webp' : 'image/jpeg',
+  extension: extension,
+);

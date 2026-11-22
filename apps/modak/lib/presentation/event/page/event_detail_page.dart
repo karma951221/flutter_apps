@@ -13,8 +13,8 @@ import '../../theme/modak_theme.dart';
 import '../cubit/event_detail_cubit.dart';
 import '../cubit/event_detail_state.dart';
 
-/// 불 상세(/events/:id) — 때 · 곳 · 연 사람 · 정원 · 참여자, 참여/취소 주 버튼(시작했으면 없음),
-/// 연 사람 · 모닥지기는 불 끄기, 누구나 신고. 꺼진 불은 "불이 꺼졌어요" 띠.
+/// 불 상세(/events/:id) — 때 · 곳 · 연 사람 · 정원 · 참여자, 참여/취소 주 버튼(시작했으면 없음, 꺼진 불은
+/// 참여 중일 때 취소만), 연 사람 · 모닥지기는 불 끄기, 누구나 신고. 꺼진 불은 "불이 꺼졌어요" 띠.
 class EventDetailPage extends StatelessWidget {
   const EventDetailPage({
     required this.eventId,

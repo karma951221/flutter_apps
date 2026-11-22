@@ -148,6 +148,14 @@ void main() {
 
     expect(find.byKey(const Key('event-canceled-banner')), findsOneWidget);
     expect(find.byKey(const Key('event-attend')), findsNothing);
+    expect(find.byKey(const Key('event-leave')), findsNothing);
+  });
+
+  testWidgets('꺼진 불에 참여 중이면 띠와 함께 참여 취소를 보인다', (tester) async {
+    await pump(tester, eventOf(canceled: true, attending: true));
+
+    expect(find.byKey(const Key('event-canceled-banner')), findsOneWidget);
+    expect(find.byKey(const Key('event-leave')), findsOneWidget);
   });
 
   testWidgets('그냥 멤버의 더보기에는 신고만', (tester) async {

@@ -660,6 +660,8 @@
   "failureEventStarted": "This meetup has already started",
   "failureEventCanceled": "This meetup was canceled",
   "failureReportDetailRequired": "Describe the reason for \"Other\"",
+  "failureGroupCoverUploadFailed": "Couldn't upload the cover photo",
+  "failureImagePrepareFailed": "Couldn't prepare the photo. Please choose another one",
   "pawlogAppTitle": "pawlog",
   "walkDogListTitle": "Dogs",
   "walkDogListEmptyTitle": "No dogs yet",

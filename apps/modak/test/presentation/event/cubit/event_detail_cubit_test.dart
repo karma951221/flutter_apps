@@ -158,8 +158,15 @@ void main() {
       );
     });
 
-    test('꺼진 불은 버튼 없음', () {
+    test('꺼진 불은 참여하지 않았으면 버튼 없음', () {
       expect(actionFor(eventOf(canceled: true)), EventPrimaryAction.none);
+    });
+
+    test('꺼진 불이어도 시작 전이고 참여 중이면 참여 취소', () {
+      expect(
+        actionFor(eventOf(canceled: true, attending: true)),
+        EventPrimaryAction.leave,
+      );
     });
   });
 

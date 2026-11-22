@@ -1,4 +1,5 @@
 import 'package:mocktail/mocktail.dart';
+import 'package:modak/core/media/modak_image_picker.dart';
 import 'package:modak/data/auth/supabase_auth_gateway.dart';
 import 'package:modak/data/chat/supabase_chat_gateway.dart';
 import 'package:modak/data/event/supabase_event_gateway.dart';
@@ -52,3 +53,6 @@ class MockChatUseCase extends Mock implements ChatUseCase {}
 class MockEventUseCase extends Mock implements EventUseCase {}
 
 class MockSafetyUseCase extends Mock implements SafetyUseCase {}
+
+/// 앨범 고르기 대역.
+class MockImagePicker extends Mock implements ModakImagePicker {}

@@ -4064,6 +4064,18 @@ abstract class AppLocalizations {
   /// **'기타 사유는 내용을 적어 주세요'**
   String get failureReportDetailRequired;
 
+  /// 모닥 대표사진 업로드 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'대표사진을 올리지 못했어요'**
+  String get failureGroupCoverUploadFailed;
+
+  /// 고른 사진을 읽거나 줄이지 못했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 준비하지 못했어요. 다른 사진을 골라 주세요'**
+  String get failureImagePrepareFailed;
+
   /// pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다
   ///
   /// In ko, this message translates to:

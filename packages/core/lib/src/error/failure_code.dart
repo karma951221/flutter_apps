@@ -121,4 +121,6 @@ enum FailureCode {
   eventStarted,
   eventCanceled,
   reportDetailRequired,
+  groupCoverUploadFailed,
+  imagePrepareFailed,
 }

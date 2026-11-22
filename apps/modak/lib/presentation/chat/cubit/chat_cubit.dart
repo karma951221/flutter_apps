@@ -181,8 +181,13 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> _loadGroup() async {
     final result = await _groups.fetch(groupId);
     if (isClosed) return;
-    if (result case Ok(value: final group) when group.isClosed) {
-      emit(state.copyWith(isGroupClosed: true));
+    if (result case Ok(value: final group)) {
+      emit(
+        state.copyWith(
+          groupName: group.name,
+          isGroupClosed: state.isGroupClosed || group.isClosed,
+        ),
+      );
     }
   }
 

@@ -32,7 +32,7 @@ class ChatPage extends StatelessWidget {
   /// 사람 프로필로.
   final ValueChanged<String> onOpenUser;
 
-  /// 상단 바 제목(모닥 이름). 없으면 "채팅".
+  /// 모닥 이름을 읽기 전 상단 바 제목. 없으면 "채팅". 읽고 나면 모닥 이름을 보인다.
   final String? title;
 
   /// 이 화면이 다시 보일 때 울린다(사람 프로필에서 차단하고 돌아옴 등). 목록을 서버와 다시 맞춘다.
@@ -154,7 +154,16 @@ class _ChatViewState extends State<_ChatView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title)),
+    appBar: AppBar(
+      title: BlocSelector<ChatCubit, ChatState, String?>(
+        selector: (state) => state.groupName,
+        builder: (context, name) => Text(
+          name ?? widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ),
     body: BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) => switch (state.status) {
         ChatStatus.loading => const AppLoading(delayed: true),

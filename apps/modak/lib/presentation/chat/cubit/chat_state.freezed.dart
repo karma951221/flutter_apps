@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatState {
 
- ChatStatus get status; List<ChatMessage> get messages; String? get nextCursor; bool get isLoadingMore; bool get isSending; bool get isGroupClosed; Set<String> get hiddenSenderIds; Failure? get failure;
+ ChatStatus get status; List<ChatMessage> get messages; String? get nextCursor; bool get isLoadingMore; bool get isSending; bool get isGroupClosed; String? get groupName; Set<String> get hiddenSenderIds; Failure? get failure;
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ChatStateCopyWith<ChatState> get copyWith => _$ChatStateCopyWithImpl<ChatState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.isSending, isSending) || other.isSending == isSending)&&(identical(other.isGroupClosed, isGroupClosed) || other.isGroupClosed == isGroupClosed)&&const DeepCollectionEquality().equals(other.hiddenSenderIds, hiddenSenderIds)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.isSending, isSending) || other.isSending == isSending)&&(identical(other.isGroupClosed, isGroupClosed) || other.isGroupClosed == isGroupClosed)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&const DeepCollectionEquality().equals(other.hiddenSenderIds, hiddenSenderIds)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(messages),nextCursor,isLoadingMore,isSending,isGroupClosed,const DeepCollectionEquality().hash(hiddenSenderIds),failure);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(messages),nextCursor,isLoadingMore,isSending,isGroupClosed,groupName,const DeepCollectionEquality().hash(hiddenSenderIds),failure);
 
 @override
 String toString() {
-  return 'ChatState(status: $status, messages: $messages, nextCursor: $nextCursor, isLoadingMore: $isLoadingMore, isSending: $isSending, isGroupClosed: $isGroupClosed, hiddenSenderIds: $hiddenSenderIds, failure: $failure)';
+  return 'ChatState(status: $status, messages: $messages, nextCursor: $nextCursor, isLoadingMore: $isLoadingMore, isSending: $isSending, isGroupClosed: $isGroupClosed, groupName: $groupName, hiddenSenderIds: $hiddenSenderIds, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ChatStateCopyWith<$Res>  {
   factory $ChatStateCopyWith(ChatState value, $Res Function(ChatState) _then) = _$ChatStateCopyWithImpl;
 @useResult
 $Res call({
- ChatStatus status, List<ChatMessage> messages, String? nextCursor, bool isLoadingMore, bool isSending, bool isGroupClosed, Set<String> hiddenSenderIds, Failure? failure
+ ChatStatus status, List<ChatMessage> messages, String? nextCursor, bool isLoadingMore, bool isSending, bool isGroupClosed, String? groupName, Set<String> hiddenSenderIds, Failure? failure
 });
 
 
@@ -62,7 +62,7 @@ class _$ChatStateCopyWithImpl<$Res>
 
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? messages = null,Object? nextCursor = freezed,Object? isLoadingMore = null,Object? isSending = null,Object? isGroupClosed = null,Object? hiddenSenderIds = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? messages = null,Object? nextCursor = freezed,Object? isLoadingMore = null,Object? isSending = null,Object? isGroupClosed = null,Object? groupName = freezed,Object? hiddenSenderIds = null,Object? failure = freezed,}) {
   return _then(ChatState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ChatStatus,messages: null == messages ? _self.messages : messages // ignore: cast_nullable_to_non_nullable
@@ -70,7 +70,8 @@ as List<ChatMessage>,nextCursor: freezed == nextCursor ? _self.nextCursor : next
 as String?,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
 as bool,isSending: null == isSending ? _self.isSending : isSending // ignore: cast_nullable_to_non_nullable
 as bool,isGroupClosed: null == isGroupClosed ? _self.isGroupClosed : isGroupClosed // ignore: cast_nullable_to_non_nullable
-as bool,hiddenSenderIds: null == hiddenSenderIds ? _self.hiddenSenderIds : hiddenSenderIds // ignore: cast_nullable_to_non_nullable
+as bool,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
+as String?,hiddenSenderIds: null == hiddenSenderIds ? _self.hiddenSenderIds : hiddenSenderIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));

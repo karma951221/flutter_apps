@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../common/failure_message.dart';
 import '../../common/widget/group_tile.dart';
 import '../../common/widget/interest_chips.dart';
+import '../../common/widget/refresh_on_signal.dart';
 import '../cubit/explore_cubit.dart';
 import '../cubit/explore_state.dart';
 
@@ -15,6 +16,7 @@ class ExplorePage extends StatelessWidget {
   const ExplorePage({
     required this.onOpenGroup,
     required this.onCreateGroup,
+    this.refreshOn,
     super.key,
   });
 
@@ -26,10 +28,20 @@ class ExplorePage extends StatelessWidget {
   /// 모닥 만들기(로그인 안 했으면 게이트가 로그인으로 돌린다).
   final VoidCallback onCreateGroup;
 
+  /// 이 화면이 다시 보일 때 울린다(모닥 상세에서 돌아옴 · 탭 다시 고름). 목록을 둔 채 다시 읽는다.
+  final Listenable? refreshOn;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<ExploreCubit>()..start(),
-    child: _ExploreView(onOpenGroup: onOpenGroup, onCreateGroup: onCreateGroup),
+    child: RefreshOnSignal(
+      signal: refreshOn,
+      onSignal: (context) => context.read<ExploreCubit>().refresh(),
+      child: _ExploreView(
+        onOpenGroup: onOpenGroup,
+        onCreateGroup: onCreateGroup,
+      ),
+    ),
   );
 }
 

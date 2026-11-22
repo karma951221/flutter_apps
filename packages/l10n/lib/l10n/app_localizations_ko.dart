@@ -2130,6 +2130,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureReportDetailRequired => '기타 사유는 내용을 적어 주세요';
 
   @override
+  String get failureGroupCoverUploadFailed => '대표사진을 올리지 못했어요';
+
+  @override
+  String get failureImagePrepareFailed => '사진을 준비하지 못했어요. 다른 사진을 골라 주세요';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,6 +32,16 @@ abstract interface class SupabaseGroupGateway {
 
   /// `modak-group-covers` 버킷의 공개 URL.
   String coverUrl(String path);
+
+  /// `modak-group-covers` 의 [path] 에 올린다(덮어쓰지 않는다).
+  Future<void> uploadCover(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+  });
+
+  /// `modak-group-covers` 에서 지운다.
+  Future<void> removeCovers(List<String> paths);
 }
 
 /// 읽기는 요청마다 `retry(enabled: false)` — pawlog `SupabaseClientCommunityGateway` 와 같은 이유.
@@ -106,4 +118,21 @@ class SupabaseClientGroupGateway implements SupabaseGroupGateway {
   @override
   String coverUrl(String path) =>
       _client.storage.from(coverBucket).getPublicUrl(path);
+
+  @override
+  Future<void> uploadCover(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+  }) => _client.storage
+      .from(coverBucket)
+      .uploadBinary(
+        path,
+        bytes,
+        fileOptions: FileOptions(contentType: contentType, upsert: false),
+      );
+
+  @override
+  Future<void> removeCovers(List<String> paths) =>
+      _client.storage.from(coverBucket).remove(paths);
 }

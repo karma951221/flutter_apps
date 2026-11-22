@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -47,10 +49,34 @@ class GroupThumb extends StatelessWidget {
   final double size;
 
   @override
+  Widget build(BuildContext context) => CoverThumb(
+    url: group.coverUrl,
+    fallbackLabel: group.interestLabel,
+    size: size,
+  );
+}
+
+/// 대표사진 네모 — [bytes](방금 고른 사진) → [url] 순으로 그리고, 둘 다 없거나 읽지 못하면
+/// [fallbackLabel] 의 첫 글자를 그린다.
+class CoverThumb extends StatelessWidget {
+  const CoverThumb({
+    this.url,
+    this.bytes,
+    required this.fallbackLabel,
+    this.size = ModakSize.groupThumb,
+    super.key,
+  });
+
+  final String? url;
+  final Uint8List? bytes;
+  final String fallbackLabel;
+  final double size;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final label = group.interestLabel.trim();
+    final label = fallbackLabel.trim();
     final initial = Center(
       child: Text(
         label.isEmpty ? '' : String.fromCharCode(label.runes.first),
@@ -59,20 +85,27 @@ class GroupThumb extends StatelessWidget {
         ),
       ),
     );
-    final url = group.coverUrl;
+    final picked = bytes;
+    final remote = url;
     return ClipRRect(
       borderRadius: AppRadius.smAll,
       child: SizedBox.square(
         dimension: size,
         child: ColoredBox(
           color: scheme.surfaceContainerHighest,
-          child: url == null
-              ? initial
-              : Image.network(
-                  url,
+          child: picked != null
+              ? Image.memory(
+                  picked,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => initial,
-                ),
+                )
+              : remote != null
+              ? Image.network(
+                  remote,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => initial,
+                )
+              : initial,
         ),
       ),
     );

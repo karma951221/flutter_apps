@@ -20,14 +20,34 @@ class GroupMembersCubit extends Cubit<GroupMembersState> {
 
   late String _groupId;
 
+  /// 늦게 끝난 지난 읽기가 새 결과를 덮지 않게 차례를 센다.
+  int _generation = 0;
+
   Future<void> load(String groupId) async {
     _groupId = groupId;
     emit(const GroupMembersState.loading());
-    final members = await _groups.members(groupId);
-    if (isClosed) return;
+    await _fetch();
+  }
+
+  /// 다시 보일 때(사람 프로필에서 돌아옴 등) — 목록을 둔 채 다시 읽는다. 실패하면 그대로 둔다.
+  /// 읽은 목록이 없거나 누군가를 내보내는 · 차단하는 중이면 하지 않는다.
+  Future<void> refresh() async {
+    final current = state;
+    if (current is! GroupMembersLoaded || current.busyUserId != null) return;
+    await _fetch(keepOnFailure: true);
+  }
+
+  Future<void> _fetch({bool keepOnFailure = false}) async {
+    final generation = ++_generation;
+    final members = await _groups.members(_groupId);
+    if (isClosed || generation != _generation) return;
+    // 읽는 사이 내보내기 · 차단이 시작됐으면 그 결과를 덮지 않는다.
+    if (keepOnFailure && state is GroupMembersLoaded) {
+      if ((state as GroupMembersLoaded).busyUserId != null) return;
+    }
     switch (members) {
       case Err(:final failure):
-        emit(GroupMembersState.failed(failure));
+        if (!keepOnFailure) emit(GroupMembersState.failed(failure));
       case Ok(value: final list):
         final me = _auth.currentUserId;
         final sorted = [...list]

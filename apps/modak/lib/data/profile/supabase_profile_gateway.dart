@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// 내 정보 · 관심사의 Supabase 경계. Supabase 예외는 그대로 던진다.
@@ -15,6 +17,19 @@ abstract interface class SupabaseProfileGateway {
 
   /// `modak_interests` 를 `sort` 순으로.
   Future<List<Map<String, dynamic>>> fetchInterests();
+
+  /// 공용 `avatars` 버킷의 [path] 에 올리고 공개 URL 을 돌려준다(덮어쓰지 않는다).
+  Future<String> uploadAvatar(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+  });
+
+  /// 공용 `profiles.avatar_url`(내 행만 — `profiles_update_own`).
+  Future<void> updateAvatarUrl(String userId, String? url);
+
+  /// `avatars` 에서 지운다.
+  Future<void> removeAvatars(List<String> paths);
 }
 
 class SupabaseClientProfileGateway implements SupabaseProfileGateway {
@@ -44,6 +59,31 @@ class SupabaseClientProfileGateway implements SupabaseProfileGateway {
   @override
   Future<void> upsertProfile(Map<String, dynamic> params) =>
       _client.rpc<void>('modak_upsert_profile', params: params);
+
+  static const avatarBucket = 'avatars';
+
+  @override
+  Future<String> uploadAvatar(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+  }) async {
+    final bucket = _client.storage.from(avatarBucket);
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
+    );
+    return bucket.getPublicUrl(path);
+  }
+
+  @override
+  Future<void> updateAvatarUrl(String userId, String? url) =>
+      _client.from('profiles').update({'avatar_url': url}).eq('id', userId);
+
+  @override
+  Future<void> removeAvatars(List<String> paths) =>
+      _client.storage.from(avatarBucket).remove(paths);
 
   @override
   Future<List<Map<String, dynamic>>> fetchInterests() => _client

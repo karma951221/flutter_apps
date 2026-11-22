@@ -26,13 +26,13 @@ sealed class EventDetailState with _$EventDetailState {
 
 /// 불 상세의 주 버튼 — 화면과 시험이 같은 판정을 쓴다.
 enum EventPrimaryAction {
-  /// 버튼 없음 — 시작했거나 꺼진 불.
+  /// 버튼 없음 — 시작했거나, 꺼진 불에 참여하지 않았다.
   none,
 
   /// "참여하기".
   attend,
 
-  /// "참여 취소".
+  /// "참여 취소". 꺼진 불이어도 시작 전이고 참여 중이면 보인다 — 내 일정에서 지울 수 있게.
   leave,
 
   /// 비활성 "자리가 다 찼어요".
@@ -41,8 +41,9 @@ enum EventPrimaryAction {
 
 extension EventDetailLoadedAction on EventDetailLoaded {
   EventPrimaryAction get primaryAction {
-    if (hasStarted || event.isCanceled) return EventPrimaryAction.none;
+    if (hasStarted) return EventPrimaryAction.none;
     if (event.attendingByMe) return EventPrimaryAction.leave;
+    if (event.isCanceled) return EventPrimaryAction.none;
     if (event.isFull) return EventPrimaryAction.full;
     return EventPrimaryAction.attend;
   }

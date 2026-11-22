@@ -155,5 +155,7 @@ extension on FailureCode {
     FailureCode.eventStarted => l10n.failureEventStarted,
     FailureCode.eventCanceled => l10n.failureEventCanceled,
     FailureCode.reportDetailRequired => l10n.failureReportDetailRequired,
+    FailureCode.groupCoverUploadFailed => l10n.failureGroupCoverUploadFailed,
+    FailureCode.imagePrepareFailed => l10n.failureImagePrepareFailed,
   };
 }
