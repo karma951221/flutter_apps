@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QA 빌드가 개발 Mac 의 로컬 Supabase 에 http 로 붙는다 — 에뮬레이터는 10.0.2.2, 실기기는
+     dart-define 의 SUPABASE_URL=http://(LAN IP):54321. domain-config 는 IP 대역을 와일드카드로 받지
+     못해(도메인 이름만) 임의의 LAN IP 를 허용하려면 base-config 에서 평문을 열 수밖에 없다.
+     토이 프로젝트 QA 를 위한 결정이다 — 실제 배포 서버를 붙일 때는 cleartextTrafficPermitted 를
+     false 로 되돌린다. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

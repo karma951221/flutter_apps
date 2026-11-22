@@ -44,6 +44,10 @@ modak_messages(id uuid pk, group_id references modak_groups on delete cascade,
 - 실시간 채널 이름은 구독마다 고유하게 붙인다(같은 모닥을 두 곳에서 구독하면 같은 topic 끼리 서로 끊는다 — realtime_client 2.7.3)
 - **2단계 숙제**: 지우기는 UPDATE(소프트 삭제)인데 구독은 INSERT 만 받고, 지운 행은 RLS 로 가려져 이벤트도 오지 않는다. 다른 사람 화면에는 다시 읽을 때까지 남는다 — 채팅 화면이 다시 들어올 때 · 당겨서 새로고침 때 목록을 다시 맞추는 것으로 v1 은 충분하다고 본다
 
+## 3단계 (2026-11-22)
+
+- 상단 바 제목은 모닥 이름 — `ChatCubit` 이 모닥을 읽을 때(꺼졌는지 보던 읽기) `ChatState.groupName` 에 담는다. 읽기 전 · 실패면 "채팅"
+
 ## 완료 조건(1단계)
 
 - [ ] 마이그레이션 · schema.md · RLS 스크립트(비멤버 읽기 0행 · 쓰기 거부, 남 이름으로 보내기 거부, system 직접 insert 거부, 차단한 사람 메시지 숨김)

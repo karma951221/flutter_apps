@@ -11,7 +11,7 @@
 | 0 | 기획 · 브랜드 · 허브 | **완료** 2026-11-22 |
 | 1 | 기능 바닥 — 마이그레이션 · RLS 스크립트 · 앱 뼈대 · 도메인 · 데이터 계층(화면 없음) | **완료** 2026-11-22 |
 | 2 | 화면 — 스플래시 · 로그인 · 찾기 · 모닥 상세 · 채팅 · 불 지피기 · 내 정보 · 테마 | **화면 완성** 2026-11-22 · 실기기 확인 전 |
-| 3 | 에뮬레이터 두 계정 시나리오 · 대표사진 업로드 · 다국어 | 대기 |
+| 3 | 완성 — 대표사진 · 프로필 사진 업로드 · 남은 것 정리 · 한국어만 · 앱 이름 · 아이콘 · 스플래시 · QA 네트워크 | **QA 빌드 준비** 2026-11-22 · 실기기 확인 전 |
 
 ## 0 — 기획 (완료, 2026-11-22)
 
@@ -38,11 +38,43 @@
 - [x] 채팅(실시간 · 이전 대화 · 지우기 · 신고 · 차단 · 다시 들어올 때 맞추기) · 불 지피기 · 불 상세(참여 · 취소 · 불 끄기). `EventRepository.fetch(id)` 추가
 - [x] 독립 리뷰 반영: 불 줄 · 날짜 표시 하나로, 다시 보일 때 새로 읽기(`PathSignals`), 계정 바뀌면 내 모닥 초기화, 낡은 응답 버리기, 차단 확인 · 결과 스낵바 공용화
 - [x] `flutter analyze` 0 · `flutter test` 모닥 **312** · 컨벤션(모닥 3 · 트레이더 5)
-- [ ] 남은 것(3단계로): 에뮬레이터 두 계정 시나리오 · 대표사진 업로드 · 다국어(화면 문구는 지금 한국어 직접) ·
-      채팅 제목에 모닥 이름 · 멤버 목록 · 찾기의 돌아올 때 새로 읽기 · 꺼진 불의 참여 취소 버튼 ·
-      손님이 위로 올린 로그인 뒤 `from` 으로 보내기 · 쓰지 않는 `intl` 의존성 정리
+- [x] 남은 것은 3단계에서 정리(에뮬레이터 두 계정 시나리오만 남음)
+
+## 3 — 완성 (QA 빌드 준비, 2026-11-22)
+
+- [x] 대표사진(모닥지기, 만들기 · 고치기): 앨범에서 골라(core `ImagePickerService`) 짧은 변 1080px · 290KB 안으로 줄인다
+      (`GalleryImagePicker`, Android WebP · 그 밖 JPEG, 넘으면 품질 → 크기 순으로 낮춘다). `modak-group-covers/{group_id}/{시각-임의}.{ext}` 에 올리고
+      `modak_update_group` 의 `p_cover_path` 로 붙인다. 만들기는 만들기 → 올리기 → 고치기(사진만 실패하면 모닥은 남기고 경고),
+      고치기는 올리기 → 고치기 → 이전 파일 지우기(실패하면 새 파일 지우기). 지우기 지원. `GroupRepository.uploadCover · removeCover` ·
+      `SaveGroupScenario` · `CoverChange`(keep · remove · replace) · `CreatedGroup`
+- [x] 프로필 사진(시작하기 · 프로필 고치기): 공용 `avatars` 버킷 `{uid}/{시각-임의}.{ext}` + `profiles.avatar_url`(트레이더와 같은 버킷 · 정책 · 보상 처리).
+      고르면 바로 저장(저장 버튼과 따로), 지우기 지원. `ProfileRepository.uploadAvatar · setAvatar · removeAvatar` · `ChangeAvatarScenario` · `AuthUseCase.changeAvatar`
+- [x] 채팅 상단 바에 모닥 이름(`ChatState.groupName`, 읽기 전 · 실패면 "채팅")
+- [x] 멤버 목록 · 찾기도 다시 보일 때 목록을 둔 채 새로 읽기(`PathSignals` + `refresh()`, 실패하면 그대로)
+- [x] 꺼진 불이어도 시작 전이고 참여 중이면 "참여 취소"(서버 `modak_leave_event` 가 허용)
+- [x] 손님이 위로 올린 로그인 뒤 `from` 으로: 탭(내 모닥 · 나)은 `go`, 그 밖(모닥 만들기 · 불 상세 …)은 로그인을 닫고 `push`,
+      아래 화면이 곧 `from`(모닥 상세에서 곁에 앉기)이면 닫기만
+- [x] 한국어만: `supportedLocales` · `locale` 을 ko 하나로([디자인 결정 기록](design.md)). l10n 의 en · ja 실패 문구는 패키지에 그대로 둔다. 쓰지 않는 `intl` 의존성 제거
+- [x] core `FailureCode.groupCoverUploadFailed` · `imagePrepareFailed` + l10n ko · en · ja
+- [x] 앱 이름 "모닥"(Android 라벨 · iOS 표시 이름), 런처 아이콘(레거시 + 적응형 앞 겹 · 남색 뒤 겹), iOS 앱 아이콘,
+      네이티브 스플래시(밤 배경 `#141A2A` + 불꽃 첫 프레임, Android 11 이하 `launch_background` · 12+ `values-v31`, iOS 실행 화면).
+      SVG 도구가 없어 `tool/render_brand_assets.py`(PIL)가 [아이콘](brand/icon.svg) · [첫 프레임](brand/splash-first-frame.svg) 도형을 다시 그린다
+- [x] QA 네트워크: 메인 매니페스트에 `INTERNET`, `network_security_config` 의 `base-config` 평문 허용(임의 LAN IP — 토이 프로젝트 QA 결정),
+      release 는 템플릿 그대로 debug 서명(`flutter build apk --release` 가 된다)
+- [x] `flutter analyze` 0 · `flutter test` 모닥 **359** · core 69 · l10n 12 · 컨벤션(모닥 3 · 트레이더 5) · `flutter build apk --debug` 성공
+- [ ] 남은 것: 에뮬레이터 두 계정 시나리오(실기기 · 로컬 Supabase) · 모닥 끄기 때 대표사진 파일 지우기(지금은 남는다) ·
+      iOS 에서 프로필 사진은 JPEG 라 `avatars`(webp 만) 가 거부한다(트레이더와 같은 한계, v1 은 Android QA) · gateway 통합 테스트
+
+## QA 빌드
+
+```bash
+cd apps/modak
+flutter build apk --release                                   # 에뮬레이터: 10.0.2.2:54321
+flutter build apk --release --dart-define=SUPABASE_URL=http://<Mac LAN IP>:54321   # 실기기
+```
+
+로컬 Supabase 가 떠 있어야 한다(`supabase start`). 아이콘 · 스플래시 PNG 를 다시 만들려면 `python3 apps/modak/tool/render_brand_assets.py`.
 
 ## 다음
 
-3단계 — 로컬 Supabase + 에뮬레이터로 두 계정 시나리오(가입 → 찾기 → 곁에 앉기 → 채팅 → 불 지피기 참여)를 돌려 실제 흐름을 확인하고,
-위 남은 것을 정리한다.
+로컬 Supabase + 에뮬레이터(또는 실기기 QA APK)로 두 계정 시나리오(가입 → 찾기 → 곁에 앉기 → 채팅 → 불 지피기 참여 · 대표사진)를 돌려 실제 흐름을 확인한다.

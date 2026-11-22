@@ -1,8 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Supabase 접속. debug · profile 매니페스트에만 있으면 release APK 가 네트워크를 못 쓴다. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
-        android:label="modak"
+        android:label="모닥"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"

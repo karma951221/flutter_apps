@@ -37,6 +37,14 @@ modak_profiles(user_id uuid pk references profiles on delete cascade, bio text, 
 - `ProfileRepository`: `fetchMine()` → `ModakProfile?`(modak_profiles 가 없으면 `ageConfirmed=false`), `fetch(userId)`, `save({bio, region, interests, ageConfirmed})`, `interests()`
 - 실패는 `core` 의 `Failure` 계열로 변환: 닉네임 중복(`23505` + profiles nickname) → `NicknameTaken`, 로그인 실패 → `InvalidCredentials`, `profile_required` → `ProfileRequired`
 
+## 3단계 — 프로필 사진 (2026-11-22)
+
+- 공용 `avatars` 버킷(공개, 5MB, `image/webp` 만, 첫 폴더 = 내 id)과 `profiles.avatar_url` 을 트레이더와 같은 규칙으로 쓴다
+- `ProfileRepository.uploadAvatar(image)` → 공개 URL(`{uid}/{시각-임의}.{ext}`), `setAvatar(url?)`(`profiles` 내 행 update), `removeAvatar(url)`(우리 버킷 URL 만, best-effort)
+- `AuthUseCase.changeAvatar({currentUrl, image?})` → `ChangeAvatarScenario`: 올리기 → 저장 → 이전 파일 지우기(저장 실패면 새 파일 지우기). image 가 없으면 지우기. 올리기 실패는 `avatarUploadFailed`
+- 줄이기: 짧은 변 512px · 200KB. 화면은 시작하기 · 프로필 고치기 맨 위, 고르는 즉시 저장. 나 탭은 고치기에서 돌아오면 세션을 다시 읽는다
+- 한계: iOS 는 JPEG 로 줄여 `avatars`(webp 만)가 거부한다 — 트레이더와 같은 한계, v1 QA 는 Android
+
 ## 완료 조건(1단계)
 
 - [ ] 마이그레이션 · schema.md §19 · RLS 스크립트에 프로필 경계(남의 modak_profiles 쓰기 불가, 14세 확인 전 모닥 만들기 거부)
