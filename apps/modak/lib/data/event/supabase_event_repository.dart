@@ -21,6 +21,18 @@ class SupabaseEventRepository
   final SupabaseEventGateway _gateway;
   final Clock _clock;
 
+  static const _notFound = Failure.notFound(
+    message: '불을 찾을 수 없습니다',
+    failureCode: FailureCode.targetNotFound,
+  );
+
+  @override
+  Future<Result<ModakEvent>> fetch(String eventId) => guard(() async {
+    final row = await _gateway.fetchEvent(eventId);
+    if (row == null) throw _notFound;
+    return _toEvent(row);
+  });
+
   @override
   Future<Result<List<ModakEvent>>> upcoming(String groupId) => guard(() async {
     final rows = await _gateway.fetchUpcoming(

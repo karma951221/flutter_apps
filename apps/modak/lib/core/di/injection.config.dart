@@ -42,6 +42,9 @@ import '../../domain/safety/repository/safety_repository.dart' as _i166;
 import '../../domain/safety/usecase/safety_use_case.dart' as _i494;
 import '../../presentation/auth/cubit/auth_form_cubit.dart' as _i142;
 import '../../presentation/auth/cubit/profile_form_cubit.dart' as _i833;
+import '../../presentation/chat/cubit/chat_cubit.dart' as _i207;
+import '../../presentation/event/cubit/event_detail_cubit.dart' as _i375;
+import '../../presentation/event/cubit/event_form_cubit.dart' as _i97;
 import '../../presentation/profile/cubit/blocked_users_cubit.dart' as _i641;
 import '../../presentation/safety/cubit/report_cubit.dart' as _i1048;
 import '../../presentation/session/cubit/session_cubit.dart' as _i606;
@@ -136,6 +139,30 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i7.DefaultEventUseCase(
         gh<_i648.EventRepository>(),
         gh<_i494.Clock>(),
+      ),
+    );
+    gh.factoryParam<_i97.EventFormCubit, String, dynamic>(
+      (groupId, _) => _i97.EventFormCubit(
+        gh<_i7.EventUseCase>(),
+        gh<_i494.Clock>(),
+        groupId,
+      ),
+    );
+    gh.factoryParam<_i375.EventDetailCubit, String, dynamic>(
+      (eventId, _) => _i375.EventDetailCubit(
+        gh<_i7.EventUseCase>(),
+        gh<_i367.GroupUseCase>(),
+        gh<_i419.AuthUseCase>(),
+        gh<_i494.Clock>(),
+        eventId,
+      ),
+    );
+    gh.factoryParam<_i207.ChatCubit, String, dynamic>(
+      (groupId, _) => _i207.ChatCubit(
+        gh<_i659.ChatUseCase>(),
+        gh<_i367.GroupUseCase>(),
+        gh<_i494.SafetyUseCase>(),
+        groupId,
       ),
     );
     return this;
