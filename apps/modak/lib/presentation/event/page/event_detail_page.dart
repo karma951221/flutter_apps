@@ -113,11 +113,13 @@ class _EventDetailView extends StatelessWidget {
           body: SafeArea(
             child: switch (state) {
               EventDetailLoading() => const AppLoading(delayed: true),
-              EventDetailFailed(:final failure) => AppPlaceholder(
-                icon: Icons.cloud_off_outlined,
-                message: failureMessage(context, failure),
-                actionLabel: '다시 시도',
-                onAction: context.read<EventDetailCubit>().load,
+              EventDetailFailed(:final failure) => Center(
+                child: AppPlaceholder(
+                  icon: Icons.cloud_off_outlined,
+                  message: failureMessage(context, failure),
+                  actionLabel: '다시 시도',
+                  onAction: context.read<EventDetailCubit>().load,
+                ),
               ),
               EventDetailLoaded() => _body(context, state),
             },

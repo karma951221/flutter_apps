@@ -149,14 +149,16 @@ class _GroupEditViewState extends State<_GroupEditView> {
       case GroupEditStatus.loading:
         return const AppLoading(delayed: true);
       case GroupEditStatus.loadFailed:
-        return AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(
-            context,
-            state.failure ?? const Failure.unknown(),
+        return Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(
+              context,
+              state.failure ?? const Failure.unknown(),
+            ),
+            actionLabel: '다시 시도',
+            onAction: () => cubit.load(widget.groupId),
           ),
-          actionLabel: '다시 시도',
-          onAction: () => cubit.load(widget.groupId),
         );
       case GroupEditStatus.editing ||
           GroupEditStatus.saving ||

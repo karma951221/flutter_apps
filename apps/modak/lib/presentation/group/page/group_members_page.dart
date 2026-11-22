@@ -114,16 +114,20 @@ class _GroupMembersView extends StatelessWidget {
     body: BlocBuilder<GroupMembersCubit, GroupMembersState>(
       builder: (context, state) => switch (state) {
         GroupMembersLoading() => const AppLoading(delayed: true),
-        GroupMembersFailed(:final failure) => AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(context, failure),
-          actionLabel: '다시 시도',
-          onAction: () => context.read<GroupMembersCubit>().load(groupId),
+        GroupMembersFailed(:final failure) => Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(context, failure),
+            actionLabel: '다시 시도',
+            onAction: () => context.read<GroupMembersCubit>().load(groupId),
+          ),
         ),
-        GroupMembersLoaded(members: []) => const AppPlaceholder(
-          icon: Icons.people_outline,
-          message: '곁에 앉은 사람을 볼 수 없어요',
-          description: '모닥에 곁에 앉으면 함께하는 사람이 보여요.',
+        GroupMembersLoaded(members: []) => const Center(
+          child: AppPlaceholder(
+            icon: Icons.people_outline,
+            message: '곁에 앉은 사람을 볼 수 없어요',
+            description: '모닥에 곁에 앉으면 함께하는 사람이 보여요.',
+          ),
         ),
         GroupMembersLoaded(:final members) => ListView(
           children: [

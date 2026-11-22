@@ -158,14 +158,16 @@ class _OnboardingViewState extends State<_OnboardingView> {
       case ProfileFormStatus.loading:
         return const AppLoading(delayed: true);
       case ProfileFormStatus.loadFailed:
-        return AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(
-            context,
-            state.failure ?? const Failure.unknown(),
+        return Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(
+              context,
+              state.failure ?? const Failure.unknown(),
+            ),
+            actionLabel: '다시 시도',
+            onAction: cubit.load,
           ),
-          actionLabel: '다시 시도',
-          onAction: cubit.load,
         );
       case ProfileFormStatus.editing ||
           ProfileFormStatus.saving ||

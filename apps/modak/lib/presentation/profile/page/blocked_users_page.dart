@@ -45,15 +45,19 @@ class _BlockedUsersView extends StatelessWidget {
     body: BlocBuilder<BlockedUsersCubit, BlockedUsersState>(
       builder: (context, state) => switch (state) {
         BlockedUsersLoading() => const AppLoading(delayed: true),
-        BlockedUsersFailed(:final failure) => AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(context, failure),
-          actionLabel: '다시 시도',
-          onAction: context.read<BlockedUsersCubit>().load,
+        BlockedUsersFailed(:final failure) => Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(context, failure),
+            actionLabel: '다시 시도',
+            onAction: context.read<BlockedUsersCubit>().load,
+          ),
         ),
-        BlockedUsersLoaded(users: []) => const AppPlaceholder(
-          icon: Icons.block_outlined,
-          message: '차단한 사람이 없어요',
+        BlockedUsersLoaded(users: []) => const Center(
+          child: AppPlaceholder(
+            icon: Icons.block_outlined,
+            message: '차단한 사람이 없어요',
+          ),
         ),
         BlockedUsersLoaded(:final users, :final busyUserId) => ListView(
           children: [

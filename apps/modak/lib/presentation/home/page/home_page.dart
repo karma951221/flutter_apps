@@ -71,11 +71,13 @@ class HomePage extends StatelessWidget {
             body: BlocBuilder<HomeCubit, HomeState>(
               builder: (context, state) => switch (state) {
                 HomeLoading() => const AppLoading(delayed: true),
-                HomeFailed(:final failure) => AppPlaceholder(
-                  icon: Icons.cloud_off_outlined,
-                  message: failureMessage(context, failure),
-                  actionLabel: '다시 시도',
-                  onAction: context.read<HomeCubit>().load,
+                HomeFailed(:final failure) => Center(
+                  child: AppPlaceholder(
+                    icon: Icons.cloud_off_outlined,
+                    message: failureMessage(context, failure),
+                    actionLabel: '다시 시도',
+                    onAction: context.read<HomeCubit>().load,
+                  ),
                 ),
                 HomeLoaded(groups: []) => _Empty(
                   onOpenExplore: onOpenExplore,

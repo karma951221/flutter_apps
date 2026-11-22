@@ -167,14 +167,16 @@ class _ChatViewState extends State<_ChatView> {
     body: BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) => switch (state.status) {
         ChatStatus.loading => const AppLoading(delayed: true),
-        ChatStatus.failed => AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(
-            context,
-            state.failure ?? const Failure.unknown(),
+        ChatStatus.failed => Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(
+              context,
+              state.failure ?? const Failure.unknown(),
+            ),
+            actionLabel: '다시 시도',
+            onAction: context.read<ChatCubit>().retry,
           ),
-          actionLabel: '다시 시도',
-          onAction: context.read<ChatCubit>().retry,
         ),
         ChatStatus.loaded => Column(
           children: [

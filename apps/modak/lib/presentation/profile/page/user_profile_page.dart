@@ -92,11 +92,13 @@ class _UserProfileView extends StatelessWidget {
           ),
           body: switch (state) {
             UserProfileLoading() => const AppLoading(delayed: true),
-            UserProfileFailed(:final failure) => AppPlaceholder(
-              icon: Icons.cloud_off_outlined,
-              message: failureMessage(context, failure),
-              actionLabel: '다시 시도',
-              onAction: () => context.read<UserProfileCubit>().load(userId),
+            UserProfileFailed(:final failure) => Center(
+              child: AppPlaceholder(
+                icon: Icons.cloud_off_outlined,
+                message: failureMessage(context, failure),
+                actionLabel: '다시 시도',
+                onAction: () => context.read<UserProfileCubit>().load(userId),
+              ),
             ),
             UserProfileLoaded() => _body(context, state),
           },
