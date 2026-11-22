@@ -12,7 +12,10 @@ import 'package:modak/core/splash/splash_seen_store.dart';
 import 'package:modak/domain/profile/entity/modak_profile.dart';
 import 'package:modak/presentation/auth/cubit/auth_form_cubit.dart';
 import 'package:modak/presentation/auth/page/sign_in_page.dart';
+import 'package:modak/domain/group/entity/group_search_query.dart';
+import 'package:modak/presentation/explore/cubit/explore_cubit.dart';
 import 'package:modak/presentation/explore/page/explore_page.dart';
+import 'package:modak/presentation/home/cubit/home_cubit.dart';
 import 'package:modak/presentation/home/page/home_page.dart';
 import 'package:modak/presentation/profile/page/me_page.dart';
 import 'package:modak/presentation/session/cubit/session_cubit.dart';
@@ -36,6 +39,17 @@ void main() {
     getIt
       ..registerSingleton<SplashSeenStore>(MemorySplashSeenStore())
       ..registerFactory<AuthFormCubit>(() => AuthFormCubit(auth));
+    // 탭 화면(내 모닥 · 찾기)은 빈 목록으로 띄운다.
+    final groups = MockGroupUseCase();
+    final events = MockEventUseCase();
+    when(() => groups.myGroups()).thenAnswer((_) async => const Ok([]));
+    when(
+      () => groups.search(const GroupSearchQuery()),
+    ).thenAnswer((_) async => const Ok(CursorPage(items: [])));
+    when(() => auth.interests()).thenAnswer((_) async => const Ok([]));
+    getIt
+      ..registerFactory<HomeCubit>(() => HomeCubit(groups, events))
+      ..registerFactory<ExploreCubit>(() => ExploreCubit(groups, auth));
   });
   tearDown(() async {
     unawaited(users.close());

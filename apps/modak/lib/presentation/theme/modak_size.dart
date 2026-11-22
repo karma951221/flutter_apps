@@ -6,6 +6,18 @@ abstract final class ModakSize {
   /// 나 탭 · 사람 프로필 아바타 반지름.
   static const avatarProfile = 36.0;
 
+  /// 모닥 목록 행의 대표사진(없으면 관심사 첫 글자) 한 변.
+  static const groupThumb = 44.0;
+
+  /// 다가오는 불 앞의 불씨 점 지름(design.md §5).
+  static const emberDot = 10.0;
+
   /// 스플래시 장면(아이콘 viewBox 160)의 한 변.
   static const splashScene = 220.0;
+}
+
+/// 모닥 불투명도 토큰.
+abstract final class ModakOpacity {
+  /// 차단한 사람 줄처럼 흐리게 보일 때.
+  static const muted = 0.5;
 }
