@@ -7,6 +7,9 @@ import '../../../domain/chat/entity/chat_message.dart';
 import '../../../domain/safety/entity/report_target.dart';
 import '../../common/date_label.dart';
 import '../../common/failure_message.dart';
+import '../../common/labels.dart';
+import '../../common/widget/refresh_on_signal.dart';
+import '../../safety/widget/block_confirm.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../cubit/chat_cubit.dart';
 import '../cubit/chat_state.dart';
@@ -20,6 +23,7 @@ class ChatPage extends StatelessWidget {
     required this.groupId,
     required this.onOpenUser,
     this.title,
+    this.refreshOn,
     super.key,
   });
 
@@ -31,12 +35,22 @@ class ChatPage extends StatelessWidget {
   /// 상단 바 제목(모닥 이름). 없으면 "채팅".
   final String? title;
 
+  /// 이 화면이 다시 보일 때 울린다(사람 프로필에서 차단하고 돌아옴 등). 목록을 서버와 다시 맞춘다.
+  final Listenable? refreshOn;
+
   static const closedMessage = '꺼진 모닥이에요. 지난 이야기만 볼 수 있어요.';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<ChatCubit>(param1: groupId)..start(),
-    child: _ChatView(title: title ?? '채팅', onOpenUser: onOpenUser),
+    child: RefreshOnSignal(
+      signal: refreshOn,
+      onSignal: (context) {
+        final cubit = context.read<ChatCubit>();
+        if (cubit.state.status == ChatStatus.loaded) cubit.refresh();
+      },
+      child: _ChatView(title: title ?? '채팅', onOpenUser: onOpenUser),
+    ),
   );
 }
 
@@ -86,7 +100,7 @@ class _ChatViewState extends State<_ChatView> {
     final action = await showAppSheet<_OtherAction>(
       context: context,
       builder: (sheetContext) => AppSheetScaffold(
-        title: message.senderNickname ?? ChatMessageRow.unknownNickname,
+        title: message.senderNickname ?? ModakLabels.unknownNickname,
         children: [
           AppListTile(
             key: const Key('message-report'),
@@ -98,7 +112,7 @@ class _ChatViewState extends State<_ChatView> {
             AppListTile(
               key: const Key('message-block'),
               leading: const Icon(Icons.block_outlined),
-              title: const Text('차단하기'),
+              title: const Text(blockLabel),
               onTap: () => Navigator.of(sheetContext).pop(_OtherAction.block),
             ),
         ],
@@ -131,21 +145,11 @@ class _ChatViewState extends State<_ChatView> {
 
   Future<void> _confirmBlock(String userId, String? nickname) async {
     final cubit = context.read<ChatCubit>();
-    final name = nickname ?? ChatMessageRow.unknownNickname;
-    final confirmed = await AppConfirmDialog.show(
-      context,
-      title: '$name님을 차단할까요?',
-      content: '서로의 메시지와 모닥 활동이 보이지 않아요. 차단은 나 > 차단한 사람에서 풀 수 있어요.',
-      confirmLabel: '차단하기',
-    );
+    final confirmed = await confirmBlock(context, nickname);
     if (!confirmed || !mounted) return;
     final failure = await cubit.block(userId);
     if (!mounted) return;
-    if (failure != null) {
-      showFailureSnackBar(context, failure);
-    } else {
-      AppSnackBar.success(context, message: '차단했어요');
-    }
+    showActionResult(context, failure, success: blockedMessage);
   }
 
   @override

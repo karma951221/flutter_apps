@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/safety/entity/report_target.dart';
 import '../../common/date_label.dart';
 import '../../common/failure_message.dart';
+import '../../common/labels.dart';
 import '../../common/widget/bottom_action.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../../theme/modak_theme.dart';
@@ -32,7 +33,6 @@ class EventDetailPage extends StatelessWidget {
 
   static const canceledMessage = '불이 꺼졌어요';
   static const startedMessage = '이미 시작한 불이에요';
-  static const unknownNickname = '알 수 없는 사람';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -55,12 +55,7 @@ class _EventDetailView extends StatelessWidget {
     String? success,
   }) async {
     final failure = await action();
-    if (!context.mounted) return;
-    if (failure != null) {
-      showFailureSnackBar(context, failure);
-    } else if (success != null) {
-      AppSnackBar.success(context, message: success);
-    }
+    if (context.mounted) showActionResult(context, failure, success: success);
   }
 
   Future<void> _onMenu(BuildContext context, _Menu menu, String eventId) async {
@@ -78,10 +73,7 @@ class _EventDetailView extends StatelessWidget {
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.cancel();
         if (!context.mounted) return;
-        if (failure != null) {
-          showFailureSnackBar(context, failure);
-        } else {
-          AppSnackBar.success(context, message: '불을 껐어요');
+        if (showActionResult(context, failure, success: '불을 껐어요')) {
           onCancelled();
         }
     }
@@ -186,9 +178,7 @@ class _EventDetailView extends StatelessWidget {
               AppListTile(
                 key: const Key('event-host'),
                 leading: const Icon(Icons.person_outline),
-                title: Text(
-                  event.hostNickname ?? EventDetailPage.unknownNickname,
-                ),
+                title: Text(event.hostNickname ?? ModakLabels.unknownNickname),
                 subtitle: const Text('불을 지핀 사람'),
                 onTap: hostId == null ? null : () => onOpenUser(hostId),
               ),
@@ -210,7 +200,7 @@ class _EventDetailView extends StatelessWidget {
                     ),
                     title: Text(
                       attendee.nickname.isEmpty
-                          ? EventDetailPage.unknownNickname
+                          ? ModakLabels.unknownNickname
                           : attendee.nickname,
                     ),
                     trailing: attendee.userId == hostId

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../common/failure_message.dart';
+import '../../common/labels.dart';
 import '../../theme/modak_theme.dart';
 import '../cubit/blocked_users_cubit.dart';
 import '../cubit/blocked_users_state.dart';
@@ -11,8 +12,6 @@ import '../cubit/blocked_users_state.dart';
 /// 차단한 사람(/me/blocked). 줄마다 "차단 풀기"(확인 다이얼로그).
 class BlockedUsersPage extends StatelessWidget {
   const BlockedUsersPage({super.key});
-
-  static const unknownNickname = '알 수 없는 사람';
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -26,7 +25,7 @@ class _BlockedUsersView extends StatelessWidget {
 
   Future<void> _unblock(BuildContext context, BlockedUser user) async {
     final cubit = context.read<BlockedUsersCubit>();
-    final name = user.nickname ?? BlockedUsersPage.unknownNickname;
+    final name = user.nickname ?? ModakLabels.unknownNickname;
     final confirmed = await AppConfirmDialog.show(
       context,
       title: '차단을 풀까요?',
@@ -37,11 +36,7 @@ class _BlockedUsersView extends StatelessWidget {
     if (!confirmed || !context.mounted) return;
     final failure = await cubit.unblock(user.userId);
     if (!context.mounted) return;
-    if (failure != null) {
-      showFailureSnackBar(context, failure);
-    } else {
-      AppSnackBar.success(context, message: '차단을 풀었어요');
-    }
+    showActionResult(context, failure, success: '차단을 풀었어요');
   }
 
   @override
@@ -70,7 +65,7 @@ class _BlockedUsersView extends StatelessWidget {
                   imageUrl: user.avatarUrl,
                   radius: ModakSize.avatarList,
                 ),
-                title: Text(user.nickname ?? BlockedUsersPage.unknownNickname),
+                title: Text(user.nickname ?? ModakLabels.unknownNickname),
                 trailing: AppButton.secondary(
                   key: Key('unblock-${user.userId}'),
                   label: '차단 풀기',

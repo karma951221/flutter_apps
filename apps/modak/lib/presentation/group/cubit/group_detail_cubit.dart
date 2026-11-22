@@ -22,6 +22,10 @@ class GroupDetailCubit extends Cubit<GroupDetailState> {
 
   late String _groupId;
 
+  /// 늦게 끝난 지난 읽기가 새 결과를 덮지 않게 차례를 센다(다시 보일 때 읽기와 곁에 앉기 뒤
+  /// 읽기가 겹칠 수 있다).
+  int _generation = 0;
+
   Future<void> load(String groupId) async {
     _groupId = groupId;
     emit(const GroupDetailState.loading());
@@ -80,14 +84,15 @@ class GroupDetailCubit extends Cubit<GroupDetailState> {
 
   /// 모닥을 (멤버면 불도) 읽어 본문으로 낸다. 실패면 내지 않고 돌려준다.
   Future<Failure?> _fetch() async {
+    final generation = ++_generation;
     final result = await _groups.fetch(_groupId);
-    if (isClosed) return null;
+    if (isClosed || generation != _generation) return null;
     switch (result) {
       case Err(:final failure):
         return failure;
       case Ok(value: final group):
         final events = await _upcoming(group);
-        if (isClosed) return null;
+        if (isClosed || generation != _generation) return null;
         final busy = switch (state) {
           GroupDetailLoaded(:final busy) => busy,
           _ => null,

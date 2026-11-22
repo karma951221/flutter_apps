@@ -15,6 +15,9 @@ class HomeCubit extends Cubit<HomeState> {
   final GroupUseCase _groups;
   final EventUseCase _events;
 
+  /// 늦게 끝난 지난 읽기가 새 결과를 덮지 않게 차례를 센다(다시 보일 때 읽기 · 당겨서 새로 고침).
+  int _generation = 0;
+
   /// 처음 읽기 — 로딩부터 보인다.
   Future<void> load() async {
     emit(const HomeState.loading());
@@ -31,15 +34,16 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<Failure?> _fetch({bool keepOnFailure = false}) async {
+    final generation = ++_generation;
     final result = await _groups.myGroups();
-    if (isClosed) return null;
+    if (isClosed || generation != _generation) return null;
     switch (result) {
       case Err(:final failure):
         if (!keepOnFailure) emit(HomeState.failed(failure));
         return failure;
       case Ok(value: final groups):
         final events = await _upcoming(groups);
-        if (isClosed) return null;
+        if (isClosed || generation != _generation) return null;
         emit(HomeState.loaded(groups: groups, events: events));
         return null;
     }

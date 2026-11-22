@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/chat/entity/chat_message.dart';
 import '../../common/date_label.dart';
+import '../../common/labels.dart';
 import '../../theme/modak_theme.dart';
 
 /// 채팅 한 줄 — 내 메시지는 오른쪽, 남의 메시지는 왼쪽(아바타 · 닉네임), 시스템 메시지는
@@ -26,8 +27,6 @@ class ChatMessageRow extends StatelessWidget {
 
   /// 아바타 · 닉네임을 눌렀다.
   final VoidCallback? onOpenSender;
-
-  static const unknownNickname = '알 수 없는 사람';
 
   @override
   Widget build(BuildContext context) => switch (message.kind) {
@@ -62,7 +61,7 @@ class ChatMessageRow extends StatelessWidget {
 
   Widget _others(BuildContext context) {
     final theme = Theme.of(context);
-    final nickname = message.senderNickname ?? unknownNickname;
+    final nickname = message.senderNickname ?? ModakLabels.unknownNickname;
     const avatarSize = ModakSize.avatarList * 2;
     return Padding(
       padding: EdgeInsets.fromLTRB(

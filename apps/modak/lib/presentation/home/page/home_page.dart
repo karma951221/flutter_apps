@@ -5,7 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../common/failure_message.dart';
 import '../../common/widget/group_tile.dart';
-import '../../common/widget/upcoming_event_tile.dart';
+import '../../common/widget/refresh_on_signal.dart';
+import '../../common/widget/event_tile.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 
@@ -16,6 +17,8 @@ class HomePage extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenExplore,
     required this.onCreateGroup,
+    this.refreshOn,
+    this.reloadOn,
     super.key,
   });
 
@@ -33,61 +36,79 @@ class HomePage extends StatelessWidget {
   /// 빈 상태 "만들기".
   final VoidCallback onCreateGroup;
 
+  /// 이 탭이 다시 보일 때 울린다(탭을 다시 고름 · 위 화면을 닫고 돌아옴). 곁에 앉기 · 만들기 ·
+  /// 자리 뜨기처럼 다른 화면에서 바뀐 내 모닥을 조용히 다시 읽는다.
+  final Listenable? refreshOn;
+
+  /// 로그인한 사람이 바뀔 때 울린다. 살아 있는 탭에 지난 사람의 목록이 남지 않게 처음부터 읽는다.
+  final Listenable? reloadOn;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<HomeCubit>()..load(),
-    child: Builder(
-      builder: (context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('내 모닥'),
-          actions: [
-            IconButton(
-              key: const Key('home-create-group'),
-              tooltip: '모닥 만들기',
-              icon: const Icon(Icons.add),
-              onPressed: onCreateGroup,
+    child: RefreshOnSignal(
+      signal: reloadOn,
+      onSignal: (context) => context.read<HomeCubit>().load(),
+      child: RefreshOnSignal(
+        signal: refreshOn,
+        onSignal: (context) {
+          final cubit = context.read<HomeCubit>();
+          if (cubit.state is! HomeLoading) cubit.refresh();
+        },
+        child: Builder(
+          builder: (context) => Scaffold(
+            appBar: AppBar(
+              title: const Text('내 모닥'),
+              actions: [
+                IconButton(
+                  key: const Key('home-create-group'),
+                  tooltip: '모닥 만들기',
+                  icon: const Icon(Icons.add),
+                  onPressed: onCreateGroup,
+                ),
+              ],
             ),
-          ],
-        ),
-        body: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) => switch (state) {
-            HomeLoading() => const AppLoading(delayed: true),
-            HomeFailed(:final failure) => AppPlaceholder(
-              icon: Icons.cloud_off_outlined,
-              message: failureMessage(context, failure),
-              actionLabel: '다시 시도',
-              onAction: context.read<HomeCubit>().load,
+            body: BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) => switch (state) {
+                HomeLoading() => const AppLoading(delayed: true),
+                HomeFailed(:final failure) => AppPlaceholder(
+                  icon: Icons.cloud_off_outlined,
+                  message: failureMessage(context, failure),
+                  actionLabel: '다시 시도',
+                  onAction: context.read<HomeCubit>().load,
+                ),
+                HomeLoaded(groups: []) => _Empty(
+                  onOpenExplore: onOpenExplore,
+                  onCreateGroup: onCreateGroup,
+                ),
+                HomeLoaded(:final groups, :final events) => RefreshIndicator(
+                  onRefresh: () => _refresh(context),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      if (events.isNotEmpty) ...[
+                        const AppSectionHeader('다가오는 불'),
+                        for (final item in events)
+                          EventTile(
+                            key: Key('home-event-${item.event.id}'),
+                            event: item.event,
+                            groupName: item.groupName,
+                            onTap: () => onOpenEvent(item.event.id),
+                          ),
+                      ],
+                      if (events.isNotEmpty) const AppSectionHeader('내 모닥'),
+                      for (final group in groups)
+                        GroupTile(
+                          key: Key('home-group-${group.id}'),
+                          group: group,
+                          onTap: () => onOpenGroup(group.id),
+                        ),
+                    ],
+                  ),
+                ),
+              },
             ),
-            HomeLoaded(groups: []) => _Empty(
-              onOpenExplore: onOpenExplore,
-              onCreateGroup: onCreateGroup,
-            ),
-            HomeLoaded(:final groups, :final events) => RefreshIndicator(
-              onRefresh: () => _refresh(context),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  if (events.isNotEmpty) ...[
-                    const AppSectionHeader('다가오는 불'),
-                    for (final item in events)
-                      UpcomingEventTile(
-                        key: Key('home-event-${item.event.id}'),
-                        event: item.event,
-                        groupName: item.groupName,
-                        onTap: () => onOpenEvent(item.event.id),
-                      ),
-                  ],
-                  if (events.isNotEmpty) const AppSectionHeader('내 모닥'),
-                  for (final group in groups)
-                    GroupTile(
-                      key: Key('home-group-${group.id}'),
-                      group: group,
-                      onTap: () => onOpenGroup(group.id),
-                    ),
-                ],
-              ),
-            ),
-          },
+          ),
         ),
       ),
     ),

@@ -7,6 +7,7 @@ import '../../../domain/group/entity/group_member.dart';
 import '../../../domain/group/entity/group_role.dart';
 import '../../../domain/safety/entity/report_target.dart';
 import '../../common/failure_message.dart';
+import '../../safety/widget/block_confirm.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../../theme/modak_theme.dart';
 import '../cubit/group_members_cubit.dart';
@@ -60,25 +61,16 @@ class _GroupMembersView extends StatelessWidget {
         );
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.kick(member.userId);
-        if (context.mounted) _report(context, failure, '내보냈어요');
+        if (context.mounted) {
+          showActionResult(context, failure, success: '내보냈어요');
+        }
       case _MemberAction.block:
-        final confirmed = await AppConfirmDialog.show(
-          context,
-          title: '${member.nickname}님을 차단할까요?',
-          content: '서로의 메시지와 모닥 활동이 보이지 않아요. 나 탭에서 풀 수 있어요.',
-          confirmLabel: '차단',
-        );
+        final confirmed = await confirmBlock(context, member.nickname);
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.block(member.userId);
-        if (context.mounted) _report(context, failure, '차단했어요');
-    }
-  }
-
-  void _report(BuildContext context, Failure? failure, String done) {
-    if (failure != null) {
-      showFailureSnackBar(context, failure);
-    } else {
-      AppSnackBar.success(context, message: done);
+        if (context.mounted) {
+          showActionResult(context, failure, success: blockedMessage);
+        }
     }
   }
 
@@ -101,7 +93,7 @@ class _GroupMembersView extends StatelessWidget {
     if (!member.blockedByMe)
       const AppOverflowMenuItem(
         value: _MemberAction.block,
-        label: '차단',
+        label: blockLabel,
         icon: Icons.block_outlined,
         isDestructive: true,
       ),

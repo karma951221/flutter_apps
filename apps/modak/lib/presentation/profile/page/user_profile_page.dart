@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/safety/entity/report_target.dart';
 import '../../common/failure_message.dart';
+import '../../safety/widget/block_confirm.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../../theme/modak_theme.dart';
 import '../cubit/user_profile_cubit.dart';
@@ -48,19 +49,11 @@ class _UserProfileView extends StatelessWidget {
         await showReportSheet(context, ReportTarget.user(userId));
       case _ProfileAction.block:
         final cubit = context.read<UserProfileCubit>();
-        final confirmed = await AppConfirmDialog.show(
-          context,
-          title: '${state.profile.nickname}님을 차단할까요?',
-          content: '서로의 메시지와 모닥 활동이 보이지 않아요. 나 탭에서 풀 수 있어요.',
-          confirmLabel: '차단',
-        );
+        final confirmed = await confirmBlock(context, state.profile.nickname);
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.block();
         if (!context.mounted) return;
-        if (failure != null) {
-          showFailureSnackBar(context, failure);
-        } else {
-          AppSnackBar.success(context, message: '차단했어요');
+        if (showActionResult(context, failure, success: blockedMessage)) {
           onBlocked();
         }
     }
@@ -88,7 +81,7 @@ class _UserProfileView extends StatelessWidget {
                     ),
                     AppOverflowMenuItem(
                       value: _ProfileAction.block,
-                      label: '차단',
+                      label: blockLabel,
                       icon: Icons.block_outlined,
                       isDestructive: true,
                     ),

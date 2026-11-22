@@ -7,7 +7,8 @@ import '../../../domain/safety/entity/report_target.dart';
 import '../../common/failure_message.dart';
 import '../../common/widget/bottom_action.dart';
 import '../../common/widget/group_tile.dart';
-import '../../common/widget/upcoming_event_tile.dart';
+import '../../common/widget/refresh_on_signal.dart';
+import '../../common/widget/event_tile.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../../theme/modak_theme.dart';
 import '../cubit/group_detail_cubit.dart';
@@ -31,6 +32,7 @@ class GroupDetailPage extends StatelessWidget {
     required this.onOpenUser,
     required this.onSignIn,
     required this.onLeft,
+    this.refreshOn,
     super.key,
   });
 
@@ -65,10 +67,21 @@ class GroupDetailPage extends StatelessWidget {
   /// 자리 뜨기 뒤 이 화면을 닫는다.
   final VoidCallback onLeft;
 
+  /// 이 화면이 다시 보일 때 울린다(고치기 · 멤버 · 불 · 로그인을 닫고 돌아옴). 본문을 조용히
+  /// 다시 읽는다 — 손님이 로그인하고 돌아오면 곁에 앉기가 바로 된다.
+  final Listenable? refreshOn;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<GroupDetailCubit>()..load(groupId),
-    child: _GroupDetailView(page: this),
+    child: RefreshOnSignal(
+      signal: refreshOn,
+      onSignal: (context) {
+        final cubit = context.read<GroupDetailCubit>();
+        if (cubit.state is GroupDetailLoaded) cubit.refresh();
+      },
+      child: _GroupDetailView(page: this),
+    ),
   );
 }
 
@@ -85,12 +98,7 @@ class _GroupDetailView extends StatelessWidget {
       return;
     }
     final failure = await context.read<GroupDetailCubit>().join();
-    if (!context.mounted) return;
-    if (failure != null) {
-      showFailureSnackBar(context, failure);
-    } else {
-      AppSnackBar.success(context, message: '곁에 앉았어요');
-    }
+    if (context.mounted) showActionResult(context, failure, success: '곁에 앉았어요');
   }
 
   Future<void> _onMenu(
@@ -114,10 +122,7 @@ class _GroupDetailView extends StatelessWidget {
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.leave();
         if (!context.mounted) return;
-        if (failure != null) {
-          showFailureSnackBar(context, failure);
-        } else {
-          AppSnackBar.success(context, message: '자리를 떴어요');
+        if (showActionResult(context, failure, success: '자리를 떴어요')) {
           page.onLeft();
         }
       case _MenuAction.close:
@@ -129,11 +134,8 @@ class _GroupDetailView extends StatelessWidget {
         );
         if (!confirmed || !context.mounted) return;
         final failure = await cubit.closeGroup();
-        if (!context.mounted) return;
-        if (failure != null) {
-          showFailureSnackBar(context, failure);
-        } else {
-          AppSnackBar.success(context, message: '모닥을 껐어요');
+        if (context.mounted) {
+          showActionResult(context, failure, success: '모닥을 껐어요');
         }
     }
   }
@@ -306,7 +308,7 @@ class _GroupDetailView extends StatelessWidget {
               const AppFootnote('아직 지핀 불이 없어요')
             else
               for (final event in state.events)
-                UpcomingEventTile(
+                EventTile(
                   key: Key('group-event-${event.id}'),
                   event: event,
                   onTap: () => page.onOpenEvent(event.id),

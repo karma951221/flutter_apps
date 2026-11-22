@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:modak/domain/event/entity/modak_event.dart';
-import 'package:modak/presentation/event/widget/event_tile.dart';
+import 'package:modak/presentation/common/widget/event_tile.dart';
 
 import '../../../support/pump_app.dart';
 
@@ -20,10 +20,19 @@ ModakEvent eventOf({bool canceled = false, DateTime? startsAt}) => ModakEvent(
 );
 
 void main() {
-  Future<void> pump(WidgetTester tester, ModakEvent event) => pumpApp(
+  Future<void> pump(
+    WidgetTester tester,
+    ModakEvent event, {
+    String? groupName,
+  }) => pumpApp(
     tester,
     Scaffold(
-      body: EventTile(event: event, now: now, onTap: () {}),
+      body: EventTile(
+        event: event,
+        now: now,
+        groupName: groupName,
+        onTap: () {},
+      ),
     ),
   );
 
@@ -47,5 +56,14 @@ void main() {
     await pump(tester, eventOf(startsAt: now));
 
     expect(find.byKey(const Key('event-tile-ember')), findsNothing);
+  });
+
+  testWidgets('모닥 이름을 넘기면 때 앞에 보인다(내 모닥)', (tester) async {
+    await pump(tester, eventOf(), groupName: '망원 러닝 모닥');
+
+    expect(
+      find.textContaining('망원 러닝 모닥 · 11월 23일 (월) 오전 10:00'),
+      findsOneWidget,
+    );
   });
 }

@@ -22,6 +22,7 @@ import '../../presentation/session/cubit/session_state.dart';
 import '../../presentation/splash/page/splash_page.dart';
 import 'auth_gate.dart';
 import 'modak_paths.dart';
+import 'path_signals.dart';
 import 'session_refresh.dart';
 
 export 'modak_paths.dart';
@@ -36,6 +37,9 @@ GoRouter createRouter({
 }) {
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final refresh = SessionRefresh(session);
+  final userChange = SessionUserChange(session);
+  // 화면이 다시 보일 때(탭 다시 고름 · 위 화면을 닫고 돌아옴) 다시 읽게 하는 경로별 신호.
+  final shown = PathSignals();
 
   bool isGuest() => session.state is SessionSignedOut;
 
@@ -92,7 +96,7 @@ GoRouter createRouter({
     }
   }
 
-  return router = GoRouter(
+  router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: initialLocation,
     refreshListenable: refresh,
@@ -167,6 +171,8 @@ GoRouter createRouter({
               GoRoute(
                 path: ModakPaths.home,
                 builder: (context, _) => HomePage(
+                  refreshOn: shown.of(ModakPaths.home),
+                  reloadOn: userChange,
                   onOpenGroup: (id) => context.push(ModakPaths.group(id)),
                   onOpenEvent: (id) => context.push(ModakPaths.event(id)),
                   onOpenExplore: () => context.go(ModakPaths.explore),
@@ -234,6 +240,7 @@ GoRouter createRouter({
           final id = state.pathParameters['id']!;
           return GroupDetailPage(
             groupId: id,
+            refreshOn: shown.of(ModakPaths.group(id)),
             onOpenChat: () => context.push(ModakPaths.groupChat(id)),
             onEdit: () => context.push(ModakPaths.groupEdit(id)),
             onOpenMembers: () =>
@@ -267,6 +274,9 @@ GoRouter createRouter({
             path: 'chat',
             builder: (context, state) => ChatPage(
               groupId: state.pathParameters['id']!,
+              refreshOn: shown.of(
+                ModakPaths.groupChat(state.pathParameters['id']!),
+              ),
               onOpenUser: (userId) => context.push(ModakPaths.user(userId)),
             ),
           ),
@@ -297,4 +307,9 @@ GoRouter createRouter({
       ),
     ],
   );
+  router.routerDelegate.addListener(() {
+    if (router.routerDelegate.currentConfiguration.isEmpty) return;
+    shown.onLocationChanged(router.state.uri.path);
+  });
+  return router;
 }
