@@ -45,7 +45,13 @@ import '../../presentation/auth/cubit/profile_form_cubit.dart' as _i833;
 import '../../presentation/chat/cubit/chat_cubit.dart' as _i207;
 import '../../presentation/event/cubit/event_detail_cubit.dart' as _i375;
 import '../../presentation/event/cubit/event_form_cubit.dart' as _i97;
+import '../../presentation/explore/cubit/explore_cubit.dart' as _i332;
+import '../../presentation/group/cubit/group_detail_cubit.dart' as _i138;
+import '../../presentation/group/cubit/group_edit_cubit.dart' as _i417;
+import '../../presentation/group/cubit/group_members_cubit.dart' as _i357;
+import '../../presentation/home/cubit/home_cubit.dart' as _i288;
 import '../../presentation/profile/cubit/blocked_users_cubit.dart' as _i641;
+import '../../presentation/profile/cubit/user_profile_cubit.dart' as _i770;
 import '../../presentation/safety/cubit/report_cubit.dart' as _i1048;
 import '../../presentation/session/cubit/session_cubit.dart' as _i606;
 import '../splash/splash_seen_store.dart' as _i337;
@@ -141,11 +147,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.factory<_i357.GroupMembersCubit>(
+      () => _i357.GroupMembersCubit(
+        gh<_i367.GroupUseCase>(),
+        gh<_i494.SafetyUseCase>(),
+        gh<_i419.AuthUseCase>(),
+      ),
+    );
     gh.factoryParam<_i97.EventFormCubit, String, dynamic>(
       (groupId, _) => _i97.EventFormCubit(
         gh<_i7.EventUseCase>(),
         gh<_i494.Clock>(),
         groupId,
+      ),
+    );
+    gh.factory<_i770.UserProfileCubit>(
+      () => _i770.UserProfileCubit(
+        gh<_i419.AuthUseCase>(),
+        gh<_i494.SafetyUseCase>(),
       ),
     );
     gh.factoryParam<_i375.EventDetailCubit, String, dynamic>(
@@ -157,12 +176,32 @@ extension GetItInjectableX on _i174.GetIt {
         eventId,
       ),
     );
+    gh.factory<_i288.HomeCubit>(
+      () => _i288.HomeCubit(gh<_i367.GroupUseCase>(), gh<_i7.EventUseCase>()),
+    );
+    gh.factory<_i138.GroupDetailCubit>(
+      () => _i138.GroupDetailCubit(
+        gh<_i367.GroupUseCase>(),
+        gh<_i7.EventUseCase>(),
+        gh<_i419.AuthUseCase>(),
+      ),
+    );
     gh.factoryParam<_i207.ChatCubit, String, dynamic>(
       (groupId, _) => _i207.ChatCubit(
         gh<_i659.ChatUseCase>(),
         gh<_i367.GroupUseCase>(),
         gh<_i494.SafetyUseCase>(),
         groupId,
+      ),
+    );
+    gh.factory<_i332.ExploreCubit>(
+      () =>
+          _i332.ExploreCubit(gh<_i367.GroupUseCase>(), gh<_i419.AuthUseCase>()),
+    );
+    gh.factory<_i417.GroupEditCubit>(
+      () => _i417.GroupEditCubit(
+        gh<_i367.GroupUseCase>(),
+        gh<_i419.AuthUseCase>(),
       ),
     );
     return this;
