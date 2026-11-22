@@ -70,6 +70,22 @@ void main() {
     ]);
   });
 
+  test('fetch — 보기의 한 행을 옮긴다', () async {
+    when(() => gateway.fetchEvent('e1')).thenAnswer((_) async => _row('e1'));
+
+    final event = valueOf(await repository.fetch('e1'));
+
+    expect(event.id, 'e1');
+    expect(event.attendingByMe, isTrue);
+    expect(event.isCanceled, isFalse);
+  });
+
+  test('fetch — 없거나 가려진 불은 targetNotFound', () async {
+    when(() => gateway.fetchEvent('x')).thenAnswer((_) async => null);
+
+    expect(codeOf(await repository.fetch('x')), FailureCode.targetNotFound);
+  });
+
   test('past — starts_at 으로 커서를 만든다', () async {
     when(
       () => gateway.fetchPast(groupId: 'g1', now: _now, limit: 2, before: null),

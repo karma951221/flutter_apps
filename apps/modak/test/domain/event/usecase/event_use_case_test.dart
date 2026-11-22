@@ -55,4 +55,14 @@ void main() {
       ),
     ).called(1);
   });
+
+  test('fetch 는 저장소에 그대로 묻는다', () async {
+    final events = MockEventRepository();
+    final useCase = DefaultEventUseCase(events, FixedClock(now));
+    const failure = Failure.notFound(failureCode: FailureCode.targetNotFound);
+    when(() => events.fetch('e1')).thenAnswer((_) async => const Err(failure));
+
+    expect(codeOf(await useCase.fetch('e1')), FailureCode.targetNotFound);
+    verify(() => events.fetch('e1')).called(1);
+  });
 }

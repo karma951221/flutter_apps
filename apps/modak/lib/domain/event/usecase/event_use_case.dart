@@ -10,6 +10,8 @@ import 'scenario/create_event_scenario.dart';
 
 /// M4 events(불 지피기) facade(아키텍처 규칙 ③).
 abstract interface class EventUseCase {
+  Future<Result<ModakEvent>> fetch(String eventId);
+
   Future<Result<List<ModakEvent>>> upcoming(String groupId);
 
   /// [cursor] 는 앞 페이지의 `nextCursor`.
@@ -34,6 +36,9 @@ class DefaultEventUseCase implements EventUseCase {
   final Clock _clock;
 
   static const pageSize = 20;
+
+  @override
+  Future<Result<ModakEvent>> fetch(String eventId) => _events.fetch(eventId);
 
   @override
   Future<Result<List<ModakEvent>>> upcoming(String groupId) =>
