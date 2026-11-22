@@ -2178,6 +2178,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureDogNameRequired => 'Enter your dog\'s name';
 
   @override
+  String get failureModakProfileRequired =>
+      'Save your profile before using Modak';
+
+  @override
+  String get failureAgeConfirmationRequired =>
+      'You must be 14 or older to sign up';
+
+  @override
+  String get failureInterestInvalid => 'That interest is not available';
+
+  @override
+  String get failureInterestLimitExceeded => 'You can pick up to 10 interests';
+
+  @override
+  String get failureModakBioTooLong => 'Bio must be 150 characters or fewer';
+
+  @override
+  String get failureRegionTooLong =>
+      'Neighborhood must be 30 characters or fewer';
+
+  @override
+  String get failureGroupNameLength => 'Group name must be 2 to 30 characters';
+
+  @override
+  String get failureGroupDescriptionTooLong =>
+      'Group description must be 500 characters or fewer';
+
+  @override
+  String get failureGroupRegionLength =>
+      'Group neighborhood must be 1 to 30 characters';
+
+  @override
+  String get failureGroupInterestRequired => 'Pick an interest';
+
+  @override
+  String get failureGroupMemberLimitInvalid =>
+      'Capacity must be between 3 and 100';
+
+  @override
+  String get failureGroupLimitBelowMembers =>
+      'Capacity can\'t be lower than the current member count';
+
+  @override
+  String get failureGroupFull => 'This group is full';
+
+  @override
+  String get failureGroupClosed => 'This group is closed';
+
+  @override
+  String get failureGroupBanned => 'You can\'t join this group';
+
+  @override
+  String get failureGroupApprovalRequired =>
+      'This group requires approval to join';
+
+  @override
+  String get failureGroupOwnerCannotLeave =>
+      'The host can\'t leave. Close the group instead';
+
+  @override
+  String get failureGroupNotMember => 'Only group members can do this';
+
+  @override
+  String get failureKickSelfNotAllowed => 'You can\'t remove yourself';
+
+  @override
+  String get failureEventTitleLength => 'Title must be 2 to 40 characters';
+
+  @override
+  String get failureEventDescriptionTooLong =>
+      'Description must be 500 characters or fewer';
+
+  @override
+  String get failureEventPlaceLength => 'Place must be 1 to 60 characters';
+
+  @override
+  String get failureEventCapacityInvalid =>
+      'Capacity must be between 2 and 100';
+
+  @override
+  String get failureEventStartsTooSoon =>
+      'Start time must be at least 10 minutes from now';
+
+  @override
+  String get failureEventStartsInPast => 'That time has already passed';
+
+  @override
+  String get failureEventFull => 'This meetup is full';
+
+  @override
+  String get failureEventStarted => 'This meetup has already started';
+
+  @override
+  String get failureEventCanceled => 'This meetup was canceled';
+
+  @override
+  String get failureReportDetailRequired => 'Describe the reason for \"Other\"';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

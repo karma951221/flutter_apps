@@ -58,6 +58,8 @@ profiles ──1:N──▶ posts ──┬──1:N──▶ post_images
 §17의 설명으로 대신한다.
 pawlog 의 `walk_posts` · `walk_post_likes`(§18)는 `profiles` 에서 1:N 으로 내려가는 별도
 갈래다 — 트레이더 테이블과 선이 없다.
+모닥의 `modak_*` 아홉 표(§19)도 `profiles` 에서 내려가는 별도 갈래다 — 트레이더 테이블과는
+`blocks`(§13 · `is_blocked_with()`)를 함께 쓰는 것 말고는 선이 없다. 모양은 §19 의 그림에 있다.
 아직 없는 테이블의 계획은 [기획서](overview.md)에 있고, 여기에는 **실제로 존재하는 것만** 적는다.
 
 ---
@@ -2632,3 +2634,359 @@ null 이라 `liked_by_me` 는 `false` 다. 커서는 `walk_posts_created_at_idx`
 - **경로 모양.** 배열이 아닌 값 · 문자열 `lat` · `lng` 없음 · 숫자 원소는 `400`(`22023`)
 - **탈퇴 cascade.** 좋아요를 누른 사람을 지우면 `like_count` 가 함께 줄고, 작성자를
   지우면 공유 산책도 사라진다
+
+---
+
+## 19. 모닥 — `modak_*` 아홉 표 · 보기 넷 · RPC 열넷 · `modak-group-covers`
+
+모닥(취미로 모이는 동네 모임 앱)의 1단계 기능 바닥. 같은 프로젝트 · 같은 계정(`profiles`)을 쓰고,
+트레이더의 `posts` · `chat_*` 와 섞이지 않게 `modak_` 접두사를 붙인다. 차단은 트레이더의
+`blocks` · `is_blocked_with()`(§13)를 그대로 쓴다(계정 단위). 의도와 결정은
+[모닥 기획서 §5–7](../../modak/docs/overview.md)과 feature 계획
+([auth](../../modak/docs/features/auth/plan.md) · [groups](../../modak/docs/features/groups/plan.md) ·
+[chat](../../modak/docs/features/chat/plan.md) · [events](../../modak/docs/features/events/plan.md) ·
+[safety](../../modak/docs/features/safety/plan.md))에 있다.
+([20261122014618](../../../supabase/migrations/20261122014618_modak_core.sql))
+
+```text
+profiles (공용) ─1:1─ modak_profiles            소개 · 동네 · 관심사 · 14세 확인 시각
+modak_interests (seed 16)                         관심사 목록, 읽기 전용
+modak_groups ─< modak_group_members               owner 1명 · member
+      │      ─< modak_group_bans                  내보낸 사람(다시 못 들어옴)
+      │      ─< modak_messages                    그룹 채팅(text · system)
+      └──────< modak_events ─< modak_event_attendees
+modak_reports                                     신고(대상 4종, 폴리모픽)
+```
+
+**모양.** 쓰기는 대부분 RPC(security definer · `set search_path = ''` · 맨 앞에서
+`modak_require_ready()`). 직접 쓰기는 **메시지 보내기와 신고 insert 둘뿐**이다. 읽기는
+`security_invoker = on` 보기 넷. 멤버 판정은 definer 헬퍼 `modak_is_member()` 하나다.
+삭제는 소프트 삭제(모닥 `deleted_at` · 불 지피기 `canceled_at` · 메시지 `deleted_at`).
+
+### 테이블
+
+```sql
+create table public.modak_interests (
+  slug  text primary key check (slug ~ '^[a-z][a-z0-9_]{1,29}$'),
+  label text not null check (char_length(btrim(label)) between 1 and 20),
+  sort  integer not null
+);  -- seed: running 러닝 … cafe 카페·맛집 (16개)
+
+create table public.modak_profiles (
+  user_id          uuid primary key references public.profiles (id) on delete cascade,
+  bio              text check (bio is null or char_length(bio) <= 150),
+  region           text check (region is null or char_length(region) <= 30),
+  interests        text[] not null default '{}' check (cardinality(interests) <= 10),
+  age_confirmed_at timestamptz,
+  created_at, updated_at   -- set_updated_at 트리거
+);
+
+create table public.modak_groups (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid references public.profiles (id) on delete set null,
+  name          text not null check (char_length(btrim(name)) between 2 and 30),
+  description   text check (description is null or char_length(description) <= 500),
+  interest_slug text not null references public.modak_interests (slug),
+  region        text not null check (char_length(btrim(region)) between 1 and 30),
+  cover_path    text check (cover_path is null or char_length(cover_path) <= 200),
+  member_limit  integer not null default 30 check (member_limit between 3 and 100),
+  join_policy   text not null default 'open' check (join_policy in ('open', 'approval')),
+  created_at, updated_at, deleted_at   -- set_updated_at 트리거
+);
+
+create table public.modak_group_members (
+  group_id uuid references modak_groups on delete cascade,
+  user_id  uuid references profiles on delete cascade,
+  role text not null default 'member' check (role in ('owner', 'member')),
+  joined_at, last_read_at,
+  primary key (group_id, user_id)
+);
+
+create table public.modak_group_bans (
+  group_id uuid references modak_groups on delete cascade,
+  user_id  uuid references profiles on delete cascade,
+  banned_by uuid references profiles on delete set null,
+  created_at, primary key (group_id, user_id)
+);
+
+create table public.modak_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id  uuid not null references modak_groups on delete cascade,
+  sender_id uuid default auth.uid() references profiles on delete set null,
+  kind text not null default 'text' check (kind in ('text', 'system')),
+  body text not null check (char_length(btrim(body)) between 1 and 1000),
+  created_at, deleted_at,
+  constraint modak_messages_system_has_no_sender check (kind = 'text' or sender_id is null)
+);
+
+create table public.modak_events (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references modak_groups on delete cascade,
+  host_id  uuid references profiles on delete set null,
+  title text not null check (char_length(btrim(title)) between 2 and 40),
+  description text check (description is null or char_length(description) <= 500),
+  starts_at timestamptz not null,
+  place text not null check (char_length(btrim(place)) between 1 and 60),
+  capacity integer check (capacity is null or capacity between 2 and 100),
+  created_at, canceled_at
+);
+
+create table public.modak_event_attendees (
+  event_id uuid references modak_events on delete cascade,
+  user_id  uuid references profiles on delete cascade,
+  joined_at, primary key (event_id, user_id)
+);
+
+create table public.modak_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null default auth.uid() references profiles on delete cascade,
+  target_type text not null check (target_type in ('group', 'message', 'user', 'event')),
+  target_id   uuid not null,
+  reason text not null check (reason in ('spam', 'harassment', 'sexual', 'scam', 'minor', 'other')),
+  detail text check (detail is null or char_length(detail) <= 500),
+  created_at,
+  constraint modak_reports_other_needs_detail
+    check (reason <> 'other' or char_length(btrim(coalesce(detail, ''))) >= 1),
+  unique (reporter_id, target_type, target_id)
+);
+```
+
+- **탈퇴(`delete_account`, §3).** `profiles` cascade 로 `modak_profiles` · 멤버 · 참여 · 밴 · 신고 행이
+  지워진다. 모닥지기가 탈퇴한 모닥은 `owner_id` 가 null 이 되어 찾기에서 빠지고, 남은 멤버의
+  대화는 남는다 — 메시지 `sender_id` 와 불 지피기 `host_id` 도 set null 이다. 그래서 text
+  메시지에 "sender 필수" 제약을 걸지 않는다. 보내는 사람 검사는 삽입 정책이 맡는다.
+- **시스템 메시지는 sender_id 가 null** 이다(`modak_messages_system_has_no_sender`). 문구는 한국어
+  완성문으로 저장한다(계획 결정 — 트레이더 채팅의 키 저장과 다르다): "모닥에 불이 붙었어요" ·
+  "{닉네임}님이 곁에 앉았어요" · "{닉네임}님이 자리를 떠났어요" · "{닉네임}님이 모닥을 떠났어요"(내보내기) ·
+  "{닉네임}님이 불을 지폈어요: {제목}" · "불이 꺼졌어요: {제목}".
+- 불 지피기 "미래" 조건은 행 CHECK 에 없다(시간이 지나면 모든 행이 위반) — `modak_create_event` 가 본다.
+- 관심사 배열 원소에는 FK 를 못 건다 — `modak_upsert_profile` 이 `invalid_interest`(`22023`)로 막는다.
+
+### 인덱스
+
+```sql
+-- 찾기 커서. 찾기에 나오는 행(살아 있고 모닥지기가 있는)만
+create index modak_groups_browse_idx on modak_groups (created_at desc, id desc)
+  where deleted_at is null and owner_id is not null;
+create index modak_groups_interest_browse_idx on modak_groups (interest_slug, created_at desc, id desc)
+  where deleted_at is null and owner_id is not null;
+create index modak_groups_owner_idx on modak_groups (owner_id);
+
+create unique index modak_group_members_one_owner_idx on modak_group_members (group_id) where role = 'owner';
+create index modak_group_members_user_idx on modak_group_members (user_id);
+create index modak_group_bans_user_idx on modak_group_bans (user_id);
+
+create index modak_messages_group_created_idx on modak_messages (group_id, created_at desc, id desc)
+  where deleted_at is null;
+create index modak_messages_sender_idx on modak_messages (sender_id);
+
+create index modak_events_group_starts_idx on modak_events (group_id, starts_at);
+create index modak_events_host_idx on modak_events (host_id);
+create index modak_event_attendees_user_idx on modak_event_attendees (user_id);
+create index modak_reports_target_idx on modak_reports (target_type, target_id);
+```
+
+### 헬퍼
+
+| 함수 | 성격 | EXECUTE |
+|---|---|---|
+| `modak_is_member(p_group_id) → boolean` | definer · stable. 정책 안 멤버 판정(§11 42P17 회피) | anon · authenticated — `modak_groups` 조회 정책이 anon 에게도 평가된다(§3 함정) |
+| `modak_member_count(p_group_id) → integer` | definer · stable. 보기의 멤버 수 | anon · authenticated |
+| `modak_my_role(p_group_id) → text` | definer · stable. 보기의 내 역할(아니면 null) | anon · authenticated |
+| `modak_require_ready() → uuid` | definer. 비로그인 `42501`, 프로필 · 14세 확인 없음 `P0001 profile_required`. uid 를 돌려준다 | 없음(내부) |
+| `modak_post_system_message(p_group_id, p_body)` | definer. sender_id null · kind system 으로 한 줄 | 없음(내부) |
+| `modak_owns_group_folder(p_folder text, p_allow_closed boolean) → boolean` | definer · stable. Storage 정책용, 문자열 비교(아무 폴더 이름에도 `22P02` 없음) | authenticated |
+| `modak_enforce_report_target()` | 트리거(아래) | 없음 |
+
+`modak_member_count` · `modak_my_role` 이 따로 있는 이유: 보기가 `security_invoker = on` 이라
+anon · 비멤버는 `modak_group_members` 를 읽지 못한다(GRANT · RLS 둘 다). 찾기 화면에 필요한 두
+값만 definer 로 꺼내고, **누가 멤버인지는 드러내지 않는다.**
+
+### RLS
+
+```sql
+-- 관심사: 누구나
+create policy "modak_interests_select_all" on modak_interests for select to anon, authenticated using (true);
+-- 내 정보: 로그인한 사람끼리 보인다. 쓰기 정책 없음
+create policy "modak_profiles_select_authenticated" on modak_profiles for select to authenticated using (true);
+
+-- 모닥: 찾기에 나오는 것은 누구나, 그 밖(닫힘 · 모닥지기 탈퇴)은 멤버만
+create policy "modak_groups_select_visible" on modak_groups for select to anon, authenticated
+  using ((deleted_at is null and owner_id is not null) or public.modak_is_member(id));
+
+create policy "modak_group_members_select_member" on modak_group_members for select to authenticated
+  using (public.modak_is_member(group_id));
+-- modak_group_bans: 정책 없음
+
+create policy "modak_messages_select_member" on modak_messages for select to authenticated
+  using (deleted_at is null and public.modak_is_member(group_id));
+create policy "modak_messages_insert_member" on modak_messages for insert to authenticated
+  with check (
+    sender_id = (select auth.uid()) and kind = 'text'
+    and public.modak_is_member(group_id)
+    and exists (select 1 from public.modak_groups g
+                 where g.id = modak_messages.group_id and g.deleted_at is null)
+  );
+
+create policy "modak_events_select_member" on modak_events for select to authenticated
+  using (public.modak_is_member(group_id));
+-- 참여자: 그 불 지피기가 보이는 사람(조회자 RLS). 다른 표라 42P17 아님
+create policy "modak_event_attendees_select_member" on modak_event_attendees for select to authenticated
+  using (exists (select 1 from public.modak_events e where e.id = modak_event_attendees.event_id));
+
+create policy "modak_reports_insert_own" on modak_reports for insert to authenticated
+  with check (reporter_id = (select auth.uid()));
+create policy "modak_reports_select_own" on modak_reports for select to authenticated
+  using (reporter_id = (select auth.uid()));
+```
+
+메시지 삽입 정책의 `modak_groups` exists 는 조회자 RLS 로 돈다. 멤버는 닫힌 모닥도 보므로
+`deleted_at is null` 을 명시해야 닫힌 모닥에 못 보낸다. update · delete 정책은 어느 표에도 없다
+(§11 소프트 삭제 함정 — 지우기는 definer RPC).
+
+### GRANT
+
+```sql
+revoke all privileges on <modak_ 아홉 표> from anon, authenticated;
+
+grant select on modak_interests to anon, authenticated;
+grant select on modak_profiles  to authenticated;
+grant select on modak_groups    to anon, authenticated;   -- 테이블 단위(보기 · 삽입 정책 exists 용)
+grant select (group_id, user_id, role, joined_at) on modak_group_members to authenticated;  -- last_read_at 제외
+grant select on modak_events, modak_event_attendees to authenticated;
+grant select                  on modak_messages to authenticated;
+grant insert (group_id, body) on modak_messages to authenticated;
+grant select                                          on modak_reports to authenticated;
+grant insert (target_type, target_id, reason, detail) on modak_reports to authenticated;
+-- modak_group_bans: 아무 권한 없음
+
+grant select on modak_groups_with_stats to anon, authenticated;
+grant select on modak_members_with_profile, modak_messages_visible, modak_events_with_stats to authenticated;
+```
+
+- `modak_messages` 의 `sender_id` · `kind` 는 INSERT GRANT 에 없다 — default `auth.uid()` · `'text'`
+  로만 들어온다. 위조 · system 직접 insert 는 `403`(`42501`). 정책에도 같은 조건을 적어 GRANT 가
+  넓어져도 경계가 남는다.
+- `modak_reports` 의 `reporter_id` 도 INSERT GRANT 에 없다(default `auth.uid()`).
+- `modak_group_members` 는 **열 단위 SELECT** 다 — `last_read_at`(읽음 시각)을 빼서 같은 모닥 멤버끼리도
+  서로의 읽음 시각을 못 본다. 내 것도 API 로는 못 읽는다(아직 화면이 없다). `select=*` 는 `403`(`42501`).
+  쓰기는 definer `modak_mark_read`, `modak_members_with_profile` 은 허용된 열만 읽는다.
+- **`service_role` 에도 테이블 권한을 주지 않는다**(트레이더 · pawlog 표와 같다 — 기본 권한이 붙지 않는다).
+  검증 스크립트가 API 로 만들 수 없는 상태(이미 시작한 불)는 DB 컨테이너에서 SQL 로 만든다.
+
+### `modak_enforce_report_target()` (트리거, `modak_reports` before insert)
+
+definer. `group` 은 모닥이 있어야, `user` 는 profiles 에 있어야 하고 자기 자신이면
+`cannot_report_self`. `message` · `event` 는 대상이 있어야 하고 **신고자가 그 모닥 멤버**여야
+한다(`not_member`) — 보지도 못한 것을 신고하지 못하게. 내 메시지 신고는 `cannot_report_self`.
+없는 대상은 `not_found`. 모두 `P0001`. 중복 신고는 unique 의 `23505`(409) — 앱은 성공으로 본다.
+
+### RPC (모두 definer · `set search_path = ''` · EXECUTE 는 authenticated 만)
+
+오류는 `raise exception using errcode = 'P0001', message = '<code>'` — 앱은 `message` 로 분기한다.
+비로그인 · 권한 없음은 `42501`(`not allowed`), 입력 형식은 `22023`, 길이 · 범위는 테이블 CHECK `23514`.
+`modak_upsert_profile` 말고는 모두 맨 앞에서 `modak_require_ready()`(`42501` · `profile_required`).
+
+| RPC | 반환 | 하는 일 · 오류 |
+|---|---|---|
+| `modak_upsert_profile(p_bio, p_region, p_interests text[], p_age_confirmed boolean)` | void | 내 정보 upsert. 없는 slug `22023 invalid_interest`. true 면 `age_confirmed_at = coalesce(기존, now())`, false 는 지우지 않는다. 이것이 입구라 `require_ready` 를 안 부른다 |
+| `modak_create_group(p_name, p_description, p_interest_slug, p_region, p_member_limit default 30)` | uuid | 모닥 + owner 멤버 + 시스템 메시지. 이름 · 동네는 `btrim`. `invalid_interest` |
+| `modak_update_group(p_group_id, p_name, p_description, p_interest_slug, p_region, p_member_limit, p_cover_path)` | void | 모닥 행 `for no key update`. `not_found` · 모닥지기 아님 `42501` · `group_closed` · `invalid_interest` · cover 가 `..` 를 담거나 `^{id}/[A-Za-z0-9._-]+$` 가 아님 `22023 invalid_cover_path` · 정원 null `22023 invalid_member_limit` · `limit_below_members`. cover 는 넘긴 값으로 덮어쓴다(null = 지움) — 앱은 안 바꿀 때 지금 경로를 다시 보낸다 |
+| `modak_close_group(p_group_id)` | void | 모닥 행 `for no key update`. 모닥지기만(`42501`), `deleted_at = now()`. 이미 닫혔으면 그대로 |
+| `modak_join_group(p_group_id)` | void | 모닥 행 `for no key update` 뒤 센다. 이미 멤버면 그대로. `not_found` · `group_closed`(닫힘 또는 모닥지기 없음) · `banned` · `approval_required` · `group_full` |
+| `modak_leave_group(p_group_id)` | void | 모닥 행 `for no key update`. 멤버 아니면 그대로. `owner_cannot_leave`. **그 모닥의 다가오는(`starts_at > now()`) 불 참여도 지운다** |
+| `modak_kick_member(p_group_id, p_user_id)` | void | 모닥 행 `for no key update`. 모닥지기만(`42501`), `cannot_kick_self`, 없는 사용자 `not_found`. 다가오는 참여 · 멤버 행 삭제 + 밴(이미 나간 사람도 밴 가능). 시스템 메시지는 멤버였을 때만 |
+| `modak_delete_message(p_message_id)` | boolean | 내 text 메시지 소프트 삭제. 아니면 `false` |
+| `modak_mark_read(p_group_id)` | void | 내 멤버 행 `last_read_at = now()` |
+| `modak_create_event(p_group_id, p_title, p_description, p_starts_at, p_place, p_capacity)` | uuid | 모닥 행 `for share`(닫기와 직렬화). `not_found` · `not_member` · `group_closed` · `starts_in_past`(`<= now()`). 연 사람 자동 참여 + 시스템 메시지 |
+| `modak_attend_event(p_event_id)` | void | 불 지피기 행 `for update` 뒤 센다. `not_found` · `not_member` · 이미 참여면 그대로 · `event_canceled` · `event_started` · `group_closed`(모닥 행 `for share` 로 읽는다) · `event_full` |
+| `modak_leave_event(p_event_id)` | void | 행 `for update`. 참여 아니면 그대로. `event_started` |
+| `modak_cancel_event(p_event_id)` | void | 연 사람 또는 모닥지기만(`42501`). 이미 꺼졌으면 그대로. `event_started`. `canceled_at = now()` + 시스템 메시지 |
+
+잠금은 **부모 행** 단위다 — 가입 · 나가기 · 내보내기 · 고치기 · 닫기가 같은 모닥 행을 먼저 잠가
+인원 계산이 직렬화된다. 모닥 행 잠금은 `for no key update` 다: 키를 바꾸지 않으므로 메시지 · 멤버 ·
+불 지피기 insert 의 FK 검사(`for key share`)와 부딪치지 않는다(`for update` 였다면 가입 중엔 채팅
+보내기도 기다린다). 불 지피기 · 참여는 모닥 행을 `for share` 로 읽어 닫기와 직렬화한다 — 닫히는
+중인 모닥에 불이 붙거나 참여가 들어가지 않는다. 참여는 불 지피기 행(`for update`) → 모닥 행
+(`for share`) 순이고, 모닥 행만 잡는 쪽은 불 지피기 행을 잠그지 않아 교착이 없다.
+
+### 보기 넷 (`security_invoker = on`)
+
+| 보기 | 열 | 누가 |
+|---|---|---|
+| `modak_groups_with_stats` | 모닥 열 전부(`deleted_at` 포함) + `interest_label` · `owner_nickname` · `member_count` · `is_member` · `my_role` | anon · authenticated. 찾기 필터 · 커서는 앱이 PostgREST 로 건다 |
+| `modak_members_with_profile` | `group_id, user_id, role, joined_at, nickname, avatar_url, blocked_by_me`(내가 건 차단) | 그 모닥 멤버 |
+| `modak_messages_visible` | `id, group_id, sender_id, kind, body, created_at, sender_nickname, sender_avatar_url` — `where not is_blocked_with(sender_id)`(양방향) | 그 모닥 멤버 |
+| `modak_events_with_stats` | 불 지피기 열 + `host_nickname` · `attendee_count` · `attending_by_me` | 그 모닥 멤버 |
+
+anon 이면 `is_member` 는 false, `my_role` 은 null. 시스템 메시지는 `sender_id` 가 null 이라
+`is_blocked_with(null) = false` 로 통과한다. 지운 메시지 · 비멤버 · 닫힌 모닥은 기반 표 RLS 가
+가린다(보기에 where 를 쓰지 않는다 — §6 과 같은 규칙).
+
+### Storage `modak-group-covers`
+
+공개 버킷, `file_size_limit` 307200(300KB), `image/webp` · `image/jpeg`. 경로 `{group_id}/cover.webp`.
+
+```sql
+create policy "modak_group_covers_select_public" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'modak-group-covers');
+create policy "modak_group_covers_insert_owner" ... with check (bucket_id = 'modak-group-covers'
+  and public.modak_owns_group_folder((storage.foldername(name))[1], false));
+create policy "modak_group_covers_update_owner" ... using/with check (같은 조건, false);
+create policy "modak_group_covers_delete_owner" ... using (… , true);   -- 닫힌 모닥도 지울 수 있다
+```
+
+조회 정책이 없으면 업로드(`insert ... returning`)가 새 행을 다시 확인하지 못해 RLS 오류로 막힌다
+(2026-11-22 확인 — `avatars` 와 다른 점). 공개 버킷이라 새는 것은 없다. 지우기만 닫힌 모닥을
+허용한다 — 닫을 때 이전 파일을 지운다(고아 파일 방지). 탈퇴 시 객체 정리는 §3 과 같이 앱 몫이다.
+
+### 실시간 발행
+
+```sql
+alter publication supabase_realtime add table public.modak_messages;
+```
+
+Postgres Changes 는 구독자 권한으로 `modak_messages_select_member` 를 평가한다. payload 에는 조인 열이
+없으므로 앱은 insert 이벤트의 id 로 `modak_messages_visible` 에서 한 행을 다시 읽는다(차단 필터도 보기에 맡긴다).
+
+### 알아둘 것
+
+- **둘러보기 정책은 계획보다 한 조건 넓다.** 계획은 `deleted_at is null or 멤버` 였지만 결정 8(모닥지기가
+  탈퇴한 모닥은 찾기에서 빠진다)을 DB 가 강제하도록 `owner_id is not null` 을 더했다. 멤버는 둘 다 계속 본다.
+- 오류 코드 중 계획에 없던 것: `not_found`(없는 모닥 · 불 · 신고 대상) · `cannot_kick_self` ·
+  `invalid_cover_path`(`22023`) · `group_closed`(불 지피기 · 참여에서도). 남의 모닥 고치기 · 남의 불 끄기 ·
+  닫기 · 내보내기 권한 없음은 `42501`.
+- 시작한 불은 끌 수도 없다(`event_started`) — 지난 일정의 기록을 바꾸지 않는다.
+
+### 검증한 것 (로컬 Supabase · 실제 JWT + REST)
+
+`supabase/tests/modak_rls_check.py` 151건이 모두 통과한다(2026-11-22). 기존 스크립트
+(`walk_posts_rls_check` 67 · `chat_rls_check` 84 · `guest_read_check` 6 · `account_summary_check` 3)도 그대로 통과.
+
+- **내 정보.** 관심사 16개를 anon 이 읽는다. 프로필 없음 · 14세 확인 false 면 모닥 만들기가
+  `profile_required`. 없는 관심사 `22023`, 11개 · 151자 소개는 `400`. false 로 다시 저장해도 확인 시각이
+  남는다. anon 은 `modak_profiles` 를 못 읽고, 남의 행 PATCH · 직접 insert 는 `403`
+- **모닥.** anon 이 보기 · 기반 표로 둘러본다(관심사 이름 · 모닥지기 · 멤버 수). 비멤버는 멤버 · 메시지 ·
+  불 지피기를 0행, anon 은 `401`. 밴 표는 아무도 못 읽는다. 직접 insert 는 `403`. 이미 멤버면 가입이
+  그대로, 정원 초과 `group_full`, 모닥지기 나가기 `owner_cannot_leave`, 멤버 · 비멤버의 고치기 `42501`,
+  모닥지기도 PATCH 는 `403`, `limit_below_members` · `invalid_cover_path`(남의 폴더 · `..` · 하위 폴더 · 빈 이름) ·
+  정원 null `invalid_member_limit`
+- **대표사진.** 모닥지기만 올린다(멤버 · 남의 폴더 거부), 300KB 초과 · png 거부, 공개 URL 로 읽힌다.
+  닫힌 모닥엔 못 올리고 지우기는 된다, 모닥지기가 아니면 지우기 0건
+- **채팅.** 만들기 · 가입 시스템 메시지(sender null). 멤버가 보내면 sender 가 채워진다. 비멤버 · sender 위조 ·
+  system 직접 insert 는 `403`, 공백 · 1001자는 `400`, PATCH `403`. 차단하면 양방향으로 메시지가 숨고
+  시스템 메시지는 남으며 `blocked_by_me` 가 표시된다. 남의 메시지 지우기는 `false`, 내 것은 보기에서 빠진다.
+  `modak_mark_read` 가 `last_read_at` 을 올린다(DB 에서 확인). 멤버도 `last_read_at` 은 직접 못 읽고(남의 것 ·
+  내 것 · `select=*` 모두 `403`) 허용된 네 열만 읽힌다
+- **불 지피기.** 연 사람 자동 참여 · 시스템 메시지. 비멤버의 열기 · 참여 `not_member`, 보기 · 참여자 0행.
+  `starts_in_past` · 정원 1 `400` · `event_full` · 남의 불 끄기 `42501` · 모닥지기는 끈다(꺼진 불로 남음) ·
+  `event_canceled`. 시작한 불(SQL 로 과거로 옮김)은 참여 · 참여 취소 · 끄기 모두 `event_started`
+- **나가기 · 내보내기.** 나가면 다가오는 참여만 지워지고 지난 참여는 남는다. 내보내면 다가오는 참여가
+  지워지고 채팅을 못 읽으며 다시 가입하면 `banned`. 스스로 나간 사람은 다시 들어온다. `cannot_kick_self`,
+  멤버의 내보내기 `42501`
+- **닫기.** 둘러보기 · 비멤버에게서 빠지고 멤버는 계속 본다. 메시지 · 가입(`group_closed`) · 불 지피기 거부
+- **신고.** 중복 `409`(`23505`), 비멤버의 메시지 · 불 지피기 신고 `not_member`, 내 메시지 · 자기 자신
+  `cannot_report_self`, 비멤버도 모닥 신고는 된다, `other` 상세 없음 `400`, 없는 대상 `not_found`,
+  reporter 위조 `403`, 내 신고만 보이고 anon 은 `401`
+- **탈퇴.** 모닥지기가 `delete_account` 하면 모닥은 남은 멤버에게 남고 `owner_id` null, 둘러보기에서 빠진다.
+  그 사람의 메시지는 sender null 로 남고 `modak_profiles` · 멤버 행은 지워진다
