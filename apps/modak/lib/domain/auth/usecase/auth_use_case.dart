@@ -1,0 +1,85 @@
+import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../profile/entity/interest.dart';
+import '../../profile/entity/modak_profile.dart';
+import '../../profile/entity/profile_draft.dart';
+import '../../profile/repository/profile_repository.dart';
+import '../repository/auth_repository.dart';
+import 'scenario/save_profile_scenario.dart';
+import 'scenario/sign_up_scenario.dart';
+
+/// M1 auth · 내 정보 facade(아키텍처 규칙 ③). 로그인과 모닥 내 정보를 함께 다룬다.
+abstract interface class AuthUseCase {
+  String? get currentUserId;
+
+  Stream<String?> authStateChanges();
+
+  Future<Result<void>> signIn(String email, String password);
+
+  /// [ageConfirmed] 가 false 면 [FailureCode.ageConfirmationRequired].
+  Future<Result<void>> signUp({
+    required String email,
+    required String password,
+    required String nickname,
+    required bool ageConfirmed,
+  });
+
+  Future<Result<void>> signOut();
+
+  Future<Result<ModakProfile?>> fetchMyProfile();
+
+  Future<Result<ModakProfile>> fetchProfile(String userId);
+
+  Future<Result<void>> saveProfile(ProfileDraft draft);
+
+  Future<Result<List<Interest>>> interests();
+}
+
+@LazySingleton(as: AuthUseCase)
+class DefaultAuthUseCase implements AuthUseCase {
+  DefaultAuthUseCase(this._auth, this._profiles);
+
+  final AuthRepository _auth;
+  final ProfileRepository _profiles;
+
+  @override
+  String? get currentUserId => _auth.currentUserId;
+
+  @override
+  Stream<String?> authStateChanges() => _auth.authStateChanges();
+
+  @override
+  Future<Result<void>> signIn(String email, String password) =>
+      _auth.signIn(email, password);
+
+  @override
+  Future<Result<void>> signUp({
+    required String email,
+    required String password,
+    required String nickname,
+    required bool ageConfirmed,
+  }) => SignUpScenario(_auth, _profiles)(
+    email: email,
+    password: password,
+    nickname: nickname,
+    ageConfirmed: ageConfirmed,
+  );
+
+  @override
+  Future<Result<void>> signOut() => _auth.signOut();
+
+  @override
+  Future<Result<ModakProfile?>> fetchMyProfile() => _profiles.fetchMine();
+
+  @override
+  Future<Result<ModakProfile>> fetchProfile(String userId) =>
+      _profiles.fetch(userId);
+
+  @override
+  Future<Result<void>> saveProfile(ProfileDraft draft) =>
+      SaveProfileScenario(_profiles)(draft);
+
+  @override
+  Future<Result<List<Interest>>> interests() => _profiles.interests();
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 200 356">
+  <title>모닥 스플래시 첫 프레임 — 밤하늘의 불꽃 하나 (네이티브 스플래시용 정지 화면)</title>
+  <rect width="200" height="356" fill="#141A2A"/>
+  <circle cx="18" cy="40" r="1.6" fill="#FFD9A8" opacity=".7"/>
+  <circle cx="170" cy="28" r="1.6" fill="#FFD9A8" opacity=".7"/>
+  <circle cx="140" cy="64" r="1.2" fill="#FFD9A8" opacity=".5"/>
+  <circle cx="52" cy="80" r="1.2" fill="#FFD9A8" opacity=".5"/>
+  <line x1="80" y1="202" x2="120" y2="191" stroke="#8A5A3C" stroke-width="6" stroke-linecap="round"/>
+  <line x1="80" y1="191" x2="120" y2="202" stroke="#A8714D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M100 128 C124 156 122 190 100 193 C78 190 76 156 100 128 Z" fill="#F2762E"/>
+  <path d="M100 160 C111 174 110 190 100 191 C90 190 89 174 100 160 Z" fill="#FFC15E"/>
+</svg>

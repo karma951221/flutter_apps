@@ -2043,6 +2043,93 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureDogNameRequired => '반려견 이름을 입력해 주세요';
 
   @override
+  String get failureModakProfileRequired => '모닥을 쓰려면 내 정보를 먼저 저장해 주세요';
+
+  @override
+  String get failureAgeConfirmationRequired => '만 14세 이상만 가입할 수 있어요';
+
+  @override
+  String get failureInterestInvalid => '없는 관심사예요';
+
+  @override
+  String get failureInterestLimitExceeded => '관심사는 10개까지 고를 수 있어요';
+
+  @override
+  String get failureModakBioTooLong => '소개는 150자 이하여야 해요';
+
+  @override
+  String get failureRegionTooLong => '동네는 30자 이하여야 해요';
+
+  @override
+  String get failureGroupNameLength => '모닥 이름은 2자 이상 30자 이하여야 해요';
+
+  @override
+  String get failureGroupDescriptionTooLong => '모닥 소개는 500자 이하여야 해요';
+
+  @override
+  String get failureGroupRegionLength => '모닥 동네는 1자 이상 30자 이하여야 해요';
+
+  @override
+  String get failureGroupInterestRequired => '관심사를 골라 주세요';
+
+  @override
+  String get failureGroupMemberLimitInvalid => '정원은 3명에서 100명 사이여야 해요';
+
+  @override
+  String get failureGroupLimitBelowMembers => '정원을 지금 인원보다 적게 줄일 수 없어요';
+
+  @override
+  String get failureGroupFull => '자리가 다 찼어요';
+
+  @override
+  String get failureGroupClosed => '닫힌 모닥이에요';
+
+  @override
+  String get failureGroupBanned => '이 모닥에는 들어갈 수 없어요';
+
+  @override
+  String get failureGroupApprovalRequired => '승인이 필요한 모닥이에요';
+
+  @override
+  String get failureGroupOwnerCannotLeave => '모닥지기는 나갈 수 없어요. 모닥을 닫아 주세요';
+
+  @override
+  String get failureGroupNotMember => '모닥 멤버만 할 수 있어요';
+
+  @override
+  String get failureKickSelfNotAllowed => '자기 자신은 내보낼 수 없어요';
+
+  @override
+  String get failureEventTitleLength => '제목은 2자 이상 40자 이하여야 해요';
+
+  @override
+  String get failureEventDescriptionTooLong => '설명은 500자 이하여야 해요';
+
+  @override
+  String get failureEventPlaceLength => '곳은 1자 이상 60자 이하여야 해요';
+
+  @override
+  String get failureEventCapacityInvalid => '정원은 2명에서 100명 사이여야 해요';
+
+  @override
+  String get failureEventStartsTooSoon => '시작 시각은 지금부터 10분 뒤 이후여야 해요';
+
+  @override
+  String get failureEventStartsInPast => '이미 지난 시각이에요';
+
+  @override
+  String get failureEventFull => '자리가 다 찼어요';
+
+  @override
+  String get failureEventStarted => '이미 시작한 불이에요';
+
+  @override
+  String get failureEventCanceled => '꺼진 불이에요';
+
+  @override
+  String get failureReportDetailRequired => '기타 사유는 내용을 적어 주세요';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

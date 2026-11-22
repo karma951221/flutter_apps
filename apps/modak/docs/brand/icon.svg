@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 160 160">
+  <title>모닥 앱 아이콘 — 네 사람이 둘러앉은 모닥불</title>
+  <rect width="160" height="160" rx="36" fill="#26324D"/>
+  <circle cx="80" cy="96" r="52" fill="#F2762E" opacity=".14"/>
+  <path d="M80 38 C108 72 106 110 80 113 C54 110 52 72 80 38 Z" fill="#F2762E"/>
+  <path d="M80 76 C93 92 92 110 80 111 C68 110 67 92 80 76 Z" fill="#FFC15E"/>
+  <g transform="translate(40,104) scale(.8)" fill="#D9B48A"><circle cx="0" cy="-22" r="8"/><path d="M-14 0 Q-14 -14 0 -14 Q14 -14 14 0 Z"/></g>
+  <g transform="translate(120,104) scale(.8)" fill="#D9B48A"><circle cx="0" cy="-22" r="8"/><path d="M-14 0 Q-14 -14 0 -14 Q14 -14 14 0 Z"/></g>
+  <g transform="translate(24,142) scale(1.15)" fill="#FFD9A8"><circle cx="0" cy="-22" r="8"/><path d="M-14 0 Q-14 -14 0 -14 Q14 -14 14 0 Z"/></g>
+  <g transform="translate(136,142) scale(1.15)" fill="#FFD9A8"><circle cx="0" cy="-22" r="8"/><path d="M-14 0 Q-14 -14 0 -14 Q14 -14 14 0 Z"/></g>
+</svg>

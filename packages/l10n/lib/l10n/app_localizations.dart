@@ -3890,6 +3890,180 @@ abstract class AppLocalizations {
   /// **'반려견 이름을 입력해 주세요'**
   String get failureDogNameRequired;
 
+  /// 모닥 쓰기 RPC 가 프로필 · 14세 확인이 없어 거부할 때(profile_required)
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥을 쓰려면 내 정보를 먼저 저장해 주세요'**
+  String get failureModakProfileRequired;
+
+  /// 가입할 때 만 14세 이상 확인란을 고르지 않았을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'만 14세 이상만 가입할 수 있어요'**
+  String get failureAgeConfirmationRequired;
+
+  /// 관심사 slug 가 modak_interests 에 없을 때(invalid_interest)
+  ///
+  /// In ko, this message translates to:
+  /// **'없는 관심사예요'**
+  String get failureInterestInvalid;
+
+  /// 내 정보 관심사를 10개보다 많이 골랐을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'관심사는 10개까지 고를 수 있어요'**
+  String get failureInterestLimitExceeded;
+
+  /// 모닥 내 정보 소개가 150자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'소개는 150자 이하여야 해요'**
+  String get failureModakBioTooLong;
+
+  /// 내 정보 동네가 30자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'동네는 30자 이하여야 해요'**
+  String get failureRegionTooLong;
+
+  /// 모닥 이름 길이가 맞지 않을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥 이름은 2자 이상 30자 이하여야 해요'**
+  String get failureGroupNameLength;
+
+  /// 모닥 소개가 500자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥 소개는 500자 이하여야 해요'**
+  String get failureGroupDescriptionTooLong;
+
+  /// 모닥 동네가 비었거나 30자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥 동네는 1자 이상 30자 이하여야 해요'**
+  String get failureGroupRegionLength;
+
+  /// 모닥 관심사를 고르지 않았을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'관심사를 골라 주세요'**
+  String get failureGroupInterestRequired;
+
+  /// 모닥 정원이 3~100 밖일 때
+  ///
+  /// In ko, this message translates to:
+  /// **'정원은 3명에서 100명 사이여야 해요'**
+  String get failureGroupMemberLimitInvalid;
+
+  /// 모닥 정원을 현재 인원보다 작게 고치려 할 때(limit_below_members)
+  ///
+  /// In ko, this message translates to:
+  /// **'정원을 지금 인원보다 적게 줄일 수 없어요'**
+  String get failureGroupLimitBelowMembers;
+
+  /// 정원이 찬 모닥에 들어가려 할 때(group_full)
+  ///
+  /// In ko, this message translates to:
+  /// **'자리가 다 찼어요'**
+  String get failureGroupFull;
+
+  /// 닫힌 모닥에 들어가거나 쓰려 할 때(group_closed)
+  ///
+  /// In ko, this message translates to:
+  /// **'닫힌 모닥이에요'**
+  String get failureGroupClosed;
+
+  /// 내보내진 모닥에 다시 들어가려 할 때(banned). 내보내졌다는 사실을 드러내지 않는다
+  ///
+  /// In ko, this message translates to:
+  /// **'이 모닥에는 들어갈 수 없어요'**
+  String get failureGroupBanned;
+
+  /// 승인제 모닥에 들어가려 할 때(approval_required)
+  ///
+  /// In ko, this message translates to:
+  /// **'승인이 필요한 모닥이에요'**
+  String get failureGroupApprovalRequired;
+
+  /// 모닥지기가 나가려 할 때(owner_cannot_leave)
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥지기는 나갈 수 없어요. 모닥을 닫아 주세요'**
+  String get failureGroupOwnerCannotLeave;
+
+  /// 멤버가 아닌 사람이 멤버 전용 동작을 할 때(not_member)
+  ///
+  /// In ko, this message translates to:
+  /// **'모닥 멤버만 할 수 있어요'**
+  String get failureGroupNotMember;
+
+  /// 모닥지기가 자기 자신을 내보내려 할 때
+  ///
+  /// In ko, this message translates to:
+  /// **'자기 자신은 내보낼 수 없어요'**
+  String get failureKickSelfNotAllowed;
+
+  /// 불 지피기 제목 길이가 맞지 않을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'제목은 2자 이상 40자 이하여야 해요'**
+  String get failureEventTitleLength;
+
+  /// 불 지피기 설명이 500자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'설명은 500자 이하여야 해요'**
+  String get failureEventDescriptionTooLong;
+
+  /// 불 지피기 곳이 비었거나 60자를 넘을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'곳은 1자 이상 60자 이하여야 해요'**
+  String get failureEventPlaceLength;
+
+  /// 불 지피기 정원이 2~100 밖일 때
+  ///
+  /// In ko, this message translates to:
+  /// **'정원은 2명에서 100명 사이여야 해요'**
+  String get failureEventCapacityInvalid;
+
+  /// 불 지피기 시각이 10분 이내이거나 지났을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'시작 시각은 지금부터 10분 뒤 이후여야 해요'**
+  String get failureEventStartsTooSoon;
+
+  /// 서버가 지난 시각의 불 지피기를 거부할 때(starts_in_past)
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 지난 시각이에요'**
+  String get failureEventStartsInPast;
+
+  /// 정원이 찬 불 지피기에 참여하려 할 때(event_full)
+  ///
+  /// In ko, this message translates to:
+  /// **'자리가 다 찼어요'**
+  String get failureEventFull;
+
+  /// 시작한 불 지피기에 참여하거나 취소하려 할 때(event_started)
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 시작한 불이에요'**
+  String get failureEventStarted;
+
+  /// 취소된 불 지피기에 참여하려 할 때(event_canceled)
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼진 불이에요'**
+  String get failureEventCanceled;
+
+  /// 신고 사유가 기타인데 상세가 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'기타 사유는 내용을 적어 주세요'**
+  String get failureReportDetailRequired;
+
   /// pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다
   ///
   /// In ko, this message translates to:

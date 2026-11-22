@@ -2042,6 +2042,93 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureDogNameRequired => '犬の名前を入力してください';
 
   @override
+  String get failureModakProfileRequired => 'モダックを使う前にプロフィールを保存してください';
+
+  @override
+  String get failureAgeConfirmationRequired => '14歳以上の方のみ登録できます';
+
+  @override
+  String get failureInterestInvalid => '存在しない趣味です';
+
+  @override
+  String get failureInterestLimitExceeded => '趣味は10個まで選べます';
+
+  @override
+  String get failureModakBioTooLong => '自己紹介は150文字以内で入力してください';
+
+  @override
+  String get failureRegionTooLong => '地域は30文字以内で入力してください';
+
+  @override
+  String get failureGroupNameLength => 'グループ名は2〜30文字で入力してください';
+
+  @override
+  String get failureGroupDescriptionTooLong => 'グループの紹介は500文字以内で入力してください';
+
+  @override
+  String get failureGroupRegionLength => 'グループの地域は1〜30文字で入力してください';
+
+  @override
+  String get failureGroupInterestRequired => '趣味を選んでください';
+
+  @override
+  String get failureGroupMemberLimitInvalid => '定員は3〜100人で設定してください';
+
+  @override
+  String get failureGroupLimitBelowMembers => '定員を現在の人数より少なくできません';
+
+  @override
+  String get failureGroupFull => 'このグループは満員です';
+
+  @override
+  String get failureGroupClosed => 'このグループは閉じられています';
+
+  @override
+  String get failureGroupBanned => 'このグループには参加できません';
+
+  @override
+  String get failureGroupApprovalRequired => 'このグループは参加に承認が必要です';
+
+  @override
+  String get failureGroupOwnerCannotLeave => 'ホストは退出できません。グループを閉じてください';
+
+  @override
+  String get failureGroupNotMember => 'グループのメンバーだけができます';
+
+  @override
+  String get failureKickSelfNotAllowed => '自分自身は退出させられません';
+
+  @override
+  String get failureEventTitleLength => 'タイトルは2〜40文字で入力してください';
+
+  @override
+  String get failureEventDescriptionTooLong => '説明は500文字以内で入力してください';
+
+  @override
+  String get failureEventPlaceLength => '場所は1〜60文字で入力してください';
+
+  @override
+  String get failureEventCapacityInvalid => '定員は2〜100人で設定してください';
+
+  @override
+  String get failureEventStartsTooSoon => '開始時刻は今から10分後以降にしてください';
+
+  @override
+  String get failureEventStartsInPast => 'すでに過ぎた時刻です';
+
+  @override
+  String get failureEventFull => 'このイベントは満員です';
+
+  @override
+  String get failureEventStarted => 'このイベントはすでに始まっています';
+
+  @override
+  String get failureEventCanceled => 'このイベントは中止されました';
+
+  @override
+  String get failureReportDetailRequired => '「その他」の理由を入力してください';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override
