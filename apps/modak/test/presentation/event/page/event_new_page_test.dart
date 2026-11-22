@@ -85,4 +85,27 @@ void main() {
 
     expect(created, ['e9']);
   });
+
+  // 테마 TextButton 이 폭을 꽉 채워서 날짜 · 시간 고르기의 취소 · 확인이 세로로
+  // 쌓였다(2026-11-22 에뮬레이터 스모크).
+  testWidgets('날짜 · 시간 고르기의 취소 · 확인은 한 줄에 놓인다', (tester) async {
+    await pump(tester);
+
+    void expectOneRow() {
+      final cancel = tester.getRect(find.text('취소'));
+      final ok = tester.getRect(find.text('확인'));
+      expect(cancel.center.dy, closeTo(ok.center.dy, 1));
+      expect(cancel.right, lessThan(ok.left));
+    }
+
+    await tester.tap(find.byKey(const Key('event-day')));
+    await tester.pumpAndSettle();
+    expectOneRow();
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('event-time')));
+    await tester.pumpAndSettle();
+    expectOneRow();
+  });
 }

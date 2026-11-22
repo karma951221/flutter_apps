@@ -45,6 +45,14 @@ class ProfileFormState with _$ProfileFormState {
   @override
   final bool ageConfirmed;
 
+  /// 지금 프로필 사진 URL. 사진은 고르거나 지우는 즉시 저장한다(저장 버튼과 따로).
+  @override
+  final String? avatarUrl;
+
+  /// 프로필 사진을 고르거나 올리거나 지우는 중.
+  @override
+  final bool avatarBusy;
+
   /// 읽기 · 저장 실패. 저장 실패의 `field`(bio · region)는 입력칸 아래에 보인다.
   @override
   final Failure? failure;
@@ -55,6 +63,8 @@ class ProfileFormState with _$ProfileFormState {
     this.selected = const {},
     this.profile,
     this.ageConfirmed = false,
+    this.avatarUrl,
+    this.avatarBusy = false,
     this.failure,
   });
 

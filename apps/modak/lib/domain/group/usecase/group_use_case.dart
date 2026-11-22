@@ -1,6 +1,9 @@
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../common/entity/image_draft.dart';
+import '../entity/cover_change.dart';
+import '../entity/created_group.dart';
 import '../entity/group.dart';
 import '../entity/group_draft.dart';
 import '../entity/group_member.dart';
@@ -20,12 +23,15 @@ abstract interface class GroupUseCase {
 
   Future<Result<Group>> fetch(String groupId);
 
-  Future<Result<String>> create(GroupDraft draft);
+  /// [cover] 가 있으면 만든 뒤 올려 붙인다. 사진만 실패하면 [CreatedGroup.coverFailure].
+  Future<Result<CreatedGroup>> create(GroupDraft draft, {ImageDraft? cover});
 
+  /// [coverPath] 는 지금 대표사진 경로. [cover] 로 그대로 두기 · 지우기 · 바꾸기를 고른다.
   Future<Result<void>> update(
     String groupId,
     GroupDraft draft, {
     required String? coverPath,
+    CoverChange cover = const CoverChange.keep(),
   });
 
   Future<Result<void>> close(String groupId);
@@ -61,15 +67,18 @@ class DefaultGroupUseCase implements GroupUseCase {
   Future<Result<Group>> fetch(String groupId) => _groups.fetch(groupId);
 
   @override
-  Future<Result<String>> create(GroupDraft draft) =>
-      SaveGroupScenario(_groups).create(draft);
+  Future<Result<CreatedGroup>> create(GroupDraft draft, {ImageDraft? cover}) =>
+      SaveGroupScenario(_groups).create(draft, cover: cover);
 
   @override
   Future<Result<void>> update(
     String groupId,
     GroupDraft draft, {
     required String? coverPath,
-  }) => SaveGroupScenario(_groups).update(groupId, draft, coverPath: coverPath);
+    CoverChange cover = const CoverChange.keep(),
+  }) => SaveGroupScenario(
+    _groups,
+  ).update(groupId, draft, coverPath: coverPath, cover: cover);
 
   @override
   Future<Result<void>> close(String groupId) => _groups.close(groupId);

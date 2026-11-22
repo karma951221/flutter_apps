@@ -41,12 +41,16 @@ abstract final class AppConfirmDialog {
         title: Text(title),
         content: Text(content),
         actions: [
+          // 다이얼로그 줄에서는 compact 로 — 테마 기본(폭 꽉 채움)이면 두 버튼이
+          // 세로로 쌓인다(2026-11-22 모닥 에뮬레이터 스모크).
           AppButton.text(
             label: resolvedCancelLabel,
+            compact: true,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           AppButton.text(
             label: confirmLabel,
+            compact: true,
             style: isDestructive
                 ? TextButton.styleFrom(
                     foregroundColor: Theme.of(dialogContext).colorScheme.error,

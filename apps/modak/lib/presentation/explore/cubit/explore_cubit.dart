@@ -50,6 +50,26 @@ class ExploreCubit extends Cubit<ExploreState> {
   /// 다시 시도 · 당겨서 새로 고침.
   Future<void> retry() => _search(state.query);
 
+  /// 다시 보일 때(모닥 상세에서 돌아옴 · 탭 다시 고름) — 지금 목록을 둔 채 첫 페이지를 다시 읽어
+  /// 바꾼다. 실패하면 보이는 목록을 그대로 둔다. 첫 읽기 중이거나 실패 화면이면 아무것도 하지 않는다.
+  Future<void> refresh() async {
+    if (state.status != ExploreStatus.loaded) return;
+    final generation = ++_generation;
+    final query = state.query;
+    final result = await _groups.search(query);
+    if (isClosed || generation != _generation) return;
+    if (result case Ok(value: final page)) {
+      emit(
+        state.copyWith(
+          groups: page.items,
+          nextCursor: page.nextCursor,
+          isLoadingMore: false,
+          loadMoreFailure: null,
+        ),
+      );
+    }
+  }
+
   /// 다음 페이지 다시 시도 — 지난 실패를 지우고 다시 부른다.
   Future<void> retryLoadMore() {
     emit(state.copyWith(loadMoreFailure: null));

@@ -134,4 +134,43 @@ void main() {
       () => groups.search(const GroupSearchQuery(keyword: '보드')),
     ).called(1),
   );
+
+  group('refresh', () {
+    final seeded = ExploreState(
+      status: ExploreStatus.loaded,
+      groups: [first],
+      nextCursor: 'c1',
+    );
+
+    blocTest<ExploreCubit, ExploreState>(
+      '목록을 지우지 않고 첫 페이지로 바꾼다',
+      setUp: () => when(
+        () => groups.search(const GroupSearchQuery()),
+      ).thenAnswer((_) async => Ok(CursorPage(items: [second, first]))),
+      build: () => ExploreCubit(groups, auth),
+      seed: () => seeded,
+      act: (cubit) => cubit.refresh(),
+      expect: () => [
+        seeded.copyWith(groups: [second, first], nextCursor: null),
+      ],
+    );
+
+    blocTest<ExploreCubit, ExploreState>(
+      '실패하면 보이는 목록을 그대로 둔다',
+      setUp: () => when(
+        () => groups.search(any()),
+      ).thenAnswer((_) async => const Err(network)),
+      build: () => ExploreCubit(groups, auth),
+      seed: () => seeded,
+      act: (cubit) => cubit.refresh(),
+      expect: () => const <ExploreState>[],
+    );
+
+    blocTest<ExploreCubit, ExploreState>(
+      '첫 읽기 중이면 묻지 않는다',
+      build: () => ExploreCubit(groups, auth),
+      act: (cubit) => cubit.refresh(),
+      verify: (_) => verifyNever(() => groups.search(any())),
+    );
+  });
 }

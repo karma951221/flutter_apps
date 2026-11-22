@@ -7,13 +7,15 @@ import '../../../domain/profile/policy/profile_input_policy.dart';
 import '../../common/failure_message.dart';
 import '../../common/widget/bottom_action.dart';
 import '../../common/widget/interest_chips.dart';
+import '../../theme/modak_theme.dart';
 import '../cubit/profile_form_cubit.dart';
 import '../cubit/profile_form_state.dart';
 import '../widget/age_confirm_tile.dart';
 
 /// 시작하기(/onboarding) · 프로필 고치기(/me/edit) — 같은 폼이다(design.md §3).
 ///
-/// 동네(글자) · 관심사 칩(0~10) · 소개(≤150) · 14세 확인(아직 안 했으면). 저장하면 [onDone].
+/// 프로필 사진(고르면 바로 저장) · 동네(글자) · 관심사 칩(0~10) · 소개(≤150) · 14세 확인(아직 안
+/// 했으면). 저장하면 [onDone].
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({
     required this.onDone,
@@ -156,14 +158,16 @@ class _OnboardingViewState extends State<_OnboardingView> {
       case ProfileFormStatus.loading:
         return const AppLoading(delayed: true);
       case ProfileFormStatus.loadFailed:
-        return AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(
-            context,
-            state.failure ?? const Failure.unknown(),
+        return Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(
+              context,
+              state.failure ?? const Failure.unknown(),
+            ),
+            actionLabel: '다시 시도',
+            onAction: cubit.load,
           ),
-          actionLabel: '다시 시도',
-          onAction: cubit.load,
         );
       case ProfileFormStatus.editing ||
           ProfileFormStatus.saving ||
@@ -171,6 +175,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
         break;
     }
     final busy = state.status != ProfileFormStatus.editing;
+    final avatarEnabled = !busy && !state.avatarBusy;
     final failure = state.failure;
     String? errorFor(String field) =>
         failure != null && _fieldOf(failure) == field
@@ -191,6 +196,41 @@ class _OnboardingViewState extends State<_OnboardingView> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
+              Row(
+                children: [
+                  AppAvatar(
+                    key: const Key('profile-avatar'),
+                    nickname: state.profile?.nickname ?? '',
+                    imageUrl: state.avatarUrl,
+                    radius: ModakSize.avatarProfile,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        AppButton.secondary(
+                          key: const Key('profile-avatar-pick'),
+                          label: state.avatarUrl == null ? '사진 고르기' : '사진 바꾸기',
+                          compact: true,
+                          isLoading: state.avatarBusy,
+                          onPressed: avatarEnabled ? cubit.pickAvatar : null,
+                        ),
+                        if (state.avatarUrl != null)
+                          AppButton.text(
+                            key: const Key('profile-avatar-remove'),
+                            label: '지우기',
+                            compact: true,
+                            onPressed: avatarEnabled
+                                ? cubit.removeAvatar
+                                : null,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
               TextField(
                 key: const Key('profile-region'),
                 controller: _region,

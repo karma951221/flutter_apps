@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 적응형 아이콘 뒤 겹 — 아이콘 원본(docs/brand/icon.svg)의 남색 판. -->
+    <color name="ic_launcher_background">#26324D</color>
+    <!-- 스플래시는 라이트 · 다크와 상관없이 항상 밤 배경(docs/brand.md). -->
+    <color name="splash_background">#141A2A</color>
+</resources>

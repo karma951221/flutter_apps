@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -336,5 +338,70 @@ void main() {
         blockedByMe: true,
       ),
     ]);
+  });
+
+  group('대표사진', () {
+    setUpAll(() => registerFallbackValue(Uint8List(0)));
+
+    test('uploadCover 는 {groupId}/{임의 이름}.{확장자} 에 올리고 그 경로를 돌려준다', () async {
+      when(
+        () => gateway.uploadCover(
+          any(),
+          any(),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final path = valueOf(await repository.uploadCover('g1', testImage()));
+
+      expect(path, matches(RegExp(r'^g1/[A-Za-z0-9._-]+\.webp$')));
+      verify(
+        () => gateway.uploadCover(
+          path,
+          any(that: hasLength(3)),
+          contentType: 'image/webp',
+        ),
+      ).called(1);
+    });
+
+    test('uploadCover 는 두 번 부르면 다른 이름을 만든다', () async {
+      when(
+        () => gateway.uploadCover(
+          any(),
+          any(),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final first = valueOf(await repository.uploadCover('g1', testImage()));
+      final second = valueOf(await repository.uploadCover('g1', testImage()));
+
+      expect(first, isNot(second));
+    });
+
+    test('uploadCover 실패는 Failure 로', () async {
+      when(
+        () => gateway.uploadCover(
+          any(),
+          any(),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenThrow(const StorageException('denied', statusCode: '403'));
+
+      expect(
+        await repository.uploadCover('g1', testImage()),
+        isA<Err<String>>(),
+      );
+    });
+
+    test('removeCover 는 실패를 삼킨다', () async {
+      when(
+        () => gateway.removeCovers(any()),
+      ).thenThrow(const StorageException('gone'));
+
+      await repository.removeCover('g1/a.webp');
+
+      verify(() => gateway.removeCovers(['g1/a.webp'])).called(1);
+    });
   });
 }

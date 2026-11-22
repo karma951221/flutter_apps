@@ -65,6 +65,16 @@ modak_group_bans(group_id, user_id, banned_by, created_at, pk(group_id, user_id)
 - 시스템 메시지는 내부 헬퍼 `modak_post_system_message` 가 `sender_id` null 로 남긴다. 내보내기는 이미 나간 사람도 밴할 수 있고, 시스템 메시지는 실제 멤버였을 때만
 - 대표사진 버킷에 공개 select 정책을 더했다(없으면 `insert … returning` 이 RLS 로 막힌다)
 
+## 3단계 — 대표사진 (2026-11-22)
+
+- `GroupRepository.uploadCover(groupId, image)` → 경로 `{group_id}/{시각-임의}.{webp|jpg}`(서버 검사 `^{group_id}/[A-Za-z0-9._-]+$` 를 지난다), `removeCover(path)`(best-effort)
+- `GroupUseCase.create(draft, {cover})` → `CreatedGroup { groupId, coverFailure? }` — 만들기 → 올리기 → `update(coverPath)`. 사진 단계만 실패하면 모닥은 남긴다
+- `GroupUseCase.update(id, draft, {coverPath, cover: CoverChange})` — keep(그대로) · remove(null 로 저장 뒤 이전 파일 지우기) ·
+  replace(올리기 → 저장 → 이전 파일 지우기, 저장 실패면 새 파일 지우기). 올리기 실패는 `groupCoverUploadFailed`
+- 줄이기: 짧은 변 1080px · 290KB(버킷 300KB 한도 아래), Android WebP · 그 밖 JPEG. 못 맞추면 `imagePrepareFailed`
+- 화면: 만들기 · 고치기 맨 위 미리보기 + 고르기/바꾸기 · 지우기. 목록 · 상세는 `GroupThumb` 가 `coverUrl` 을 그린다
+- 아직: 모닥 끄기 때 대표사진 파일 지우기(정책은 닫힌 모닥 지우기를 허용하지만 앱이 부르지 않는다)
+
 ## 완료 조건(1단계)
 
 - [ ] 마이그레이션 · schema.md §19 · RLS 스크립트(비멤버는 멤버 목록 0행, 정원 초과 거부, 밴 재가입 거부, 모닥지기 나가기 거부, 남의 모닥 고치기 거부, anon 둘러보기 가능)

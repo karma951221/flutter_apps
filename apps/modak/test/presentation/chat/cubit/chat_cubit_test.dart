@@ -78,10 +78,12 @@ void main() {
       act: (cubit) => cubit.start(),
       expect: () => [
         const ChatState(),
+        const ChatState(groupName: '마포 러닝'),
         ChatState(
           status: ChatStatus.loaded,
           messages: [m2, m1],
           nextCursor: 'c1',
+          groupName: '마포 러닝',
         ),
       ],
       verify: (_) => verify(() => chat.markRead('g1')).called(1),
@@ -96,7 +98,12 @@ void main() {
       act: (cubit) => cubit.start(),
       expect: () => [
         const ChatState(),
-        const ChatState(status: ChatStatus.failed, failure: network),
+        const ChatState(groupName: '마포 러닝'),
+        const ChatState(
+          status: ChatStatus.failed,
+          failure: network,
+          groupName: '마포 러닝',
+        ),
       ],
     );
 
@@ -112,6 +119,22 @@ void main() {
       act: (cubit) => cubit.start(),
       verify: (cubit) {
         expect(cubit.state.isGroupClosed, isTrue);
+        expect(cubit.state.messages, [m1]);
+      },
+    );
+
+    blocTest<ChatCubit, ChatState>(
+      '모닥을 못 읽으면 제목 없이(화면은 기본 제목) 대화만 보인다',
+      setUp: () {
+        stubHistory([m1]);
+        when(
+          () => groups.fetch('g1'),
+        ).thenAnswer((_) async => const Err(network));
+      },
+      build: build,
+      act: (cubit) => cubit.start(),
+      verify: (cubit) {
+        expect(cubit.state.groupName, isNull);
         expect(cubit.state.messages, [m1]);
       },
     );

@@ -2129,6 +2129,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureReportDetailRequired => '「その他」の理由を入力してください';
 
   @override
+  String get failureGroupCoverUploadFailed => 'カバー写真をアップロードできませんでした';
+
+  @override
+  String get failureImagePrepareFailed => '写真を準備できませんでした。別の写真を選んでください';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

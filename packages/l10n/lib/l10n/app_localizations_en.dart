@@ -2277,6 +2277,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureReportDetailRequired => 'Describe the reason for \"Other\"';
 
   @override
+  String get failureGroupCoverUploadFailed =>
+      'Couldn\'t upload the cover photo';
+
+  @override
+  String get failureImagePrepareFailed =>
+      'Couldn\'t prepare the photo. Please choose another one';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

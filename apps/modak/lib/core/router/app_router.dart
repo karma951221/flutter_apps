@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +43,8 @@ GoRouter createRouter({
   // 화면이 다시 보일 때(탭 다시 고름 · 위 화면을 닫고 돌아옴) 다시 읽게 하는 경로별 신호.
   final shown = PathSignals();
 
+  late final GoRouter router;
+
   bool isGuest() => session.state is SessionSignedOut;
 
   /// 셸 밖 화면을 닫는다. 바로 열려 아래가 없으면 [fallback] 으로 간다.
@@ -53,16 +57,31 @@ GoRouter createRouter({
     }
   }
 
-  /// 로그인 뒤: 세션을 다시 읽고, push 로 열렸으면 원래 화면으로 pop, 바로 열렸으면
-  /// `from`(앱 안 경로만) 또는 내 모닥으로. 프로필이 준비 안 됐으면 게이트가 시작하기로 돌린다.
+  /// 로그인 뒤: 세션을 다시 읽고 `from`(앱 안 경로만)으로 보낸다. 프로필이 준비 안 됐으면
+  /// 게이트가 시작하기로 돌린다.
+  ///
+  /// - 바로 열렸으면(게이트가 돌린 경우) `from` 또는 내 모닥으로 `go`
+  /// - 손님이 탭 위로 올렸으면 로그인을 닫고, 아래 화면이 `from` 이 아니면 그리로 간다 —
+  ///   탭(내 모닥 · 나)은 탭을 바꾸고, 그 밖(모닥 만들기 · 불 상세 …)은 위로 올린다.
+  ///   아래 화면이 곧 `from`(모닥 상세에서 곁에 앉기)이면 닫기만 한다
   Future<void> finishSignIn(BuildContext context, String? from) async {
     await session.refresh();
     if (!context.mounted) return;
     if (session.state is! SessionReady) return;
-    if (context.canPop()) {
-      context.pop();
+    final target = ModakPaths.safeFrom(from);
+    if (!context.canPop()) {
+      context.go(target ?? ModakPaths.home);
+      return;
+    }
+    context.pop();
+    if (target == null) return;
+    // push 로 올린 화면까지 본 맨 위 경로(currentConfiguration.uri 는 밑 경로만 준다).
+    final below = router.state.uri.path;
+    if (Uri.parse(target).path == below) return;
+    if (ModakPaths.isTab(target)) {
+      router.go(target);
     } else {
-      context.go(ModakPaths.safeFrom(from) ?? ModakPaths.home);
+      unawaited(router.push(target));
     }
   }
 
@@ -72,8 +91,6 @@ GoRouter createRouter({
     if (!context.mounted) return;
     context.go(ModakPaths.onboarding);
   }
-
-  late final GoRouter router;
 
   /// 로그아웃 뒤 찾기로. 준비된 사람은 찾기로 먼저 옮기고 세션을 내린다 — 반대 순서면
   /// 게이트가 지금 탭(나)을 로그인으로 돌려 버린다. 시작하기 중인 사람은 찾기로 갈 수 없어
@@ -186,6 +203,7 @@ GoRouter createRouter({
               GoRoute(
                 path: ModakPaths.explore,
                 builder: (context, _) => ExplorePage(
+                  refreshOn: shown.of(ModakPaths.explore),
                   onOpenGroup: (id) => context.push(ModakPaths.group(id)),
                   onCreateGroup: () =>
                       pushOrSignIn(context, ModakPaths.newGroup),
@@ -198,7 +216,10 @@ GoRouter createRouter({
               GoRoute(
                 path: ModakPaths.me,
                 builder: (context, _) => MePage(
-                  onEditProfile: () => context.push(ModakPaths.profileEdit),
+                  // 프로필 사진은 고르는 즉시 저장되므로, 저장 없이 돌아와도 세션을 다시 읽는다.
+                  onEditProfile: () => context
+                      .push<void>(ModakPaths.profileEdit)
+                      .then((_) => session.refresh()),
                   onOpenBlocked: () => context.push(ModakPaths.blockedUsers),
                   onSignOut: () => signOut(context),
                 ),
@@ -267,6 +288,9 @@ GoRouter createRouter({
             path: 'members',
             builder: (context, state) => GroupMembersPage(
               groupId: state.pathParameters['id']!,
+              refreshOn: shown.of(
+                ModakPaths.groupMembers(state.pathParameters['id']!),
+              ),
               onOpenUser: (userId) => context.push(ModakPaths.user(userId)),
             ),
           ),

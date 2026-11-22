@@ -7,6 +7,7 @@ import '../../../domain/group/entity/group_member.dart';
 import '../../../domain/group/entity/group_role.dart';
 import '../../../domain/safety/entity/report_target.dart';
 import '../../common/failure_message.dart';
+import '../../common/widget/refresh_on_signal.dart';
 import '../../safety/widget/block_confirm.dart';
 import '../../safety/widget/report_sheet.dart';
 import '../../theme/modak_theme.dart';
@@ -18,6 +19,7 @@ class GroupMembersPage extends StatelessWidget {
   const GroupMembersPage({
     required this.groupId,
     required this.onOpenUser,
+    this.refreshOn,
     super.key,
   });
 
@@ -28,10 +30,17 @@ class GroupMembersPage extends StatelessWidget {
   /// 사람 프로필로.
   final ValueChanged<String> onOpenUser;
 
+  /// 이 화면이 다시 보일 때 울린다(사람 프로필에서 차단하고 돌아옴 등). 목록을 둔 채 다시 읽는다.
+  final Listenable? refreshOn;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<GroupMembersCubit>()..load(groupId),
-    child: _GroupMembersView(groupId: groupId, onOpenUser: onOpenUser),
+    child: RefreshOnSignal(
+      signal: refreshOn,
+      onSignal: (context) => context.read<GroupMembersCubit>().refresh(),
+      child: _GroupMembersView(groupId: groupId, onOpenUser: onOpenUser),
+    ),
   );
 }
 
@@ -105,16 +114,20 @@ class _GroupMembersView extends StatelessWidget {
     body: BlocBuilder<GroupMembersCubit, GroupMembersState>(
       builder: (context, state) => switch (state) {
         GroupMembersLoading() => const AppLoading(delayed: true),
-        GroupMembersFailed(:final failure) => AppPlaceholder(
-          icon: Icons.cloud_off_outlined,
-          message: failureMessage(context, failure),
-          actionLabel: '다시 시도',
-          onAction: () => context.read<GroupMembersCubit>().load(groupId),
+        GroupMembersFailed(:final failure) => Center(
+          child: AppPlaceholder(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(context, failure),
+            actionLabel: '다시 시도',
+            onAction: () => context.read<GroupMembersCubit>().load(groupId),
+          ),
         ),
-        GroupMembersLoaded(members: []) => const AppPlaceholder(
-          icon: Icons.people_outline,
-          message: '곁에 앉은 사람을 볼 수 없어요',
-          description: '모닥에 곁에 앉으면 함께하는 사람이 보여요.',
+        GroupMembersLoaded(members: []) => const Center(
+          child: AppPlaceholder(
+            icon: Icons.people_outline,
+            message: '곁에 앉은 사람을 볼 수 없어요',
+            description: '모닥에 곁에 앉으면 함께하는 사람이 보여요.',
+          ),
         ),
         GroupMembersLoaded(:final members) => ListView(
           children: [

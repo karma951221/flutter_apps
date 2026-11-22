@@ -1,11 +1,13 @@
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../common/entity/image_draft.dart';
 import '../../profile/entity/interest.dart';
 import '../../profile/entity/modak_profile.dart';
 import '../../profile/entity/profile_draft.dart';
 import '../../profile/repository/profile_repository.dart';
 import '../repository/auth_repository.dart';
+import 'scenario/change_avatar_scenario.dart';
 import 'scenario/save_profile_scenario.dart';
 import 'scenario/sign_up_scenario.dart';
 
@@ -32,6 +34,13 @@ abstract interface class AuthUseCase {
   Future<Result<ModakProfile>> fetchProfile(String userId);
 
   Future<Result<void>> saveProfile(ProfileDraft draft);
+
+  /// 프로필 사진 바꾸기([image]) · 지우기(null). 새 사진 URL(지웠으면 null)을 돌려준다.
+  /// [currentUrl] 은 지금 사진 — 성공하면 그 파일을 지운다.
+  Future<Result<String?>> changeAvatar({
+    required String? currentUrl,
+    ImageDraft? image,
+  });
 
   Future<Result<List<Interest>>> interests();
 }
@@ -79,6 +88,12 @@ class DefaultAuthUseCase implements AuthUseCase {
   @override
   Future<Result<void>> saveProfile(ProfileDraft draft) =>
       SaveProfileScenario(_profiles)(draft);
+
+  @override
+  Future<Result<String?>> changeAvatar({
+    required String? currentUrl,
+    ImageDraft? image,
+  }) => ChangeAvatarScenario(_profiles)(currentUrl: currentUrl, image: image);
 
   @override
   Future<Result<List<Interest>>> interests() => _profiles.interests();

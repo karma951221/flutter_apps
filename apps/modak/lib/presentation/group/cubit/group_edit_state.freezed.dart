@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GroupEditState {
 
- GroupEditStatus get status; List<Interest> get interests; String? get interestSlug; int get memberLimit; Group? get group; Failure? get failure; String? get savedId;
+ GroupEditStatus get status; List<Interest> get interests; String? get interestSlug; int get memberLimit; Group? get group; Failure? get failure; String? get savedId; CoverChange get cover; bool get pickingCover; Failure? get coverFailure;
 /// Create a copy of GroupEditState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $GroupEditStateCopyWith<GroupEditState> get copyWith => _$GroupEditStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupEditState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.interestSlug, interestSlug) || other.interestSlug == interestSlug)&&(identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit)&&(identical(other.group, group) || other.group == group)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.savedId, savedId) || other.savedId == savedId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupEditState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.interestSlug, interestSlug) || other.interestSlug == interestSlug)&&(identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit)&&(identical(other.group, group) || other.group == group)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.savedId, savedId) || other.savedId == savedId)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.pickingCover, pickingCover) || other.pickingCover == pickingCover)&&(identical(other.coverFailure, coverFailure) || other.coverFailure == coverFailure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(interests),interestSlug,memberLimit,group,failure,savedId);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(interests),interestSlug,memberLimit,group,failure,savedId,cover,pickingCover,coverFailure);
 
 @override
 String toString() {
-  return 'GroupEditState(status: $status, interests: $interests, interestSlug: $interestSlug, memberLimit: $memberLimit, group: $group, failure: $failure, savedId: $savedId)';
+  return 'GroupEditState(status: $status, interests: $interests, interestSlug: $interestSlug, memberLimit: $memberLimit, group: $group, failure: $failure, savedId: $savedId, cover: $cover, pickingCover: $pickingCover, coverFailure: $coverFailure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $GroupEditStateCopyWith<$Res>  {
   factory $GroupEditStateCopyWith(GroupEditState value, $Res Function(GroupEditState) _then) = _$GroupEditStateCopyWithImpl;
 @useResult
 $Res call({
- GroupEditStatus status, List<Interest> interests, String? interestSlug, int memberLimit, Group? group, Failure? failure, String? savedId
+ GroupEditStatus status, List<Interest> interests, String? interestSlug, int memberLimit, Group? group, Failure? failure, String? savedId, CoverChange cover, bool pickingCover, Failure? coverFailure
 });
 
 
@@ -62,7 +62,7 @@ class _$GroupEditStateCopyWithImpl<$Res>
 
 /// Create a copy of GroupEditState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? interests = null,Object? interestSlug = freezed,Object? memberLimit = null,Object? group = freezed,Object? failure = freezed,Object? savedId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? interests = null,Object? interestSlug = freezed,Object? memberLimit = null,Object? group = freezed,Object? failure = freezed,Object? savedId = freezed,Object? cover = null,Object? pickingCover = null,Object? coverFailure = freezed,}) {
   return _then(GroupEditState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as GroupEditStatus,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
@@ -71,7 +71,10 @@ as String?,memberLimit: null == memberLimit ? _self.memberLimit : memberLimit //
 as int,group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as Group?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,savedId: freezed == savedId ? _self.savedId : savedId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,cover: null == cover ? _self.cover : cover // ignore: cast_nullable_to_non_nullable
+as CoverChange,pickingCover: null == pickingCover ? _self.pickingCover : pickingCover // ignore: cast_nullable_to_non_nullable
+as bool,coverFailure: freezed == coverFailure ? _self.coverFailure : coverFailure // ignore: cast_nullable_to_non_nullable
+as Failure?,
   ));
 }
 

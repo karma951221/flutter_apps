@@ -16,7 +16,9 @@ import 'package:modak/domain/group/entity/group_search_query.dart';
 import 'package:modak/presentation/explore/cubit/explore_cubit.dart';
 import 'package:modak/presentation/explore/page/explore_page.dart';
 import 'package:modak/presentation/group/cubit/group_detail_cubit.dart';
+import 'package:modak/presentation/group/cubit/group_edit_cubit.dart';
 import 'package:modak/presentation/group/page/group_detail_page.dart';
+import 'package:modak/presentation/group/page/group_edit_page.dart';
 import 'package:modak/presentation/home/cubit/home_cubit.dart';
 import 'package:modak/presentation/home/page/home_page.dart';
 import 'package:modak/presentation/profile/page/me_page.dart';
@@ -156,6 +158,20 @@ void main() {
     verify(() => groups.myGroups()).called(1);
   });
 
+  testWidgets('모닥 상세를 닫고 찾기로 돌아오면 목록을 둔 채 다시 읽는다', (tester) async {
+    currentUser = null;
+    when(() => groups.fetch('g1')).thenAnswer((_) async => Ok(testGroup()));
+    final router = await pump(tester, null);
+    verify(() => groups.search(const GroupSearchQuery())).called(1);
+
+    unawaited(router.push(ModakPaths.group('g1')));
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+
+    verify(() => groups.search(const GroupSearchQuery())).called(1);
+  });
+
   testWidgets('손님이 모닥 상세에서 로그인하고 돌아오면 곁에 앉기가 된다', (tester) async {
     currentUser = null;
     when(() => groups.fetch('g1')).thenAnswer((_) async => Ok(testGroup()));
@@ -179,5 +195,76 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => groups.join('g1')).called(1);
+  });
+
+  group('손님이 올린 로그인 뒤 from 으로', () {
+    Future<void> signIn(WidgetTester tester) async {
+      when(() => auth.signIn(any(), any())).thenAnswer((_) async {
+        currentUser = 'u1';
+        return const Ok(null);
+      });
+      await tester.enterText(find.byKey(const Key('sign-in-email')), 'a@b.co');
+      await tester.enterText(
+        find.byKey(const Key('sign-in-password')),
+        'password1',
+      );
+      await tester.tap(find.byKey(const Key('sign-in-submit')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('찾기에서 모닥 만들기 → 로그인 → 모닥 만들기 화면', (tester) async {
+      currentUser = null;
+      getIt.registerFactory<GroupEditCubit>(
+        () => GroupEditCubit(groups, auth, MockImagePicker()),
+      );
+      final router = await pump(tester, null);
+
+      await tester.tap(find.byKey(const Key('explore-create-group')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInPage), findsOneWidget);
+
+      await signIn(tester);
+
+      expect(find.byType(GroupEditPage), findsOneWidget);
+      expect(router.state.uri.path, ModakPaths.newGroup);
+      // 뒤로 가면 찾기로 돌아온다(로그인 화면은 남지 않는다).
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ExplorePage), findsOneWidget);
+    });
+
+    testWidgets('모닥 상세에서 곁에 앉기 → 로그인 → 같은 상세(다시 올리지 않는다)', (tester) async {
+      currentUser = null;
+      when(() => groups.fetch('g1')).thenAnswer((_) async => Ok(testGroup()));
+      final router = await pump(tester, null);
+      unawaited(router.push(ModakPaths.group('g1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('group-join')));
+      await tester.pumpAndSettle();
+      await signIn(tester);
+
+      expect(router.state.uri.path, ModakPaths.group('g1'));
+      expect(
+        router.routerDelegate.currentConfiguration.matches.length,
+        2,
+        reason: '찾기 위에 상세 하나만',
+      );
+    });
+
+    testWidgets('나 탭 → 로그인 → 나 탭', (tester) async {
+      currentUser = null;
+      final router = await pump(tester, null);
+
+      await tester.tap(find.text('나'));
+      await tester.pumpAndSettle();
+      await signIn(tester);
+
+      expect(find.byType(MePage), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        ModakPaths.me,
+      );
+    });
   });
 }

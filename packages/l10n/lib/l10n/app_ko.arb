@@ -3035,6 +3035,14 @@
   "@failureReportDetailRequired": {
     "description": "신고 사유가 기타인데 상세가 비었을 때"
   },
+  "failureGroupCoverUploadFailed": "대표사진을 올리지 못했어요",
+  "@failureGroupCoverUploadFailed": {
+    "description": "모닥 대표사진 업로드 실패"
+  },
+  "failureImagePrepareFailed": "사진을 준비하지 못했어요. 다른 사진을 골라 주세요",
+  "@failureImagePrepareFailed": {
+    "description": "고른 사진을 읽거나 줄이지 못했을 때"
+  },
   "pawlogAppTitle": "pawlog",
   "@pawlogAppTitle": {
     "description": "pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다"

@@ -54,6 +54,7 @@ import '../../presentation/profile/cubit/blocked_users_cubit.dart' as _i641;
 import '../../presentation/profile/cubit/user_profile_cubit.dart' as _i770;
 import '../../presentation/safety/cubit/report_cubit.dart' as _i1048;
 import '../../presentation/session/cubit/session_cubit.dart' as _i606;
+import '../media/modak_image_picker.dart' as _i603;
 import '../splash/splash_seen_store.dart' as _i337;
 import 'register_module.dart' as _i291;
 
@@ -66,6 +67,9 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     await _i494.CorePackageModule().init(gh);
     final registerModule = _$RegisterModule();
+    gh.lazySingleton<_i603.ModakImagePicker>(
+      () => _i603.GalleryImagePicker(gh<_i494.ImagePickerService>()),
+    );
     gh.lazySingleton<_i337.SplashSeenStore>(
       () => _i337.SecureSplashSeenStore(gh<_i558.FlutterSecureStorage>()),
     );
@@ -117,9 +121,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i142.AuthFormCubit>(
       () => _i142.AuthFormCubit(gh<_i419.AuthUseCase>()),
     );
-    gh.factory<_i833.ProfileFormCubit>(
-      () => _i833.ProfileFormCubit(gh<_i419.AuthUseCase>()),
-    );
     gh.lazySingleton<_i606.SessionCubit>(
       () => _i606.SessionCubit(gh<_i419.AuthUseCase>()),
     );
@@ -134,6 +135,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i367.GroupUseCase>(
       () => _i367.DefaultGroupUseCase(gh<_i657.GroupRepository>()),
+    );
+    gh.factory<_i833.ProfileFormCubit>(
+      () => _i833.ProfileFormCubit(
+        gh<_i419.AuthUseCase>(),
+        gh<_i603.ModakImagePicker>(),
+      ),
     );
     gh.factoryParam<_i1048.ReportCubit, _i28.ReportTarget, dynamic>(
       (target, _) => _i1048.ReportCubit(gh<_i494.SafetyUseCase>(), target),
@@ -179,6 +186,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i288.HomeCubit>(
       () => _i288.HomeCubit(gh<_i367.GroupUseCase>(), gh<_i7.EventUseCase>()),
     );
+    gh.factory<_i417.GroupEditCubit>(
+      () => _i417.GroupEditCubit(
+        gh<_i367.GroupUseCase>(),
+        gh<_i419.AuthUseCase>(),
+        gh<_i603.ModakImagePicker>(),
+      ),
+    );
     gh.factory<_i138.GroupDetailCubit>(
       () => _i138.GroupDetailCubit(
         gh<_i367.GroupUseCase>(),
@@ -197,12 +211,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i332.ExploreCubit>(
       () =>
           _i332.ExploreCubit(gh<_i367.GroupUseCase>(), gh<_i419.AuthUseCase>()),
-    );
-    gh.factory<_i417.GroupEditCubit>(
-      () => _i417.GroupEditCubit(
-        gh<_i367.GroupUseCase>(),
-        gh<_i419.AuthUseCase>(),
-      ),
     );
     return this;
   }

@@ -41,6 +41,10 @@ class ChatState with _$ChatState {
   @override
   final bool isGroupClosed;
 
+  /// 모닥 이름 — 상단 바 제목. 읽기 전이거나 읽지 못하면 null.
+  @override
+  final String? groupName;
+
   /// 이 화면에서 차단한 사람 — 실시간으로 오는 메시지도 숨긴다.
   @override
   final Set<String> hiddenSenderIds;
@@ -56,6 +60,7 @@ class ChatState with _$ChatState {
     this.isLoadingMore = false,
     this.isSending = false,
     this.isGroupClosed = false,
+    this.groupName,
     this.hiddenSenderIds = const {},
     this.failure,
   });

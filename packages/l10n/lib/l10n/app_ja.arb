@@ -660,6 +660,8 @@
   "failureEventStarted": "このイベントはすでに始まっています",
   "failureEventCanceled": "このイベントは中止されました",
   "failureReportDetailRequired": "「その他」の理由を入力してください",
+  "failureGroupCoverUploadFailed": "カバー写真をアップロードできませんでした",
+  "failureImagePrepareFailed": "写真を準備できませんでした。別の写真を選んでください",
   "pawlogAppTitle": "pawlog",
   "walkDogListTitle": "わんちゃん",
   "walkDogListEmptyTitle": "登録されたわんちゃんがいません",

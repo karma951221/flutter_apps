@@ -1,11 +1,12 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../theme/modak_theme.dart';
 
 /// Supabase 초기화가 실패했을 때의 앱 — "연결할 수 없어요 · 다시 시도"(기획서 §4).
 ///
-/// 이 시점엔 DI · l10n 이 없어 문구를 한국어로 적는다(다국어는 3단계).
+/// 이 시점엔 DI · l10n 이 없어 문구를 한국어로 적는다. v1 은 한국어만 낸다(design.md 결정 기록).
 /// [onRetry] 가 true 를 돌려주면 bootstrap 이 이미 앱을 바꿨다. false 면 그대로 남는다.
 class ConnectionFailedApp extends StatelessWidget {
   const ConnectionFailedApp({super.key, required this.onRetry});
@@ -19,6 +20,9 @@ class ConnectionFailedApp extends StatelessWidget {
       darkTheme: ModakTheme.dark(),
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
+      locale: const Locale('ko'),
+      supportedLocales: const [Locale('ko')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: ConnectionFailedPage(onRetry: onRetry),
     );
   }

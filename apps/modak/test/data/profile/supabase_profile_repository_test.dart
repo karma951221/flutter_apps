@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -121,5 +123,62 @@ void main() {
       Interest(slug: 'running', label: '러닝'),
       Interest(slug: 'hiking', label: '등산'),
     ]);
+  });
+
+  group('프로필 사진', () {
+    setUpAll(() => registerFallbackValue(Uint8List(0)));
+
+    const base = 'https://x.supabase.co/storage/v1/object/public/avatars';
+
+    test('uploadAvatar 는 {내 id}/{임의 이름} 에 올리고 공개 URL 을 돌려준다', () async {
+      when(
+        () => gateway.uploadAvatar(
+          any(),
+          any(),
+          contentType: any(named: 'contentType'),
+        ),
+      ).thenAnswer((call) async => '$base/${call.positionalArguments.first}');
+
+      final url = valueOf(await repository.uploadAvatar(testImage()));
+
+      expect(url, matches(RegExp('^$base/u1/[A-Za-z0-9._-]+\\.webp\$')));
+    });
+
+    test('로그인하지 않았으면 올리지 않고 authenticationRequired', () async {
+      when(() => gateway.currentUserId).thenReturn(null);
+
+      expect(
+        codeOf(await repository.uploadAvatar(testImage())),
+        FailureCode.authenticationRequired,
+      );
+      expect(
+        codeOf(await repository.setAvatar('x')),
+        FailureCode.authenticationRequired,
+      );
+    });
+
+    test('setAvatar 는 내 행의 avatar_url 을 바꾼다(null 이면 지운다)', () async {
+      when(
+        () => gateway.updateAvatarUrl(any(), any()),
+      ).thenAnswer((_) async {});
+
+      await repository.setAvatar('$base/u1/a.webp');
+      await repository.setAvatar(null);
+
+      verify(() => gateway.updateAvatarUrl('u1', '$base/u1/a.webp')).called(1);
+      verify(() => gateway.updateAvatarUrl('u1', null)).called(1);
+    });
+
+    test('removeAvatar 는 우리 버킷 URL 의 경로만 지우고 실패를 삼킨다', () async {
+      when(
+        () => gateway.removeAvatars(any()),
+      ).thenThrow(const StorageException('gone'));
+
+      await repository.removeAvatar('$base/u1/a.webp');
+      await repository.removeAvatar('https://elsewhere.example/a.png');
+
+      verify(() => gateway.removeAvatars(['u1/a.webp'])).called(1);
+      verifyNoMoreInteractions(gateway);
+    });
   });
 }

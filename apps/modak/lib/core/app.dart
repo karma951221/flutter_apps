@@ -13,6 +13,12 @@ import 'router/app_router.dart';
 class ModakApp extends StatefulWidget {
   const ModakApp({super.key});
 
+  /// v1 은 한국어만 낸다(design.md 결정 기록 2026-11-22). 화면 문구가 한국어로 적혀 있어
+  /// 기기 언어를 따르면 실패 문구(l10n en · ja)와 화면 문구가 섞인다. l10n 패키지의 en · ja
+  /// 문구는 그대로 두고 앱이 고르지 않을 뿐이다.
+  static const locale = Locale('ko');
+  static const supportedLocales = [locale];
+
   @override
   State<ModakApp> createState() => _ModakAppState();
 }
@@ -38,7 +44,8 @@ class _ModakAppState extends State<ModakApp> {
         themeMode: ThemeMode.system,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        locale: ModakApp.locale,
+        supportedLocales: ModakApp.supportedLocales,
         routerConfig: _router,
       ),
     );

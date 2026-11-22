@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../domain/common/entity/image_draft.dart';
 import '../../domain/group/entity/group.dart';
 import '../../domain/group/entity/group_draft.dart';
 import '../../domain/group/entity/group_member.dart';
@@ -9,6 +11,7 @@ import '../../domain/group/entity/group_search_query.dart';
 import '../../domain/group/repository/group_repository.dart';
 import '../common/keyset_cursor.dart';
 import '../common/modak_error_handler.dart';
+import '../common/object_name.dart';
 import '../common/row_reader.dart';
 import 'supabase_group_gateway.dart';
 
@@ -92,6 +95,28 @@ class SupabaseGroupRepository
   @override
   Future<Result<void>> close(String groupId) =>
       guard(() => _gateway.rpc('modak_close_group', {'p_group_id': groupId}));
+
+  @override
+  Future<Result<String>> uploadCover(String groupId, ImageDraft image) =>
+      guard(() async {
+        final path = '$groupId/${ObjectName.random(image.extension)}';
+        await _gateway.uploadCover(
+          path,
+          image.bytes,
+          contentType: image.contentType,
+        );
+        return path;
+      });
+
+  @override
+  Future<void> removeCover(String path) async {
+    try {
+      await _gateway.removeCovers([path]);
+    } catch (error) {
+      // best-effort — 남은 파일은 어떤 모닥에도 이어지지 않아 보이지 않는다.
+      debugPrint('[modak] 대표사진 $path 지우기 실패: $error');
+    }
+  }
 
   @override
   Future<Result<void>> join(String groupId) =>

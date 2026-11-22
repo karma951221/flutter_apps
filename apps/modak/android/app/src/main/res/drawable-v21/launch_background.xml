@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- 네이티브 스플래시(Android 11 이하) — 밤 배경 + 불꽃만 있는 첫 프레임(docs/brand/splash-first-frame.svg).
+     PNG 는 tool/render_brand_assets.py 가 만든다. Android 12+ 는 values-v31/styles.xml. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <item android:drawable="@color/splash_background" />
+    <item>
         <bitmap
             android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:src="@drawable/splash_fire" />
+    </item>
 </layer-list>
