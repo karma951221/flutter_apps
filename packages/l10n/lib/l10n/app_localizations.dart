@@ -8484,6 +8484,132 @@ abstract class AppLocalizations {
   /// **'기록 보기'**
   String get walkMapPinPreviewOpen;
 
+  /// 지도 — 시각 · 날짜 범위(머문 시간, 이동, 지울 기간)
+  ///
+  /// In ko, this message translates to:
+  /// **'{start} ~ {end}'**
+  String walkMapTimeRange(String start, String end);
+
+  /// 지도 — 아직 이어지는 머문 곳의 끝 시각 · 지금 있는 자리 마커
+  ///
+  /// In ko, this message translates to:
+  /// **'지금'**
+  String get walkMapNow;
+
+  /// 지도 — 그 기간의 첫 자리 마커
+  ///
+  /// In ko, this message translates to:
+  /// **'출발'**
+  String get walkMapStart;
+
+  /// 지도 — 그 기간의 마지막 자리 마커
+  ///
+  /// In ko, this message translates to:
+  /// **'도착'**
+  String get walkMapEnd;
+
+  /// 지도 — 이름을 모르는 머문 곳을 번호로 부름(이동 행 · 마커)
+  ///
+  /// In ko, this message translates to:
+  /// **'{number}번 장소'**
+  String walkMapStopNumber(int number);
+
+  /// 타임라인 이동 행 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{from} → {to}'**
+  String walkMapMoveBetween(String from, String to);
+
+  /// 타임라인 이동 행 제목 — 어디로 갔는지 모를 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{from} 출발'**
+  String walkMapMoveFrom(String from);
+
+  /// 타임라인 이동 행 제목 — 어디서 왔는지 모를 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{to} 도착'**
+  String walkMapMoveTo(String to);
+
+  /// 타임라인 이동 행 제목 — 출발 · 도착을 모두 모를 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이동'**
+  String get walkMapMoveUnknown;
+
+  /// 타임라인 이동 행 설명(시각 · 거리 · 시간)
+  ///
+  /// In ko, this message translates to:
+  /// **'{range} · {distance} · {duration}'**
+  String walkMapMoveDetail(String range, String distance, String duration);
+
+  /// 타임라인 머문 곳 행 설명(시각 · 머문 시간)
+  ///
+  /// In ko, this message translates to:
+  /// **'{range} · {duration}'**
+  String walkMapStayDetail(String range, String duration);
+
+  /// 타임라인 — 기록이 끊긴 사이 행 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 없음'**
+  String get walkMapGap;
+
+  /// 타임라인 이동 행의 도착 — 지금 이동 중
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 위치'**
+  String get walkMapCurrentPlace;
+
+  /// 지도 하루 보기 ⋮ 항목
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날의 위치 기록 지우기'**
+  String get walkMapEraseDay;
+
+  /// 날짜 골라 지우기 확인 대화상자 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 위치 기록을 지울까요?'**
+  String walkMapEraseTitle(String date);
+
+  /// 날짜 골라 지우기 확인 대화상자 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 기록은 되돌릴 수 없어요. 일기 글과 사진의 위치는 그대로 남아요.'**
+  String get walkMapEraseBody;
+
+  /// 날짜 골라 지운 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 위치 기록을 지웠어요'**
+  String walkMapErased(String date);
+
+  /// 날짜 골라 지우기 — 지울 점이 없을 때 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'그 기간에는 위치 기록이 없어요'**
+  String get walkMapEraseNone;
+
+  /// 날짜 골라 지우기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 기록을 지우지 못했어요. 잠시 뒤 다시 시도해 주세요'**
+  String get walkMapEraseFailed;
+
+  /// 지도 설정 — 날짜 골라 지우기 행 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜 골라 지우기'**
+  String get walkMapSettingsErasePick;
+
+  /// 지도 설정 — 날짜 골라 지우기 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 날의 위치 기록만 지워요'**
+  String get walkMapSettingsErasePickDescription;
+
   /// 물어보기: ⋮ 메뉴 · 작업 폴더 화면 제목
   ///
   /// In ko, this message translates to:

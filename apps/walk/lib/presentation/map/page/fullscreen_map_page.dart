@@ -16,11 +16,10 @@ import '../cubit/map_view_cubit.dart';
 import '../cubit/map_view_state.dart';
 import '../widget/track_map.dart';
 
-/// 지도 위 원 자리 — 한 달은 자주 간 곳, 하루 · 스토리는 머문 곳.
+/// 지도 위 원 자리 — 한 달의 자주 간 곳. 하루 · 스토리의 머문 곳은 번호 마커다.
 List<LatLng> mapSpotsOf(MapViewData data) => switch (data.period) {
   MonthPeriod() => [for (final f in data.frequent) LatLng(f.lat, f.lng)],
-  DayPeriod() ||
-  StoryPeriod() => [for (final s in data.track.stays) LatLng(s.lat, s.lng)],
+  DayPeriod() || StoryPeriod() => const [],
 };
 
 /// 지도를 전체화면으로 연다. 셸의 탭바 · 기간 머리 · 아래 시트 · 기록 표시 없이 지도와 나가기
@@ -32,6 +31,7 @@ Future<MapCameraSpot?> openFullscreenMap(
   BuildContext context, {
   required MapCameraSpot camera,
   required MapStyleCubit style,
+  required ValueNotifier<DateTime?> focus,
   required void Function(MapViewData data, DiaryEntry entry) onOpenEntry,
 }) {
   final view = context.read<MapViewCubit>();
@@ -45,18 +45,26 @@ Future<MapCameraSpot?> openFullscreenMap(
       ],
       child: gated,
     ),
-    page: (_) => FullscreenMapPage(camera: camera, onOpenEntry: onOpenEntry),
+    page: (_) => FullscreenMapPage(
+      camera: camera,
+      focus: focus,
+      onOpenEntry: onOpenEntry,
+    ),
   );
 }
 
 class FullscreenMapPage extends StatefulWidget {
   const FullscreenMapPage({
     required this.camera,
+    required this.focus,
     required this.onOpenEntry,
     super.key,
   });
 
   final MapCameraSpot camera;
+
+  /// 지도 탭에서 강조한 이동(시작 시각). 여기서 풀면 지도 탭에서도 풀린다.
+  final ValueNotifier<DateTime?> focus;
   final void Function(MapViewData data, DiaryEntry entry) onOpenEntry;
 
   @override
@@ -107,6 +115,11 @@ class _FullscreenMapPageState extends State<FullscreenMapPage> {
                 key: _map,
                 track: data?.track ?? const DayTrack(segments: [], stays: []),
                 spots: data == null ? const [] : mapSpotsOf(data),
+                timeline: data?.timeline ?? const [],
+                stops: data?.stops ?? const [],
+                names: data?.stayNames ?? const {},
+                focus: widget.focus,
+                showDate: data?.period is StoryPeriod,
                 entries: data?.entries ?? const [],
                 fitKey: data?.period ?? const Object(),
                 faint: data?.period is MonthPeriod,

@@ -12,11 +12,13 @@ import '../../../domain/location/entity/map_style.dart';
 import '../../../domain/location/entity/record_interval.dart';
 import '../../../domain/location/entity/record_retention.dart';
 import '../../../domain/location/recorder/recorder_status.dart';
+import '../../common/pick_date_range.dart';
 import '../../map/cubit/map_record_cubit.dart';
 import '../../map/cubit/map_record_state.dart';
 import '../../map/cubit/map_style_cubit.dart';
 import '../../map/widget/map_style_sheet.dart';
 import '../../map/widget/enable_location_record.dart';
+import '../../map/widget/erase_location_days.dart';
 import '../../map/widget/record_interval_sheet.dart';
 import '../widget/settings_widgets.dart';
 
@@ -77,6 +79,7 @@ class _MapSettingsPageState extends State<MapSettingsPage>
             AppSectionHeader(l10n.walkMapSettingsPermissions),
             _PermissionRows(state: state),
             AppSectionHeader(l10n.walkSettingsData),
+            _EraseDaysTile(state: state),
             _DeleteAllTile(state: state),
           ],
         ),
@@ -274,6 +277,49 @@ class _PermissionRows extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// 날짜 골라 지우기. 달력에서 기간(하루도)을 고르고 확인해야 지운다. 뒤에 있는 지도는 셸이 돌아올 때
+/// 다시 읽는다.
+class _EraseDaysTile extends StatelessWidget {
+  const _EraseDaysTile({required this.state});
+
+  final MapRecordState state;
+
+  /// 달력에서 거슬러 고를 수 있는 햇수.
+  static const _pickableYears = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return AppListTile(
+      key: const Key('map-settings-erase-days'),
+      leading: Icon(Icons.event_busy_outlined, color: scheme.error),
+      title: Text(
+        l10n.walkMapSettingsErasePick,
+        style: TextStyle(color: scheme.error),
+      ),
+      subtitle: Text(l10n.walkMapSettingsErasePickDescription),
+      enabled: !state.busy,
+      onTap: () => unawaited(_pick(context)),
+    );
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final cubit = context.read<MapRecordCubit>();
+    final now = getIt<Clock>().now();
+    final today = DateTime(now.year, now.month, now.day);
+    final range = await pickDateRange(
+      context,
+      firstDate: DateTime(now.year - _pickableYears, now.month, now.day),
+      lastDate: today,
+      currentDate: today,
+    );
+    if (range == null || !context.mounted) return;
+    final erased = await eraseLocationDays(context, range.start, range.end);
+    if (erased && !cubit.isClosed) await cubit.load();
   }
 }
 

@@ -4,6 +4,8 @@ import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/location/entity/day_track.dart';
 import '../../../domain/location/entity/frequent_place.dart';
 import '../../../domain/location/entity/map_period.dart';
+import '../../../domain/location/entity/timeline_item.dart';
+import '../../../domain/location/entity/timeline_stop.dart';
 
 part 'map_view_state.freezed.dart';
 
@@ -34,11 +36,31 @@ class MapViewData with _$MapViewData {
   @override
   final Map<String, String> stayNames;
 
+  /// 하루 · 스토리의 시간순 머문 곳 · 이동. 한 달은 빈 목록.
+  @override
+  final List<TimelineItem> timeline;
+
+  /// 하루 · 스토리에 번호 마커로 찍을 자리. 한 달은 빈 목록.
+  @override
+  final List<TimelineStop> stops;
+
+  /// 기록 중이고 마지막 점이 지금까지 이어진다 — 끝이 "도착"이 아니라 "지금"이다.
+  @override
+  final bool live;
+
+  /// 마지막 머문 곳을 지금까지 이었으면 그 끝 시각(읽은 때의 지금).
+  @override
+  final DateTime? openEnd;
+
   const MapViewData({
     required this.period,
     required this.track,
     required this.frequent,
     required this.entries,
     required this.stayNames,
+    this.timeline = const [],
+    this.stops = const [],
+    this.live = false,
+    this.openEnd,
   });
 }

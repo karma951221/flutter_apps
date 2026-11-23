@@ -28,6 +28,7 @@ import java.util.concurrent.Executors
  * - `drain` ← `{limit}` → `[{id, t, lat, lng, acc?, mode, still}]` (id 오름차순, 지우지 않음)
  * - `ack` ← `{upToId}`: 그 id 이하를 inbox 에서 지운다.
  * - `clearInbox`: inbox 를 모두 지운다(기록 모두 지우기 — drift 를 지우기 전에).
+ * - `forgetLastSaved` ← `{from, until}`: 마지막 점이 그 사이(`[from, until)`)면 잊는다(날짜 골라 지우기).
  * - `openBatterySettings`: 시스템 배터리 최적화 목록 화면을 연다(앱은 아무것도 바꾸지 않는다).
  *   열 수 없으면 앱 정보 설정으로 대신한다.
  */
@@ -95,6 +96,19 @@ internal class LocationRecordChannel private constructor(private val context: Co
                     // 지운 기록의 자리가 기록 끝 표시로 되살아나지 않게.
                     LocationRecordPrefs.clearLastSaved(context)
                     null
+                }
+                "forgetLastSaved" -> {
+                    val from = call.argument<Number>("from")?.toLong()
+                    val until = call.argument<Number>("until")?.toLong()
+                    if (from == null || until == null) {
+                        result.error("bad_args", "forgetLastSaved needs from, until", null)
+                    } else {
+                        val last = LocationRecordPrefs.lastSaved(context)
+                        if (LocationRecordRules.savedWithin(last, from, until)) {
+                            LocationRecordPrefs.clearLastSaved(context)
+                        }
+                        result.success(null)
+                    }
                 }
                 "openBatterySettings" -> {
                     openBatterySettings()

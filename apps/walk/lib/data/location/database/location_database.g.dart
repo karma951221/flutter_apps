@@ -726,11 +726,261 @@ class PlaceNamesCompanion extends UpdateCompanion<PlaceNameRow> {
   }
 }
 
+class $ErasedRangesTable extends ErasedRanges
+    with TableInfo<$ErasedRangesTable, ErasedRangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ErasedRangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _fromAtMeta = const VerificationMeta('fromAt');
+  @override
+  late final GeneratedColumn<DateTime> fromAt = GeneratedColumn<DateTime>(
+    'from_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _untilAtMeta = const VerificationMeta(
+    'untilAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> untilAt = GeneratedColumn<DateTime>(
+    'until_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, fromAt, untilAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'erased_ranges';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ErasedRangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('from_at')) {
+      context.handle(
+        _fromAtMeta,
+        fromAt.isAcceptableOrUnknown(data['from_at']!, _fromAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromAtMeta);
+    }
+    if (data.containsKey('until_at')) {
+      context.handle(
+        _untilAtMeta,
+        untilAt.isAcceptableOrUnknown(data['until_at']!, _untilAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_untilAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ErasedRangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ErasedRangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      fromAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}from_at'],
+      )!,
+      untilAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}until_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ErasedRangesTable createAlias(String alias) {
+    return $ErasedRangesTable(attachedDatabase, alias);
+  }
+}
+
+class ErasedRangeRow extends DataClass implements Insertable<ErasedRangeRow> {
+  final int id;
+  final DateTime fromAt;
+  final DateTime untilAt;
+  const ErasedRangeRow({
+    required this.id,
+    required this.fromAt,
+    required this.untilAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['from_at'] = Variable<DateTime>(fromAt);
+    map['until_at'] = Variable<DateTime>(untilAt);
+    return map;
+  }
+
+  ErasedRangesCompanion toCompanion(bool nullToAbsent) {
+    return ErasedRangesCompanion(
+      id: Value(id),
+      fromAt: Value(fromAt),
+      untilAt: Value(untilAt),
+    );
+  }
+
+  factory ErasedRangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ErasedRangeRow(
+      id: serializer.fromJson<int>(json['id']),
+      fromAt: serializer.fromJson<DateTime>(json['fromAt']),
+      untilAt: serializer.fromJson<DateTime>(json['untilAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'fromAt': serializer.toJson<DateTime>(fromAt),
+      'untilAt': serializer.toJson<DateTime>(untilAt),
+    };
+  }
+
+  ErasedRangeRow copyWith({int? id, DateTime? fromAt, DateTime? untilAt}) =>
+      ErasedRangeRow(
+        id: id ?? this.id,
+        fromAt: fromAt ?? this.fromAt,
+        untilAt: untilAt ?? this.untilAt,
+      );
+  ErasedRangeRow copyWithCompanion(ErasedRangesCompanion data) {
+    return ErasedRangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      fromAt: data.fromAt.present ? data.fromAt.value : this.fromAt,
+      untilAt: data.untilAt.present ? data.untilAt.value : this.untilAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ErasedRangeRow(')
+          ..write('id: $id, ')
+          ..write('fromAt: $fromAt, ')
+          ..write('untilAt: $untilAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, fromAt, untilAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ErasedRangeRow &&
+          other.id == this.id &&
+          other.fromAt == this.fromAt &&
+          other.untilAt == this.untilAt);
+}
+
+class ErasedRangesCompanion extends UpdateCompanion<ErasedRangeRow> {
+  final Value<int> id;
+  final Value<DateTime> fromAt;
+  final Value<DateTime> untilAt;
+  const ErasedRangesCompanion({
+    this.id = const Value.absent(),
+    this.fromAt = const Value.absent(),
+    this.untilAt = const Value.absent(),
+  });
+  ErasedRangesCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime fromAt,
+    required DateTime untilAt,
+  }) : fromAt = Value(fromAt),
+       untilAt = Value(untilAt);
+  static Insertable<ErasedRangeRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? fromAt,
+    Expression<DateTime>? untilAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fromAt != null) 'from_at': fromAt,
+      if (untilAt != null) 'until_at': untilAt,
+    });
+  }
+
+  ErasedRangesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? fromAt,
+    Value<DateTime>? untilAt,
+  }) {
+    return ErasedRangesCompanion(
+      id: id ?? this.id,
+      fromAt: fromAt ?? this.fromAt,
+      untilAt: untilAt ?? this.untilAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (fromAt.present) {
+      map['from_at'] = Variable<DateTime>(fromAt.value);
+    }
+    if (untilAt.present) {
+      map['until_at'] = Variable<DateTime>(untilAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ErasedRangesCompanion(')
+          ..write('id: $id, ')
+          ..write('fromAt: $fromAt, ')
+          ..write('untilAt: $untilAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocationDatabase extends GeneratedDatabase {
   _$LocationDatabase(QueryExecutor e) : super(e);
   $LocationDatabaseManager get managers => $LocationDatabaseManager(this);
   late final $LocationPointsTable locationPoints = $LocationPointsTable(this);
   late final $PlaceNamesTable placeNames = $PlaceNamesTable(this);
+  late final $ErasedRangesTable erasedRanges = $ErasedRangesTable(this);
   late final Index locationPointsRecordedAt = Index(
     'location_points_recorded_at',
     'CREATE INDEX location_points_recorded_at ON location_points (recorded_at)',
@@ -742,6 +992,7 @@ abstract class _$LocationDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     locationPoints,
     placeNames,
+    erasedRanges,
     locationPointsRecordedAt,
   ];
   @override
@@ -1158,6 +1409,168 @@ typedef $$PlaceNamesTableProcessedTableManager =
       PlaceNameRow,
       PrefetchHooks Function()
     >;
+typedef $$ErasedRangesTableCreateCompanionBuilder =
+    ErasedRangesCompanion Function({
+      Value<int> id,
+      required DateTime fromAt,
+      required DateTime untilAt,
+    });
+typedef $$ErasedRangesTableUpdateCompanionBuilder =
+    ErasedRangesCompanion Function({
+      Value<int> id,
+      Value<DateTime> fromAt,
+      Value<DateTime> untilAt,
+    });
+
+class $$ErasedRangesTableFilterComposer
+    extends Composer<_$LocationDatabase, $ErasedRangesTable> {
+  $$ErasedRangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fromAt => $composableBuilder(
+    column: $table.fromAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get untilAt => $composableBuilder(
+    column: $table.untilAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ErasedRangesTableOrderingComposer
+    extends Composer<_$LocationDatabase, $ErasedRangesTable> {
+  $$ErasedRangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fromAt => $composableBuilder(
+    column: $table.fromAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get untilAt => $composableBuilder(
+    column: $table.untilAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ErasedRangesTableAnnotationComposer
+    extends Composer<_$LocationDatabase, $ErasedRangesTable> {
+  $$ErasedRangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fromAt =>
+      $composableBuilder(column: $table.fromAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get untilAt =>
+      $composableBuilder(column: $table.untilAt, builder: (column) => column);
+}
+
+class $$ErasedRangesTableTableManager
+    extends
+        RootTableManager<
+          _$LocationDatabase,
+          $ErasedRangesTable,
+          ErasedRangeRow,
+          $$ErasedRangesTableFilterComposer,
+          $$ErasedRangesTableOrderingComposer,
+          $$ErasedRangesTableAnnotationComposer,
+          $$ErasedRangesTableCreateCompanionBuilder,
+          $$ErasedRangesTableUpdateCompanionBuilder,
+          (
+            ErasedRangeRow,
+            BaseReferences<
+              _$LocationDatabase,
+              $ErasedRangesTable,
+              ErasedRangeRow
+            >,
+          ),
+          ErasedRangeRow,
+          PrefetchHooks Function()
+        > {
+  $$ErasedRangesTableTableManager(
+    _$LocationDatabase db,
+    $ErasedRangesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ErasedRangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ErasedRangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ErasedRangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> fromAt = const Value.absent(),
+                Value<DateTime> untilAt = const Value.absent(),
+              }) => ErasedRangesCompanion(
+                id: id,
+                fromAt: fromAt,
+                untilAt: untilAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime fromAt,
+                required DateTime untilAt,
+              }) => ErasedRangesCompanion.insert(
+                id: id,
+                fromAt: fromAt,
+                untilAt: untilAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ErasedRangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocationDatabase,
+      $ErasedRangesTable,
+      ErasedRangeRow,
+      $$ErasedRangesTableFilterComposer,
+      $$ErasedRangesTableOrderingComposer,
+      $$ErasedRangesTableAnnotationComposer,
+      $$ErasedRangesTableCreateCompanionBuilder,
+      $$ErasedRangesTableUpdateCompanionBuilder,
+      (
+        ErasedRangeRow,
+        BaseReferences<_$LocationDatabase, $ErasedRangesTable, ErasedRangeRow>,
+      ),
+      ErasedRangeRow,
+      PrefetchHooks Function()
+    >;
 
 class $LocationDatabaseManager {
   final _$LocationDatabase _db;
@@ -1166,4 +1579,6 @@ class $LocationDatabaseManager {
       $$LocationPointsTableTableManager(_db, _db.locationPoints);
   $$PlaceNamesTableTableManager get placeNames =>
       $$PlaceNamesTableTableManager(_db, _db.placeNames);
+  $$ErasedRangesTableTableManager get erasedRanges =>
+      $$ErasedRangesTableTableManager(_db, _db.erasedRanges);
 }

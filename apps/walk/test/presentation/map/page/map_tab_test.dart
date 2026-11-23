@@ -30,6 +30,7 @@ import 'package:walk/domain/location/entity/record_mode.dart';
 import 'package:walk/domain/location/entity/stay.dart';
 import 'package:walk/domain/location/entity/track_segment.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
+import 'package:walk/domain/location/usecase/timeline_builder.dart';
 import 'package:walk/domain/lock/device_auth.dart';
 import 'package:walk/domain/lock/lock_config.dart';
 import 'package:walk/domain/lock/lock_repository.dart';
@@ -45,6 +46,9 @@ import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/fullscreen_map_page.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/record_chip.dart';
+import 'package:walk/presentation/map/widget/route_arrows.dart';
+import 'package:walk/presentation/map/widget/route_lines.dart';
+import 'package:walk/presentation/map/widget/stop_marker.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
 import 'package:walk/presentation/map/widget/timeline_sheet.dart';
 import 'package:walk/presentation/map/widget/track_map.dart';
@@ -116,30 +120,37 @@ LocationPoint _point(int minute, double lat, {RecordMode? mode}) =>
       mode: mode ?? RecordMode.normal,
     );
 
-MapViewData _data({MapPeriod? period, List<DiaryEntry> entries = const []}) =>
-    MapViewData(
-      period: period ?? _today,
-      track: DayTrack(
-        segments: [
-          TrackSegment(
-            points: [_point(0, 37.49), _point(30, 37.5)],
-            mode: RecordMode.normal,
-          ),
-        ],
-        stays: [
-          Stay(
-            start: DateTime(2026, 10, 10, 9, 40).toUtc(),
-            end: DateTime(2026, 10, 10, 17, 40).toUtc(),
-            lat: 37.5,
-            lng: 127.0,
-            pointCount: 3,
-          ),
-        ],
-      ),
-      frequent: const [],
-      entries: entries,
-      stayNames: const {'37.500,127.000': '회사'},
-    );
+final _track = DayTrack(
+  segments: [
+    TrackSegment(
+      points: [_point(0, 37.49), _point(30, 37.5)],
+      mode: RecordMode.normal,
+    ),
+  ],
+  stays: [
+    Stay(
+      start: DateTime(2026, 10, 10, 9, 40).toUtc(),
+      end: DateTime(2026, 10, 10, 17, 40).toUtc(),
+      lat: 37.5,
+      lng: 127.0,
+      pointCount: 3,
+    ),
+  ],
+);
+
+MapViewData _data({
+  MapPeriod? period,
+  List<DiaryEntry> entries = const [],
+  DayTrack? track,
+}) => MapViewData(
+  period: period ?? _today,
+  track: track ?? _track,
+  frequent: const [],
+  entries: entries,
+  stayNames: const {'37.500,127.000': '회사'},
+  timeline: buildTimeline(track ?? _track),
+  stops: buildStops(track ?? _track),
+);
 
 void main() {
   late PrefsLockRepository lockRepo;
@@ -779,6 +790,55 @@ void main() {
       expect(find.byType(TimelineSheet), findsOneWidget);
       expect(find.byKey(const Key('map-record-chip')), findsOneWidget);
       expect(uiModes.last, 'SystemUiMode.edgeToEdge');
+    });
+
+    testWidgets('강조한 이동을 이어 보이고, 전체화면에서 풀면 탭에서도 풀린다', (tester) async {
+      await pumpFull(tester);
+      Finder row() => find.ancestor(
+        of: find.text('회사 도착'),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      );
+      await tester.tap(find.text('회사 도착'));
+      await tester.pumpAndSettle();
+      expect(row(), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('map-fullscreen-button')));
+      await tester.pumpAndSettle();
+      bool dimmed() => tester
+          .widget<PolylineLayer>(find.byType(PolylineLayer))
+          .polylines
+          .any((l) => l.color.a == RouteLines.dimAlpha);
+      expect(dimmed(), isTrue);
+      expect(find.byType(RouteArrowLayer), findsOneWidget);
+      expect(find.byType(StopMarker), findsWidgets);
+
+      await tester.tapAt(const Offset(60, 1300));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(dimmed(), isFalse);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(row(), findsNothing);
+    });
+
+    testWidgets('전체화면을 연 채 잠겼다 풀려도 다시 그린다', (tester) async {
+      await enableLock();
+      await pump(tester, state: MapViewState.ready(_data()));
+      await lock.submit('1234');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('map-fullscreen-button')));
+      await tester.pumpAndSettle();
+
+      await relock(tester);
+      expect(find.byType(FlutterMap, skipOffstage: false), findsNothing);
+      await lock.submit('1234');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FullscreenMapPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('back returns and keeps the camera', (tester) async {

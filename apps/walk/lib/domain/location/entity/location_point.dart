@@ -26,6 +26,11 @@ class LocationPoint with _$LocationPoint {
   @override
   final bool stillStart;
 
+  /// 이 점 바로 뒤(다음 점 앞)에 사용자가 지운 기간이 있다. 저장값이 아니라 저장소가 읽을 때 채운다 —
+  /// 지운 자리를 앞뒤 점으로 이어 되살리지 않게 분석이 여기서 끊는다.
+  @override
+  final bool erasedAfter;
+
   const LocationPoint({
     required this.recordedAt,
     required this.lat,
@@ -33,5 +38,6 @@ class LocationPoint with _$LocationPoint {
     this.accuracyM,
     required this.mode,
     this.stillStart = false,
+    this.erasedAfter = false,
   });
 }

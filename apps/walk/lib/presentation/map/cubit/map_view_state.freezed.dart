@@ -486,7 +486,7 @@ $MapPeriodCopyWith<$Res> get period {
 /// @nodoc
 mixin _$MapViewData {
 
- MapPeriod get period; DayTrack get track; List<FrequentPlace> get frequent; List<DiaryEntry> get entries; Map<String, String> get stayNames;
+ MapPeriod get period; DayTrack get track; List<FrequentPlace> get frequent; List<DiaryEntry> get entries; Map<String, String> get stayNames; List<TimelineItem> get timeline; List<TimelineStop> get stops; bool get live; DateTime? get openEnd;
 /// Create a copy of MapViewData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -497,16 +497,16 @@ $MapViewDataCopyWith<MapViewData> get copyWith => _$MapViewDataCopyWithImpl<MapV
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapViewData&&(identical(other.period, period) || other.period == period)&&(identical(other.track, track) || other.track == track)&&const DeepCollectionEquality().equals(other.frequent, frequent)&&const DeepCollectionEquality().equals(other.entries, entries)&&const DeepCollectionEquality().equals(other.stayNames, stayNames));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapViewData&&(identical(other.period, period) || other.period == period)&&(identical(other.track, track) || other.track == track)&&const DeepCollectionEquality().equals(other.frequent, frequent)&&const DeepCollectionEquality().equals(other.entries, entries)&&const DeepCollectionEquality().equals(other.stayNames, stayNames)&&const DeepCollectionEquality().equals(other.timeline, timeline)&&const DeepCollectionEquality().equals(other.stops, stops)&&(identical(other.live, live) || other.live == live)&&(identical(other.openEnd, openEnd) || other.openEnd == openEnd));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,period,track,const DeepCollectionEquality().hash(frequent),const DeepCollectionEquality().hash(entries),const DeepCollectionEquality().hash(stayNames));
+int get hashCode => Object.hash(runtimeType,period,track,const DeepCollectionEquality().hash(frequent),const DeepCollectionEquality().hash(entries),const DeepCollectionEquality().hash(stayNames),const DeepCollectionEquality().hash(timeline),const DeepCollectionEquality().hash(stops),live,openEnd);
 
 @override
 String toString() {
-  return 'MapViewData(period: $period, track: $track, frequent: $frequent, entries: $entries, stayNames: $stayNames)';
+  return 'MapViewData(period: $period, track: $track, frequent: $frequent, entries: $entries, stayNames: $stayNames, timeline: $timeline, stops: $stops, live: $live, openEnd: $openEnd)';
 }
 
 
@@ -517,7 +517,7 @@ abstract mixin class $MapViewDataCopyWith<$Res>  {
   factory $MapViewDataCopyWith(MapViewData value, $Res Function(MapViewData) _then) = _$MapViewDataCopyWithImpl;
 @useResult
 $Res call({
- MapPeriod period, DayTrack track, List<FrequentPlace> frequent, List<DiaryEntry> entries, Map<String, String> stayNames
+ MapPeriod period, DayTrack track, List<FrequentPlace> frequent, List<DiaryEntry> entries, Map<String, String> stayNames, List<TimelineItem> timeline, List<TimelineStop> stops, bool live, DateTime? openEnd
 });
 
 
@@ -534,14 +534,18 @@ class _$MapViewDataCopyWithImpl<$Res>
 
 /// Create a copy of MapViewData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? period = null,Object? track = null,Object? frequent = null,Object? entries = null,Object? stayNames = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? period = null,Object? track = null,Object? frequent = null,Object? entries = null,Object? stayNames = null,Object? timeline = null,Object? stops = null,Object? live = null,Object? openEnd = freezed,}) {
   return _then(MapViewData(
 period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as MapPeriod,track: null == track ? _self.track : track // ignore: cast_nullable_to_non_nullable
 as DayTrack,frequent: null == frequent ? _self.frequent : frequent // ignore: cast_nullable_to_non_nullable
 as List<FrequentPlace>,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as List<DiaryEntry>,stayNames: null == stayNames ? _self.stayNames : stayNames // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,
+as Map<String, String>,timeline: null == timeline ? _self.timeline : timeline // ignore: cast_nullable_to_non_nullable
+as List<TimelineItem>,stops: null == stops ? _self.stops : stops // ignore: cast_nullable_to_non_nullable
+as List<TimelineStop>,live: null == live ? _self.live : live // ignore: cast_nullable_to_non_nullable
+as bool,openEnd: freezed == openEnd ? _self.openEnd : openEnd // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

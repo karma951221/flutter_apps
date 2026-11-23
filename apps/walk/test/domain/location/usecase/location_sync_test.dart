@@ -56,6 +56,9 @@ class _Recorder implements LocationRecorder {
   Future<void> clearInbox() async => inbox.clear();
 
   @override
+  Future<void> forgetLastSaved(DateTime from, DateTime until) async {}
+
+  @override
   Future<void> ack(int upToId) async {
     if (failNextAck) {
       failNextAck = false;
@@ -78,6 +81,13 @@ class _Recorder implements LocationRecorder {
 }
 
 class _Repo implements LocationRepository {
+  @override
+  Future<int> deleteBetween(
+    DateTime from,
+    DateTime to, {
+    List<LocationPoint> boundary = const [],
+  }) async => 0;
+
   final stored = <(DateTime, double, double)>{};
   int insertCalls = 0;
   final purges = <DateTime>[];

@@ -19,6 +19,15 @@ class LocationPoints extends Table {
   ];
 }
 
+/// 사용자가 지운 기간 `[fromAt, untilAt)`. 네이티브가 늦게 넘긴 그 기간의 점을 다시 받지 않고, 앞뒤
+/// 점을 이어 지운 시간을 머문 곳으로 되살리지 않는 데 쓴다.
+@DataClassName('ErasedRangeRow')
+class ErasedRanges extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get fromAt => dateTime()();
+  DateTimeColumn get untilAt => dateTime()();
+}
+
 @DataClassName('PlaceNameRow')
 class PlaceNames extends Table {
   TextColumn get gridKey => text()();

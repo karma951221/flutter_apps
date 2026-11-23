@@ -6,8 +6,7 @@ import '../../diary/page/diary_tab.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../map/page/map_tab.dart';
-import '../../settings/open_settings.dart';
-import '../widget/feature_menu.dart';
+import '../../map/widget/map_menu.dart';
 import 'tools_tab.dart';
 
 /// 기록 탭의 상단 탭. 순서가 `TabBar` 순서다.
@@ -18,7 +17,7 @@ enum LogSection { diary, map }
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음 — 지도는 끌어 움직인다).
 ///
 /// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 일기면 🔍([DiarySearchAction]) 와
-/// [DiaryMenu], 지도면 지도 설정. 둘 다 일기 잠금 아래라 잠긴 동안은 🔍 없이 앱 설정만 둔다.
+/// [DiaryMenu], 지도면 [MapMenu]. 둘 다 일기 잠금 아래라 잠긴 동안은 🔍 없이 앱 설정만 둔다.
 /// 고른 상단 탭은 셸이 쥐고([section]) 사용자가 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면
 /// (스토리 뷰어의 "지도로 보기") 그쪽으로 넘어간다.
 ///
@@ -86,12 +85,7 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
             if (unlocked) const DiarySearchAction(),
             DiaryMenu(unlocked: unlocked),
           ],
-          LogSection.map => [
-            FeatureMenu(
-              settings: SettingsTarget.map,
-              showFeatureSettings: unlocked,
-            ),
-          ],
+          LogSection.map => [MapMenu(unlocked: unlocked)],
         },
         bottom: TabBar(
           controller: _controller,

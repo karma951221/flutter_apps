@@ -40,18 +40,24 @@ Future<TableRows> dumpTables(
 );
 
 /// `dir/name` 을 [tables] 의 이름 → 행 목록으로 읽는다. 파일이 없거나 테이블이 빠졌거나
-/// 행 모양이 다르면 integrity.
+/// 행 모양이 다르면 integrity. [optional] 테이블은 빠져 있으면 빈 목록이다(옛 백업).
 Future<TableRows> readTableRows(
   Directory dir,
   String name,
-  Iterable<TableInfo<Table, dynamic>> tables,
-) async {
+  Iterable<TableInfo<Table, dynamic>> tables, {
+  Set<String> optional = const {},
+}) async {
   final json = await readAreaJson(dir, name);
   try {
     return {
       for (final t in tables)
         t.actualTableName: [
-          for (final row in json[t.actualTableName]! as List<Object?>)
+          for (final row
+              in (json[t.actualTableName] ??
+                      (optional.contains(t.actualTableName)
+                          ? const <Object?>[]
+                          : null))!
+                  as List<Object?>)
             row! as Map<String, Object?>,
         ],
     };

@@ -5038,6 +5038,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkMapPinPreviewOpen => 'View entry';
 
   @override
+  String walkMapTimeRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkMapNow => 'Now';
+
+  @override
+  String get walkMapStart => 'Start';
+
+  @override
+  String get walkMapEnd => 'End';
+
+  @override
+  String walkMapStopNumber(int number) {
+    return 'Stop $number';
+  }
+
+  @override
+  String walkMapMoveBetween(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String walkMapMoveFrom(String from) {
+    return 'From $from';
+  }
+
+  @override
+  String walkMapMoveTo(String to) {
+    return 'To $to';
+  }
+
+  @override
+  String get walkMapMoveUnknown => 'Moved';
+
+  @override
+  String walkMapMoveDetail(String range, String distance, String duration) {
+    return '$range · $distance · $duration';
+  }
+
+  @override
+  String walkMapStayDetail(String range, String duration) {
+    return '$range · $duration';
+  }
+
+  @override
+  String get walkMapGap => 'No record';
+
+  @override
+  String get walkMapCurrentPlace => 'current location';
+
+  @override
+  String get walkMapEraseDay => 'Delete this day\'s location records';
+
+  @override
+  String walkMapEraseTitle(String date) {
+    return 'Delete location records for $date?';
+  }
+
+  @override
+  String get walkMapEraseBody =>
+      'Deleted records can\'t be restored. Locations on your diary entries and photos stay.';
+
+  @override
+  String walkMapErased(String date) {
+    return 'Deleted location records for $date';
+  }
+
+  @override
+  String get walkMapEraseNone => 'No location records in that period';
+
+  @override
+  String get walkMapEraseFailed =>
+      'Couldn\'t delete the location records. Try again later';
+
+  @override
+  String get walkMapSettingsErasePick => 'Delete by date';
+
+  @override
+  String get walkMapSettingsErasePickDescription =>
+      'Deletes location records for the days you pick';
+
+  @override
   String get walkWorkspaceTitle => 'Workspace';
 
   @override

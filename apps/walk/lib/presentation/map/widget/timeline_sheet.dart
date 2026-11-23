@@ -1,18 +1,12 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/location/entity/stay.dart';
-import '../../../domain/location/geo/geo_math.dart';
-
-/// 머문 시간 표기 — `45분` · `8시간` · `1시간 20분`.
-String formatStayDuration(AppLocalizations l10n, Duration d) {
-  final minutes = d.inMinutes.remainder(60);
-  if (d.inHours == 0) return l10n.walkMapDurationMinutes(d.inMinutes);
-  if (minutes == 0) return l10n.walkMapDurationHours(d.inHours);
-  return l10n.walkMapDurationHoursMinutes(d.inHours, minutes);
-}
+import '../../../domain/location/entity/timeline_item.dart';
+import 'timeline_format.dart';
 
 /// 지도 아래에서 끌어올리는 시트의 틀 — 손잡이 · 제목 · 행들. 부모 `Stack` 을 채운다.
 ///
@@ -22,6 +16,7 @@ class MapSheet extends StatelessWidget {
     required this.title,
     required this.children,
     required this.emptyMessage,
+    this.controller,
     super.key,
   });
 
@@ -33,10 +28,14 @@ class MapSheet extends StatelessWidget {
   final List<Widget> children;
   final String emptyMessage;
 
+  /// 시트 높이를 코드로 바꿀 때.
+  final DraggableScrollableController? controller;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return DraggableScrollableSheet(
+      controller: controller,
       minChildSize: minSize,
       initialChildSize: initialSize,
       maxChildSize: maxSize,
@@ -86,46 +85,267 @@ class MapSheet extends StatelessWidget {
   }
 }
 
-/// 하루 · 스토리 보기의 시간순 머문 곳. 행을 누르면 [onTap] — 지도가 그 점으로 간다.
-class TimelineSheet extends StatelessWidget {
+/// 하루 · 스토리 보기의 시간순 머문 곳과 그 사이 이동.
+///
+/// 머문 곳 행을 누르면 [onTapStay] — 지도가 그 점으로 간다. 이동 행을 누르면 [focus] 에 그 이동의 시작
+/// 시각을 넣어 지도가 그 구간만 강조하고(다시 누르면 null), 지도가 보이게 시트를 처음 높이로 내린다.
+/// 기록이 끊긴 사이는 누를 수 없는 "기록 없음" 행이다.
+class TimelineSheet extends StatefulWidget {
   const TimelineSheet({
-    required this.stays,
+    required this.items,
     required this.names,
-    required this.onTap,
+    required this.focus,
+    required this.onTapStay,
+    this.live = false,
+    this.openEnd,
     this.showDate = false,
     super.key,
   });
 
-  final List<Stay> stays;
+  final List<TimelineItem> items;
 
   /// `gridKey` → 이름.
   final Map<String, String> names;
-  final ValueChanged<Stay> onTap;
+
+  /// 강조한 이동의 시작 시각.
+  final ValueNotifier<DateTime?> focus;
+  final ValueChanged<Stay> onTapStay;
+
+  /// 기록 중이라 마지막 줄이 지금까지다.
+  final bool live;
+
+  /// 아직 이어지는 머문 곳의 끝 시각 — "지금"으로 보인다.
+  final DateTime? openEnd;
 
   /// 여러 날에 걸친 보기(스토리)면 시각 앞에 날짜를 붙인다.
   final bool showDate;
 
   @override
+  State<TimelineSheet> createState() => _TimelineSheetState();
+}
+
+class _TimelineSheetState extends State<TimelineSheet> {
+  final _sheet = DraggableScrollableController();
+
+  @override
+  void dispose() {
+    _sheet.dispose();
+    super.dispose();
+  }
+
+  void _toggle(TimelineMove move) {
+    final focus = widget.focus;
+    if (focus.value?.isAtSameMomentAs(move.start) ?? false) {
+      focus.value = null;
+      return;
+    }
+    focus.value = move.start;
+    if (!_sheet.isAttached || _sheet.size <= MapSheet.initialSize) return;
+    if (AppMotion.enabled(context)) {
+      unawaited(
+        _sheet.animateTo(
+          MapSheet.initialSize,
+          duration: AppMotion.medium,
+          curve: AppMotion.standard,
+        ),
+      );
+    } else {
+      _sheet.jumpTo(MapSheet.initialSize);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final time = showDate
-        ? DateFormat.MMMd(l10n.localeName).add_Hm()
-        : DateFormat.Hm(l10n.localeName);
-    final sorted = [...stays]..sort((a, b) => a.start.compareTo(b.start));
-    return MapSheet(
-      title: l10n.walkMapTimelineTitle,
-      emptyMessage: l10n.walkMapTimelineEmpty,
-      children: [
-        for (final stay in sorted)
-          AppListTile(
-            leading: Text(time.format(stay.start.toLocal())),
-            title: Text(
-              names[gridKey(stay.lat, stay.lng)] ?? l10n.walkMapUnnamedPlace,
+    return ValueListenableBuilder<DateTime?>(
+      valueListenable: widget.focus,
+      builder: (context, focused, _) => MapSheet(
+        title: l10n.walkMapTimelineTitle,
+        emptyMessage: l10n.walkMapTimelineEmpty,
+        controller: _sheet,
+        children: [
+          for (final (i, item) in widget.items.indexed)
+            switch (item) {
+              TimelineStay(:final visit) => _StayRow(
+                visit: visit,
+                name: visitName(widget.names, visit),
+                ongoing:
+                    widget.openEnd?.isAtSameMomentAs(visit.stay.end) ?? false,
+                showDate: widget.showDate,
+                onTap: () => widget.onTapStay(visit.stay),
+              ),
+              TimelineMove() => _MoveRow(
+                move: item,
+                title: moveTitle(
+                  l10n,
+                  item,
+                  widget.names,
+                  ongoing: widget.live && i == widget.items.length - 1,
+                ),
+                focused: focused?.isAtSameMomentAs(item.start) ?? false,
+                showDate: widget.showDate,
+                onTap: () => _toggle(item),
+              ),
+              TimelineGap(:final start, :final end) => _GapRow(
+                start: start,
+                end: end,
+                showDate: widget.showDate,
+              ),
+            },
+        ],
+      ),
+    );
+  }
+}
+
+/// 행 앞 자리 폭 — 번호 · 아이콘이 나란하게. 시각 토큰이 아니라 이 목록의 모양이다.
+const _leadingWidth = 32.0;
+
+class _StayRow extends StatelessWidget {
+  const _StayRow({
+    required this.visit,
+    required this.name,
+    required this.ongoing,
+    required this.showDate,
+    required this.onTap,
+  });
+
+  final TimelineVisit visit;
+  final String? name;
+  final bool ongoing;
+  final bool showDate;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final stay = visit.stay;
+    return AppListTile(
+      key: ValueKey('timeline-stay-${visit.number}'),
+      leading: SizedBox(
+        width: _leadingWidth,
+        child: Center(
+          widthFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.secondaryContainer,
+              borderRadius: AppRadius.smAll,
             ),
-            subtitle: Text(formatStayDuration(l10n, stay.duration)),
-            onTap: () => onTap(stay),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs / 2,
+              ),
+              child: Text(
+                '${visit.number}',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
           ),
-      ],
+        ),
+      ),
+      title: Text(name ?? l10n.walkMapUnnamedPlace),
+      subtitle: Text(
+        l10n.walkMapStayDetail(
+          formatTimeRange(
+            l10n,
+            stay.start,
+            stay.end,
+            showDate: showDate,
+            ongoing: ongoing,
+          ),
+          formatStayDuration(l10n, stay.duration),
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+class _MoveRow extends StatelessWidget {
+  const _MoveRow({
+    required this.move,
+    required this.title,
+    required this.focused,
+    required this.showDate,
+    required this.onTap,
+  });
+
+  final TimelineMove move;
+  final String title;
+
+  /// 지도에서 강조 중.
+  final bool focused;
+  final bool showDate;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final minutes = move.end.difference(move.start);
+    return Semantics(
+      selected: focused,
+      child: Material(
+        color: focused ? scheme.primaryContainer : scheme.surfaceContainerLow,
+        child: AppListTile(
+          key: ValueKey('timeline-move-${move.start.millisecondsSinceEpoch}'),
+          leading: SizedBox(
+            width: _leadingWidth,
+            child: Icon(
+              Icons.arrow_downward,
+              color: focused ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+          title: Text(title),
+          subtitle: Text(
+            l10n.walkMapMoveDetail(
+              formatTimeRange(l10n, move.start, move.end, showDate: showDate),
+              formatRouteDistance(l10n, move.meters),
+              formatStayDuration(
+                l10n,
+                // 1분이 안 되는 이동도 0분으로 보이지 않게.
+                minutes.inMinutes == 0 ? const Duration(minutes: 1) : minutes,
+              ),
+            ),
+          ),
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
+class _GapRow extends StatelessWidget {
+  const _GapRow({
+    required this.start,
+    required this.end,
+    required this.showDate,
+  });
+
+  final DateTime start;
+  final DateTime end;
+  final bool showDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return AppListTile(
+      key: ValueKey('timeline-gap-${start.millisecondsSinceEpoch}'),
+      leading: SizedBox(
+        width: _leadingWidth,
+        child: Icon(Icons.more_vert, color: muted),
+      ),
+      title: Text(l10n.walkMapGap, style: TextStyle(color: muted)),
+      subtitle: Text(
+        formatTimeRange(l10n, start, end, showDate: showDate),
+        style: TextStyle(color: muted),
+      ),
     );
   }
 }

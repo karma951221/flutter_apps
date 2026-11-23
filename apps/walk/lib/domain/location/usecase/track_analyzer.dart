@@ -35,7 +35,7 @@ class TrackAnalyzer {
 
     final groups = _split(sorted);
     final last = sorted.last.recordedAt;
-    if (openEnd != null && openEnd.isAfter(last)) {
+    if (openEnd != null && openEnd.isAfter(last) && !sorted.last.erasedAfter) {
       final inWindow =
           (clipFrom == null || !last.isBefore(clipFrom)) &&
           (clipTo == null || !last.isAfter(clipTo));
@@ -78,7 +78,10 @@ class TrackAnalyzer {
       final current = groups.last;
       final groupsBefore = groups.length;
       final pause = next.recordedAt.difference(prev.recordedAt);
-      if (prev.stillStart &&
+      if (prev.erasedAfter) {
+        // 사용자가 지운 기간을 사이에 두고는 같은 자리여도 · 정지 감지 점이어도 잇지 않는다.
+        groups.add(_Group([next]));
+      } else if (prev.stillStart &&
           next.stillStart &&
           next.mode == prev.mode &&
           _meters(anchor ?? prev, next) <= stillJoinMaxM) {

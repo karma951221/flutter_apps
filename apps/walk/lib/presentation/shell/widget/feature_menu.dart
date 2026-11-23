@@ -11,6 +11,7 @@ class FeatureMenuEntry {
     required this.onTap,
     this.icon,
     this.key,
+    this.isDestructive = false,
   });
 
   final String label;
@@ -19,6 +20,9 @@ class FeatureMenuEntry {
 
   /// 메뉴 행에 붙는다 — 테스트가 라벨 없이 찾게 한다.
   final Key? key;
+
+  /// 되돌릴 수 없는 항목 — error 색.
+  final bool isDestructive;
 }
 
 /// 탭 앱바 오른쪽 끝의 ⋮ — 화면별 항목, 그 아래 "○○ 설정".
@@ -63,6 +67,7 @@ class FeatureMenu extends StatelessWidget {
           value: entry.onTap,
           label: entry.label,
           icon: entry.icon,
+          isDestructive: entry.isDestructive,
         );
     final items = <AppOverflowMenuItem<VoidCallback>>[
       if (showFeatureSettings) ...[

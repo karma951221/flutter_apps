@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
@@ -123,6 +124,32 @@ void main() {
     }
   });
 
+  test('지운 기간도 옮긴다 · 스키마 1 백업(지운 기간 없음)도 복원한다', () async {
+    await _point(a, DateTime(2026, 11, 1, 8));
+    await a
+        .into(a.erasedRanges)
+        .insert(
+          ErasedRangesCompanion.insert(
+            fromAt: DateTime.utc(2026, 11, 2),
+            untilAt: DateTime.utc(2026, 11, 3),
+          ),
+        );
+    await LocationBackupArea(a, recorder).export(staging);
+    final areaB = LocationBackupArea(b, recorder);
+
+    await areaB.replace(staging);
+    expect(await b.select(b.erasedRanges).get(), hasLength(1));
+
+    final file = File('${staging.path}/location/data.json');
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    file.writeAsStringSync(jsonEncode({...json}..remove('erased_ranges')));
+    await areaB.validate(staging);
+    await areaB.replace(staging);
+
+    expect(await b.select(b.erasedRanges).get(), isEmpty);
+    expect(await b.select(b.locationPoints).get(), hasLength(1));
+  });
+
   test('replace into empty DB from empty backup', () async {
     await LocationBackupArea(a, recorder).export(staging);
     await _point(b, DateTime(2026, 11, 16, 9));
@@ -155,7 +182,7 @@ void main() {
     final area = LocationBackupArea(a, recorder);
 
     expect(area.id, BackupAreaId.location);
-    expect(area.schema, {'location': 1});
+    expect(area.schema, {'location': 2});
     expect(await area.estimatedBytes(), greaterThan(0));
   });
 }

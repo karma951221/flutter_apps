@@ -10,11 +10,13 @@ import 'package:walk/domain/diary/repository/diary_repository.dart';
 import 'package:walk/domain/location/entity/location_point.dart';
 import 'package:walk/domain/location/entity/map_period.dart';
 import 'package:walk/domain/location/entity/record_mode.dart';
+import 'package:walk/domain/location/entity/timeline_item.dart';
 import 'package:walk/domain/location/recorder/location_recorder.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
 import 'package:walk/domain/location/repository/location_repository.dart';
 import 'package:walk/domain/location/usecase/location_sync.dart';
 import 'package:walk/domain/location/usecase/stay_namer.dart';
+import 'package:walk/domain/location/usecase/timeline_builder.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 
@@ -604,4 +606,83 @@ void main() {
       expect((c.state as MapViewReady).data.track.stays, isEmpty);
     },
   );
+
+  group('타임라인 · 자리', () {
+    // 집 08:00~09:00 → 회사 09:42~11:00.
+    final points = [
+      _p(DateTime(2026, 11, 8, 8), 37.5, 127),
+      _p(DateTime(2026, 11, 8, 9), 37.5, 127),
+      _p(DateTime(2026, 11, 8, 9, 20), 37.515, 127),
+      _p(DateTime(2026, 11, 8, 9, 42), 37.53, 127),
+      _p(DateTime(2026, 11, 8, 11), 37.53, 127),
+    ];
+
+    Future<MapViewData> read(MapPeriod period, {MapViewCubit? of}) async {
+      when(
+        () => locations.pointsAround(any(), any()),
+      ).thenAnswer((_) async => points);
+      final c = of ?? cubit;
+      await c.show(period);
+      return (c.state as MapViewReady).data;
+    }
+
+    test('하루: 머문 곳 · 이동과 자리를 싣는다(기록이 꺼져 있으면 지금이 아니다)', () async {
+      final data = await read(day);
+
+      expect(data.timeline.map((i) => i.runtimeType), [
+        TimelineStay,
+        TimelineMove,
+        TimelineStay,
+      ]);
+      expect(data.stops, hasLength(2));
+      expect(data.stops.last.isEnd, isTrue);
+      expect(data.live, isFalse);
+      expect(data.openEnd, isNull);
+    });
+
+    test('오늘이고 기록 중이면 끝이 지금이다 — 지난 날은 아니다', () async {
+      running(stillDetection: false, since: DateTime(2026, 11, 8, 7));
+      final today = await read(day, of: cubitAt(DateTime(2026, 11, 8, 12)));
+      expect(today.live, isTrue);
+      expect(today.stops.last.isNow, isTrue);
+      expect(today.openEnd, isNotNull);
+
+      final later = await read(day, of: cubitAt(DateTime(2026, 11, 9, 12)));
+      expect(later.live, isFalse);
+      expect(later.stops.last.isNow, isFalse);
+    });
+
+    test('한 달은 타임라인 · 자리가 없다', () async {
+      final data = await read(const MapPeriod.month(2026, 11));
+
+      expect(data.timeline, isEmpty);
+      expect(data.stops, isEmpty);
+    });
+
+    test('긴 스토리: 선만 단순화하고 거리는 원래 점으로 잰다', () async {
+      final zigzag = [
+        for (var i = 0; i < 100; i++)
+          _p(
+            DateTime(2026, 11, 3, 8, i),
+            37.5 + i * 0.002,
+            127 + (i.isEven ? 0 : 0.0002),
+          ),
+      ];
+      when(
+        () => locations.pointsAround(any(), any()),
+      ).thenAnswer((_) async => zigzag);
+
+      await cubit.show(
+        MapPeriod.story(story(DateTime(2026, 11, 1), DateTime(2026, 11, 7))),
+      );
+
+      final move =
+          (cubit.state as MapViewReady).data.timeline.single as TimelineMove;
+      expect(move.paths.single.length, lessThan(10));
+      expect(
+        move.meters,
+        greaterThan(pathMeters([zigzag.first, zigzag.last]) + 50),
+      );
+    });
+  });
 }

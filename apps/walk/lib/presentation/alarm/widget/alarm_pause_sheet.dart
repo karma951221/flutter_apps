@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/alarm/entity/alarm_pause.dart';
+import '../../common/pick_date_range.dart';
 import '../format/alarm_format.dart';
 
 /// 알람 탭 앱바 [알람 쉬기] 시트(웨이브 4 스펙 B4). 손잡이 · 제목 · 안내 · 빠른 기간
@@ -27,27 +28,11 @@ class AlarmPauseSheet extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final today = DateTime(now.year, now.month, now.day);
-    final range = await showDateRangePicker(
-      context: context,
+    final range = await pickDateRange(
+      context,
       firstDate: today,
       lastDate: DateTime(now.year, now.month, now.day + pickableDays),
       currentDate: today,
-      // 앱 테마의 TextButton 은 폭을 가득 채운다(`Size.fromHeight`). 달력 앱바의 [저장] 은
-      // 폭이 정해지지 않은 자리라 그대로 두면 레이아웃이 깨진다 — 최소 크기만 푼다.
-      builder: (context, child) {
-        final theme = Theme.of(context);
-        return Theme(
-          data: theme.copyWith(
-            textButtonTheme: TextButtonThemeData(
-              style: (theme.textButtonTheme.style ?? const ButtonStyle())
-                  .copyWith(
-                    minimumSize: const WidgetStatePropertyAll(Size.zero),
-                  ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (!context.mounted) return;
     Navigator.of(context).pop(

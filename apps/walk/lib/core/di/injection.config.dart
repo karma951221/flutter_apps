@@ -168,6 +168,7 @@ import '../../domain/location/recorder/location_recorder.dart' as _i993;
 import '../../domain/location/repository/location_preferences.dart' as _i279;
 import '../../domain/location/repository/location_repository.dart' as _i379;
 import '../../domain/location/repository/map_style_preferences.dart' as _i483;
+import '../../domain/location/usecase/location_eraser.dart' as _i740;
 import '../../domain/location/usecase/location_sync.dart' as _i638;
 import '../../domain/location/usecase/stay_namer.dart' as _i673;
 import '../../domain/lock/device_auth.dart' as _i439;
@@ -713,6 +714,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i638.LocationSync>(),
         gh<_i993.LocationRecorder>(),
         gh<_i673.StayNamer>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i740.LocationEraser>(
+      () => _i740.LocationEraser(
+        gh<_i638.LocationSync>(),
+        gh<_i379.LocationRepository>(),
+        gh<_i993.LocationRecorder>(),
         gh<_i494.Clock>(),
       ),
     );

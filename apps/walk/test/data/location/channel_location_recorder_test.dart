@@ -209,6 +209,19 @@ void main() {
       expect(calls.single.arguments, isNull);
     });
 
+    test('forgetLastSaved 는 기간을 epoch millis 로 보낸다', () async {
+      answer((_) => null);
+      await recorder.forgetLastSaved(
+        DateTime.utc(2026, 11, 8),
+        DateTime.utc(2026, 11, 9),
+      );
+      expect(calls.single.method, 'forgetLastSaved');
+      expect(calls.single.arguments, {
+        'from': DateTime.utc(2026, 11, 8).millisecondsSinceEpoch,
+        'until': DateTime.utc(2026, 11, 9).millisecondsSinceEpoch,
+      });
+    });
+
     test('openBatterySettings 는 인자 없이 채널을 부른다', () async {
       answer((_) => null);
       await recorder.openBatterySettings();

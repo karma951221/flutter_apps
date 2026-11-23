@@ -244,6 +244,16 @@ class LocationRecordRulesTest {
     }
 
     @Test
+    fun `saved point is forgotten only inside the erased range`() {
+        val last = LocationRecordRules.SavedPoint(1_000L, 37.5, 127.0, null)
+
+        assertEquals(false, LocationRecordRules.savedWithin(null, 0L, 2_000L))
+        assertEquals(true, LocationRecordRules.savedWithin(last, 1_000L, 2_000L))
+        assertEquals(false, LocationRecordRules.savedWithin(last, 500L, 1_000L))
+        assertEquals(false, LocationRecordRules.savedWithin(last, 1_001L, 2_000L))
+    }
+
+    @Test
     fun `stop marker while still is written however old the last point`() {
         val last = LocationRecordRules.SavedPoint(1_000L, 37.5, 127.0, null)
         val day = 24 * 60 * 60_000L
