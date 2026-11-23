@@ -416,6 +416,15 @@
 - [ ] OpenAI 로고(O8) — 브랜드 가이드 확인 전이라 모노그램("G")
 - 검증(2026-11-02, 최종 리뷰 수정 뒤): `flutter analyze` 0 · `flutter test` 2739건 통과(1 skip).
 
+### GPT 등급 이름 (2026-11-24)
+
+[기록](history.md#2026-11-24--gpt-등급-이름sol--terra--luna)
+
+- [x] 추천 모델 — `gpt-N(.M)-sol` 을 접미 없는 플래그십과 같은 계열로 본다(astra · terra · luna 는 추천하지 않음)
+- [x] 초안 모델 — `gpt-N(.M)-terra` 를 mini 등급으로 본다(luna 제외). 상수 `gpt-5-mini`(2026-12-11 종료) → `gpt-6.1-terra`
+- [ ] **실제 OpenAI 키로** 모델 목록에 이 이름들이 오는지 · 추천 / 초안 요청이 되는지 확인
+- 검증(2026-11-24): `flutter analyze` 0 · `flutter test` 4687건 통과(1 skip).
+
 ### 파일 첨부 · 작업 폴더 — 1단계 (2026-11-13)
 
 [계획](../../../docs/superpowers/plans/2026-11-13-walk-chat-files.md) · [기획](../../../docs/superpowers/specs/2026-11-13-walk-chat-files-design.md) · [기록](history.md#2026-11--물어보기-파일-첨부--작업-폴더1단계) · [테스트](testing.md#물어보기--채팅--기상-기록-보관)

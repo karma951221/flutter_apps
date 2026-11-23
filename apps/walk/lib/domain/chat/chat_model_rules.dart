@@ -74,8 +74,11 @@ const int _openAiEffortMinMajor = 5;
 final RegExp _anthropicAllowed = RegExp(r'^claude-');
 final RegExp _openAiAllowed = RegExp(r'^(?:gpt-\d|o\d)');
 final RegExp _anthropicRecommended = RegExp(r'^claude-sonnet-');
+
+/// GPT 추천 계열. gpt-5.6 부터 등급 이름이 붙어 접미 없는 등급이 `-sol` 이 됐다
+/// (terra = 예전 mini, luna = 예전 nano, astra = 그 위의 비싼 등급).
 final RegExp _openAiFlagship = RegExp(
-  r'^(gpt-\d+(?:\.\d+)?)(-\d{4}-\d{2}-\d{2})?$',
+  r'^(gpt-\d+(?:\.\d+)?(?:-sol)?)(-\d{4}-\d{2}-\d{2})?$',
 );
 
 bool _matchesAny(List<String> patterns, String id) =>
@@ -121,7 +124,7 @@ List<ModelInfo> chatModelsOf(ChatVendor vendor, List<ModelInfo> raw) {
 
 /// 추천 계열의 최신(Q11). [models] 는 chatModelsOf 결과(최신순). 계열이 없으면 첫 항목, 비었으면 null.
 /// anthropic: `^claude-sonnet-` 첫 항목.
-/// openai: 플래그십 `^gpt-\d+(\.\d+)?(-\d{4}-\d{2}-\d{2})?$` 를 날짜 뺀 이름으로 묶어,
+/// openai: 플래그십 `gpt-N(.M)` · `gpt-N(.M)-sol`(+ 날짜)을 날짜 뺀 이름으로 묶어,
 ///   묶음 안 최대 createdAt 이 가장 늦은 묶음 → 그 안에서 날짜 없는 별칭, 없으면 가장 늦은 스냅샷.
 String? recommendedModelOf(ChatVendor vendor, List<ModelInfo> models) {
   if (models.isEmpty) return null;
@@ -302,16 +305,17 @@ FastModeSpec? fastModeOf(
 /// 목록이 없거나 그 계열이 없을 때 쓰는 초안 모델.
 const Map<ChatVendor, String> draftModelFallbacks = {
   ChatVendor.anthropic: 'claude-haiku-5-5',
-  ChatVendor.openai: 'gpt-5-mini',
+  ChatVendor.openai: 'gpt-6.1-terra',
 };
 
+/// mini 등급. gpt-5.6 부터 이름이 `-terra` 다.
 final RegExp _openAiMini = RegExp(
-  r'^gpt-(\d+)(?:\.(\d+))?-mini(-\d{4}-\d{2}-\d{2})?$',
+  r'^gpt-(\d+)(?:\.(\d+))?-(?:mini|terra)(-\d{4}-\d{2}-\d{2})?$',
 );
 
 /// 일기 초안에 쓸 빠르고 싼 모델 — 물어보기에서 고른 모델과 따로 정한다.
-/// Claude 는 Haiku 계열, GPT 는 `gpt-N(.M)-mini`(nano 아님) 계열에서 가장 높은 버전,
-/// 같은 버전이면 날짜 없는 별칭 → [models] 순서. 없으면 [draftModelFallbacks].
+/// Claude 는 Haiku 계열, GPT 는 `gpt-N(.M)-mini` · `-terra`(nano · luna 아님) 계열에서
+/// 가장 높은 버전, 같은 버전이면 날짜 없는 별칭 → [models] 순서. 없으면 [draftModelFallbacks].
 String draftModelOf(ChatVendor vendor, List<ModelInfo> models) {
   (int, int, bool)? keyOf(String id) {
     switch (vendor) {

@@ -247,7 +247,7 @@ void main() {
     test('목록이 다른 벤더 것이면 상수', () async {
       settings.vendor = ChatVendor.openai;
 
-      expect(writerOf(_FakeModel([])).draftModel, 'gpt-5-mini');
+      expect(writerOf(_FakeModel([])).draftModel, 'gpt-6.1-terra');
     });
 
     test('연결 벤더가 없으면 null', () {

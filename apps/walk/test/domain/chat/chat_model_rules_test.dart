@@ -153,6 +153,49 @@ void main() {
       );
     });
 
+    test('openai sol 은 접미 없는 이름과 같은 추천 계열 — 최신 세대를 고른다', () {
+      final models = chatModelsOf(ChatVendor.openai, [
+        _m('gpt-8', created: 1),
+        _m('gpt-9', created: 2),
+        _m('gpt-9-sol', created: 2),
+        _m('gpt-9.1-sol', created: 3),
+      ]);
+
+      expect(recommendedModelOf(ChatVendor.openai, models), 'gpt-9.1-sol');
+    });
+
+    test('openai astra · terra · luna · 특화 이름은 더 새로워도 추천하지 않는다', () {
+      final models = chatModelsOf(ChatVendor.openai, [
+        _m('gpt-9-sol', created: 1),
+        _m('gpt-9.1-terra', created: 2),
+        _m('gpt-9.1-luna', created: 3),
+        _m('gpt-9.1-astra', created: 4),
+        _m('gpt-9.1-sol-law', created: 5),
+        _m('gpt-9.1-cyber', created: 6),
+      ]);
+
+      expect(recommendedModelOf(ChatVendor.openai, models), 'gpt-9-sol');
+    });
+
+    test('openai sol 도 스냅샷보다 날짜 없는 이름을 먼저', () {
+      final models = chatModelsOf(ChatVendor.openai, [
+        _m('gpt-9-sol', created: 2),
+        _m('gpt-9-sol-2026-10-01', created: 3),
+        _m('gpt-8', created: 1),
+      ]);
+
+      expect(recommendedModelOf(ChatVendor.openai, models), 'gpt-9-sol');
+    });
+
+    test('openai sol 이 있어도 접미 없는 이름이 더 새로우면 그것', () {
+      final models = chatModelsOf(ChatVendor.openai, [
+        _m('gpt-9-sol', created: 1),
+        _m('gpt-10', created: 2),
+      ]);
+
+      expect(recommendedModelOf(ChatVendor.openai, models), 'gpt-10');
+    });
+
     test('플래그십이 없으면 가장 최신', () {
       final models = chatModelsOf(ChatVendor.openai, [
         _m('gpt-9-mini', created: 1),
@@ -375,6 +418,31 @@ void main() {
       expect(draftModelOf(ChatVendor.openai, models), 'gpt-5.1-mini');
     });
 
+    test('GPT: terra 는 mini 등급 — 더 높은 버전이면 고르고 luna · sol 은 고르지 않는다', () {
+      final models = [
+        _m('gpt-9.2-sol', created: 9),
+        _m('gpt-9.2-luna', created: 8),
+        _m('gpt-9-terra', created: 7),
+        _m('gpt-9.1-terra-2026-10-01', created: 6),
+        _m('gpt-9.1-terra', created: 5),
+        _m('gpt-8.4-mini', created: 4),
+      ];
+
+      expect(draftModelOf(ChatVendor.openai, models), 'gpt-9.1-terra');
+    });
+
+    test('GPT: 스냅샷만 있는 mini 보다 버전이 낮은 terra 는 고르지 않는다', () {
+      final models = [
+        _m('gpt-9-terra', created: 2),
+        _m('gpt-9.1-mini-2026-10-01', created: 1),
+      ];
+
+      expect(
+        draftModelOf(ChatVendor.openai, models),
+        'gpt-9.1-mini-2026-10-01',
+      );
+    });
+
     test('그 계열이 목록에 없으면 상수', () {
       expect(
         draftModelOf(ChatVendor.anthropic, [_m('claude-opus-5-5')]),
@@ -386,7 +454,7 @@ void main() {
       );
       expect(draftModelFallbacks, {
         ChatVendor.anthropic: 'claude-haiku-5-5',
-        ChatVendor.openai: 'gpt-5-mini',
+        ChatVendor.openai: 'gpt-6.1-terra',
       });
     });
   });
@@ -428,6 +496,10 @@ void main() {
       expect(openAiNoReasoningEffortOf('gpt-5'), 'minimal');
       expect(openAiNoReasoningEffortOf('gpt-5.1-mini'), 'none');
       expect(openAiNoReasoningEffortOf('gpt-6-mini'), 'none');
+      expect(
+        openAiNoReasoningEffortOf(draftModelFallbacks[ChatVendor.openai]!),
+        'none',
+      );
       expect(openAiNoReasoningEffortOf('o4-mini'), 'low');
       expect(openAiNoReasoningEffortOf('gpt-4.1-mini'), isNull);
     });
