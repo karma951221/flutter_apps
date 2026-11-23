@@ -13,7 +13,7 @@ import '../../../domain/alarm/permission/alarm_permissions.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
 import '../cubit/alarm_edit_cubit.dart';
 import '../cubit/alarm_edit_state.dart';
-import '../cubit/alarm_save_result.dart';
+import '../cubit/alarm_edit_result.dart';
 import '../format/alarm_sound_format.dart';
 import '../widget/one_shot_section.dart';
 import '../widget/repeat_section.dart';
@@ -23,8 +23,8 @@ import 'alarm_sound_page.dart';
 /// 새 알람 · 알람 편집. 종류는 [initial] 로 정한다 — 한 번 알람이면 "얼마 뒤" 영역,
 /// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 알람음 · 무음 체크 · 접힌 울림 설정 ·
 /// 저장)은 같다.
-/// 저장하면 울릴 때까지 남은 시간을 결과로 돌려주며 닫힌다(목록이 스낵바를 띄운다).
-/// 삭제하거나 그냥 닫으면 결과는 null.
+/// 저장하면 울릴 때까지 남은 시간을, 삭제하면 되돌릴 값을 [AlarmEditResult] 로 돌려주며 닫힌다
+/// (목록이 스낵바를 띄운다). 그냥 닫으면 결과는 null.
 class AlarmEditPage extends StatefulWidget {
   const AlarmEditPage({required this.initial, super.key});
 
@@ -106,7 +106,8 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
     if (!_cubit.canSave(_now)) return;
     try {
       final result = await _cubit.save();
-      if (mounted) Navigator.of(context).pop(result);
+      if (!mounted) return;
+      Navigator.of(context).pop(result == null ? null : AlarmEditResult.saved(result));
     } on Object {
       if (!mounted) return;
       AppSnackBar.show(context, message: l10n.walkAlarmSaveFailed, type: AppSnackBarType.error);
@@ -124,18 +125,14 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
     if (sound != null) _cubit.setSound(sound);
   }
 
+  /// 묻지 않고 지운 뒤 닫는다 — 되돌리기는 돌아간 목록의 스낵바가 맡는다(이 화면의 cubit 은 닫힌다).
+  /// 실패하면 닫지 않는다.
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await AppConfirmDialog.show(
-      context,
-      title: l10n.walkAlarmDeleteTitle,
-      content: l10n.walkAlarmDeleteContent,
-      confirmLabel: l10n.commonDelete,
-    );
-    if (!confirmed || !mounted) return;
     try {
-      await _cubit.delete();
-      if (mounted) Navigator.of(context).pop();
+      final deleted = await _cubit.delete();
+      if (!mounted) return;
+      Navigator.of(context).pop(deleted == null ? null : AlarmEditResult.deleted(deleted));
     } on Object {
       if (!mounted) return;
       AppSnackBar.show(context, message: l10n.walkAlarmSaveFailed, type: AppSnackBarType.error);
@@ -146,7 +143,7 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
   /// 그 결과(남은 시간 · 쉬는 중)로 이 화면도 닫혀 목록이 스낵바를 띄운다. 그냥 닫으면 이 화면으로 돌아온다.
   Future<void> _duplicate() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final result = await Navigator.of(context).push<AlarmSaveResult>(
+    final result = await Navigator.of(context).push<AlarmEditResult>(
       MaterialPageRoute(
         builder: (_) => AlarmEditPage(initial: widget.initial.duplicate(_clock.now())),
       ),

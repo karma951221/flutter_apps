@@ -3488,17 +3488,41 @@ abstract class AppLocalizations {
   /// **'이 파일은 알람음으로 쓸 수 없어요'**
   String get walkAlarmSoundFileFailed;
 
-  /// 알람 삭제 확인 다이얼로그 제목
+  /// 알람 메뉴에서 확인 없이 지운 뒤 스낵바. 연달아 지우면 개수를 센다
   ///
   /// In ko, this message translates to:
-  /// **'알람을 삭제할까요?'**
-  String get walkAlarmDeleteTitle;
+  /// **'{count, plural, =1{알람을 삭제했어요} other{알람 {count}개를 삭제했어요}}'**
+  String walkAlarmDeleted(int count);
 
-  /// 알람 삭제 확인 다이얼로그 본문
+  /// 알람 삭제 스낵바의 되돌리기 버튼
   ///
   /// In ko, this message translates to:
-  /// **'삭제한 알람은 되돌릴 수 없어요'**
-  String get walkAlarmDeleteContent;
+  /// **'되돌리기'**
+  String get walkAlarmUndo;
+
+  /// 지운 알람을 되돌린 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, =1{알람을 되돌렸어요} other{알람 {count}개를 되돌렸어요}}'**
+  String walkAlarmRestored(int count);
+
+  /// 되돌리는 사이 한 번 알람의 시각이 지났을 때 경고 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'울릴 시각이 지난 알람은 꺼진 채로 되돌렸어요'**
+  String get walkAlarmRestoredExpired;
+
+  /// 알람은 목록에 돌아왔지만 울림 예약이 실패했을 때 오류 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'알람은 되돌렸지만 예약하지 못했어요. 앱을 다시 열면 다시 예약해요'**
+  String get walkAlarmRestoredUnscheduled;
+
+  /// 지운 알람을 되돌리지 못했을 때 오류 스낵바(다시 시도 버튼)
+  ///
+  /// In ko, this message translates to:
+  /// **'알람을 되돌리지 못했어요'**
+  String get walkAlarmRestoreFailed;
 
   /// 알람 메뉴 시트 · 편집 화면 앱바 메뉴의 알람 복제 항목
   ///

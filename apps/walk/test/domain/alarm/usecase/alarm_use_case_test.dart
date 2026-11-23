@@ -48,6 +48,7 @@ class _FakeScheduler implements AlarmScheduler {
 
   final Map<int, Alarm> alarms = {};
   final Set<int> ringing = {};
+  bool failSchedule = false;
   final List<int> scheduleCalls = [];
 
   /// packageId → 걸 때 넘긴(또는 포크가 센) 스누즈 횟수.
@@ -75,6 +76,7 @@ class _FakeScheduler implements AlarmScheduler {
 
   @override
   Future<void> schedule(int packageId, DateTime at, Alarm alarm, {int snoozeCount = 0}) async {
+    if (failSchedule) throw StateError('예약 실패');
     scheduleCalls.add(packageId);
     snoozeCounts[packageId] = snoozeCount;
     events.add('schedule');
@@ -338,6 +340,195 @@ void main() {
 
     expect(repository.alarms, isEmpty);
     expect(scheduler.entries, isEmpty);
+  });
+
+  group('delete 되돌리기(restore)', () {
+    Future<DeletedAlarm> deleted(int id) async => (await useCase.delete(id))!;
+
+    test('없는 id 를 지우면 null', () async {
+      expect(await useCase.delete(9), isNull);
+    });
+
+    test('같은 id · 설정으로 돌아오고 예약 · 미리 알림도 그대로 다시 걸린다', () async {
+      final saved = await useCase.save(
+        const Alarm(
+          hour: 7,
+          minute: 30,
+          repeat: _everyDay,
+          label: '출근',
+          volumePercent: 40,
+          snoozeLimit: 3,
+          remindBefore: true,
+        ),
+      );
+      final rings = {...scheduler.entries};
+      final reminded = {...reminders.entries};
+
+      final gone = await deleted(saved.id);
+      expect(scheduler.entries, isEmpty);
+      final result = await useCase.restore(gone);
+
+      expect(result, (alarm: saved, scheduled: true));
+      expect(repository.alarms, [saved]);
+      expect(scheduler.entries, rings);
+      expect(reminders.entries, reminded);
+    });
+
+    test('꺼진 알람은 꺼진 채 돌아오고 예약하지 않는다', () async {
+      const off = Alarm(id: 1, hour: 7, minute: 0, repeat: _everyDay, enabled: false);
+      repository.alarms = [off];
+
+      final result = await useCase.restore(await deleted(1));
+
+      expect(result.alarm, off);
+      expect(scheduler.entries, isEmpty);
+    });
+
+    test('건너뛴 회차도 그대로 — 되돌린 뒤에도 그 회차는 걸리지 않는다', () async {
+      final saved = await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
+      final skipped = (await useCase.skipNext(saved.id))!;
+
+      final result = await useCase.restore(await deleted(saved.id));
+
+      expect(result.alarm, skipped);
+      expect(scheduler.entries, isNot(contains(pid(saved.id, skipped.skippedAt!))));
+      expect(scheduler.entries, hasLength(13));
+    });
+
+    test('스누즈 중이던 회차도 같은 시각 · 스누즈 횟수로 다시 걸린다', () async {
+      final alarm = Alarm(id: 1, hour: 12, minute: 0, oneShotAt: mondayNoon);
+      repository.alarms = [alarm];
+      final id = pid(1, mondayNoon);
+      scheduler.entries[id] = mondayNoon.add(const Duration(minutes: 5));
+      scheduler.snoozeCounts[id] = 2;
+      clock.current = mondayNoon.add(const Duration(minutes: 1));
+
+      final result = await useCase.restore(await deleted(1));
+
+      expect(result.alarm, alarm);
+      expect(scheduler.entries, {id: mondayNoon.add(const Duration(minutes: 5))});
+      expect(scheduler.snoozeCounts[id], 2);
+    });
+
+    test('스누즈 시각이 지난 뒤 되돌리면 한 번 알람은 꺼진 채 돌아온다', () async {
+      repository.alarms = [Alarm(id: 1, hour: 12, minute: 0, oneShotAt: mondayNoon)];
+      scheduler.entries[pid(1, mondayNoon)] = mondayNoon.add(const Duration(minutes: 5));
+      clock.current = mondayNoon.add(const Duration(minutes: 1));
+      final gone = await deleted(1);
+
+      clock.current = mondayNoon.add(const Duration(minutes: 5));
+      final result = await useCase.restore(gone);
+
+      expect(result.alarm.enabled, isFalse);
+      expect(scheduler.entries, isEmpty);
+    });
+
+    test('되돌리는 사이 시각이 지난 한 번 알람은 다음 날로 넘기지 않고 꺼진 채 돌아온다', () async {
+      final saved = await useCase.save(
+        Alarm(hour: 12, minute: 1, oneShotAt: DateTime(2026, 9, 28, 12, 1)),
+      );
+      final gone = await deleted(saved.id);
+
+      clock.current = DateTime(2026, 9, 28, 12, 1, 30);
+      final result = await useCase.restore(gone);
+
+      expect(result, (alarm: saved.copyWith(enabled: false), scheduled: true));
+      expect(repository.alarms, [saved.copyWith(enabled: false)]);
+      expect(scheduler.entries, isEmpty);
+    });
+
+    test('그 사이 같은 id 를 새 알람이 쓰면 새 id 로 되돌리고 둘 다 걸린다', () async {
+      final first = await useCase.save(const Alarm(hour: 7, minute: 0, label: '지운 것'));
+      final gone = await deleted(first.id);
+      final newer = await useCase.save(const Alarm(hour: 8, minute: 0));
+      expect(newer.id, first.id);
+
+      final result = await useCase.restore(gone);
+
+      expect(result.alarm, first.copyWith(id: 2));
+      expect(repository.alarms.map((a) => (a.id, a.label)), [(1, ''), (2, '지운 것')]);
+      expect(scheduler.entries.keys.map(alarmIdOf).toSet(), {1, 2});
+    });
+
+    test('새 id 로 되돌려도 스누즈 중이던 회차가 걸린다', () async {
+      repository.alarms = [Alarm(id: 1, hour: 12, minute: 0, oneShotAt: mondayNoon)];
+      final at = mondayNoon.add(const Duration(minutes: 5));
+      scheduler.entries[pid(1, mondayNoon)] = at;
+      clock.current = mondayNoon.add(const Duration(minutes: 1));
+      final gone = await deleted(1);
+      await useCase.save(const Alarm(hour: 8, minute: 0));
+
+      final result = await useCase.restore(gone);
+
+      expect(result.alarm.id, 2);
+      expect(scheduler.entries[pid(2, mondayNoon)], at);
+    });
+
+    test('그 사이 쉬는 기간을 정했으면 그 안의 스누즈 회차는 되돌리지 않는다', () async {
+      const alarm = Alarm(id: 1, hour: 12, minute: 0, repeat: _everyDay);
+      repository.alarms = [alarm];
+      await useCase.sync();
+      scheduler.entries[pid(1, mondayNoon)] = mondayNoon.add(const Duration(minutes: 5));
+      clock.current = mondayNoon.add(const Duration(minutes: 1));
+      final gone = await deleted(1);
+      await useCase.setPause(AlarmPause.today(clock.current));
+
+      await useCase.restore(gone);
+
+      expect(scheduler.entries, isNot(contains(pid(1, mondayNoon))));
+      expect(scheduler.entries, isNotEmpty);
+    });
+
+    test('예약이 실패해도 알람은 돌아오고 scheduled false — 다음 sync 가 건다', () async {
+      final saved = await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
+      final gone = await deleted(saved.id);
+
+      scheduler.failSchedule = true;
+      final result = await useCase.restore(gone);
+
+      expect(result, (alarm: saved, scheduled: false));
+      expect(repository.alarms, [saved]);
+      scheduler.failSchedule = false;
+      await useCase.sync();
+      expect(scheduler.entries, hasLength(14));
+    });
+
+    test('저장이 실패하면 던지고 아무것도 바꾸지 않는다', () async {
+      final flaky = _FlakyRepository();
+      useCase = DefaultAlarmUseCase(
+        flaky,
+        scheduler,
+        clock,
+        reminders,
+        holidays,
+        settings,
+        ringLog,
+        widget,
+      );
+      final saved = await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
+      final gone = await deleted(saved.id);
+
+      flaky.failNextSave = true;
+      await expectLater(useCase.restore(gone), throwsStateError);
+
+      expect(flaky.alarms, isEmpty);
+      expect(scheduler.entries, isEmpty);
+      expect((await useCase.restore(gone)).alarm, saved);
+    });
+
+    test('여럿을 지우고 모두 되돌리면 모두 돌아온다', () async {
+      final a = await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
+      final b = await useCase.save(const Alarm(hour: 8, minute: 0, repeat: _everyDay));
+      final rings = {...scheduler.entries};
+      final goneA = await deleted(a.id);
+      final goneB = await deleted(b.id);
+
+      await useCase.restore(goneA);
+      await useCase.restore(goneB);
+
+      expect(await useCase.list(), [a, b]);
+      expect(scheduler.entries, rings);
+    });
   });
 
   group('toggle', () {

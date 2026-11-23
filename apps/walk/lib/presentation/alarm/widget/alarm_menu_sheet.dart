@@ -14,7 +14,7 @@ enum AlarmMenuAction { duplicate, skip, unskip, delete }
 /// 웨이브 3 의 건너뛰기 시트를 모든 알람용으로 넓혔다).
 /// 손잡이 · 알람(시각 · 제목) · [복제] · (건너뛸 수 있으면) [다음 알람 건너뛰기 · 다음 회차] 또는
 /// [건너뛰기 취소 · 건너뛴 회차] · [삭제]. 고르면 그 동작을, 그냥 닫으면 null 을 돌려준다.
-/// 삭제 확인은 부르는 쪽이 한다.
+/// 삭제는 확인 없이 바로다 — 부르는 쪽이 되돌리기 스낵바를 띄운다.
 class AlarmMenuSheet extends StatelessWidget {
   const AlarmMenuSheet({required this.alarm, required this.now, this.pause, super.key});
 

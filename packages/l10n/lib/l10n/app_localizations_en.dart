@@ -1934,10 +1934,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'This file can\'t be used as an alarm sound';
 
   @override
-  String get walkAlarmDeleteTitle => 'Delete this alarm?';
+  String walkAlarmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alarms deleted',
+      one: 'Alarm deleted',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get walkAlarmDeleteContent => 'Deleted alarms can\'t be restored';
+  String get walkAlarmUndo => 'Undo';
+
+  @override
+  String walkAlarmRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alarms restored',
+      one: 'Alarm restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkAlarmRestoredExpired =>
+      'Alarms whose time has passed were restored turned off';
+
+  @override
+  String get walkAlarmRestoredUnscheduled =>
+      'Alarm restored, but it couldn\'t be scheduled. Reopen the app to schedule it again';
+
+  @override
+  String get walkAlarmRestoreFailed => 'Couldn\'t restore the alarm';
 
   @override
   String get walkAlarmDuplicate => 'Duplicate';

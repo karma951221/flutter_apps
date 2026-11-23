@@ -18,47 +18,47 @@ typedef AppSnackBarType = AppStatus;
 class AppSnackBar {
   const AppSnackBar._();
 
-  static void show(
+  /// 동작 버튼이 있으면 저절로 닫히지 않는다(Flutter 기본값). 되돌리기처럼 잠깐만 두려면
+  /// [persist] 를 false 로 준다. 닫힌 때를 알려면 돌려준 것의 `closed` 를 본다.
+  static ScaffoldFeatureController<SnackBar, SnackBarClosedReason> show(
     BuildContext context, {
     required String message,
     AppSnackBarType type = AppSnackBarType.info,
     String? actionLabel,
     VoidCallback? onAction,
     Duration? duration,
+    bool? persist,
   }) {
     final colors = AppStatusColors.of(context).forStatus(type);
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          // 안내가 유효한 시간이 정해져 있으면(예: '한 번 더 누르면 종료') 그만큼만 보인다.
-          duration: duration ?? const Duration(milliseconds: 4000),
-          backgroundColor: colors.background,
-          dismissDirection: DismissDirection.horizontal,
-          showCloseIcon: true,
-          closeIconColor: colors.foreground,
-          content: Row(
-            children: [
-              Icon(_icon(type), color: colors.foreground),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(color: colors.foreground),
-                ),
-              ),
-            ],
-          ),
-          action: actionLabel == null || onAction == null
-              ? null
-              : SnackBarAction(
-                  label: actionLabel,
-                  textColor: colors.foreground,
-                  onPressed: onAction,
-                ),
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    return messenger.showSnackBar(
+      SnackBar(
+        persist: persist,
+        // 안내가 유효한 시간이 정해져 있으면(예: '한 번 더 누르면 종료') 그만큼만 보인다.
+        duration: duration ?? const Duration(milliseconds: 4000),
+        backgroundColor: colors.background,
+        dismissDirection: DismissDirection.horizontal,
+        showCloseIcon: true,
+        closeIconColor: colors.foreground,
+        content: Row(
+          children: [
+            Icon(_icon(type), color: colors.foreground),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(message, style: TextStyle(color: colors.foreground)),
+            ),
+          ],
         ),
-      );
+        action: actionLabel == null || onAction == null
+            ? null
+            : SnackBarAction(
+                label: actionLabel,
+                textColor: colors.foreground,
+                onPressed: onAction,
+              ),
+      ),
+    );
   }
 
   static void info(

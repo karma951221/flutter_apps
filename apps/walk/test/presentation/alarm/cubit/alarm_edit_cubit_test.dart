@@ -318,12 +318,15 @@ void main() {
   );
 
   blocTest<AlarmEditCubit, AlarmEditState>(
-    '삭제',
+    '삭제는 되돌릴 값을 돌려준다',
     build: () {
-      when(() => useCase.delete(3)).thenAnswer((_) async {});
+      when(
+        () => useCase.delete(3),
+      ).thenAnswer((_) async => (alarm: _monday, snoozed: const <SnoozedRing>[]));
       return build(const Alarm(id: 3, hour: 6, minute: 30));
     },
-    act: (cubit) => cubit.delete(),
+    act: (cubit) async =>
+        expect(await cubit.delete(), (alarm: _monday, snoozed: const <SnoozedRing>[])),
     verify: (_) => verify(() => useCase.delete(3)).called(1),
   );
 

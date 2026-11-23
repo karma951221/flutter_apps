@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +68,10 @@ class _TickCountingCubit extends AlarmListCubit {
 }
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue((alarm: const Alarm(hour: 0, minute: 0), snoozed: const <SnoozedRing>[]));
+  });
+
   const weekday = Alarm(
     id: 1,
     hour: 7,
@@ -239,17 +245,18 @@ void main() {
 
     final rows = find.byType(AlarmTile);
     Finder inRow(int i, Finder f) => find.descendant(of: rows.at(i), matching: f);
-    expect(inRow(0, find.text('오전 7:00')), findsOneWidget);
-    expect(inRow(0, find.text('출근 · 평일')), findsOneWidget);
-    expect(inRow(0, find.byType(WeekdayDots)), findsOneWidget);
-    expect(inRow(0, find.textContaining('뒤')), findsNothing);
-    expect(inRow(1, find.text('오전 9:30')), findsOneWidget);
-    expect(inRow(1, find.text('한 번')), findsOneWidget);
+    // 켜진 알람이 남은 시간 순으로 먼저, 꺼진 알람이 아래.
+    expect(inRow(0, find.text('한 번 · 1시간 25분 뒤')), findsOneWidget);
+    expect(inRow(0, find.byIcon(Icons.hourglass_bottom)), findsOneWidget);
+    expect(inRow(1, find.text('오전 7:00')), findsOneWidget);
+    expect(inRow(1, find.text('출근 · 평일')), findsOneWidget);
+    expect(inRow(1, find.byType(WeekdayDots)), findsOneWidget);
     expect(inRow(1, find.textContaining('뒤')), findsNothing);
-    expect(inRow(2, find.text('한 번 · 1시간 25분 뒤')), findsOneWidget);
-    expect(inRow(2, find.byIcon(Icons.hourglass_bottom)), findsOneWidget);
+    expect(inRow(2, find.text('오전 9:30')), findsOneWidget);
+    expect(inRow(2, find.text('한 번')), findsOneWidget);
+    expect(inRow(2, find.textContaining('뒤')), findsNothing);
     final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-    expect(switches.map((s) => s.value), [true, false, true]);
+    expect(switches.map((s) => s.value), [true, true, false]);
     expect(tester.getTopLeft(rows.at(1)).dy - tester.getBottomLeft(rows.at(0)).dy, AppSpacing.sm);
   });
 
@@ -409,7 +416,7 @@ void main() {
       await pump(tester);
 
       final tiles = tester.widgetList<AlarmTile>(find.byType(AlarmTile)).toList();
-      expect([for (final t in tiles) (t.alarm.id, t.onLongPress != null)], [(2, true), (5, true)]);
+      expect([for (final t in tiles) (t.alarm.id, t.onLongPress != null)], [(5, true), (2, true)]);
     });
 
     testWidgets('시트를 그냥 닫으면 아무것도 하지 않는다', (tester) async {
@@ -518,40 +525,257 @@ void main() {
       expect(find.text('0분 뒤'), findsNothing);
     });
 
-    testWidgets('[삭제] 는 확인 뒤 지우고 목록에서 사라진다', (tester) async {
-      when(() => useCase.list()).thenAnswer((_) async => [weekday, off]);
-      when(() => useCase.delete(2)).thenAnswer((_) async {
-        when(() => useCase.list()).thenAnswer((_) async => [weekday]);
-      });
-      await pump(tester);
-
-      await tester.longPress(find.text('오전 9:30'));
+    Future<void> deleteRow(WidgetTester tester, String time) async {
+      await tester.longPress(find.text(time));
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제'));
       await tester.pumpAndSettle();
-      expect(find.text('알람을 삭제할까요?'), findsOneWidget);
-      verifyNever(() => useCase.delete(any()));
+    }
 
-      await tester.tap(find.text('삭제').last);
-      await tester.pumpAndSettle();
+    /// 저장된 목록을 흉내 낸다 — delete · restore 가 [list] 에 반영된다.
+    List<Alarm> stubStore(List<Alarm> initial) {
+      final stored = [...initial];
+      when(() => useCase.list()).thenAnswer((_) async => [...stored]);
+      when(() => useCase.delete(any())).thenAnswer((call) async {
+        final id = call.positionalArguments.single as int;
+        final alarm = stored.firstWhere((a) => a.id == id);
+        stored.remove(alarm);
+        return (alarm: alarm, snoozed: const <SnoozedRing>[]);
+      });
+      when(() => useCase.restore(any())).thenAnswer((call) async {
+        final (:alarm, snoozed: _) = call.positionalArguments.single as DeletedAlarm;
+        stored.add(alarm);
+        return (alarm: alarm, scheduled: true);
+      });
+      return stored;
+    }
 
+    testWidgets('[삭제] 는 확인 없이 바로 지우고 되돌리기 스낵바를 띄운다', (tester) async {
+      stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+
+      expect(find.text('알람을 삭제할까요?'), findsNothing);
       verify(() => useCase.delete(2)).called(1);
       expect(find.text('오전 9:30'), findsNothing);
+      expect(find.text('알람을 삭제했어요'), findsOneWidget);
+      expect(find.text('되돌리기'), findsOneWidget);
     });
 
-    testWidgets('삭제 확인을 취소하면 지우지 않는다', (tester) async {
-      when(() => useCase.list()).thenAnswer((_) async => [off]);
+    testWidgets('[되돌리기] 는 지운 알람을 그대로 되돌린다', (tester) async {
+      stubStore([weekday, off]);
       await pump(tester);
 
-      await tester.longPress(find.text('오전 9:30'));
+      await deleteRow(tester, '오전 9:30');
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      verify(() => useCase.restore((alarm: off, snoozed: const <SnoozedRing>[]))).called(1);
+      expect(find.text('오전 9:30'), findsOneWidget);
+      expect(find.text('알람을 되돌렸어요'), findsOneWidget);
+    });
+
+    /// 행을 눌러 연 편집 화면에서 지운다.
+    Future<void> deleteInEdit(WidgetTester tester, String time) async {
+      await tester.tap(find.text(time));
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('취소'));
+      expect(find.byType(AlarmEditPage), findsNothing);
+      // 셸은 위에 얹힌 화면이 걷히면 다시 읽는다.
+      await cubit.load();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tallScreen(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
+
+    testWidgets('편집 화면에서 지워도 목록에 같은 스낵바가 뜨고 되돌릴 수 있다', (tester) async {
+      await tallScreen(tester);
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteInEdit(tester, '오전 7:00');
+      expect(find.text('오전 7:00'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AlarmListPage),
+          matching: find.widgetWithText(SnackBar, '알람을 삭제했어요'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('되돌리기'));
       await tester.pumpAndSettle();
 
-      verifyNever(() => useCase.delete(any()));
+      expect(stored, [off, weekday]);
+      expect(find.text('오전 7:00'), findsOneWidget);
+    });
+
+    testWidgets('편집 화면과 목록에서 이어 지우면 함께 되돌린다', (tester) async {
+      await tallScreen(tester);
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteInEdit(tester, '오전 7:00');
+      await deleteRow(tester, '오전 9:30');
+      expect(find.text('알람 2개를 삭제했어요'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(stored.map((a) => a.id), unorderedEquals([1, 2]));
+    });
+
+    testWidgets('마지막 알람을 지워 빈 화면이 돼도 되돌릴 수 있다', (tester) async {
+      stubStore([off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      expect(find.text('알람이 없어요'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
       expect(find.text('오전 9:30'), findsOneWidget);
+    });
+
+    testWidgets('연달아 지우면 개수를 세고, 한 번에 모두 되돌린다', (tester) async {
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      await deleteRow(tester, '오전 7:00');
+      expect(find.text('알람 2개를 삭제했어요'), findsOneWidget);
+
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(stored.map((a) => a.id), unorderedEquals([1, 2]));
+      expect(find.text('오전 7:00'), findsOneWidget);
+      expect(find.text('오전 9:30'), findsOneWidget);
+      expect(find.text('알람 2개를 되돌렸어요'), findsOneWidget);
+    });
+
+    testWidgets('스낵바는 시간이 지나면 닫히고, 그 뒤에 지운 것은 따로 센다', (tester) async {
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pumpAndSettle();
+      expect(find.text('되돌리기'), findsNothing);
+
+      await deleteRow(tester, '오전 7:00');
+      expect(find.text('알람을 삭제했어요'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(stored, [weekday]);
+    });
+
+    testWidgets('X 로 닫으면 다음 삭제는 따로 센다', (tester) async {
+      stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await deleteRow(tester, '오전 7:00');
+
+      expect(find.text('알람을 삭제했어요'), findsOneWidget);
+    });
+
+    testWidgets('되돌리기가 실패하면 오류 · 다시 시도로 되돌린다', (tester) async {
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      when(() => useCase.restore(any())).thenThrow(StateError('x'));
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(find.text('알람을 되돌리지 못했어요'), findsOneWidget);
+
+      when(() => useCase.restore(any())).thenAnswer((_) async {
+        stored.add(off);
+        return (alarm: off, scheduled: true);
+      });
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('오전 9:30'), findsOneWidget);
+      expect(find.text('알람을 되돌렸어요'), findsOneWidget);
+    });
+
+    testWidgets('되돌리지 못한 알람은 다음에 지운 알람과 함께 되돌릴 수 있다', (tester) async {
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 9:30');
+      when(() => useCase.restore(any())).thenThrow(StateError('x'));
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      await deleteRow(tester, '오전 7:00');
+      expect(find.text('알람 2개를 삭제했어요'), findsOneWidget);
+
+      when(() => useCase.restore(any())).thenAnswer((call) async {
+        final (:alarm, snoozed: _) = call.positionalArguments.single as DeletedAlarm;
+        stored.add(alarm);
+        return (alarm: alarm, scheduled: true);
+      });
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(stored.map((a) => a.id), unorderedEquals([1, 2]));
+    });
+
+    testWidgets('되돌리는 사이 또 지우면 그 되돌리기 스낵바를 밀어내지 않는다', (tester) async {
+      final stored = stubStore([weekday, off]);
+      await pump(tester);
+      final restoring = Completer<RestoredAlarm>();
+      when(() => useCase.restore(any())).thenAnswer((_) => restoring.future);
+
+      await deleteRow(tester, '오전 9:30');
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      await deleteRow(tester, '오전 7:00');
+      stored.add(off);
+      restoring.complete((alarm: off, scheduled: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text('오전 9:30'), findsOneWidget);
+      expect(find.text('알람을 삭제했어요'), findsOneWidget);
+      expect(find.text('되돌리기'), findsOneWidget);
+    });
+
+    testWidgets('되돌렸지만 예약하지 못했으면 오류 스낵바', (tester) async {
+      stubStore([weekday]);
+      await pump(tester);
+
+      await deleteRow(tester, '오전 7:00');
+      when(
+        () => useCase.restore(any()),
+      ).thenAnswer((_) async => (alarm: weekday, scheduled: false));
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('알람은 되돌렸지만 예약하지 못했어요. 앱을 다시 열면 다시 예약해요'), findsOneWidget);
+    });
+
+    testWidgets('되돌리는 사이 시각이 지났으면 꺼진 채 되돌렸다고 알린다', (tester) async {
+      final oneShot = Alarm(id: 3, hour: 23, minute: 49, oneShotAt: DateTime(2026, 9, 27, 23, 49));
+      stubStore([oneShot]);
+      await pump(tester);
+
+      await deleteRow(tester, '오후 11:49');
+      when(
+        () => useCase.restore(any()),
+      ).thenAnswer((_) async => (alarm: oneShot.copyWith(enabled: false), scheduled: true));
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('울릴 시각이 지난 알람은 꺼진 채로 되돌렸어요'), findsOneWidget);
     });
 
     testWidgets('삭제가 실패하면 오류 스낵바', (tester) async {
@@ -563,11 +787,46 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('삭제').last);
-      await tester.pumpAndSettle();
 
       expect(find.text('알람을 저장하지 못했어요'), findsOneWidget);
+      expect(find.text('되돌리기'), findsNothing);
     });
+  });
+
+  testWidgets('켜면 행이 켜진 묶음의 제자리로 올라가고 행 상태가 섞이지 않는다', (tester) async {
+    const evening = Alarm(id: 3, hour: 20, minute: 0, repeat: {...Weekday.values});
+    const early = Alarm(id: 4, hour: 5, minute: 0, repeat: {...Weekday.values}, enabled: false);
+    final eveningAt = DateTime(2026, 9, 28, 20);
+    when(() => useCase.list()).thenAnswer((_) async => [early, evening]);
+    when(() => useCase.nextRings()).thenAnswer((_) async => {3: eveningAt});
+    when(() => useCase.toggle(4, enabled: true)).thenAnswer((_) async {
+      final on = early.copyWith(enabled: true);
+      when(() => useCase.list()).thenAnswer((_) async => [on, evening]);
+      when(
+        () => useCase.nextRings(),
+      ).thenAnswer((_) async => {3: eveningAt, 4: DateTime(2026, 9, 28, 5)});
+      return on;
+    });
+    await pump(tester);
+
+    List<int> rows() {
+      final tiles = tester.widgetList<AlarmTile>(find.byType(AlarmTile)).toList();
+      return [for (final t in tiles) t.alarm.id];
+    }
+
+    expect(rows(), [3, 4]);
+    final element = tester.element(
+      find.byWidgetPredicate((w) => w is AlarmTile && w.alarm.id == 4),
+    );
+    await tester.tap(find.byType(Switch).last);
+    await tester.pumpAndSettle();
+
+    expect(rows(), [4, 3]);
+    expect(
+      tester.element(find.byWidgetPredicate((w) => w is AlarmTile && w.alarm.id == 4)),
+      same(element),
+    );
+    expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [true, true]);
   });
 
   testWidgets('openAlarmHistory 는 기록 화면을 연다', (tester) async {
@@ -675,8 +934,8 @@ void main() {
       await pump(tester);
 
       final rows = find.byType(AlarmTile);
-      expect(find.descendant(of: rows.at(0), matching: find.text('쉬는 중')), findsOneWidget);
-      expect(find.descendant(of: rows.at(1), matching: find.text('한 번 · 쉬는 중')), findsOneWidget);
+      expect(find.descendant(of: rows.at(1), matching: find.text('쉬는 중')), findsOneWidget);
+      expect(find.descendant(of: rows.at(0), matching: find.text('한 번 · 쉬는 중')), findsOneWidget);
     });
 
     testWidgets('쉬는 중에 그 기간 안의 한 번 알람을 저장하면 울리지 않는다고 스낵바', (tester) async {
