@@ -8,6 +8,8 @@ import '../../../domain/location/entity/day_track.dart';
 import '../../../domain/location/entity/location_point.dart';
 import '../../../domain/location/entity/map_period.dart';
 import '../../../domain/location/entity/stay.dart';
+import '../../../domain/location/entity/timeline_item.dart';
+import '../../../domain/location/entity/timeline_stop.dart';
 import '../../../domain/location/entity/track_segment.dart';
 import '../../../domain/location/geo/geo_math.dart';
 import '../../../domain/location/recorder/location_recorder.dart';
@@ -17,6 +19,7 @@ import '../../../domain/location/usecase/frequent_places.dart';
 import '../../../domain/location/usecase/location_sync.dart';
 import '../../../domain/location/usecase/open_end.dart';
 import '../../../domain/location/usecase/stay_namer.dart';
+import '../../../domain/location/usecase/timeline_builder.dart';
 import '../../../domain/location/usecase/track_analyzer.dart';
 import '../../../domain/location/usecase/track_simplifier.dart';
 import 'map_view_state.dart';
@@ -92,7 +95,8 @@ class MapViewCubit extends Cubit<MapViewState> {
       bounds.to.toUtc(),
     );
     final entries = await _diary.locatedEntriesBetween(bounds.from, bounds.to);
-    final openEnd = await _openEnd(points, now);
+    final status = await _recorderStatus(points);
+    final openEnd = status == null ? null : stayOpenEnd(points, status, now);
 
     var track = TrackAnalyzer().analyze(
       points,
@@ -102,6 +106,18 @@ class MapViewCubit extends Cubit<MapViewState> {
     );
     // 자주 간 곳 · 머문 곳은 단순화 전 점으로 구한다 — 단순화는 그리는 선만.
     final frequent = frequentPlaces(track.stays);
+    // 이동의 시각 · 거리도 단순화 전 점으로.
+    final live =
+        status != null &&
+        !now.isBefore(bounds.from) &&
+        !now.isAfter(bounds.to) &&
+        recordingContinues(points, status);
+    var timeline = const <TimelineItem>[];
+    var stops = const <TimelineStop>[];
+    if (period is! MonthPeriod) {
+      timeline = buildTimeline(track);
+      stops = buildStops(track, live: live);
+    }
     final simplified = switch (period) {
       MonthPeriod() => true,
       StoryPeriod() => bounds.to.difference(bounds.from) > _longStory,
@@ -118,6 +134,18 @@ class MapViewCubit extends Cubit<MapViewState> {
         ],
         stays: track.stays,
       );
+      timeline = [
+        for (final item in timeline)
+          if (item is TimelineMove)
+            item.copyWith(
+              paths: [
+                for (final p in item.paths)
+                  simplify(p, toleranceM: _simplifyToleranceM),
+              ],
+            )
+          else
+            item,
+      ];
     }
 
     final names = switch (period) {
@@ -137,21 +165,23 @@ class MapViewCubit extends Cubit<MapViewState> {
         frequent: frequent,
         entries: entries,
         stayNames: names,
+        timeline: timeline,
+        stops: stops,
+        live: live,
+        openEnd: openEnd,
       ),
     );
   }
 
-  /// 마지막 머문 곳을 지금까지 이을 때만 지금(UTC) — [stayOpenEnd]. 상태를 못 읽으면 잇지 않는다.
-  Future<DateTime?> _openEnd(List<LocationPoint> points, DateTime now) async {
+  /// 기록 상태. 점이 없거나 못 읽으면 null — 머문 곳을 지금까지 잇지 않는다.
+  Future<RecorderStatus?> _recorderStatus(List<LocationPoint> points) async {
     if (points.isEmpty) return null;
-    final RecorderStatus status;
     try {
-      status = await _recorder.status();
+      return await _recorder.status();
     } catch (e, s) {
       debugPrint('map recorder status failed: $e\n$s');
       return null;
     }
-    return stayOpenEnd(points, status, now);
   }
 
   /// 오늘 보기: 캐시에 없으면 이름을 묻는다(네트워크). 더 새 읽기가 시작되면 null.

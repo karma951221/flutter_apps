@@ -72,6 +72,10 @@ class _MapBodyState extends State<_MapBody> {
   final _map = GlobalKey<TrackMapState>();
   final _style = getIt<MapStyleCubit>();
 
+  /// 강조한 이동의 시작 시각 — 타임라인 · 지도 · 전체화면이 함께 본다. 잠그면 이 탭은 트리에서 빠지지만
+  /// 얹힌 전체화면은 풀린 뒤 같은 것을 다시 들으므로 dispose 하지 않는다(쥔 자원이 없다).
+  final _focus = ValueNotifier<DateTime?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -137,6 +141,7 @@ class _MapBodyState extends State<_MapBody> {
       context,
       camera: map.camera,
       style: _style,
+      focus: _focus,
       onOpenEntry: _openEntry,
     );
     if (back != null && mounted) _map.currentState?.jumpTo(back);
@@ -266,6 +271,11 @@ class _MapBodyState extends State<_MapBody> {
               key: _map,
               track: data?.track ?? const DayTrack(segments: [], stays: []),
               spots: spots,
+              timeline: data?.timeline ?? const [],
+              stops: data?.stops ?? const [],
+              names: data?.stayNames ?? const {},
+              focus: _focus,
+              showDate: period is StoryPeriod,
               entries: data?.entries ?? const [],
               fitKey: period,
               faint: month,
@@ -327,10 +337,13 @@ class _MapBodyState extends State<_MapBody> {
                 onTap: (p) => _map.currentState?.moveTo(p.lat, p.lng),
               ),
               DayPeriod() || StoryPeriod() => TimelineSheet(
-                stays: data.track.stays,
+                items: data.timeline,
                 names: data.stayNames,
+                focus: _focus,
+                live: data.live,
+                openEnd: data.openEnd,
                 showDate: data.period is StoryPeriod,
-                onTap: (s) => _map.currentState?.moveTo(s.lat, s.lng),
+                onTapStay: (s) => _map.currentState?.moveTo(s.lat, s.lng),
               ),
             },
           ),

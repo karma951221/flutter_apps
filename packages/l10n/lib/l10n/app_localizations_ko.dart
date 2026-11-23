@@ -4593,6 +4593,87 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkMapPinPreviewOpen => '기록 보기';
 
   @override
+  String walkMapTimeRange(String start, String end) {
+    return '$start ~ $end';
+  }
+
+  @override
+  String get walkMapNow => '지금';
+
+  @override
+  String get walkMapStart => '출발';
+
+  @override
+  String get walkMapEnd => '도착';
+
+  @override
+  String walkMapStopNumber(int number) {
+    return '$number번 장소';
+  }
+
+  @override
+  String walkMapMoveBetween(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String walkMapMoveFrom(String from) {
+    return '$from 출발';
+  }
+
+  @override
+  String walkMapMoveTo(String to) {
+    return '$to 도착';
+  }
+
+  @override
+  String get walkMapMoveUnknown => '이동';
+
+  @override
+  String walkMapMoveDetail(String range, String distance, String duration) {
+    return '$range · $distance · $duration';
+  }
+
+  @override
+  String walkMapStayDetail(String range, String duration) {
+    return '$range · $duration';
+  }
+
+  @override
+  String get walkMapGap => '기록 없음';
+
+  @override
+  String get walkMapCurrentPlace => '지금 위치';
+
+  @override
+  String get walkMapEraseDay => '이 날의 위치 기록 지우기';
+
+  @override
+  String walkMapEraseTitle(String date) {
+    return '$date 위치 기록을 지울까요?';
+  }
+
+  @override
+  String get walkMapEraseBody => '지운 기록은 되돌릴 수 없어요. 일기 글과 사진의 위치는 그대로 남아요.';
+
+  @override
+  String walkMapErased(String date) {
+    return '$date 위치 기록을 지웠어요';
+  }
+
+  @override
+  String get walkMapEraseNone => '그 기간에는 위치 기록이 없어요';
+
+  @override
+  String get walkMapEraseFailed => '위치 기록을 지우지 못했어요. 잠시 뒤 다시 시도해 주세요';
+
+  @override
+  String get walkMapSettingsErasePick => '날짜 골라 지우기';
+
+  @override
+  String get walkMapSettingsErasePickDescription => '고른 날의 위치 기록만 지워요';
+
+  @override
   String get walkWorkspaceTitle => '작업 폴더';
 
   @override

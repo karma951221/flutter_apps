@@ -134,7 +134,7 @@ void main() {
       _p(DateTime(2026, 11, 9, 12), _office),
     ]);
 
-    expect(await eraser.eraseDays(day, day), 2);
+    expect(await eraser.eraseDays(day, day), isTrue);
 
     expect((await trackOf(day)).isEmpty, isTrue);
     expect((await trackOf(prev)).segments, hasLength(1));
@@ -146,7 +146,7 @@ void main() {
       await repo.insertAll([_p(DateTime(2026, 11, d, 12), _home)]);
     }
 
-    expect(await eraser.eraseDays(prev, day), 2);
+    expect(await eraser.eraseDays(prev, day), isTrue);
 
     expect((await trackOf(prev, days: 2)).isEmpty, isTrue);
     expect((await trackOf(next)).segments, hasLength(1));
@@ -155,7 +155,7 @@ void main() {
   test('아직 수거하지 않은 그날 점도 지운다 — 다음 수거에 되살아나지 않는다', () async {
     recorder.add(_p(DateTime(2026, 11, 8, 12), _home));
 
-    expect(await eraser.eraseDays(day, day), 1);
+    expect(await eraser.eraseDays(day, day), isTrue);
     await sync.run();
 
     expect((await trackOf(day)).isEmpty, isTrue);
@@ -200,7 +200,7 @@ void main() {
   test('미래만 고르면 아무것도 하지 않는다', () async {
     clock.value = DateTime(2026, 11, 8, 10);
 
-    expect(await eraser.eraseDays(next, next), 0);
+    expect(await eraser.eraseDays(next, next), isFalse);
 
     expect(await db.select(db.erasedRanges).get(), isEmpty);
   });
@@ -272,9 +272,7 @@ void main() {
         stillDetection: true,
         recordingSince: DateTime(2026, 11, 1),
       );
-      await repo.insertAll([
-        _p(DateTime(2026, 11, 7, 20), _home, still: true),
-      ]);
+      await repo.insertAll([_p(DateTime(2026, 11, 7, 20), _home, still: true)]);
       expect((await trackOf(day)).stays, hasLength(1));
 
       await eraser.eraseDays(day, day);

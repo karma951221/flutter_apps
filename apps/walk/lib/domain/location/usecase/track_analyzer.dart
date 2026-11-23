@@ -35,9 +35,7 @@ class TrackAnalyzer {
 
     final groups = _split(sorted);
     final last = sorted.last.recordedAt;
-    if (openEnd != null &&
-        openEnd.isAfter(last) &&
-        !sorted.last.erasedAfter) {
+    if (openEnd != null && openEnd.isAfter(last) && !sorted.last.erasedAfter) {
       final inWindow =
           (clipFrom == null || !last.isBefore(clipFrom)) &&
           (clipTo == null || !last.isAfter(clipTo));

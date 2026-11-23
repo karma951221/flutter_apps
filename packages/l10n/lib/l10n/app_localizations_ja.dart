@@ -4587,6 +4587,87 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkMapPinPreviewOpen => '記録を見る';
 
   @override
+  String walkMapTimeRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String get walkMapNow => '今';
+
+  @override
+  String get walkMapStart => '出発';
+
+  @override
+  String get walkMapEnd => '到着';
+
+  @override
+  String walkMapStopNumber(int number) {
+    return '$number番の場所';
+  }
+
+  @override
+  String walkMapMoveBetween(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String walkMapMoveFrom(String from) {
+    return '$fromを出発';
+  }
+
+  @override
+  String walkMapMoveTo(String to) {
+    return '$toに到着';
+  }
+
+  @override
+  String get walkMapMoveUnknown => '移動';
+
+  @override
+  String walkMapMoveDetail(String range, String distance, String duration) {
+    return '$range · $distance · $duration';
+  }
+
+  @override
+  String walkMapStayDetail(String range, String duration) {
+    return '$range · $duration';
+  }
+
+  @override
+  String get walkMapGap => '記録なし';
+
+  @override
+  String get walkMapCurrentPlace => '現在地';
+
+  @override
+  String get walkMapEraseDay => 'この日の位置記録を削除';
+
+  @override
+  String walkMapEraseTitle(String date) {
+    return '$dateの位置記録を削除しますか？';
+  }
+
+  @override
+  String get walkMapEraseBody => '削除した記録は元に戻せません。日記と写真の位置はそのまま残ります。';
+
+  @override
+  String walkMapErased(String date) {
+    return '$dateの位置記録を削除しました';
+  }
+
+  @override
+  String get walkMapEraseNone => 'その期間に位置記録はありません';
+
+  @override
+  String get walkMapEraseFailed => '位置記録を削除できませんでした。後でもう一度お試しください';
+
+  @override
+  String get walkMapSettingsErasePick => '日付を選んで削除';
+
+  @override
+  String get walkMapSettingsErasePickDescription => '選んだ日の位置記録だけを削除します';
+
+  @override
   String get walkWorkspaceTitle => '作業フォルダ';
 
   @override

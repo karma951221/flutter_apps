@@ -12,6 +12,7 @@ import 'package:walk/domain/location/recorder/location_recorder.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
 import 'package:walk/domain/location/repository/location_preferences.dart';
 import 'package:walk/domain/location/repository/location_repository.dart';
+import 'package:walk/domain/location/usecase/location_eraser.dart';
 import 'package:walk/presentation/map/cubit/map_record_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_style_cubit.dart';
 import 'package:walk/presentation/settings/page/map_settings_page.dart';
@@ -24,6 +25,8 @@ class _MockRecorder extends Mock implements LocationRecorder {}
 class _MockAccess extends Mock implements BackgroundLocationAccess {}
 
 class _MockPrefs extends Mock implements LocationPreferences {}
+
+class _MockEraser extends Mock implements LocationEraser {}
 
 class _MockRepository extends Mock implements LocationRepository {}
 
@@ -38,6 +41,7 @@ void main() {
 
   setUpAll(() {
     SettingsHarness.registerFallbacks();
+    registerFallbackValue(DateTime(2026));
     registerFallbackValue(RecordMode.normal);
     registerFallbackValue(RecordInterval.normal);
     registerFallbackValue(RecordRetention.never);
@@ -322,6 +326,84 @@ void main() {
 
     verifyInOrder([recorder.clearInbox, repository.deleteAll]);
     expect(find.text('위치 기록을 지웠어요'), findsOneWidget);
+  });
+
+  group('날짜 골라 지우기', () {
+    late _MockEraser eraser;
+
+    setUp(() {
+      eraser = _MockEraser();
+      when(() => eraser.eraseDays(any(), any())).thenAnswer((_) async => true);
+      getIt.registerSingleton<LocationEraser>(eraser);
+    });
+
+    /// 이번 달 달력에서 [first] ~ [last] 일을 고르고 저장한다(시계는 2026-10-10).
+    Future<void> pick(WidgetTester tester, String first, String last) async {
+      await tester.tap(find.byKey(const Key('map-settings-erase-days')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(first).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(last).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('하루: 같은 날을 두 번 고르고 확인하면 그날만 지운다', (tester) async {
+      await pump(tester);
+      await pick(tester, '8', '8');
+
+      expect(find.text('2026년 10월 8일 위치 기록을 지울까요?'), findsOneWidget);
+      expect(find.textContaining('되돌릴 수 없어요'), findsOneWidget);
+      expect(find.textContaining('일기 글과 사진의 위치는 그대로'), findsOneWidget);
+      verifyNever(() => eraser.eraseDays(any(), any()));
+      clearInteractions(repository);
+
+      await tester.tap(find.text('삭제'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => eraser.eraseDays(DateTime(2026, 10, 8), DateTime(2026, 10, 8)),
+      ).called(1);
+      expect(find.text('2026년 10월 8일 위치 기록을 지웠어요'), findsOneWidget);
+      verify(repository.hasAnyPoint).called(1); // 남은 기록이 있는지 다시 본다
+    });
+
+    testWidgets('기간을 고르면 문구에 기간이 나온다 · 취소하면 지우지 않는다', (tester) async {
+      await pump(tester);
+      await pick(tester, '7', '9');
+
+      expect(
+        find.text('2026년 10월 7일 ~ 2026년 10월 9일 위치 기록을 지울까요?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => eraser.eraseDays(any(), any()));
+    });
+
+    testWidgets('지울 것이 없으면 그렇게 알린다', (tester) async {
+      when(() => eraser.eraseDays(any(), any())).thenAnswer((_) async => false);
+      await pump(tester);
+      await pick(tester, '8', '8');
+      await tester.tap(find.text('삭제'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('그 기간에는 위치 기록이 없어요'), findsOneWidget);
+    });
+
+    testWidgets('실패하면 오류 스낵바', (tester) async {
+      when(
+        () => eraser.eraseDays(any(), any()),
+      ).thenAnswer((_) async => throw StateError('channel'));
+      await pump(tester);
+      await pick(tester, '8', '8');
+      await tester.tap(find.text('삭제'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('위치 기록을 지우지 못했어요'), findsOneWidget);
+    });
   });
 
   testWidgets('모두 지우기: 취소하면 지우지 않는다', (tester) async {

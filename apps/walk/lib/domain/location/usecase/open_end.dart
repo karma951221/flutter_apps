@@ -14,19 +14,19 @@ DateTime? stayOpenEnd(
   RecorderStatus status,
   DateTime now,
 ) {
-  if (points.isEmpty) return null;
-  if (status case RecorderRunning(
-    :final stillDetection,
-    recordingSince: final since?,
-  )) {
-    final last = points.last;
-    // 마지막 점 뒤를 지웠다 — 지운 시간을 머문 곳으로 되살리지 않는다.
-    if (last.erasedAfter) return null;
-    if (last.recordedAt.isBefore(since.subtract(_cachedFixTolerance))) {
-      return null;
-    }
-    if (!last.stillStart && stillDetection) return null;
-    return now.toUtc();
-  }
-  return null;
+  if (!recordingContinues(points, status)) return null;
+  final stillDetection = (status as RecorderRunning).stillDetection;
+  if (!points.last.stillStart && stillDetection) return null;
+  return now.toUtc();
+}
+
+/// 기록 중이고 지금 서비스가 마지막 점 이전부터 끊김 없이 살아 있나 — 마지막 점이 지금의 자리다.
+/// 마지막 점 뒤를 지웠으면 아니다(지운 시간을 머문 곳으로 되살리지 않는다). [points] 는 시각 오름차순.
+bool recordingContinues(List<LocationPoint> points, RecorderStatus status) {
+  if (points.isEmpty || points.last.erasedAfter) return false;
+  return switch (status) {
+    RecorderRunning(recordingSince: final since?) =>
+      !points.last.recordedAt.isBefore(since.subtract(_cachedFixTolerance)),
+    _ => false,
+  };
 }

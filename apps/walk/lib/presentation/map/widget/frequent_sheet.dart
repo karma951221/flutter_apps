@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/location/entity/frequent_place.dart';
+import 'timeline_format.dart';
 import 'timeline_sheet.dart';
 
 /// 한 달 보기의 자주 간 곳 순위(방문 횟수 · 머문 시간 합). 행을 누르면 [onTap].
