@@ -25,4 +25,8 @@ abstract interface class LocationRecorder {
   /// inbox 를 모두 비운다(아직 수거하지 않은 점까지). 기록 모두 지우기가 저장소보다 먼저 부른다 —
   /// 남겨 두면 다음 수거가 지운 기록을 다시 들여온다.
   Future<void> clearInbox();
+
+  /// 네이티브가 들고 있는 마지막 점이 `[from, until)` 이면 잊는다. 그 기간의 기록을 지운 뒤 기록을 끌 때
+  /// 남기는 끝 표시가 지운 자리를 되살리지 않게 한다.
+  Future<void> forgetLastSaved(DateTime from, DateTime until);
 }

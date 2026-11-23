@@ -18,6 +18,7 @@ import '../../domain/location/recorder/recorder_status.dart';
 /// - `drain` ← `{limit}` → `[{id, t: epoch millis UTC, lat, lng, acc: double?, mode, still}]` (id 오름차순)
 /// - `ack` ← `{upToId}`
 /// - `clearInbox` → null (inbox 의 점을 모두 지운다)
+/// - `forgetLastSaved` ← `{from, until}` epoch millis UTC (마지막 점이 그 사이면 잊는다)
 /// - `openBatterySettings` → null (시스템 배터리 최적화 화면)
 @LazySingleton(as: LocationRecorder)
 class ChannelLocationRecorder implements LocationRecorder {
@@ -104,6 +105,13 @@ class ChannelLocationRecorder implements LocationRecorder {
 
   @override
   Future<void> clearInbox() => _channel.invokeMethod<void>('clearInbox');
+
+  @override
+  Future<void> forgetLastSaved(DateTime from, DateTime until) =>
+      _channel.invokeMethod<void>('forgetLastSaved', {
+        'from': from.millisecondsSinceEpoch,
+        'until': until.millisecondsSinceEpoch,
+      });
 
   static RecordMode _mode(Object? name) =>
       name == 'dense' ? RecordMode.dense : RecordMode.normal;

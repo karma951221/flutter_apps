@@ -20,6 +20,8 @@ DateTime? stayOpenEnd(
     recordingSince: final since?,
   )) {
     final last = points.last;
+    // 마지막 점 뒤를 지웠다 — 지운 시간을 머문 곳으로 되살리지 않는다.
+    if (last.erasedAfter) return null;
     if (last.recordedAt.isBefore(since.subtract(_cachedFixTolerance))) {
       return null;
     }

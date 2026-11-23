@@ -99,6 +99,10 @@ object LocationRecordRules {
         else -> last.copy(timeMs = nowMs)
     }
 
+    /** 마지막 점이 지운 기간 `[fromMs, untilMs)` 에 드는가 — 들면 끝 표시가 지운 자리를 되살린다. */
+    fun savedWithin(last: SavedPoint?, fromMs: Long, untilMs: Long): Boolean =
+        last != null && last.timeMs >= fromMs && last.timeMs < untilMs
+
     /**
      * 채널 `status` 가 싣는 기록 시작 시각. 서비스가 살아 있을 때만(죽어 있다가 이번 `status` 가
      * 되살리면 그 사이는 끊긴 것) — 지도는 이 시각 뒤의 마지막 점만 지금까지 잇는다.

@@ -16,7 +16,7 @@ const _dataFile = 'data.json';
 /// JSON 으로 옮긴 이동 점 한 행의 대략 크기(날짜 문자열 · 좌표 · 정확도 · 모드).
 const _bytesPerPoint = 160;
 
-/// 위치 기록 영역. `location/data.json`(이동 점 · 머문 곳 이름 행)을 쓴다.
+/// 위치 기록 영역. `location/data.json`(이동 점 · 머문 곳 이름 · 지운 기간 행)을 쓴다.
 ///
 /// 데이터만 바꾼다 — 위치 기록 서비스(네이티브 `location_record`)는 켜지도 끄지도 않는다.
 class LocationBackupArea implements BackupAreaSource {
@@ -30,6 +30,7 @@ class LocationBackupArea implements BackupAreaSource {
   List<TableInfo<Table, dynamic>> get _tables => [
     _db.locationPoints,
     _db.placeNames,
+    _db.erasedRanges,
   ];
 
   Directory _areaDir(Directory root) => Directory('${root.path}/${id.name}');
@@ -92,5 +93,11 @@ class LocationBackupArea implements BackupAreaSource {
   }
 
   Future<TableRows> _readData(Directory root) =>
-      readTableRows(_areaDir(root), _dataFile, _tables);
+      readTableRows(
+        _areaDir(root),
+        _dataFile,
+        _tables,
+        // 스키마 1 백업에는 없다.
+        optional: {_db.erasedRanges.actualTableName},
+      );
 }

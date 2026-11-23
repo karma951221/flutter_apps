@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LocationPoint {
 
- DateTime get recordedAt; double get lat; double get lng; double? get accuracyM; RecordMode get mode; bool get stillStart;
+ DateTime get recordedAt; double get lat; double get lng; double? get accuracyM; RecordMode get mode; bool get stillStart; bool get erasedAfter;
 /// Create a copy of LocationPoint
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $LocationPointCopyWith<LocationPoint> get copyWith => _$LocationPointCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationPoint&&(identical(other.recordedAt, recordedAt) || other.recordedAt == recordedAt)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracyM, accuracyM) || other.accuracyM == accuracyM)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.stillStart, stillStart) || other.stillStart == stillStart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LocationPoint&&(identical(other.recordedAt, recordedAt) || other.recordedAt == recordedAt)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracyM, accuracyM) || other.accuracyM == accuracyM)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.stillStart, stillStart) || other.stillStart == stillStart)&&(identical(other.erasedAfter, erasedAfter) || other.erasedAfter == erasedAfter));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,recordedAt,lat,lng,accuracyM,mode,stillStart);
+int get hashCode => Object.hash(runtimeType,recordedAt,lat,lng,accuracyM,mode,stillStart,erasedAfter);
 
 @override
 String toString() {
-  return 'LocationPoint(recordedAt: $recordedAt, lat: $lat, lng: $lng, accuracyM: $accuracyM, mode: $mode, stillStart: $stillStart)';
+  return 'LocationPoint(recordedAt: $recordedAt, lat: $lat, lng: $lng, accuracyM: $accuracyM, mode: $mode, stillStart: $stillStart, erasedAfter: $erasedAfter)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $LocationPointCopyWith<$Res>  {
   factory $LocationPointCopyWith(LocationPoint value, $Res Function(LocationPoint) _then) = _$LocationPointCopyWithImpl;
 @useResult
 $Res call({
- DateTime recordedAt, double lat, double lng, double? accuracyM, RecordMode mode, bool stillStart
+ DateTime recordedAt, double lat, double lng, double? accuracyM, RecordMode mode, bool stillStart, bool erasedAfter
 });
 
 
@@ -62,7 +62,7 @@ class _$LocationPointCopyWithImpl<$Res>
 
 /// Create a copy of LocationPoint
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? recordedAt = null,Object? lat = null,Object? lng = null,Object? accuracyM = freezed,Object? mode = null,Object? stillStart = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? recordedAt = null,Object? lat = null,Object? lng = null,Object? accuracyM = freezed,Object? mode = null,Object? stillStart = null,Object? erasedAfter = null,}) {
   return _then(LocationPoint(
 recordedAt: null == recordedAt ? _self.recordedAt : recordedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
@@ -70,6 +70,7 @@ as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nul
 as double,accuracyM: freezed == accuracyM ? _self.accuracyM : accuracyM // ignore: cast_nullable_to_non_nullable
 as double?,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as RecordMode,stillStart: null == stillStart ? _self.stillStart : stillStart // ignore: cast_nullable_to_non_nullable
+as bool,erasedAfter: null == erasedAfter ? _self.erasedAfter : erasedAfter // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
