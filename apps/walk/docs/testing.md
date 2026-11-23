@@ -390,6 +390,9 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `domain/location/usecase/stay_namer_test.dart` | `StayNamer` | 격자 캐시 먼저 · 없으면 `PlaceNamer` · 오프라인이면 이름 없음(저장 안 함) |
 | `domain/location/usecase/location_sync_test.dart` | `LocationSync` | 비워질 때까지 수거 · 마지막 id 로 ack · ack 실패 뒤 다시 돌려도 중복 없음 · 보관 기간으로 정리 · 동시 실행은 한 번 |
 | `data/location/drift_location_repository_test.dart` | `DriftLocationRepository` | `insertAll` 중복 무시 · 기간 읽기 · 장소 이름 캐시 · 정리 · `hasAnyPoint` · 모두 지우기 |
+| `domain/location/usecase/location_eraser_test.dart` | `LocationEraser`(실제 drift) | 현지 하루 경계 · 여러 날 · 수거 전 점 · 수거 도중 지우기 · 오늘(늦게 온 점 버림, 뒤 점은 쌓임) · 미래 · 네이티브 마지막 점 · 수거 실패면 안 지움 · 자정 걸친 머문 곳(정지 감지 켬/끔) · 앞뒤 점이 지운 날을 되살리지 않음 · 이어서 다른 날 지우기 |
+| `domain/location/usecase/timeline_builder_test.dart` | `buildTimeline` · `buildStops` | 이동의 시각 · 거리 · 시간 · 머문 곳 없는 날 · 앞뒤 이동 · 끊김(30분 · 1km) · 정지 감지 풀림 · 주기 바꿈 · 점 없는 머문 곳 · 지운 기간 · 출발/도착/지금 · 다시 들른 곳 합치기 |
+| `data/location/database/location_database_migration_test.dart` | 스키마 1 → 2 | 점은 남고 `erased_ranges` 가 생긴다 |
 | `data/location/prefs_location_preferences_test.dart` | 보관 기간 설정 | 기본 지우지 않음 · 깨진 값 |
 | `data/location/prefs_map_style_preferences_test.dart` | 지도 종류 설정 | 기본은 단순 · 다시 읽기 · 깨진 값 · 없앤 `plain` 은 기본값 |
 | `domain/location/entity/record_interval_test.dart` | `RecordInterval` · `recordIntervalOf` | 평소 = normal · 고정 주기 = dense · 예전 설정 이전(normal → 평소, dense 주기 없음 → 5초) · 프리셋에 없는 초는 가장 가까운 것 |
@@ -399,6 +402,11 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/map/cubit/map_view_cubit_test.dart` | `MapViewCubit` | 하루 · 한 달 · 스토리 · 일기 핀(`locatedEntriesBetween`, 기간 경계) · 이름 붙이기(오늘은 묻고, 한 달 · 스토리는 캐시만 · 같은 격자 한 번) · 긴 스토리(이틀 넘음 · 진행 중은 지금까지) 단순화 · 짧은 스토리 그대로 · 실패 variant · **처음 show 도 수거 뒤 읽기(로딩 유지)** · sync 실패해도 저장분 · 느린 sync 중 새 기간 우선 |
 | `presentation/map/cubit/map_style_cubit_test.dart` | `MapStyleCubit` | 처음 값은 저장값 · 고르면 바로 반영하고 저장 · 같은 모양이면 저장 안 함 |
 | `presentation/map/widget/track_map_test.dart` | `TrackMap` | 같은 이동선이면 선 좌표 재사용 · 바뀌면 다시 만듦 · 같은 기간에 새 점이 화면 밖이면 카메라를 다시 맞춤 · 화면 안이면 그대로 · 손으로 옮긴 뒤엔 따라가지 않음 · 위성은 밝은 · 어두운 테마 모두 더 밝고 진한 선 + 테두리 · 출처 표기 없음: 다섯 종류 모두 "©" · "flutter_map" · 타일 출처 이름이 없음 |
+| `presentation/map/widget/route_lines_test.dart` · `route_palette_test.dart` | 동선 선 · 색 | 처음 → 끝 색 칸 · 오간 길 · 자세히 굵게 · 강조/흐림 · 2만 점 비용 · 다섯 모양의 바탕 · 테두리 대비 3:1 |
+| `presentation/map/widget/route_arrows_test.dart` | 진행 화살표 | 간격 · 방향 · 짧은 길 · 잔떨림 · 줌 · 화면 밖 · 겹친 길 · 2만 점 비용 |
+| `presentation/map/widget/stop_marker_test.dart` | 번호 마커 글자 | 출발 · 도착 · 지금 · 합치기 · 많을 때 |
+| `presentation/map/widget/timeline_sheet_test.dart` | `TimelineSheet` | 머문 곳 · 이동 · 기록 없음 행 · 모르는 끝 · 지금 · 강조/해제 · 시트 내리기 · 날짜 |
+| `presentation/map/widget/map_menu_test.dart` | `MapMenu` | 확인 뒤 그날만 지우고 다시 읽기 · 취소 · 기록 없는 날/한 달/잠금엔 없음 |
 | `presentation/map/widget/entry_pin_test.dart` | `EntryPinLayer` · `EntryPinPreview` | 핀은 사진 없이 점 · 숫자 · 누르면 64px 정사각 미리보기(묶음이면 기록마다 칸, 사진 · 글) · 칸을 누르면 그 기록 열기 · 같은 핀 · 지도 빈 곳이면 닫힘 · 다른 핀이면 바꿈 |
 | `presentation/map/widget/story_picker_sheet_test.dart` | `StoryPickerSheet` | 행마다 표지 사진 · 기록 수 · 누르면 그 스토리 |
 | `presentation/map/page/map_tab_test.dart` | `MapTab` | 잠기면 PIN · 열면 읽기 · 처음 안내 · 켜기 실패 오류 스낵바 · 기록이 켜지면 다시 읽기(첫 load 는 제외) · 기간 전환 · 스토리 고르기 · ‹ › · 기록 표시(기록 중엔 지도 종류 버튼 아래 원형 버튼 — 평소/자세히 아이콘이 다름 · 스위치는 숨김 → 누르면 기록 주기 시트: 제목 · 설명 · 다섯 주기 · 지금 주기 체크 · 고르면 `setInterval` 후 닫힘 · 같은 값은 안 보냄 · busy 면 비활성 · 다시 잠기면 닫힘 · 고정 주기면 경로 아이콘 + "N초마다" 툴팁 · 꺼짐/권한 필요 칩 + 툴팁) · 전체화면(버튼 → 시트 · 기간 머리 · 기록 표시 · 지도 종류 숨김 + 몰입 모드 → 나가기 버튼으로 복귀 + `edgeToEdge` · 뒤로가기로 복귀하며 카메라 유지) · 핀 → 미리보기 → 뷰어 · 묶음 미리보기에서 고른 기록부터 뷰어 · 가까운 핀 묶기 · 빈 · 실패 [다시 시도] · 다시 잠기면 시트 닫기 · 지도 종류: 기본값 단순은 OSM + 필터 · 시트에 다섯 종류 · 버튼 → 기본으로 바꾸고 저장(필터 없음) · 저장된 종류로 열림 · 설정에서 어둡게로 바꾸면 같은 타일에 다른 필터 · 지형은 OpenTopoMap(줌 17 · 출처 글자 없음) · 위성은 Esri World Imagery(z/y/x · 줌 18 · 출처 글자 없음) · 어느 종류도 키 · CARTO 주소 없음 |
@@ -407,7 +415,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `data/diary/drift_diary_repository_range_search_test.dart` | `locatedEntriesBetween` | 좌표 있는 기록만 · 양 끝 포함 오래된 순 · 휴지통 제외 · limit 은 좌표 있는 기록에 · 기본 1000 |
 | `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 도구 셋째 탭 · 셸 | 탭 3개 · 지도 ⋮ · 잠긴 ⋮ · 다시 잠길 때 팝업 닫기 · 재개 시 새로 읽기 · 뷰어 › 지도 요청으로 탭 이동 · 셸 위에 얹힌 화면에서 온 요청이면 걷어 내고 지도 |
 | `presentation/diary/viewer/story_viewer_page_test.dart` | 스토리 뷰어 ⋮ | 스토리 기간이 있으면 "지도로 보기" |
-| `android/app/.../LocationRecordRulesTest.kt` | `LocationRecordRules`(JUnit, 36건) | 평소 · 촘촘 요청 값(우선순위 · 간격 · 최소 이동 · 최대 지연) · 고정 주기 → 요청 간격(10 · 30 · 60초) · 평소는 주기 무시 · 주기 5~600초 자르기 · 기본 5초 · 모르는 모드는 평소 · 부팅 재시작 판단(`shouldRestartOnBoot`) · 상태 계산(off / running / blocked) · 정지 전환(진입 → 멈춤, 이탈 → 재개 + 한 점, 같은 단계 반복은 무시, 촘촘 · 정지 감지 없음이면 늘 MOVING) · 되살리기 판단(`shouldRevive`) · 새 인스턴스는 MOVING(같은 인스턴스는 저장 단계 유지) · 5분 안의 lastLocation 대체만 허용 · 정지 중 감시 요청(passive · 15분) · 감시 위치가 100m 넘으면 재개 · 6시간 넘은 정지(미래 · 모르는 시각 포함) · 요청 실패 재시도(60초, 같은 세대 · 살아 있을 때만) |
+| `android/app/.../LocationRecordRulesTest.kt` | `LocationRecordRules`(JUnit, 37건) | 평소 · 촘촘 요청 값(우선순위 · 간격 · 최소 이동 · 최대 지연) · 고정 주기 → 요청 간격(10 · 30 · 60초) · 평소는 주기 무시 · 주기 5~600초 자르기 · 기본 5초 · 모르는 모드는 평소 · 부팅 재시작 판단(`shouldRestartOnBoot`) · 상태 계산(off / running / blocked) · 정지 전환(진입 → 멈춤, 이탈 → 재개 + 한 점, 같은 단계 반복은 무시, 촘촘 · 정지 감지 없음이면 늘 MOVING) · 되살리기 판단(`shouldRevive`) · 새 인스턴스는 MOVING(같은 인스턴스는 저장 단계 유지) · 5분 안의 lastLocation 대체만 허용 · 정지 중 감시 요청(passive · 15분) · 감시 위치가 100m 넘으면 재개 · 6시간 넘은 정지(미래 · 모르는 시각 포함) · 요청 실패 재시도(60초, 같은 세대 · 살아 있을 때만) |
 
 서비스 자체(`LocationRecordService` · inbox · 전환 리시버 · 부트 리시버 · 채널)는 규칙만 JUnit 이고 나머지는 아래 기기 시나리오 몫이다.
 
@@ -595,6 +603,13 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | L-QA8 | 기록 켠 채 지도 열기 → 왼쪽 위 기록 버튼 누르기 → 자세히 기록 켜고 끄기(2026-11-19 접힌 버튼) | 지도 종류 버튼 아래 원형 버튼 하나만 보이고 지도를 거의 가리지 않는다. 시트의 스위치로 바꾸면 버튼 색 · 아이콘이 바뀐다(옅은 위치 ↔ 진한 경로). 권한을 끄면 "권한 필요" 칩, 기록을 끄면 "기록 꺼짐" 칩 | 대기 |
 | L-QA9 | 지도 왼쪽 위 전체화면 버튼 → 지도를 옮기고 확대 → 나가기 버튼, 다시 들어가 뒤로가기 | 탭바 · 기간 머리 · 시트 · 상태바/내비게이션 바가 숨고 지도와 나가기 버튼만 보인다. 나오면 옮긴 자리 · 확대 그대로이고 시스템 바가 돌아온다 | 대기 |
 | L-QA10 | 지도 기록 버튼 → 기록 주기 10초 → 걷기 → 1분 → 걷기 → 평소. 예전 버전에서 자세히 기록을 켠 채 업데이트 | 알림이 "N초마다"로 바뀌고 점 간격이 고른 주기를 따른다(10m 안에서는 늘지 않음). 10초 구간은 굵게, 1분 구간은 얇게. 업데이트 뒤에는 5초로 이어진다 | 대기 |
+| L-QA11 | 이동이 있는 날 지도 하루 보기(단순 · 기본 · 지형 · 위성 · 어둡게, 라이트/다크) | 파랑 → 빨강 선 위 화살표가 가는 방향을 가리키고, 출발 · 번호 · 도착(오늘 기록 중이면 지금)이 시간순이다. 다섯 모양 모두 선 · 화살표 · 번호가 바탕과 구분되고, 줌을 바꿔도 화살표가 빽빽하지 않으며 끌기 · 확대가 버벅이지 않는다 | 대기 |
+| L-QA12 | 타임라인의 이동 행 누르기 → 다시 누르기 → 다른 이동 → 지도 빈 곳 누르기, 전체화면에서도 | 그 구간만 진하고 지도가 맞춰진다. 다시 누르거나 빈 곳을 누르면 풀린다. 시트를 올린 채 누르면 내려온다. 시각 · 거리가 실제와 맞는다 | 대기 |
+| L-QA13 | 번호 마커 누르기(일기 핀과 같은 자리 · 지도 가장자리 포함) | 이름 · 시각 카드가 화면 안에 뜨고 핀 띠와 동시에 열리지 않는다. 핀이 가려지지 않는다 | 대기 |
+| L-QA14 | 지난 하루 보기 ⋮ › 이 날의 위치 기록 지우기 → 앞뒤 날 · 한 달 보기 확인 → 앱을 완전히 껐다 켜기 | 그날만 비고 앞뒤 날의 밤 머문 곳은 자정까지 그대로다. 다시 켜도 되살아나지 않는다. 일기 핀 · 장소 이름은 남는다 | 대기 |
+| L-QA15 | 기록 켠 채 걷다가 오늘을 지우고 계속 걷기(10분 넘게) → 지도 열기. 집에 머무는 중에도 | 지운 뒤의 점부터 쌓이고 지우기 전 점 · 0시부터의 머문 곳이 나오지 않는다 | 대기 |
+| L-QA16 | 지도 설정 › 날짜 골라 지우기 — 하루(같은 날 두 번) · 기간 · 기록 없는 기간 | 달력이 깨지지 않고, 확인 문구에 고른 날짜 · 되돌릴 수 없음이 보인다. 없으면 "그 기간에는 위치 기록이 없어요" | 대기 |
+| L-QA17 | 예전 버전(스키마 1) 위에 덮어 설치 → 지도 열기, 예전 위치 백업 복원 | 예전 기록이 그대로 보이고 복원도 된다 | 대기 |
 | L8 | 기록 중 프로세스를 죽인다(`adb shell am kill` · STILL 인 채로) | 서비스가 다시 떠서 STILL 에 갇히지 않고 기록을 이어간다 | 대기 |
 | L9 | 서비스를 죽인 뒤 앱을 연다 | `status` 가 죽은 서비스를 되살린다(알림 다시 뜸) | 대기 |
 | L10 | Android 12+ · 14+ 에서 sticky 재시작(서비스를 시스템이 죽였다 다시 띄움) | 전경 승격이 막혀 기록이 조용히 멈추지 않는다. 막히면 어떤 경로로 복구되는지 기록 | 대기 |
