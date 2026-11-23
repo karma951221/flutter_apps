@@ -119,7 +119,8 @@ class AlarmEditCubit extends Cubit<AlarmEditState> {
     return AlarmSaveResult.of(saved, _clock.now(), pause);
   });
 
-  Future<void> delete() => _busy(() => _useCase.delete(state.alarm.id));
+  /// 지우고, 되돌릴 때 쓸 값을 돌려준다(이미 없으면 null). 실패하면 던진다.
+  Future<DeletedAlarm?> delete() => _busy(() => _useCase.delete(state.alarm.id));
 
   Future<T> _busy<T>(Future<T> Function() body) async {
     emit(state.copyWith(busy: true));

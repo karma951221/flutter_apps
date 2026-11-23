@@ -8,6 +8,8 @@ import 'package:l10n/l10n.dart';
 
 import '../../../domain/alarm/entity/alarm.dart';
 import '../../../domain/alarm/entity/repeat_preset.dart';
+import '../../../domain/alarm/usecase/alarm_use_case.dart';
+import '../cubit/alarm_edit_result.dart';
 import '../cubit/alarm_list_cubit.dart';
 import '../cubit/alarm_list_state.dart';
 import '../cubit/alarm_save_result.dart';
@@ -19,6 +21,7 @@ import '../widget/alarm_permission_banner.dart';
 import '../widget/alarm_menu_sheet.dart';
 import '../widget/alarm_summary_card.dart';
 import '../widget/alarm_tile.dart';
+import '../widget/reorder_motion.dart';
 import 'alarm_edit_page.dart';
 import 'alarm_history_page.dart';
 
@@ -40,6 +43,12 @@ class AlarmListPage extends StatefulWidget {
 
 class _AlarmListPageState extends State<AlarmListPage> {
   final _clock = getIt<Clock>();
+
+  /// 지금 떠 있는 스낵바가 되돌릴 알람들(지운 순). 닫히면 빈다.
+  List<DeletedAlarm> _undoable = const [];
+
+  /// 되돌리기 스낵바를 두는 시간 — 잘못 지운 것을 알아차리고 누를 만큼 기본(4초)보다 길게.
+  static const _undoDuration = Duration(seconds: 6);
 
   /// 남은 시간을 매분 0초에 새로 센다 — 다음 분 0초까지 [_align], 그 뒤 1분마다 [_ticker].
   Timer? _align;
@@ -83,8 +92,14 @@ class _AlarmListPageState extends State<AlarmListPage> {
   Future<void> _open(BuildContext context, Alarm alarm) async {
     final result = await Navigator.of(
       context,
-    ).push<AlarmSaveResult>(MaterialPageRoute(builder: (_) => AlarmEditPage(initial: alarm)));
-    if (result != null && context.mounted) _showSaved(context, result);
+    ).push<AlarmEditResult>(MaterialPageRoute(builder: (_) => AlarmEditPage(initial: alarm)));
+    if (result == null || !context.mounted) return;
+    switch (result) {
+      case AlarmEditSaved(:final result):
+        _showSaved(context, result);
+      case AlarmEditDeleted(:final deleted):
+        _offerUndo(context, deleted);
+    }
   }
 
   /// 종류 시트에서 고른 종류의 새 알람 편집을 연다. 반복은 평일로 시작한다.
@@ -134,18 +149,79 @@ class _AlarmListPageState extends State<AlarmListPage> {
         case AlarmMenuAction.unskip:
           await cubit.unskip(alarm.id);
         case AlarmMenuAction.delete:
-          final confirmed = await AppConfirmDialog.show(
-            context,
-            title: l10n.walkAlarmDeleteTitle,
-            content: l10n.walkAlarmDeleteContent,
-            confirmLabel: l10n.commonDelete,
-          );
-          if (confirmed) await cubit.delete(alarm.id);
+          // 묻지 않고 지운다 — 대신 스낵바에서 되돌린다.
+          final deleted = await cubit.delete(alarm.id);
+          if (deleted != null && context.mounted) _offerUndo(context, deleted);
       }
     } on Object {
       if (!context.mounted) return;
       AppSnackBar.show(context, message: l10n.walkAlarmSaveFailed, type: AppSnackBarType.error);
     }
+  }
+
+  /// 알람 삭제됨 · [되돌리기]. 스낵바가 떠 있는 동안 또 지우면 개수를 더해 함께 되돌린다.
+  void _offerUndo(BuildContext context, DeletedAlarm deleted) {
+    final l10n = AppLocalizations.of(context);
+    final undoable = [..._undoable, deleted];
+    _showUndoable(
+      context,
+      undoable,
+      message: l10n.walkAlarmDeleted(undoable.length),
+      type: AppSnackBarType.success,
+      actionLabel: l10n.walkAlarmUndo,
+      persist: false,
+    );
+  }
+
+  /// [undoable] 을 되돌리는 버튼이 달린 스낵바. 닫힐 때까지 [_undoable] 로 들고 있는다.
+  void _showUndoable(
+    BuildContext context,
+    List<DeletedAlarm> undoable, {
+    required String message,
+    required AppSnackBarType type,
+    required String actionLabel,
+    required bool persist,
+  }) {
+    _undoable = undoable;
+    AppSnackBar.show(
+      context,
+      message: message,
+      type: type,
+      actionLabel: actionLabel,
+      onAction: () => _undo(context, undoable),
+      duration: _undoDuration,
+      persist: persist,
+    ).closed.then((_) {
+      // 그 사이 또 지워 새 스낵바로 이어졌으면 그쪽이 들고 있다.
+      if (identical(_undoable, undoable)) _undoable = const [];
+    });
+  }
+
+  Future<void> _undo(BuildContext context, List<DeletedAlarm> deleted) async {
+    final l10n = AppLocalizations.of(context);
+    if (identical(_undoable, deleted)) _undoable = const [];
+    final outcome = await context.read<AlarmListCubit>().restore(deleted);
+    if (!context.mounted) return;
+    if (outcome.failed.isNotEmpty) {
+      // 잃지 않게 저절로 닫지 않는다.
+      _showUndoable(
+        context,
+        [...outcome.failed, ..._undoable],
+        message: l10n.walkAlarmRestoreFailed,
+        type: AppSnackBarType.error,
+        actionLabel: l10n.commonRetry,
+        persist: true,
+      );
+      return;
+    }
+    final (message, type) = outcome.unscheduled
+        ? (l10n.walkAlarmRestoredUnscheduled, AppSnackBarType.error)
+        : outcome.expired
+        ? (l10n.walkAlarmRestoredExpired, AppSnackBarType.warning)
+        : (l10n.walkAlarmRestored(outcome.restored), AppSnackBarType.success);
+    // 되돌리는 사이 또 지웠으면 그 되돌리기 스낵바를 밀어내지 않는다.
+    if (_undoable.isNotEmpty) return;
+    AppSnackBar.show(context, message: message, type: type);
   }
 
   /// 저장 · 켜기 뒤 스낵바 — 남은 시간, 또는 쉬는 기간이라 울리지 않는다는 안내.
@@ -234,26 +310,34 @@ class _AlarmListPageState extends State<AlarmListPage> {
                         ),
                       )
                     else
-                      for (final alarm in alarms)
-                        Padding(
-                          key: ValueKey(alarm.id),
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
-                            AppSpacing.sm,
-                            AppSpacing.md,
-                            0,
-                          ),
-                          child: AlarmTile(
-                            alarm: alarm,
-                            untilRing: nextAt[alarm.id]?.difference(now),
-                            onTap: () => _open(context, alarm),
-                            onToggle: (enabled) => _toggle(context, alarm, enabled),
-                            onLongPress: () => _menu(context, alarm),
-                            holidayName: holidays[alarm.id],
-                            pausedOut: pausedOut.contains(alarm.id),
-                            onHolidayTap: () => _menu(context, alarm),
-                          ),
-                        ),
+                      // 순서가 바뀌면 행이 제자리로 움직인다(ReorderMotion 은 Column 직계 자식).
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final alarm in alarms)
+                            ReorderMotion(
+                              key: ValueKey(alarm.id),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.md,
+                                  AppSpacing.sm,
+                                  AppSpacing.md,
+                                  0,
+                                ),
+                                child: AlarmTile(
+                                  alarm: alarm,
+                                  untilRing: nextAt[alarm.id]?.difference(now),
+                                  onTap: () => _open(context, alarm),
+                                  onToggle: (enabled) => _toggle(context, alarm, enabled),
+                                  onLongPress: () => _menu(context, alarm),
+                                  holidayName: holidays[alarm.id],
+                                  pausedOut: pausedOut.contains(alarm.id),
+                                  onHolidayTap: () => _menu(context, alarm),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     // 행에 ⋮ 를 두지 않는다 — 길게 누르기 메뉴를 여기서 알린다.
                     if (alarms.isNotEmpty)
                       AppFootnote(

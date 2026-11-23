@@ -286,6 +286,7 @@ void main() {
       build: () {
         when(() => useCase.delete(2)).thenAnswer((_) async {
           when(() => useCase.list()).thenAnswer((_) async => [seven]);
+          return null;
         });
         return build();
       },
@@ -308,6 +309,196 @@ void main() {
         loaded([seven, off]),
       ],
     );
+  });
+
+  group('되돌리기', () {
+    const DeletedAlarm goneOff = (alarm: off, snoozed: []);
+    const DeletedAlarm goneSeven = (alarm: seven, snoozed: []);
+
+    test('delete 는 되돌릴 알람을 돌려준다', () async {
+      when(() => useCase.delete(2)).thenAnswer((_) async => goneOff);
+      final cubit = build();
+
+      expect(await cubit.delete(2), goneOff);
+      await cubit.close();
+    });
+
+    blocTest<AlarmListCubit, AlarmListState>(
+      'restore 는 모두 되돌린 뒤 한 번 다시 읽는다',
+      build: () {
+        when(() => useCase.restore(goneOff)).thenAnswer((_) async => (alarm: off, scheduled: true));
+        when(
+          () => useCase.restore(goneSeven),
+        ).thenAnswer((_) async => (alarm: seven, scheduled: true));
+        return build();
+      },
+      seed: () => loaded([], nextAt: {}),
+      act: (cubit) async {
+        final outcome = await cubit.restore([goneOff, goneSeven]);
+        expect(outcome.restored, 2);
+        expect(outcome.expired, isFalse);
+        expect(outcome.unscheduled, isFalse);
+        expect(outcome.failed, isEmpty);
+      },
+      expect: () => [
+        loaded([seven, off]),
+      ],
+    );
+
+    blocTest<AlarmListCubit, AlarmListState>(
+      '하나가 실패해도 나머지는 되돌리고, 실패한 것만 돌려준다',
+      build: () {
+        when(() => useCase.restore(goneOff)).thenThrow(StateError('x'));
+        when(
+          () => useCase.restore(goneSeven),
+        ).thenAnswer((_) async => (alarm: seven, scheduled: true));
+        when(() => useCase.list()).thenAnswer((_) async => [seven]);
+        return build();
+      },
+      act: (cubit) async {
+        final outcome = await cubit.restore([goneOff, goneSeven]);
+        expect(outcome.restored, 1);
+        expect(outcome.failed, [goneOff]);
+      },
+      expect: () => [
+        loaded([seven]),
+      ],
+    );
+
+    test('켜져 있던 알람이 꺼진 채 돌아오면 expired, 예약이 실패했으면 unscheduled', () async {
+      when(
+        () => useCase.restore(goneSeven),
+      ).thenAnswer((_) async => (alarm: seven.copyWith(enabled: false), scheduled: true));
+      when(() => useCase.restore(goneOff)).thenAnswer((_) async => (alarm: off, scheduled: false));
+      final cubit = build();
+
+      final expired = await cubit.restore([goneSeven]);
+      expect((expired.expired, expired.unscheduled), (true, false));
+      final unscheduled = await cubit.restore([goneOff]);
+      expect((unscheduled.expired, unscheduled.unscheduled), (false, true));
+      await cubit.close();
+    });
+  });
+
+  group('순서', () {
+    const evening = Alarm(id: 3, hour: 20, minute: 0, repeat: {...Weekday.values});
+    const earlyOff = Alarm(id: 4, hour: 5, minute: 0, repeat: {...Weekday.values}, enabled: false);
+    final eveningAt = DateTime(2026, 9, 28, 20);
+
+    List<int> ids(AlarmListState state) => switch (state) {
+      AlarmListLoaded(:final alarms) => [for (final a in alarms) a.id],
+      _ => const [],
+    };
+
+    void stub(List<Alarm> alarms, Map<int, DateTime> nextAt) {
+      when(() => useCase.list()).thenAnswer((_) async => alarms);
+      when(() => useCase.nextRings()).thenAnswer((_) async => nextAt);
+    }
+
+    test('load 는 켜진 알람을 남은 시간 순으로 위에, 꺼진 알람을 아래에 둔다', () async {
+      stub([earlyOff, seven, evening], {1: DateTime(2026, 10, 5, 7), 3: eveningAt});
+      final cubit = build();
+      await cubit.load();
+
+      expect(ids(cubit.state), [3, 1, 4]);
+      await cubit.close();
+    });
+
+    blocTest<AlarmListCubit, AlarmListState>(
+      '켜면 저장을 기다리지 않고 울릴 시각의 자리로 바로 올라간다',
+      build: () {
+        stub([earlyOff, seven, evening], {1: sevenAt, 3: eveningAt});
+        when(() => useCase.toggle(4, enabled: true)).thenAnswer((_) async {
+          final on = earlyOff.copyWith(enabled: true);
+          stub([on, seven, evening], {1: sevenAt, 3: eveningAt, 4: DateTime(2026, 9, 28, 5)});
+          return on;
+        });
+        return build();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.toggle(earlyOff, enabled: true);
+      },
+      expect: () => [
+        isA<AlarmListLoaded>().having(ids, 'ids', [1, 3, 4]),
+        isA<AlarmListLoaded>()
+            .having(ids, 'ids', [4, 1, 3])
+            .having((s) => s.nextAt.containsKey(4), '남은 시간은 저장 뒤', isFalse),
+        isA<AlarmListLoaded>().having(ids, 'ids', [4, 1, 3]),
+      ],
+    );
+
+    blocTest<AlarmListCubit, AlarmListState>(
+      '끄면 바로 꺼진 묶음의 제자리로 내려가고, 저장이 실패하면 돌아온다',
+      build: () {
+        stub([earlyOff, seven, evening], {1: sevenAt, 3: eveningAt});
+        when(() => useCase.toggle(1, enabled: false)).thenThrow(StateError('x'));
+        return build();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        await expectLater(cubit.toggle(seven, enabled: false), throwsStateError);
+      },
+      expect: () => [
+        isA<AlarmListLoaded>().having(ids, 'ids', [1, 3, 4]),
+        isA<AlarmListLoaded>().having(ids, 'ids', [3, 4, 1]),
+        isA<AlarmListLoaded>().having(ids, 'ids', [1, 3, 4]),
+      ],
+    );
+
+    blocTest<AlarmListCubit, AlarmListState>(
+      '권한이 없어 예약되지 않을 알람은 켜도 켜진 묶음 뒤에 선다',
+      build: () {
+        when(() => exactAlarm.check()).thenAnswer((_) async => PermissionStatus.denied);
+        stub([earlyOff, seven, evening], {1: sevenAt, 3: eveningAt});
+        when(() => useCase.toggle(4, enabled: true)).thenAnswer((_) async {
+          final on = earlyOff.copyWith(enabled: true);
+          stub([on, seven, evening], {1: sevenAt, 3: eveningAt});
+          return on;
+        });
+        return build();
+      },
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.toggle(earlyOff, enabled: true);
+      },
+      expect: () => [
+        isA<AlarmListLoaded>().having(ids, 'ids', [1, 3, 4]),
+        // 저장 뒤 다시 읽어도 같은 상태다.
+        isA<AlarmListLoaded>().having((s) => s.alarms.last.enabled, '켜짐', isTrue).having(
+          ids,
+          'ids',
+          [1, 3, 4],
+        ),
+      ],
+    );
+
+    test('쉬는 기간에 걸린 한 번 알람은 켜도 켜진 묶음 뒤에 바로 선다', () async {
+      const oneShotOff = Alarm(id: 5, hour: 23, minute: 55, enabled: false);
+      when(() => useCase.pause()).thenAnswer((_) async => AlarmPause.today(now));
+      stub([oneShotOff, seven], {1: sevenAt});
+      when(() => useCase.toggle(5, enabled: true)).thenAnswer((_) async => null);
+      final cubit = build();
+      await cubit.load();
+
+      final done = cubit.toggle(oneShotOff, enabled: true);
+      expect(ids(cubit.state), [1, 5]);
+      await done;
+      await cubit.close();
+    });
+
+    test('tick 에서 꺼진 알람의 다음 시각이 지나면 순서를 다시 매긴다(자정 넘김 포함)', () async {
+      const midnightOff = Alarm(id: 5, hour: 0, minute: 0, enabled: false);
+      stub([midnightOff, earlyOff], {});
+      final cubit = build();
+      await cubit.load();
+      expect(ids(cubit.state), [5, 4]);
+
+      clock.value = DateTime(2026, 9, 28);
+      await cubit.tick();
+      expect(ids(cubit.state), [4, 5]);
+      await cubit.close();
+    });
   });
 
   group('쉬는 기간', () {

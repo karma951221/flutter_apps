@@ -244,4 +244,43 @@ void main() {
       const Duration(seconds: 2),
     );
   });
+
+  group('동작 버튼이 있는 스낵바', () {
+    testWidgets('persist: false 면 시간이 지나 닫히고 closed 로 알린다', (tester) async {
+      SnackBarClosedReason? reason;
+      await pumpApp(
+        tester,
+        (context) => AppSnackBar.show(
+          context,
+          message: '안내',
+          actionLabel: '되돌리기',
+          onAction: () {},
+          persist: false,
+        ).closed.then((r) => reason = r),
+      );
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(reason, SnackBarClosedReason.timeout);
+    });
+
+    testWidgets('persist 를 안 주면 저절로 닫히지 않는다', (tester) async {
+      await pumpApp(
+        tester,
+        (context) => AppSnackBar.show(
+          context,
+          message: '안내',
+          actionLabel: '되돌리기',
+          onAction: () {},
+        ),
+      );
+
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+  });
 }

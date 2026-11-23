@@ -9,6 +9,7 @@ part 'alarm_list_state.freezed.dart';
 sealed class AlarmListState with _$AlarmListState {
   const factory AlarmListState.loading() = AlarmListLoading;
 
+  /// [alarms] 는 화면에 그릴 순서 — 켜진 알람 먼저, 남은 시간 순(`alarmsInListOrder`).
   /// [nextAt] 은 켜진 알람 id → 실제 다음 울림(스누즈 포함). 예약이 없으면 키가 없다.
   /// 남은 시간은 상태에 두지 않고 화면이 `nextAt[id]!.difference(now)` 로 센다.
   /// [now] 는 표시 기준 시각 — `load` · `tick` 때 정한다.

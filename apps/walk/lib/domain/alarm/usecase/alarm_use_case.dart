@@ -16,6 +16,15 @@ import '../reminders.dart';
 import '../upcoming_triggers.dart';
 import '../widget/next_alarm_widget.dart';
 
+/// 스누즈되어 걸려 있던 회차 하나. 규칙에서 다시 계산할 수 없어 지울 때 담아 둔다.
+typedef SnoozedRing = ({int index, DateTime at, int snoozeCount});
+
+/// 지운 알람. [AlarmUseCase.restore] 로 되돌리는 데 필요한 것을 담는다.
+typedef DeletedAlarm = ({Alarm alarm, List<SnoozedRing> snoozed});
+
+/// 되돌린 결과. [alarm] 은 되돌린 뒤 저장된 모습, [scheduled] 는 예약까지 마쳤는가.
+typedef RestoredAlarm = ({Alarm alarm, bool scheduled});
+
 /// 알람 정의와 패키지 예약을 함께 다룬다. 바꾸는 동작은 모두 끝에 [sync] 한다.
 /// 권한 확인은 여기서 하지 않는다 — 화면이 `AlarmPermissions` 로 한다.
 abstract interface class AlarmUseCase {
@@ -33,7 +42,14 @@ abstract interface class AlarmUseCase {
   /// `skippedAt` 은 저장한 정의에도 그 회차가 있을 때만 남긴다(시각 · 요일을 바꾸면 지운다).
   Future<Alarm> save(Alarm alarm);
 
-  Future<void> delete(int alarmId);
+  /// 지운 알람을 돌려준다([restore] 로 되돌린다). 없는 id 면 null.
+  Future<DeletedAlarm?> delete(int alarmId);
+
+  /// 지운 알람을 설정 · 켜짐 · 건너뛰기 · 스누즈 중이던 회차까지 그대로 되돌리고 다시 예약한다.
+  /// 그 사이 같은 id 를 새 알람이 쓰면 새 id 로, 그 사이 울릴 시각이 지난 1회성은 꺼진 채
+  /// 돌아온다. 예약이 실패해도 알람은 남긴다(`scheduled` false — 다음 [sync] 가 다시 건다).
+  /// 저장이 실패하면 던진다.
+  Future<RestoredAlarm> restore(DeletedAlarm deleted);
 
   /// 없는 id 면 null.
   Future<Alarm?> toggle(int alarmId, {required bool enabled});
@@ -178,11 +194,53 @@ class DefaultAlarmUseCase implements AlarmUseCase {
   });
 
   @override
-  Future<void> delete(int alarmId) => _serial(() async {
+  Future<DeletedAlarm?> delete(int alarmId) => _serial(() async {
     final alarms = await _repository.load();
+    final alarm = _byId(alarms, alarmId);
+    final snoozed = alarm == null ? const <SnoozedRing>[] : await _snoozedRings(alarm);
     await _repository.save([for (final a in alarms) if (a.id != alarmId) a]);
     await _cancelAll(alarmId);
     await _sync();
+    return alarm == null ? null : (alarm: alarm, snoozed: snoozed);
+  });
+
+  /// [alarm] 의 지금 뒤에 걸린 예약 중 규칙에 없는 것 — 스누즈된 회차.
+  Future<List<SnoozedRing>> _snoozedRings(Alarm alarm) async {
+    final now = _clock.now();
+    final regular = {for (final t in triggersOf(alarm, now)) t.packageId: t.at};
+    final scheduled = await _scheduler.scheduled();
+    return [
+      for (final MapEntry(key: id, value: (:at, signature: _)) in scheduled.entries)
+        if (alarmIdOf(id) == alarm.id && at.isAfter(now) && regular[id] != at)
+          (
+            index: id % packageIdsPerAlarm,
+            at: at,
+            snoozeCount: await _scheduler.snoozeCountOf(id),
+          ),
+    ];
+  }
+
+  @override
+  Future<RestoredAlarm> restore(DeletedAlarm deleted) => _serial(() async {
+    final now = _clock.now();
+    final alarms = await _repository.load();
+    final taken = _byId(alarms, deleted.alarm.id) != null;
+    final alarm = taken
+        ? deleted.alarm.copyWith(id: _newId(alarms, await _loggedAlarmIds()))
+        : deleted.alarm;
+    await _repository.save([...alarms, alarm]);
+    try {
+      // sync 보다 먼저 — 스누즈 중이던 1회성은 걸린 회차가 있어야 sync 가 끄지 않는다.
+      final pause = _activePause(now);
+      for (final (:index, :at, :snoozeCount) in deleted.snoozed) {
+        if (!alarm.enabled || !at.isAfter(now) || (pause?.contains(at) ?? false)) continue;
+        await _scheduler.schedule(packageId(alarm.id, index), at, alarm, snoozeCount: snoozeCount);
+      }
+      await _sync();
+      return (alarm: _byId(await _repository.load(), alarm.id) ?? alarm, scheduled: true);
+    } on Object {
+      return (alarm: alarm, scheduled: false);
+    }
   });
 
   @override

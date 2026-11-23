@@ -1817,10 +1817,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAlarmSoundFileFailed => 'このファイルはアラーム音に使えません';
 
   @override
-  String get walkAlarmDeleteTitle => 'このアラームを削除しますか？';
+  String walkAlarmDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'アラームを$count件削除しました',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get walkAlarmDeleteContent => '削除したアラームは元に戻せません';
+  String get walkAlarmUndo => '元に戻す';
+
+  @override
+  String walkAlarmRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'アラームを$count件元に戻しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkAlarmRestoredExpired => '時刻を過ぎたアラームはオフのまま元に戻しました';
+
+  @override
+  String get walkAlarmRestoredUnscheduled =>
+      'アラームは元に戻しましたが、予約できませんでした。アプリを開き直すともう一度予約します';
+
+  @override
+  String get walkAlarmRestoreFailed => 'アラームを元に戻せませんでした';
 
   @override
   String get walkAlarmDuplicate => '複製';
