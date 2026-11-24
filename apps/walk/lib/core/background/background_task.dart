@@ -105,14 +105,15 @@ Future<void> syncScheduleQuietly(Future<void> Function() sync) async {
 /// 갱신이 실패해도 [sync] 는 한다(지난 캐시 · 내장 표).
 ///
 /// [syncSchedule] 을 주면 [sync] 다음에(실패했어도) 남은 시간 안에서 일정 알림을 맞춘다
-/// ([syncScheduleInBudget] — [elapsed] 는 진입점이 시작된 뒤 지난 시간, 함께 준다). 이 일의 성공 · 실패는
-/// [sync] 의 것이다.
+/// ([syncScheduleInBudget] — [elapsed] 는 진입점이 시작된 뒤 지난 시간, 없으면 이 일이 시작된 때부터 잰다).
+/// 이 일의 성공 · 실패는 [sync] 의 것이다.
 Future<void> Function() resyncTask({
   required Future<void> Function() refreshHolidays,
   required Future<void> Function() sync,
   Future<void> Function()? syncSchedule,
   Duration Function()? elapsed,
 }) => () async {
+  final run = Stopwatch()..start();
   try {
     await refreshHolidays();
   } on Object catch (e) {
@@ -122,7 +123,10 @@ Future<void> Function() resyncTask({
     await sync();
   } finally {
     if (syncSchedule != null) {
-      await syncScheduleInBudget(syncSchedule, elapsed: elapsed!);
+      await syncScheduleInBudget(
+        syncSchedule,
+        elapsed: elapsed ?? () => run.elapsed,
+      );
     }
   }
 };

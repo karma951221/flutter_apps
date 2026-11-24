@@ -145,6 +145,28 @@ void main() {
       expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(false)']);
     });
 
+    test('지난 시간을 주지 않아도 알람 결과를 가리지 않는다 — 이 일이 시작된 때부터 잰다', () async {
+      for (final alarmFails in [false, true]) {
+        calls = [];
+        await runBackgroundTask(
+          init: record('init'),
+          task: resyncTask(
+            refreshHolidays: record('holidays'),
+            sync: record('alarms', fail: alarmFails),
+            syncSchedule: record('schedule'),
+          ),
+          done: recordDone(),
+        );
+        expect(calls, [
+          'init',
+          'holidays',
+          'alarms',
+          'schedule',
+          'done(${!alarmFails})',
+        ]);
+      }
+    });
+
     test('알람이 빨리 끝나면 일정을 맞춘다', () {
       final at = doneAt(
         (elapsed) => run(
