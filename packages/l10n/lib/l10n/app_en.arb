@@ -1937,5 +1937,10 @@
   "walkScheduleSearch": "Search events",
   "walkScheduleSearchHint": "Search title, note or place",
   "walkScheduleSearchPrompt": "Type something to search for",
-  "walkScheduleSearchNoResults": "No matching events"
+  "walkScheduleSearchNoResults": "No matching events",
+  "walkScheduleHiddenCategories": "{count, plural, =1{1 hidden category} other{{count} hidden categories}}",
+  "walkScheduleHiddenCategoriesShow": "See categories",
+  "walkScheduleCategoryHidden": "Hidden",
+  "walkScheduleSavedHidden": "Saved to a hidden category. It won't appear in your schedule",
+  "walkScheduleCategoryDeleteHidden": "That category is hidden right now, so they won't appear in your schedule. Reminders still arrive."
 }

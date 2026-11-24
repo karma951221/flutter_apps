@@ -36,6 +36,9 @@ abstract interface class ScheduleUseCase {
   Future<List<Occurrence>> search(String query);
 
   Future<List<EventCategory>> categories();
+
+  /// 휴지통 밖의 일정이 든 숨긴 분류의 수 — 저장했지만 [occurrences] 에 나오지 않는 일정이 있다는 표시다.
+  Future<int> hiddenCategoriesInUse();
   Future<ScheduleEvent?> event(String id);
 
   /// [day] 를 원래 시작 날짜로 갖는 회차([occurrenceOn]). 숨긴 분류도 본다.
@@ -167,6 +170,26 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
 
   @override
   Future<List<EventCategory>> categories() => _repository.categories();
+
+  @override
+  Future<int> hiddenCategoriesInUse() async {
+    final categories = {
+      for (final c in await _repository.categories()) c.id: c,
+    };
+    if (categories.values.every((c) => c.visible)) return 0;
+    final exceptions = await _repository.exceptions();
+    final used = {
+      for (final e in await _repository.events()) ...[
+        e.content.categoryId,
+        for (final x in exceptions[e.id] ?? const <EventException>[])
+          if (!x.cancelled) ?x.overrideContent?.categoryId,
+      ],
+    };
+    return {
+      for (final id in used)
+        if (categories.of(id) case final c when !c.visible) c.id,
+    }.length;
+  }
 
   @override
   Future<ScheduleEvent?> event(String id) => _repository.event(id);

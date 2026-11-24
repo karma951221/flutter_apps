@@ -11603,6 +11603,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'찾는 일정이 없어요'**
   String get walkScheduleSearchNoResults;
+
+  /// 일정 화면 머리 아래 한 줄 — 일정이 든 숨긴 분류의 수
+  ///
+  /// In ko, this message translates to:
+  /// **'숨긴 분류 {count}개'**
+  String walkScheduleHiddenCategories(int count);
+
+  /// 숨긴 분류 한 줄의 동작 — 분류 관리로
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 보기'**
+  String get walkScheduleHiddenCategoriesShow;
+
+  /// 일정 작성 — 분류 칸 · 분류 고르기에서 숨긴 분류 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'숨김'**
+  String get walkScheduleCategoryHidden;
+
+  /// 숨긴 분류에 저장한 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요'**
+  String get walkScheduleSavedHidden;
+
+  /// 분류 지우기 확인 글 — 일정이 옮겨 갈 기본 분류가 숨겨져 있을 때 덧붙인다
+  ///
+  /// In ko, this message translates to:
+  /// **'그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.'**
+  String get walkScheduleCategoryDeleteHidden;
 }
 
 class _AppLocalizationsDelegate

@@ -1937,5 +1937,10 @@
   "walkScheduleSearch": "予定を検索",
   "walkScheduleSearchHint": "タイトル・メモ・場所で探す",
   "walkScheduleSearchPrompt": "探す言葉を入力してください",
-  "walkScheduleSearchNoResults": "見つかる予定がありません"
+  "walkScheduleSearchNoResults": "見つかる予定がありません",
+  "walkScheduleHiddenCategories": "非表示のカテゴリ {count}件",
+  "walkScheduleHiddenCategoriesShow": "カテゴリを見る",
+  "walkScheduleCategoryHidden": "非表示",
+  "walkScheduleSavedHidden": "非表示のカテゴリに保存しました。予定画面には表示されません",
+  "walkScheduleCategoryDeleteHidden": "そのカテゴリは現在非表示のため、予定画面には表示されません。通知は届きます。"
 }

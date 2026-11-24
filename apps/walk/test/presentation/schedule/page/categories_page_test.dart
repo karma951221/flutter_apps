@@ -134,6 +134,21 @@ void main() {
     expect(repo.stored.single.content.categoryId, kDefaultCategoryId);
   });
 
+  testWidgets('지우기 — 기본 분류가 숨겨져 있을 때만 그렇다고 말한다', (tester) async {
+    const note = '그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.';
+    repo.storedCategories = [defaultCategory, eventCategory('work')];
+    await open(tester);
+    await openActions(tester, '업무');
+    await tap(tester, find.text('지우기'));
+    expect(find.textContaining(note), findsNothing);
+    await tap(tester, find.text('취소'));
+
+    await tap(tester, find.text('내 일정'));
+    await openActions(tester, '업무');
+    await tap(tester, find.text('지우기'));
+    expect(find.textContaining('‘내 일정’ 분류로 옮겨요.\n$note'), findsOneWidget);
+  });
+
   testWidgets('지우지 못하면 오류 스낵바', (tester) async {
     repo.storedCategories = [defaultCategory, eventCategory('work')];
     await open(tester);

@@ -6508,4 +6508,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleSearchNoResults => '찾는 일정이 없어요';
+
+  @override
+  String walkScheduleHiddenCategories(int count) {
+    return '숨긴 분류 $count개';
+  }
+
+  @override
+  String get walkScheduleHiddenCategoriesShow => '분류 보기';
+
+  @override
+  String get walkScheduleCategoryHidden => '숨김';
+
+  @override
+  String get walkScheduleSavedHidden => '숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요';
+
+  @override
+  String get walkScheduleCategoryDeleteHidden =>
+      '그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.';
 }

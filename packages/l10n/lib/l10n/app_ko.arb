@@ -6508,5 +6508,15 @@
   "walkScheduleSearchPrompt": "찾을 말을 입력해 보세요",
   "@walkScheduleSearchPrompt": {"description": "일정 검색에서 아직 아무것도 입력하지 않았을 때 안내"},
   "walkScheduleSearchNoResults": "찾는 일정이 없어요",
-  "@walkScheduleSearchNoResults": {"description": "일정 검색 결과가 없을 때 안내"}
+  "@walkScheduleSearchNoResults": {"description": "일정 검색 결과가 없을 때 안내"},
+  "walkScheduleHiddenCategories": "숨긴 분류 {count}개",
+  "@walkScheduleHiddenCategories": {"description": "일정 화면 머리 아래 한 줄 — 일정이 든 숨긴 분류의 수", "placeholders": {"count": {"type": "int"}}},
+  "walkScheduleHiddenCategoriesShow": "분류 보기",
+  "@walkScheduleHiddenCategoriesShow": {"description": "숨긴 분류 한 줄의 동작 — 분류 관리로"},
+  "walkScheduleCategoryHidden": "숨김",
+  "@walkScheduleCategoryHidden": {"description": "일정 작성 — 분류 칸 · 분류 고르기에서 숨긴 분류 표시"},
+  "walkScheduleSavedHidden": "숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요",
+  "@walkScheduleSavedHidden": {"description": "숨긴 분류에 저장한 뒤 스낵바"},
+  "walkScheduleCategoryDeleteHidden": "그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.",
+  "@walkScheduleCategoryDeleteHidden": {"description": "분류 지우기 확인 글 — 일정이 옮겨 갈 기본 분류가 숨겨져 있을 때 덧붙인다"}
 }

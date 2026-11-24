@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/schedule/entity/event_category.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/schedule/usecase/series_edit.dart';
@@ -162,14 +163,30 @@ class _EditorViewState extends State<_EditorView> {
   }) {
     final l10n = AppLocalizations.of(context);
     final host = Navigator.of(context).context;
+    final state = _cubit.state;
+    // 저장했는데 안 보이면 저장이 안 된 줄 안다.
+    final hidden =
+        (state.isNew || state.hasChanges) &&
+        !state.categories.of(state.draft.categoryId).visible;
     Navigator.of(context).pop(saved);
     if (undo != null) {
       showSeriesUndo(
         host,
-        message: l10n.walkScheduleEdited,
+        message: [
+          l10n.walkScheduleEdited,
+          if (hidden) l10n.walkScheduleSavedHidden,
+        ].join('\n'),
         useCase: getIt<ScheduleUseCase>(),
         edit: undo,
         wrap: widget.wrapUndo,
+      );
+    } else if (hidden) {
+      AppSnackBar.info(
+        host,
+        message: [
+          if (toAll) l10n.walkScheduleEditedAll,
+          l10n.walkScheduleSavedHidden,
+        ].join('\n'),
       );
     } else if (toAll) {
       AppSnackBar.success(host, message: l10n.walkScheduleEditedAll);

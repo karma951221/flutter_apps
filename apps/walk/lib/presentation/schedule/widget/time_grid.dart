@@ -36,6 +36,7 @@ class TimeGrid extends StatefulWidget {
     required this.onCreate,
     required this.onCreateAllDay,
     required this.onDayChanged,
+    this.noticeHeight = 0,
     super.key,
   });
 
@@ -60,6 +61,9 @@ class TimeGrid extends StatefulWidget {
 
   /// 보는 동안 자정을 넘겼다.
   final VoidCallback onDayChanged;
+
+  /// 이 위의 한 줄 안내(`HiddenCategoriesLine`)가 차지한 높이 — 머리 고정은 그것이 없는 것처럼 정한다.
+  final double noticeHeight;
 
   @override
   State<TimeGrid> createState() => TimeGridState();
@@ -288,7 +292,7 @@ class _TimeGridPage extends StatelessWidget {
       builder: (context, constraints) {
         // 머리 고정은 안내와 상관없이 정한다 — 안내가 머리를 밀어내면 안 된다.
         final pinned =
-            constraints.maxHeight >=
+            constraints.maxHeight + grid.noticeHeight >=
             headerHeight + stripHeight + metrics.hourHeight * _minGridHours;
         // 첫 사용 안내는 눈금이 2시간(_hintGridHours)은 남을 때만 길게, 아니면 한 줄로, 그래도
         // 안 들어가면 뺀다. 고정이 풀린 낮은 화면은 머리와 함께 스크롤하니 길게.

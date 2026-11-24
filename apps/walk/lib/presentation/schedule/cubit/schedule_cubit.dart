@@ -72,6 +72,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
       final categories = await _useCase.categories();
       final hasEvents = await _useCase.hasAnyEvent();
       final hasReminders = await _useCase.hasUpcomingReminders();
+      final hiddenCategories = await _useCase.hiddenCategoriesInUse();
       if (isClosed || sequence != _sequence) return;
       emit(
         state.copyWith(
@@ -79,6 +80,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
           categories: {for (final c in categories) c.id: c},
           hasEvents: hasEvents,
           hasReminders: hasReminders,
+          hiddenCategories: hiddenCategories,
           loading: false,
           loaded: true,
           failure: null,

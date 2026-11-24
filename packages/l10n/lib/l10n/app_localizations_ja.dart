@@ -6497,4 +6497,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleSearchNoResults => '見つかる予定がありません';
+
+  @override
+  String walkScheduleHiddenCategories(int count) {
+    return '非表示のカテゴリ $count件';
+  }
+
+  @override
+  String get walkScheduleHiddenCategoriesShow => 'カテゴリを見る';
+
+  @override
+  String get walkScheduleCategoryHidden => '非表示';
+
+  @override
+  String get walkScheduleSavedHidden => '非表示のカテゴリに保存しました。予定画面には表示されません';
+
+  @override
+  String get walkScheduleCategoryDeleteHidden =>
+      'そのカテゴリは現在非表示のため、予定画面には表示されません。通知は届きます。';
 }

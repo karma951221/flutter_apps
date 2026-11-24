@@ -367,6 +367,118 @@ void main() {
     expect(repo.stored.single.content.categoryId, 'work');
   });
 
+  group('숨긴 분류', () {
+    const saved = '숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요';
+    final hiddenWork = eventCategory('work', visible: false);
+    Finder snackBar(String text) =>
+        find.descendant(of: find.byType(SnackBar), matching: find.text(text));
+
+    testWidgets('분류 칸과 고르기에 숨김이라고 적는다', (tester) async {
+      repo.storedCategories = [defaultCategory, hiddenWork];
+      await open(tester, initial: eventContent(start: at(14)));
+      expect(find.textContaining('숨김'), findsNothing);
+      await tester.tap(find.text('내 일정'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.widgetWithText(AppSelectTile, '업무'),
+          matching: find.text('숨김'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('숨김'), findsOneWidget);
+      await tester.tap(find.text('업무'));
+      await tester.pumpAndSettle();
+      expect(find.text('업무 · 숨김'), findsOneWidget);
+    });
+
+    testWidgets('기본 분류가 숨겨져 있으면 새 일정을 저장할 때 알린다', (tester) async {
+      repo.storedCategories = [defaultCategory.copyWith(visible: false)];
+      await open(tester);
+      expect(find.text('내 일정 · 숨김'), findsOneWidget);
+      await save(tester);
+      expect(closed, isTrue);
+      expect(snackBar(saved), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byIcon(Icons.info_outline),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('보이는 분류면 알리지 않는다', (tester) async {
+      repo.storedCategories = [defaultCategory, hiddenWork];
+      await open(tester);
+      await save(tester);
+      expect(closed, isTrue);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('바꾼 것 없이 저장을 누르면 알리지 않는다', (tester) async {
+      repo
+        ..storedCategories = [defaultCategory, hiddenWork]
+        ..stored.add(
+          scheduleEvent(eventContent(start: at(14), categoryId: 'work')),
+        );
+      await open(tester, eventId: 'e');
+      await save(tester);
+      expect(closed, isTrue);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('홑 일정을 숨긴 분류로 옮기면 알린다', (tester) async {
+      repo
+        ..storedCategories = [defaultCategory, hiddenWork]
+        ..stored.add(scheduleEvent(eventContent(start: at(14))));
+      await open(tester, eventId: 'e');
+      await tester.tap(find.text('내 일정'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('업무'));
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect(snackBar(saved), findsOneWidget);
+    });
+
+    Future<void> editSeries(WidgetTester tester) async {
+      repo
+        ..storedCategories = [defaultCategory, hiddenWork]
+        ..stored.add(
+          scheduleEvent(
+            eventContent(
+              title: '회의',
+              start: DateTime(2026, 11, 4, 14),
+              categoryId: 'work',
+            ),
+            rule: const Recurrence(
+              freq: RecurFreq.weekly,
+              weekdays: {DateTime.wednesday},
+            ),
+          ),
+        );
+      await open(tester, eventId: 'e', day: DateTime(2026, 11, 25));
+      await tester.enterText(key('event-title'), '새 제목');
+      await tester.pump();
+      await save(tester);
+    }
+
+    testWidgets('이 일정만 — 되돌리기 스낵바에 함께 말한다', (tester) async {
+      await editSeries(tester);
+      await tester.tap(find.text('이 일정만'));
+      await tester.pumpAndSettle();
+      expect(snackBar('일정을 고쳤어요\n$saved'), findsOneWidget);
+      expect(find.text('되돌리기'), findsOneWidget);
+    });
+
+    testWidgets('모두 — 알린다', (tester) async {
+      await editSeries(tester);
+      await tester.tap(find.text('모두'));
+      await tester.pumpAndSettle();
+      expect(snackBar(saved), findsOneWidget);
+    });
+  });
+
   group('장소 찾기', () {
     Future<void> pick(WidgetTester tester, String label) async {
       await tester.ensureVisible(find.text('장소 찾기'));

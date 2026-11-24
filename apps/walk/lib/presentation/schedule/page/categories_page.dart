@@ -80,9 +80,10 @@ class _CategoriesViewState extends State<_CategoriesView> {
     final confirmed = await AppConfirmDialog.show(
       context,
       title: l10n.walkScheduleCategoryDeleteTitle,
-      content: l10n.walkScheduleCategoryDeleteContent(
-        categoryLabel(l10n, target),
-      ),
+      content: [
+        l10n.walkScheduleCategoryDeleteContent(categoryLabel(l10n, target)),
+        if (!target.visible) l10n.walkScheduleCategoryDeleteHidden,
+      ].join('\n'),
       confirmLabel: l10n.walkScheduleDelete,
     );
     if (!confirmed || !mounted) return;

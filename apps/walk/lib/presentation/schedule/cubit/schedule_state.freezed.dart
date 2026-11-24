@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScheduleState {
 
- ScheduleView get view; DateTime get anchor; DateTime get selectedDay; DateTime get today; int get weekStart; DateTime get listFrom; List<Occurrence> get occurrences; Map<String, EventCategory> get categories; bool get hasEvents; bool get hasReminders; bool get remindersFailed; bool get loading; bool get loaded; Failure? get failure;
+ ScheduleView get view; DateTime get anchor; DateTime get selectedDay; DateTime get today; int get weekStart; DateTime get listFrom; List<Occurrence> get occurrences; Map<String, EventCategory> get categories; bool get hasEvents; bool get hasReminders; int get hiddenCategories; bool get remindersFailed; bool get loading; bool get loaded; Failure? get failure;
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ScheduleStateCopyWith<ScheduleState> get copyWith => _$ScheduleStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleState&&(identical(other.view, view) || other.view == view)&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay)&&(identical(other.today, today) || other.today == today)&&(identical(other.weekStart, weekStart) || other.weekStart == weekStart)&&(identical(other.listFrom, listFrom) || other.listFrom == listFrom)&&const DeepCollectionEquality().equals(other.occurrences, occurrences)&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.hasEvents, hasEvents) || other.hasEvents == hasEvents)&&(identical(other.hasReminders, hasReminders) || other.hasReminders == hasReminders)&&(identical(other.remindersFailed, remindersFailed) || other.remindersFailed == remindersFailed)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleState&&(identical(other.view, view) || other.view == view)&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay)&&(identical(other.today, today) || other.today == today)&&(identical(other.weekStart, weekStart) || other.weekStart == weekStart)&&(identical(other.listFrom, listFrom) || other.listFrom == listFrom)&&const DeepCollectionEquality().equals(other.occurrences, occurrences)&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.hasEvents, hasEvents) || other.hasEvents == hasEvents)&&(identical(other.hasReminders, hasReminders) || other.hasReminders == hasReminders)&&(identical(other.hiddenCategories, hiddenCategories) || other.hiddenCategories == hiddenCategories)&&(identical(other.remindersFailed, remindersFailed) || other.remindersFailed == remindersFailed)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,view,anchor,selectedDay,today,weekStart,listFrom,const DeepCollectionEquality().hash(occurrences),const DeepCollectionEquality().hash(categories),hasEvents,hasReminders,remindersFailed,loading,loaded,failure);
+int get hashCode => Object.hash(runtimeType,view,anchor,selectedDay,today,weekStart,listFrom,const DeepCollectionEquality().hash(occurrences),const DeepCollectionEquality().hash(categories),hasEvents,hasReminders,hiddenCategories,remindersFailed,loading,loaded,failure);
 
 @override
 String toString() {
-  return 'ScheduleState(view: $view, anchor: $anchor, selectedDay: $selectedDay, today: $today, weekStart: $weekStart, listFrom: $listFrom, occurrences: $occurrences, categories: $categories, hasEvents: $hasEvents, hasReminders: $hasReminders, remindersFailed: $remindersFailed, loading: $loading, loaded: $loaded, failure: $failure)';
+  return 'ScheduleState(view: $view, anchor: $anchor, selectedDay: $selectedDay, today: $today, weekStart: $weekStart, listFrom: $listFrom, occurrences: $occurrences, categories: $categories, hasEvents: $hasEvents, hasReminders: $hasReminders, hiddenCategories: $hiddenCategories, remindersFailed: $remindersFailed, loading: $loading, loaded: $loaded, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ScheduleStateCopyWith<$Res>  {
   factory $ScheduleStateCopyWith(ScheduleState value, $Res Function(ScheduleState) _then) = _$ScheduleStateCopyWithImpl;
 @useResult
 $Res call({
- ScheduleView view, DateTime anchor, DateTime selectedDay, DateTime today, int weekStart, DateTime listFrom, List<Occurrence> occurrences, Map<String, EventCategory> categories, bool hasEvents, bool hasReminders, bool remindersFailed, bool loading, bool loaded, Failure? failure
+ ScheduleView view, DateTime anchor, DateTime selectedDay, DateTime today, int weekStart, DateTime listFrom, List<Occurrence> occurrences, Map<String, EventCategory> categories, bool hasEvents, bool hasReminders, int hiddenCategories, bool remindersFailed, bool loading, bool loaded, Failure? failure
 });
 
 
@@ -62,7 +62,7 @@ class _$ScheduleStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? view = null,Object? anchor = null,Object? selectedDay = null,Object? today = null,Object? weekStart = null,Object? listFrom = null,Object? occurrences = null,Object? categories = null,Object? hasEvents = null,Object? hasReminders = null,Object? remindersFailed = null,Object? loading = null,Object? loaded = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? view = null,Object? anchor = null,Object? selectedDay = null,Object? today = null,Object? weekStart = null,Object? listFrom = null,Object? occurrences = null,Object? categories = null,Object? hasEvents = null,Object? hasReminders = null,Object? hiddenCategories = null,Object? remindersFailed = null,Object? loading = null,Object? loaded = null,Object? failure = freezed,}) {
   return _then(ScheduleState(
 view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as ScheduleView,anchor: null == anchor ? _self.anchor : anchor // ignore: cast_nullable_to_non_nullable
@@ -74,7 +74,8 @@ as DateTime,occurrences: null == occurrences ? _self.occurrences : occurrences /
 as List<Occurrence>,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as Map<String, EventCategory>,hasEvents: null == hasEvents ? _self.hasEvents : hasEvents // ignore: cast_nullable_to_non_nullable
 as bool,hasReminders: null == hasReminders ? _self.hasReminders : hasReminders // ignore: cast_nullable_to_non_nullable
-as bool,remindersFailed: null == remindersFailed ? _self.remindersFailed : remindersFailed // ignore: cast_nullable_to_non_nullable
+as bool,hiddenCategories: null == hiddenCategories ? _self.hiddenCategories : hiddenCategories // ignore: cast_nullable_to_non_nullable
+as int,remindersFailed: null == remindersFailed ? _self.remindersFailed : remindersFailed // ignore: cast_nullable_to_non_nullable
 as bool,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable

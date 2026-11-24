@@ -12,11 +12,13 @@ import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../../../domain/schedule/usecase/new_event_start.dart';
 import '../cubit/schedule_cubit.dart';
 import '../cubit/schedule_state.dart';
+import '../widget/hidden_categories_line.dart';
 import '../widget/schedule_header.dart';
 import '../widget/schedule_list_view.dart';
 import '../widget/schedule_month_view.dart';
 import '../widget/schedule_reminder_banners.dart';
 import '../widget/time_grid.dart';
+import 'categories_page.dart';
 import 'event_actions.dart';
 import 'event_detail_page.dart';
 import 'event_editor_page.dart';
@@ -116,6 +118,11 @@ class _SchedulePageState extends State<SchedulePage> {
                 onToday: _goToday,
                 onViewChanged: (view) => unawaited(_cubit.setView(view)),
               ),
+              if (state.hiddenCategories > 0)
+                HiddenCategoriesLine(
+                  count: state.hiddenCategories,
+                  onShow: () => unawaited(CategoriesPage.open(context)),
+                ),
               Expanded(child: _body(AppLocalizations.of(context), state)),
             ],
           ),
@@ -163,6 +170,9 @@ class _SchedulePageState extends State<SchedulePage> {
         onCreate: _create,
         onCreateAllDay: _createAllDay,
         onDayChanged: () => unawaited(_cubit.shown()),
+        noticeHeight: state.hiddenCategories > 0
+            ? HiddenCategoriesLine.heightOf(context)
+            : 0,
       ),
     };
   }

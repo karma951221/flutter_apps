@@ -363,6 +363,65 @@ void main() {
     });
   });
 
+  group('hiddenCategoriesInUse', () {
+    final start = DateTime(2026, 11, 25, 9);
+    ScheduleEvent event(String id, String categoryId, {DateTime? deletedAt}) =>
+        scheduleEvent(
+          eventContent(start: start, categoryId: categoryId),
+          id: id,
+          deletedAt: deletedAt,
+        );
+    setUp(
+      () => repo.storedCategories = [
+        defaultCategory,
+        eventCategory('work', visible: false),
+        eventCategory('gym', visible: false),
+      ],
+    );
+
+    test('일정이 든 숨긴 분류의 수 — 비었거나 휴지통 일정뿐이면 세지 않는다', () async {
+      expect(await useCase.hiddenCategoriesInUse(), 0);
+      repo.stored.addAll([
+        event('a', kDefaultCategoryId),
+        event('b', 'gym', deletedAt: start),
+      ]);
+      expect(await useCase.hiddenCategoriesInUse(), 0);
+      repo.stored.addAll([event('c', 'work'), event('d', 'work')]);
+      expect(await useCase.hiddenCategoriesInUse(), 1);
+      repo.stored.add(event('e', 'gym'));
+      expect(await useCase.hiddenCategoriesInUse(), 2);
+    });
+
+    test('없어진 분류의 일정은 기본 분류로 본다', () async {
+      repo.stored.add(event('a', 'gone'));
+      expect(await useCase.hiddenCategoriesInUse(), 0);
+      repo.storedCategories.first = defaultCategory.copyWith(visible: false);
+      expect(await useCase.hiddenCategoriesInUse(), 1);
+    });
+
+    test('숨긴 분류로 따로 옮긴 회차도 — 지운 회차 · 휴지통 시리즈의 것은 아니다', () async {
+      EventException moved(String id, {bool cancelled = false}) =>
+          EventException(
+            eventId: id,
+            occurrenceDay: dayOf(start),
+            cancelled: cancelled,
+            overrideContent: eventContent(start: start, categoryId: 'work'),
+            updatedAt: start,
+          );
+      repo.storedExceptions.addAll({
+        'a': [moved('a', cancelled: true)],
+        'b': [moved('b')],
+      });
+      repo.stored.addAll([
+        event('a', kDefaultCategoryId),
+        event('b', kDefaultCategoryId, deletedAt: start),
+      ]);
+      expect(await useCase.hiddenCategoriesInUse(), 0);
+      repo.storedExceptions['a'] = [moved('a')];
+      expect(await useCase.hiddenCategoriesInUse(), 1);
+    });
+  });
+
   group('분류를 바꾸면 미리 알림을 다시 맞춘다', () {
     late SpyScheduleUseCase spy;
     setUp(() => spy = SpyScheduleUseCase(repo));

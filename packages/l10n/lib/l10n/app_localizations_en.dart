@@ -7073,4 +7073,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkScheduleSearchNoResults => 'No matching events';
+
+  @override
+  String walkScheduleHiddenCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden categories',
+      one: '1 hidden category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleHiddenCategoriesShow => 'See categories';
+
+  @override
+  String get walkScheduleCategoryHidden => 'Hidden';
+
+  @override
+  String get walkScheduleSavedHidden =>
+      'Saved to a hidden category. It won\'t appear in your schedule';
+
+  @override
+  String get walkScheduleCategoryDeleteHidden =>
+      'That category is hidden right now, so they won\'t appear in your schedule. Reminders still arrive.';
 }

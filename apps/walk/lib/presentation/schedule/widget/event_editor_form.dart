@@ -70,6 +70,9 @@ class _EventEditorFormState extends State<EventEditorForm> {
             AppSelectTile(
               leading: CategoryDot(c),
               title: Text(categoryLabel(l10n, c)),
+              subtitle: c.visible
+                  ? null
+                  : Text(l10n.walkScheduleCategoryHidden),
               selected: c.id == selected,
               onTap: () => Navigator.of(context).pop(c.id),
             ),
@@ -146,7 +149,12 @@ class _EventEditorFormState extends State<EventEditorForm> {
           child: AppListTile(
             leading: CategoryDot(category),
             title: Text(l10n.walkScheduleCategory),
-            subtitle: Text(categoryLabel(l10n, category)),
+            subtitle: Text(
+              [
+                categoryLabel(l10n, category),
+                if (!category.visible) l10n.walkScheduleCategoryHidden,
+              ].join(' · '),
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => unawaited(_pickCategory()),
           ),

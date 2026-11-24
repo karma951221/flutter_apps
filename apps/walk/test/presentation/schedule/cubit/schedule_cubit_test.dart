@@ -88,6 +88,16 @@ void main() {
     await cubit.load();
 
     expect(titles(), ['보임']);
+    expect(cubit.state.hiddenCategories, 1);
+  });
+
+  test('분류를 숨기거나 보이면 숨긴 분류의 수가 따라간다', () async {
+    addEvent('회의', DateTime(2026, 11, 25, 9));
+    await cubit.load();
+    expect(cubit.state.hiddenCategories, 0);
+    await useCase.saveCategory(defaultCategory.copyWith(visible: false));
+    await settle();
+    expect(cubit.state.hiddenCategories, 1);
   });
 
   group('달 넘김', () {

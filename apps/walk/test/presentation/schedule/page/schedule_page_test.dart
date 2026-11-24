@@ -12,19 +12,23 @@ import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
 import 'package:walk/domain/walk/entity/health_access.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
+import 'package:walk/presentation/schedule/cubit/categories_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/page/categories_page.dart';
 import 'package:walk/presentation/schedule/page/event_detail_page.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/all_day_strip.dart';
+import 'package:walk/presentation/schedule/widget/hidden_categories_line.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/schedule/widget/schedule_block.dart';
 import 'package:walk/presentation/schedule/widget/schedule_header.dart';
 import 'package:walk/presentation/schedule/widget/time_grid.dart';
 import 'package:walk/presentation/schedule/widget/time_grid_column.dart';
+import 'package:walk/presentation/schedule/widget/time_grid_header.dart';
 import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -162,6 +166,189 @@ void main() {
               await tester.fling(grid, const Offset(0, -3000), 5000);
               await tester.pumpAndSettle();
               expect(find.text(l10n.walkScheduleGridHint), findsOneWidget);
+            },
+          );
+        }
+      }
+    }
+  });
+
+  group('숨긴 분류 안내', () {
+    void hideDefault() =>
+        repo.storedCategories = [defaultCategory.copyWith(visible: false)];
+
+    for (final view in ScheduleView.values) {
+      testWidgets('숨긴 분류에 일정이 있으면 머리 아래 한 줄 — 다시 보이면 거둔다(${view.name})', (
+        tester,
+      ) async {
+        prefs.lastView = view;
+        hideDefault();
+        add('회의', DateTime(2026, 11, 25, 14));
+        await pump(tester);
+        final line = find.byType(HiddenCategoriesLine);
+        expect(find.text('숨긴 분류 1개'), findsOneWidget);
+        expect(find.text('분류 보기'), findsOneWidget);
+        expect(
+          tester.getRect(line).top,
+          tester.getRect(find.byType(ScheduleHeader)).bottom,
+        );
+        // 일정이 없는 줄 알지 않게 — 첫 사용 안내와는 함께 나오지 않는다.
+        expect(find.textContaining('첫 일정을 적어'), findsNothing);
+
+        await useCase.saveCategory(defaultCategory);
+        await tester.pumpAndSettle();
+        expect(line, findsNothing);
+        expect(find.textContaining('회의'), findsWidgets);
+      });
+
+      testWidgets('숨긴 분류가 비었으면 조용하다(${view.name})', (tester) async {
+        prefs.lastView = view;
+        hideDefault();
+        await pump(tester);
+        expect(find.byType(HiddenCategoriesLine), findsNothing);
+        expect(find.textContaining('첫 일정을 적어'), findsOneWidget);
+      });
+    }
+
+    testWidgets('[분류 보기]는 분류 관리 — 거기서 켜고 돌아오면 보인다', (tester) async {
+      getIt.registerFactory(() => CategoriesCubit(useCase, SeqIds()));
+      hideDefault();
+      add('회의', DateTime(2026, 11, 25, 14));
+      await pump(tester);
+      await tester.tap(find.text('분류 보기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CategoriesPage), findsOneWidget);
+      await tester.tap(find.text('내 일정'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(HiddenCategoriesLine), findsNothing);
+      expect(find.widgetWithText(AppListTile, '회의'), findsOneWidget);
+    });
+
+    for (final view in [ScheduleView.week, ScheduleView.day]) {
+      for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+        for (final (name, rows, failed) in [
+          ('일정만', 0, false),
+          ('종일 칸이 차도', 4, false),
+          // 한 줄짜리 띠라야 이 크기에서 머리가 고정돼 있다 — 영어는 두 줄이다.
+          if (locale.languageCode != 'en') ('알림 띠와 함께여도', 0, true),
+        ]) {
+          testWidgets(
+            '탭 몸통 360×400 · 1.3배 — 날짜 머리를 밀어내지 않는다 ($name, ${view.name}, $locale)',
+            (tester) async {
+              prefs.lastView = view;
+              repo.storedCategories = [
+                defaultCategory,
+                eventCategory('work', visible: false),
+              ];
+              repo.stored.add(
+                scheduleEvent(
+                  eventContent(
+                    start: DateTime(2026, 11, 25, 9),
+                    categoryId: 'work',
+                  ),
+                  id: 'hidden',
+                ),
+              );
+              for (var i = 0; i < rows; i++) {
+                add('종일 $i', DateTime(2026, 11, 25), allDay: true);
+              }
+              if (failed) {
+                useCase.reminders.failure = Exception('not_armed');
+                await useCase.saveCategory(eventCategory('gym'));
+              }
+              await pump(
+                tester,
+                locale: locale,
+                size: const Size(360, 400),
+                textScale: 1.3,
+              );
+              expect(tester.takeException(), isNull);
+              final line = find.byType(HiddenCategoriesLine);
+              expect(line, findsOneWidget);
+              expect(
+                find.byType(AppBanner),
+                failed ? findsOneWidget : findsNothing,
+              );
+              final strip = find.byType(AllDayStrip);
+              expect(strip.hitTestable(), findsOneWidget);
+              expect(
+                tester.getRect(strip).bottom,
+                moreOrLessEquals(
+                  tester.getRect(find.byKey(TimeGrid.scrollKey)).top,
+                ),
+              );
+              expect(
+                tester.getRect(find.byType(TimeGridHeaderCell).first).top,
+                greaterThanOrEqualTo(tester.getRect(line).bottom),
+              );
+              // 눈금도 남는다.
+              expect(
+                tester.getSize(find.byKey(TimeGrid.scrollKey)).height,
+                greaterThan(0),
+              );
+            },
+          );
+        }
+      }
+    }
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      for (final view in ScheduleView.values) {
+        for (final scale in [
+          1.3,
+          // 월 달력 칸은 2배에서 이 안내와 상관없이 넘친다(테스트 글꼴).
+          if (view != ScheduleView.month) 2.0,
+        ]) {
+          testWidgets(
+            '알림 띠 둘과 함께여도 넘치거나 잘리지 않는다($locale, ${view.name}, $scale)',
+            (tester) async {
+              prefs.lastView = view;
+              hideDefault();
+              notification.status = PermissionStatus.denied;
+              await permissions.check();
+              repo.stored.add(
+                scheduleEvent(
+                  eventContent(
+                    start: DateTime(2036, 1, 1, 9),
+                  ).copyWith(reminders: [10]),
+                ),
+              );
+              useCase.reminders.failure = Exception('not_armed');
+              await useCase.saveCategory(eventCategory('work', visible: false));
+              await pump(
+                tester,
+                locale: locale,
+                size: const Size(360, 400),
+                textScale: scale,
+              );
+              expect(tester.takeException(), isNull);
+              expect(find.byType(AppBanner), findsNWidgets(2));
+              final l10n = lookupAppLocalizations(locale);
+              final line = find.byType(HiddenCategoriesLine);
+              for (final text in [
+                l10n.walkScheduleHiddenCategories(1),
+                l10n.walkScheduleHiddenCategoriesShow,
+              ]) {
+                final f = find.text(text);
+                expect(f.hitTestable(), findsOneWidget);
+                final p = tester.renderObject<RenderParagraph>(
+                  find.descendant(of: f, matching: find.byType(RichText)),
+                );
+                expect(p.didExceedMaxLines, isFalse);
+                expect(
+                  p.size.width,
+                  greaterThanOrEqualTo(
+                    p.getMaxIntrinsicWidth(double.infinity) - 0.5,
+                  ),
+                  reason: '한 줄에 다 보인다',
+                );
+                final rect = tester.getRect(f);
+                final bounds = tester.getRect(line);
+                expect(rect.top, greaterThanOrEqualTo(bounds.top));
+                expect(rect.bottom, lessThanOrEqualTo(bounds.bottom));
+              }
             },
           );
         }

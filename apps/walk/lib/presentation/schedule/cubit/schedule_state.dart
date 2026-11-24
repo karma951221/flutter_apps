@@ -47,6 +47,10 @@ class ScheduleState with _$ScheduleState {
   @override
   final bool hasReminders;
 
+  /// 일정이 든 숨긴 분류의 수(범위 밖 포함). 보이지 않는 일정이 있다는 안내가 쓴다.
+  @override
+  final int hiddenCategories;
+
   /// 미리 알림을 걸지 못했는지 — 다음에 걸릴 때까지.
   @override
   final bool remindersFailed;
@@ -70,6 +74,7 @@ class ScheduleState with _$ScheduleState {
     this.categories = const {},
     this.hasEvents = true,
     this.hasReminders = false,
+    this.hiddenCategories = 0,
     this.remindersFailed = false,
     this.loading = true,
     this.loaded = false,
