@@ -61,13 +61,19 @@ class SeriesEditResult with _$SeriesEditResult {
   @override
   final List<(String, DateTime)> removeExceptions;
 
-  /// 예외까지 지울 일정(휴지통에 남기지 않는다). 나눈 것을 되돌릴 때만 쓴다.
+  /// 예외까지 치울 일정(휴지통에 남기지 않는다) — 나눈 것을 되돌릴 때의 새 시리즈, 나누고 나면 보이는
+  /// 회차가 없는 원래 시리즈.
   @override
   final List<String> removeEvents;
   @override
   final int droppedOverrides;
   @override
   final int droppedCancelled;
+
+  /// 고른 범위를 이제 쓸 수 없다([allowedScopes]) — 그사이 회차가 따로 고쳐졌거나 첫 회차가 됐거나
+  /// 규칙을 읽을 수 없게 됐다. 빈 결과이고 쓴 것이 없다. 다시 열어 범위를 고르게 한다.
+  @override
+  final bool scopeUnavailable;
 
   const SeriesEditResult({
     this.upsertEvents = const [],
@@ -76,6 +82,7 @@ class SeriesEditResult with _$SeriesEditResult {
     this.removeEvents = const [],
     this.droppedOverrides = 0,
     this.droppedCancelled = 0,
+    this.scopeUnavailable = false,
   });
 
   bool get isEmpty =>
@@ -183,16 +190,22 @@ SeriesEditResult undoSeriesEdit(
   required ScheduleEvent series,
   required List<EventException> exceptions,
 }) {
+  final removed = r.removeEvents.contains(series.id);
   final keys = {
     ...r.removeExceptions,
     for (final x in r.upsertExceptions) (x.eventId, x.occurrenceDay),
+    if (removed)
+      for (final x in exceptions)
+        if (x.eventId == series.id) (x.eventId, x.occurrenceDay),
   };
   final before = [
     for (final x in exceptions)
       if (keys.remove((x.eventId, x.occurrenceDay))) x,
   ];
   return SeriesEditResult(
-    upsertEvents: [if (r.upsertEvents.any((e) => e.id == series.id)) series],
+    upsertEvents: [
+      if (removed || r.upsertEvents.any((e) => e.id == series.id)) series,
+    ],
     upsertExceptions: before,
     removeExceptions: keys.toList(),
     removeEvents: [
@@ -433,9 +446,11 @@ class _Edit {
     if (target.frontVisible) {
       return moved.copyWith(upsertEvents: [target.ended, event]);
     }
-    // 앞에 보이는 것이 없으면 원래 시리즈는 고치기 전 그대로 휴지통으로 — 예외도 두고 간다.
+    // 앞에 보이는 것이 없으면 원래 시리즈를 치운다. 지운 것이 아니라 휴지통에 남기지 않는다 —
+    // 되살리면 새 시리즈와 겹친다.
     return moved.copyWith(
-      upsertEvents: [target.trashed, event],
+      upsertEvents: [event],
+      removeEvents: [series.id],
       removeExceptions: const [],
     );
   }

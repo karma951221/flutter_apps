@@ -45,15 +45,16 @@ abstract interface class ScheduleUseCase {
   Future<void> saveEvent(ScheduleEvent e);
 
   /// [editOccurrence] 가 쓸 것 — 쓰지 않는다. 버릴 회차가 있으면 먼저 확인받는 데 쓴다.
-  /// 일정이 없거나 휴지통에 있거나 그날 회차가 없으면 null.
+  /// 일정이 없거나 휴지통에 있거나 그날 회차가 없으면 null. 회차는 있지만 그사이 바뀌어 고른 범위를
+  /// 쓸 수 없으면 [SeriesEditResult.scopeUnavailable].
   Future<SeriesEditResult?> previewEdit(OccurrenceEdit edit);
 
   /// 반복 일정의 회차를 범위만큼 고친다([planSeriesEdit]). 바꾼 것이 없으면 쓰지 않는다.
-  /// 일정이 없거나 휴지통에 있거나 그날 회차가 없으면 null — 쓰는 트랜잭션 안에서 본다.
+  /// null 과 `applied.scopeUnavailable` 은 [previewEdit] 과 같다 — 쓰는 트랜잭션 안에서 본다.
   Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit);
 
-  /// 일정의 회차를 범위만큼 지운다([planSeriesDelete]). 모두는 휴지통으로. 일정이 없거나 휴지통에
-  /// 있거나 그날 회차가 없으면 null — 쓰는 트랜잭션 안에서 본다.
+  /// 일정의 회차를 범위만큼 지운다([planSeriesDelete]). 모두는 휴지통으로. null 과
+  /// `applied.scopeUnavailable` 은 [previewEdit] 과 같다 — 쓰는 트랜잭션 안에서 본다.
   Future<AppliedSeriesEdit?> deleteOccurrence(
     String eventId,
     DateTime day,
@@ -195,49 +196,74 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
     String eventId,
     DateTime day,
     EditScope scope,
-  ) => _editSeries(eventId, (series, exceptions) {
-    if (!_occursOn(series, exceptions, day)) return null;
-    final now = _clock.now();
-    if (scope == EditScope.all) {
-      return SeriesEditResult(upsertEvents: [series.copyWith(deletedAt: now)]);
-    }
-    return planSeriesDelete(
-      series: series,
-      exceptions: exceptions,
-      occurrenceDay: day,
-      scope: scope,
-      now: now,
-    );
-  });
+  ) => _editSeries(
+    eventId,
+    (series, exceptions) => _planOn(series, exceptions, day, scope, () {
+      final now = _clock.now();
+      if (scope == EditScope.all) {
+        return SeriesEditResult(
+          upsertEvents: [series.copyWith(deletedAt: now)],
+        );
+      }
+      return planSeriesDelete(
+        series: series,
+        exceptions: exceptions,
+        occurrenceDay: day,
+        scope: scope,
+        now: now,
+      );
+    }),
+  );
 
   SeriesEditResult? _planEdit(
     OccurrenceEdit edit,
     ScheduleEvent series,
     List<EventException> exceptions,
-  ) => !_occursOn(series, exceptions, edit.occurrenceDay)
-      ? null
-      : planSeriesEdit(
-          series: series,
-          exceptions: exceptions,
-          occurrenceDay: edit.occurrenceDay,
-          opened: edit.opened,
-          edited: edit.edited,
-          openedRule: edit.openedRule,
-          editedRule: edit.editedRule,
-          scope: edit.scope,
-          newId: edit.newId,
-          now: _clock.now(),
-        );
+  ) => _planOn(
+    series,
+    exceptions,
+    edit.occurrenceDay,
+    edit.scope,
+    changed: changedFields(edit.opened, edit.edited),
+    ruleChanged: edit.openedRule != edit.editedRule,
+    () => planSeriesEdit(
+      series: series,
+      exceptions: exceptions,
+      occurrenceDay: edit.occurrenceDay,
+      opened: edit.opened,
+      edited: edit.edited,
+      openedRule: edit.openedRule,
+      editedRule: edit.editedRule,
+      scope: edit.scope,
+      newId: edit.newId,
+      now: _clock.now(),
+    ),
+  );
 
-  /// 휴지통 밖의 [series] 에 원래 날짜가 [day] 인 회차가 있는지. 홑 일정도 날짜를 본다.
-  bool _occursOn(
+  /// 휴지통 밖의 [series] 에 원래 날짜가 [day] 인 회차가 있고(홑 일정도 날짜를 본다) [scope] 를 고를 수
+  /// 있으면 [plan]. 회차가 없으면 null, 고를 수 없으면 [SeriesEditResult.scopeUnavailable].
+  SeriesEditResult? _planOn(
     ScheduleEvent series,
     List<EventException> exceptions,
     DateTime day,
-  ) => switch (occurrenceOn(series, exceptions, day)) {
-    final o? => dayNumber(o.occurrenceDay) == dayNumber(day),
-    null => false,
-  };
+    EditScope scope,
+    SeriesEditResult Function() plan, {
+    Set<EventField> changed = const {},
+    bool ruleChanged = false,
+  }) {
+    final o = occurrenceOn(series, exceptions, day);
+    if (o == null || dayNumber(o.occurrenceDay) != dayNumber(day)) return null;
+    final allowed = allowedScopes(
+      series: series,
+      occurrenceDay: day,
+      isOverridden: o.overridden,
+      changed: changed,
+      ruleChanged: ruleChanged,
+    );
+    return allowed.contains(scope)
+        ? plan()
+        : const SeriesEditResult(scopeUnavailable: true);
+  }
 
   Future<AppliedSeriesEdit?> _editSeries(
     String eventId,

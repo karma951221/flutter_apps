@@ -780,6 +780,78 @@ void main() {
       expect(repo.stored.single.deletedAt, isNotNull);
     });
 
+    /// [e] 가 그 범위로는 이제 안 된다고 답하고 쓰지 않는다.
+    Future<void> expectScopeUnavailable(OccurrenceEdit e) async {
+      changes = 0;
+      reminders.plans.clear();
+      expect((await useCase.previewEdit(e))!.scopeUnavailable, isTrue);
+      final r = await useCase.editOccurrence(e);
+      expect(r!.applied.scopeUnavailable, isTrue);
+      expect(r.undo.isEmpty, isTrue);
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+    }
+
+    test('그사이 따로 고친 회차가 되어 시각을 모두 바꿀 수 없으면', () async {
+      repo.storedExceptions['e']!.add(
+        exception(day, eventContent(title: '따로', start: day)),
+      );
+      for (final scope in [EditScope.following, EditScope.all]) {
+        await expectScopeUnavailable(edit(scope, to: shiftDays(opened, 1)));
+      }
+      // 내용만이면 된다.
+      final r = await useCase.editOccurrence(edit(EditScope.all));
+      expect(r!.applied.scopeUnavailable, isFalse);
+    });
+
+    test('그사이 첫 회차가 되어 이후 모두가 없으면 — 지우기도', () async {
+      repo.stored[0] = series.copyWith(content: opened);
+      await expectScopeUnavailable(edit(EditScope.following));
+      final r = await useCase.deleteOccurrence('e', day, EditScope.following);
+      expect(r!.applied.scopeUnavailable, isTrue);
+      expect(changes, 0);
+    });
+
+    test('그사이 규칙을 읽을 수 없게 됐거나 홑 일정이 되면', () async {
+      for (final e in [
+        series.copyWith(content: opened, rule: null, rawRule: 'FREQ=BOGUS'),
+        series.copyWith(content: opened, rule: null),
+      ]) {
+        repo.stored[0] = e;
+        await expectScopeUnavailable(edit(EditScope.thisOne));
+        for (final scope in [EditScope.thisOne, EditScope.following]) {
+          final r = await useCase.deleteOccurrence('e', day, scope);
+          expect(r!.applied.scopeUnavailable, isTrue);
+        }
+        expect(repo.stored, [e]);
+        if (e.rawRule != null) {
+          await expectScopeUnavailable(
+            edit(EditScope.all, to: shiftDays(opened, 1)),
+          );
+        }
+        final r = await useCase.editOccurrence(edit(EditScope.all));
+        expect(r!.applied.scopeUnavailable, isFalse);
+      }
+    });
+
+    test('앞이 모두 지운 날인 이후 모두 고치기를 되돌리면 원래 일정 · 예외가 그대로', () async {
+      final xs = repo.storedExceptions['e']!
+        ..insertAll(0, [
+          for (final d in [3, 10, 17]) exception(DateTime(2026, 11, d)),
+        ]);
+      final stored = {for (final x in xs) x.occurrenceDay: x};
+      final r = await useCase.editOccurrence(edit(EditScope.following));
+      expect(repo.stored.map((e) => e.id), ['new']);
+      expect(await useCase.trashed(), isEmpty);
+      expect(repo.storedExceptions['e'], isNull);
+      await repo.applySeriesEdit(r!.undo);
+      expect(repo.stored, [series]);
+      expect({
+        for (final x in repo.storedExceptions['e']!) x.occurrenceDay: x,
+      }, stored);
+      expect(repo.storedExceptions['new'] ?? const [], isEmpty);
+    });
+
     test('마지막 남은 회차를 지우면 휴지통 — 되살리면 · 되돌리면 지우기 전', () async {
       repo.stored[0] = series.copyWith(rule: weekly.copyWith(count: 2));
       repo.storedExceptions['e'] = [exception(DateTime(2026, 11, 3))];

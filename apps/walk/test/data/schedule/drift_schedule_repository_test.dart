@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show OrderingTerm, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/data/schedule/database/schedule_database.dart';
@@ -476,6 +476,82 @@ void main() {
       expect(seen!.$2, [cancel('a', day)]);
       expect(await settled(), before + 1);
       expect((await repo.exceptions())['a'], hasLength(2));
+    });
+
+    test('원래 일정을 치우고 새로 나눈 것을 되돌리면 행이 그대로', () async {
+      await repo.save(series);
+      await repo.putException(cancel('a', day));
+      await repo.putException(cancel('a', DateTime(2026, 12)));
+      await repo.putException(
+        EventException(
+          eventId: 'a',
+          occurrenceDay: DateTime(2026, 12, 8),
+          cancelled: false,
+          overrideContent: content(),
+          updatedAt: DateTime(2026, 11, 3),
+        ),
+      );
+      Future<(List<EventRow>, List<ExceptionRow>)> rows() async => (
+        await db.select(db.events).get(),
+        await (db.select(
+          db.exceptions,
+        )..orderBy([(x) => OrderingTerm.asc(x.occurrenceDay)])).get(),
+      );
+      final before = await rows();
+      late SeriesEditResult undo;
+      await repo.editSeries('a', (s, xs) {
+        final r = planSeriesEdit(
+          series: s,
+          exceptions: xs,
+          occurrenceDay: DateTime(2026, 12, 15),
+          opened: content(
+            start: DateTime(2026, 12, 15, 19),
+            end: DateTime(2026, 12, 15, 20),
+          ),
+          edited: content(
+            start: DateTime(2026, 12, 16, 19),
+            end: DateTime(2026, 12, 16, 20),
+          ),
+          openedRule: s.rule,
+          editedRule: s.rule,
+          scope: EditScope.following,
+          newId: 'new',
+          now: DateTime(2026, 11, 25, 12),
+        );
+        undo = undoSeriesEdit(r, series: s, exceptions: xs);
+        return r;
+      });
+      expect(await repo.event('new'), isNotNull);
+      await repo.applySeriesEdit(undo);
+      final after = await rows();
+      expect(after.$1, before.$1);
+      expect(after.$2, before.$2);
+
+      // 앞에 보이는 것이 없을 때(모두 지운 날)는 원래 일정을 예외까지 치운다.
+      await repo.putException(cancel('a', DateTime(2026, 12, 8)));
+      final hidden = await rows();
+      await repo.editSeries('a', (s, xs) {
+        final r = planSeriesEdit(
+          series: s,
+          exceptions: xs,
+          occurrenceDay: DateTime(2026, 12, 15),
+          opened: content(),
+          edited: content().copyWith(title: '새 제목'),
+          openedRule: s.rule,
+          editedRule: s.rule,
+          scope: EditScope.following,
+          newId: 'new',
+          now: DateTime(2026, 11, 25, 12),
+        );
+        undo = undoSeriesEdit(r, series: s, exceptions: xs);
+        return r;
+      });
+      expect(await repo.event('a'), isNull);
+      expect((await repo.exceptions())['a'], isNull);
+      await repo.applySeriesEdit(undo);
+      final restored = await rows();
+      expect(restored.$1, hidden.$1);
+      expect(restored.$2, hidden.$2);
     });
 
     test('일정이 없거나 휴지통이면 계획하지 않고 null', () async {

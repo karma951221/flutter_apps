@@ -1447,7 +1447,7 @@ void main() {
       ]);
     });
 
-    test('이후 모두 — 앞부분이 모두 지운 날이면 원래 시리즈를 휴지통으로', () {
+    test('이후 모두 — 앞부분이 모두 지운 날이면 원래 시리즈를 예외까지 치운다', () {
       final s = _series(_weeklyTue, _d(11, 3));
       final xs = [
         _cancel(_d(11, 3)),
@@ -1465,9 +1465,10 @@ void main() {
           exceptions: xs,
         );
         final after = before.apply(r);
-        // 휴지통에는 고치기 전 그대로 — 규칙도 예외도.
-        expect(after.events['e'], s.copyWith(deletedAt: _now));
-        expect(after.rows.where((x) => x.eventId == 'e'), xs);
+        // 지운 것이 아니니 휴지통에도 남기지 않는다.
+        expect(after.events.keys, ['new']);
+        expect(after.rows.map((x) => x.eventId), everyElement('new'));
+        expect(r.droppedCancelled, 0);
         expect(after.events['new']!.deletedAt, isNull);
         expect(after.days(_d(11, 1)), isNot(contains(_d(11, 24))));
         expect(
@@ -2003,15 +2004,17 @@ class _Case {
             first,
             first + 365 * 1500,
           ).any((d) => d != day && !cancelledDays.contains(d));
-    final trashed = !rest && (kind == 6 || scope == EditScope.following);
-    if (trashed) {
+    final emptied = !rest && (kind == 6 || scope == EditScope.following);
+    if (emptied && kind == 6) {
       // 휴지통에는 쓰기 전 그대로.
-      expect(after.events['e'], series.copyWith(deletedAt: _now), reason: why);
-      expect(after.rows.where((x) => x.eventId == 'e'), rows, reason: why);
-      if (kind == 6) {
-        expect(after.events.keys, ['e'], reason: why);
-        return '$scope $kind 휴지통';
-      }
+      expect(after.events, {
+        'e': series.copyWith(deletedAt: _now),
+      }, reason: why);
+      expect(after.exceptions, before.exceptions, reason: why);
+      return '$scope $kind 휴지통';
+    } else if (emptied) {
+      // 지우지 않았으니 휴지통 없이 치운다.
+      expect(after.events.keys, ['new'], reason: why);
     } else {
       expect(after.events['e']!.deletedAt, isNull, reason: why);
     }
@@ -2019,10 +2022,8 @@ class _Case {
 
     // 지운 회차는 남거나 센다.
     if (kind != 6) {
-      final kept = after.rows.where(
-        (x) => x.cancelled && !(trashed && x.eventId == 'e'),
-      );
-      final front = trashed ? cancelledDays.where((d) => d < day).length : 0;
+      final kept = after.rows.where((x) => x.cancelled);
+      final front = emptied ? cancelledDays.where((d) => d < day).length : 0;
       expect(
         kept.length + front + r.droppedCancelled,
         cancelledDays.length,
@@ -2041,10 +2042,11 @@ class _Case {
 
     // 이후 모두: 앞은 그대로이고, 원래 시리즈에 뒤가 남지 않는다.
     final from = scope == EditScope.following ? day : first;
-    if (scope == EditScope.following && !trashed) {
+    if (scope == EditScope.following) {
       expect(_expand(after, 'e'), {
-        for (final MapEntry(:key, :value) in old.entries)
-          if (key < day) key: value,
+        if (!emptied)
+          for (final MapEntry(:key, :value) in old.entries)
+            if (key < day) key: value,
       }, reason: why);
     }
     if (kind == 6) {
@@ -2076,9 +2078,8 @@ class _Case {
     if (!ruleChanged && series.rule!.count != null) {
       expect(
         [
-          for (final e in after.events.values)
-            if (e.deletedAt == null) _total(e),
-          if (trashed) old.keys.where((d) => d < day).length,
+          for (final e in after.events.values) _total(e),
+          if (emptied) old.keys.where((d) => d < day).length,
         ].fold(0, (a, b) => a + b),
         _total(series),
         reason: why,
@@ -2165,6 +2166,6 @@ class _Case {
       );
       if (gone) return '$scope $kind 지운 날 버림';
     }
-    return '$scope $kind${trashed ? ' 휴지통' : ''}';
+    return '$scope $kind${emptied ? ' 앞 치움' : ''}';
   }
 }
