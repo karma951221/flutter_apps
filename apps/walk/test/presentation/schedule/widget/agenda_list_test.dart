@@ -28,8 +28,8 @@ void main() {
         categories: categories,
         headerOf: headerOf,
         reversed: reversed,
-        onOpen: onOpen,
-        onLongPress: onLongPress,
+        onOpen: onOpen ?? (_) {},
+        onLongPress: onLongPress ?? (_) {},
       ),
     ],
   );

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 
 import '../../../support/schedule_fakes.dart';
@@ -208,5 +210,80 @@ void main() {
     expect(changes, 3);
     expect(await useCase.categories(), [defaultCategory]);
     await useCase.syncReminders();
+  });
+
+  test('저장할 때 알림을 정리한다 — 오름차순 · 중복 없음 · 최대 5개', () async {
+    await useCase.saveEvent(
+      scheduleEvent(
+        eventContent(
+          start: DateTime(2026, 11, 3, 9),
+        ).copyWith(reminders: [60, 10, 10, 5, 1440, 30, 0]),
+      ),
+    );
+    expect(repo.stored.single.content.reminders, [0, 5, 10, 30, 60]);
+  });
+
+  group('occurrence', () {
+    final day = DateTime(2026, 11, 3);
+    final event = scheduleEvent(eventContent(start: DateTime(2026, 11, 3, 9)));
+
+    test('홑 일정은 날짜가 옮겨졌어도 그 일정', () async {
+      repo.stored.add(event);
+      final o = await useCase.occurrence('e', DateTime(2026, 10));
+      expect(o?.occurrenceDay, day);
+      expect(o?.repeats, isFalse);
+    });
+
+    test('없거나 휴지통이면 null', () async {
+      expect(await useCase.occurrence('e', day), isNull);
+      repo.stored.add(event.copyWith(deletedAt: day));
+      expect(await useCase.occurrence('e', day), isNull);
+    });
+
+    group('반복', () {
+      final series = event.copyWith(
+        rule: const Recurrence(freq: RecurFreq.daily),
+      );
+      EventException ex({EventContent? content, DateTime? on}) =>
+          EventException(
+            eventId: 'e',
+            occurrenceDay: on ?? day,
+            cancelled: content == null,
+            overrideContent: content,
+            updatedAt: day,
+          );
+
+      test('그날의 회차', () async {
+        repo.stored.add(series);
+        final o = await useCase.occurrence('e', day);
+        expect(o?.occurrenceDay, day);
+        expect(o?.repeats, isTrue);
+        expect(o?.overridden, isFalse);
+        expect(await useCase.occurrence('e', DateTime(2026, 11, 1)), isNull);
+      });
+
+      test('지운 회차는 null — 다른 회차의 예외는 상관없다', () async {
+        repo
+          ..stored.add(series)
+          ..storedExceptions['e'] = [ex(on: DateTime(2026, 11, 9))];
+        expect(await useCase.occurrence('e', day), isNotNull);
+        repo.storedExceptions['e'] = [ex()];
+        expect(await useCase.occurrence('e', day), isNull);
+      });
+
+      test('다른 날로 옮긴 회차도 원래 날짜로 찾는다', () async {
+        final moved = eventContent(
+          title: '옮김',
+          start: DateTime(2026, 12, 20, 9),
+        );
+        repo
+          ..stored.add(series)
+          ..storedExceptions['e'] = [ex(content: moved)];
+        final o = await useCase.occurrence('e', day);
+        expect(o?.content, moved);
+        expect(o?.occurrenceDay, day);
+        expect(o?.overridden, isTrue);
+      });
+    });
   });
 }

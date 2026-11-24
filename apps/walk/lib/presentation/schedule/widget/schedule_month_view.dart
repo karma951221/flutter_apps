@@ -8,6 +8,7 @@ import '../../diary/format/diary_format.dart';
 import '../cubit/schedule_state.dart';
 import 'agenda_list.dart';
 import 'month_grid.dart';
+import 'schedule_new_event_button.dart';
 
 /// 월 보기 — 달력 아래에 고른 날의 일정.
 class ScheduleMonthView extends StatelessWidget {
@@ -25,14 +26,20 @@ class ScheduleMonthView extends StatelessWidget {
   final String? Function(DateTime day) holidayOf;
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<DateTime> onMonthChanged;
-  final void Function(Occurrence)? onOpen;
-  final void Function(Occurrence)? onLongPress;
+  final void Function(Occurrence) onOpen;
+  final void Function(Occurrence) onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final day = state.selectedDay;
-    final byDay = occurrencesByDay(state.occurrences);
+    final month = state.anchor;
+    // 읽은 범위(앞뒤 한 달)까지만 — 몇 년짜리 일정이 날마다 펼쳐지지 않게.
+    final byDay = occurrencesByDay(
+      state.occurrences,
+      from: DateTime(month.year, month.month - 1),
+      to: DateTime(month.year, month.month + 2),
+    );
     final ofDay = byDay[day];
     final date = DiaryFormat.dateWithWeekday(l10n, day, state.today);
     final holiday = holidayOf(day);
@@ -40,7 +47,7 @@ class ScheduleMonthView extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: MonthGrid(
-            month: state.anchor,
+            month: month,
             today: state.today,
             selectedDay: day,
             weekStart: state.weekStart,
@@ -61,16 +68,25 @@ class ScheduleMonthView extends StatelessWidget {
               message: state.hasEvents
                   ? l10n.walkScheduleEmptyDay
                   : l10n.walkScheduleEmptyFirst,
+              description: state.hasEvents
+                  ? null
+                  : l10n.walkScheduleEmptyFirstHint,
             ),
           )
-        else
+        else ...[
           AgendaList(
             byDay: {day: ofDay},
             categories: state.categories,
             onOpen: onOpen,
             onLongPress: onLongPress,
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+          SliverToBoxAdapter(
+            child: AppFootnote(l10n.walkScheduleLongPressHint),
+          ),
+        ],
+        const SliverToBoxAdapter(
+          child: SizedBox(height: ScheduleNewEventButton.clearance),
+        ),
       ],
     );
   }

@@ -8,6 +8,7 @@ import '../cubit/schedule_cubit.dart';
 import '../cubit/schedule_state.dart';
 import '../format/schedule_format.dart';
 import 'agenda_list.dart';
+import 'schedule_new_event_button.dart';
 
 /// 목록 보기 — 오늘부터 1년. 위로 올리면 지난 일정을 한 달씩 더 읽는다.
 ///
@@ -27,8 +28,8 @@ class ScheduleListView extends StatelessWidget {
   final ScrollController controller;
   final String? Function(DateTime day) holidayOf;
   final VoidCallback onLoadEarlier;
-  final void Function(Occurrence)? onOpen;
-  final void Function(Occurrence)? onLongPress;
+  final void Function(Occurrence) onOpen;
+  final void Function(Occurrence) onLongPress;
 
   static const _todayKey = ValueKey('schedule-list-today');
 
@@ -50,6 +51,7 @@ class ScheduleListView extends StatelessWidget {
           child: AppPlaceholder(
             icon: Icons.event_outlined,
             message: l10n.walkScheduleEmptyFirst,
+            description: l10n.walkScheduleEmptyFirstHint,
           ),
         ),
       );
@@ -103,9 +105,15 @@ class ScheduleListView extends StatelessWidget {
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.md,
-                AppSpacing.xl,
+                0,
               ),
             ),
+          ),
+          SliverToBoxAdapter(
+            child: AppFootnote(l10n.walkScheduleLongPressHint),
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: ScheduleNewEventButton.clearance),
           ),
         ],
       ),

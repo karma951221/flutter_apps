@@ -21,15 +21,15 @@ Future<void> pumpScheduleApp(
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            alwaysUse24HourFormat: true,
-            textScaler: TextScaler.linear(textScale),
-          ),
-          child: Scaffold(body: child),
+      // 얹힌 화면 · 시트에도 같은 설정이 가도록 내비게이터 위에서 준다.
+      builder: (context, navigator) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          alwaysUse24HourFormat: true,
+          textScaler: TextScaler.linear(textScale),
         ),
+        child: navigator!,
       ),
+      home: Scaffold(body: child),
     ),
   );
   await tester.pumpAndSettle();

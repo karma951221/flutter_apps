@@ -42,4 +42,18 @@ void main() {
   test('dayOf 는 시각을 버린다', () {
     expect(dayOf(DateTime(2026, 11, 24, 19, 5)), DateTime(2026, 11, 24));
   });
+
+  test('wallDifference · addWall — 달력 위의 길이라 DST 날에도 그대로', () {
+    final start = DateTime(2026, 3, 7, 22, 30);
+    final end = DateTime(2026, 3, 8, 8);
+    final length = wallDifference(end, start);
+    expect(length, const Duration(hours: 9, minutes: 30));
+    expect(addWall(start, length), end);
+    expect(addWall(end, -length), start);
+    expect(
+      addWall(DateTime(2026, 12, 31, 23), const Duration(hours: 1)),
+      DateTime(2027),
+    );
+    expect(addWall(start, length).isUtc, isFalse);
+  });
 }

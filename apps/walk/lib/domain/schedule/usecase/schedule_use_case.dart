@@ -21,7 +21,11 @@ abstract interface class ScheduleUseCase {
   Future<List<EventCategory>> categories();
   Future<ScheduleEvent?> event(String id);
 
-  /// 새 일정 · 홑 일정을 저장한다(있으면 덮어쓴다).
+  /// [day] 를 원래 시작 날짜로 갖는 회차([occurrenceOn]). 숨긴 분류도 본다.
+  /// 일정이 없거나 휴지통에 있거나 지운 회차면 null.
+  Future<Occurrence?> occurrence(String eventId, DateTime day);
+
+  /// 새 일정 · 홑 일정을 저장한다(있으면 덮어쓴다). 알림은 [normalizeReminders] 로 맞춘다.
   Future<void> saveEvent(ScheduleEvent e);
   Future<void> trashEvent(String id);
   Future<void> restoreEvent(String id);
@@ -65,7 +69,21 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   Future<ScheduleEvent?> event(String id) => _repository.event(id);
 
   @override
-  Future<void> saveEvent(ScheduleEvent e) => _repository.save(e);
+  Future<Occurrence?> occurrence(String eventId, DateTime day) async {
+    final e = await _repository.event(eventId);
+    if (e == null) return null;
+    final exceptions = await _repository.exceptions();
+    return occurrenceOn(e, exceptions[eventId] ?? const [], day);
+  }
+
+  @override
+  Future<void> saveEvent(ScheduleEvent e) => _repository.save(
+    e.copyWith(
+      content: e.content.copyWith(
+        reminders: normalizeReminders(e.content.reminders),
+      ),
+    ),
+  );
 
   @override
   Future<void> trashEvent(String id) => _repository.trash(id);

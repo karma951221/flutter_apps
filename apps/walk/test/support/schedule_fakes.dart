@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
+import 'package:uuid/uuid.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
@@ -41,9 +44,13 @@ ScheduleEvent scheduleEvent(
   EventContent content, {
   String id = 'e',
   DateTime? deletedAt,
+  Recurrence? rule,
+  String? rawRule,
 }) => ScheduleEvent(
   id: id,
   content: content,
+  rule: rule,
+  rawRule: rawRule,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
   deletedAt: deletedAt,
@@ -92,6 +99,15 @@ class FakeScheduleRepository implements ScheduleRepository {
   final _changes = StreamController<void>.broadcast(sync: true);
   Object? failure;
 
+  /// 두면 쓰기(저장 · 휴지통 · 되살리기)가 던진다.
+  Object? writeFailure;
+
+  /// 두면 저장이 이것을 기다린다.
+  Completer<void>? saveGate;
+
+  /// 저장한 횟수(실패 포함).
+  var saves = 0;
+
   void notify() => _changes.add(null);
 
   Future<void> close() => _changes.close();
@@ -109,8 +125,10 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
-  Future<ScheduleEvent?> event(String id) async =>
-      stored.where((e) => e.id == id).firstOrNull;
+  Future<ScheduleEvent?> event(String id) async {
+    if (failure case final f?) throw f;
+    return stored.where((e) => e.id == id).firstOrNull;
+  }
 
   @override
   Future<Map<String, List<EventException>>> exceptions() async =>
@@ -121,6 +139,9 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<void> save(ScheduleEvent e) async {
+    saves++;
+    await saveGate?.future;
+    if (writeFailure case final f?) throw f;
     stored
       ..removeWhere((x) => x.id == e.id)
       ..add(e);
@@ -128,6 +149,7 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   void _setDeleted(String id, DateTime? at) {
+    if (writeFailure case final f?) throw f;
     final i = stored.indexWhere((e) => e.id == id);
     if (i >= 0) stored[i] = stored[i].copyWith(deletedAt: at);
     notify();
@@ -154,6 +176,16 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<void> deleteCategory(String id) => throw UnimplementedError();
+}
+
+/// `id-1`, `id-2`, … 를 준다.
+class SeqIds extends IdGenerator {
+  SeqIds() : super(const Uuid());
+
+  var _next = 0;
+
+  @override
+  String newId() => 'id-${++_next}';
 }
 
 class FakeSchedulePreferences implements SchedulePreferences {

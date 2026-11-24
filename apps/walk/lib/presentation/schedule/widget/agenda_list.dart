@@ -34,11 +34,8 @@ class AgendaList extends StatelessWidget {
   /// 스크롤 뷰의 `center` 앞에 놓여 위로 자라는 슬리버면 true — 첫 항목이 맨 아래에 온다.
   final bool reversed;
 
-  /// 행을 눌렀을 때. null 이면 누르지 못한다.
-  final void Function(Occurrence)? onOpen;
-
-  /// 행을 길게 눌렀을 때. null 이면 누르지 못한다.
-  final void Function(Occurrence)? onLongPress;
+  final void Function(Occurrence) onOpen;
+  final void Function(Occurrence) onLongPress;
 
   /// 한 줄씩 — 회차가 null 이면 그날의 머리.
   final List<(DateTime, Occurrence?)> _items;
@@ -55,8 +52,6 @@ class AgendaList extends StatelessWidget {
   );
 
   Widget _row(BuildContext context, DateTime day, Occurrence o) {
-    final open = onOpen;
-    final longPress = onLongPress;
     final time = ScheduleFormat.timeRange(context, o, day);
     final place = o.content.place;
     // 띠는 아이콘보다 좁다 — 글자를 띠 옆으로 당긴다.
@@ -72,8 +67,8 @@ class AgendaList extends StatelessWidget {
                 semanticLabel: AppLocalizations.of(context).walkScheduleRepeats,
               )
             : null,
-        onTap: open == null ? null : () => open(o),
-        onLongPress: longPress == null ? null : () => longPress(o),
+        onTap: () => onOpen(o),
+        onLongPress: () => onLongPress(o),
       ),
     );
   }

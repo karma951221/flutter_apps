@@ -29,6 +29,19 @@ DateTime parseWallClock(String s) {
   return t;
 }
 
+/// 두 벽시계 시각 사이의 길이([a] − [b]). DST 로 하루 길이가 달라도 시계에 보이는 길이다.
+Duration wallDifference(DateTime a, DateTime b) =>
+    _utcOf(a).difference(_utcOf(b));
+
+/// 벽시계 [t] 에서 [d] 만큼 뒤.
+DateTime addWall(DateTime t, Duration d) {
+  final u = _utcOf(t).add(d);
+  return DateTime(u.year, u.month, u.day, u.hour, u.minute);
+}
+
+DateTime _utcOf(DateTime t) =>
+    DateTime.utc(t.year, t.month, t.day, t.hour, t.minute);
+
 DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
 final _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$');

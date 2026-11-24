@@ -138,9 +138,10 @@ class MonthCell extends StatelessWidget {
 
   Widget _dateLine(AppLocalizations l10n, ColorScheme scheme) {
     final isToday = day == today;
+    final isHoliday = holiday != null;
     final color = switch (null) {
-      _ when isToday => scheme.onPrimary,
-      _ when holiday != null => scheme.error,
+      _ when isToday => isHoliday ? scheme.onError : scheme.onPrimary,
+      _ when isHoliday => scheme.error,
       _ when !inMonth => scheme.outline,
       _ => scheme.onSurface,
     };
@@ -154,7 +155,10 @@ class MonthCell extends StatelessWidget {
             constraints: BoxConstraints(minWidth: metrics.dateHeight),
             alignment: Alignment.center,
             decoration: isToday
-                ? BoxDecoration(color: scheme.primary, shape: BoxShape.circle)
+                ? BoxDecoration(
+                    color: isHoliday ? scheme.error : scheme.primary,
+                    shape: BoxShape.circle,
+                  )
                 : null,
             child: Text(
               '${day.day}',

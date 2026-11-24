@@ -46,6 +46,7 @@ import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../schedule/cubit/schedule_cubit.dart';
+import '../../schedule/widget/schedule_new_event_button.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../weather/cubit/weather_cubit.dart';
@@ -475,11 +476,14 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
               );
             },
           ),
-          // 일기 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
-          floatingActionButton:
-              _tab == ShellTab.log && _logSection == LogSection.diary
-              ? const DiaryNewEntryButton()
-              : null,
+          // 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
+          floatingActionButton: switch (_tab) {
+            ShellTab.log when _logSection == LogSection.diary =>
+              const DiaryNewEntryButton(),
+            ShellTab.tools when _toolsSection == ToolsSection.schedule =>
+              const ScheduleNewEventButton(),
+            _ => null,
+          },
           // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
           bottomNavigationBar: SystemBarBottomPadding(
             child: NavigationBar(

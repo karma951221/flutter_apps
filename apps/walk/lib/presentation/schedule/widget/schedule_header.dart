@@ -59,7 +59,11 @@ class ScheduleHeader extends StatelessWidget {
                 for (final view in ScheduleView.values)
                   ButtonSegment(
                     value: view,
-                    label: Text(_viewLabel(l10n, view), maxLines: 1),
+                    // 좁은 화면 · 큰 글씨에서 잘리지 않게, 넘칠 때만 줄인다.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_viewLabel(l10n, view), maxLines: 1),
+                    ),
                   ),
               ],
               selected: {state.view},

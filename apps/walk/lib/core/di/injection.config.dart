@@ -206,6 +206,8 @@ import '../../presentation/lock/media_pick_guard.dart' as _i488;
 import '../../presentation/map/cubit/map_style_cubit.dart' as _i58;
 import '../../presentation/map/cubit/map_view_cubit.dart' as _i276;
 import '../../presentation/map/map_open_requests.dart' as _i98;
+import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
+import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
 import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
 import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
@@ -582,6 +584,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.factory<_i417.EventEditorCubit>(
+      () => _i417.EventEditorCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
+      ),
+    );
     gh.lazySingleton<_i859.TransitRouteSource>(
       () => transitModule.transitRouteSource(gh<_i90.OdsayTransitClient>()),
     );
@@ -771,6 +781,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
         gh<_i494.Clock>(),
       ),
+    );
+    gh.factory<_i265.EventDetailCubit>(
+      () => _i265.EventDetailCubit(gh<_i870.ScheduleUseCase>()),
     );
     gh.factory<_i341.SearchStations>(
       () => _i341.SearchStations(

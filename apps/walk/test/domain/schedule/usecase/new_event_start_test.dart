@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/usecase/new_event_start.dart';
 
 void main() {
@@ -44,6 +45,20 @@ void main() {
     expect(
       newEventStart(DateTime(2026, 11, 26, 18, 30), now),
       DateTime(2026, 11, 26, 9),
+    );
+  });
+
+  test('newEventContent — 1시간 · 기본 분류 · 기본 알림', () {
+    final c = newEventContent(DateTime(2026, 12, 31, 23), reminder: 10);
+    expect(c.start, DateTime(2026, 12, 31, 23));
+    expect(c.end, DateTime(2027));
+    expect(c.allDay, isFalse);
+    expect(c.categoryId, kDefaultCategoryId);
+    expect(c.reminders, [10]);
+    expect((c.title, c.note, c.place), ('', '', ''));
+    expect(
+      newEventContent(DateTime(2026, 11, 25, 9), reminder: null).reminders,
+      isEmpty,
     );
   });
 }

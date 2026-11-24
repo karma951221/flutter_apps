@@ -114,4 +114,11 @@ void main() {
       expect(ex(), ex());
     });
   });
+
+  test('normalizeReminders — 오름차순 · 중복 없음 · 음수 없음 · 가까운 5개', () {
+    expect(normalizeReminders([30, 10, 10, 0]), [0, 10, 30]);
+    expect(normalizeReminders([60, 5, 1440, 30, 10, 0]), [0, 5, 10, 30, 60]);
+    expect(normalizeReminders([-5, 10]), [10]);
+    expect(normalizeReminders([]), isEmpty);
+  });
 }

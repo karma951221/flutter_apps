@@ -51,6 +51,33 @@ List<Occurrence> occurrencesOf(
   return result;
 }
 
+/// [day] 를 원래 시작 날짜로 갖는 회차. 따로 옮긴 회차도 원래 날짜로 찾는다. 없거나 지운 회차면
+/// null. 반복하지 않는 일정은 회차가 하나뿐이라 [day] 를 보지 않는다.
+Occurrence? occurrenceOn(
+  ScheduleEvent e,
+  List<EventException> exceptions,
+  DateTime day,
+) {
+  if (e.deletedAt != null) return null;
+  final repeats = e.rule != null || e.rawRule != null;
+  final d = dayOf(repeats ? day : e.content.start);
+  final base = occurrencesOf(
+    e,
+    const [],
+    d,
+    _addDays(d, 1),
+  ).where((o) => o.occurrenceDay == d).firstOrNull;
+  final ex = exceptions
+      .where((x) => x.eventId == e.id && dayOf(x.occurrenceDay) == d)
+      .firstOrNull;
+  if (base == null || ex == null) return base;
+  if (ex.cancelled) return null;
+  final override = ex.overrideContent;
+  return override == null
+      ? base
+      : base.copyWith(content: override, overridden: true);
+}
+
 /// 시리즈가 만드는 회차의 "원래 시작 날짜" 들.
 ///
 /// 규칙 펼치기(Task 12)는 여기서만 더한다. 지금은 규칙이 있든(읽을 수 없는

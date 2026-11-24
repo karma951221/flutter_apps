@@ -1,11 +1,14 @@
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/page/event_detail_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
@@ -104,12 +107,13 @@ void main() {
       expect(find.text('이 날은 일정이 없어요'), findsOneWidget);
     });
 
-    testWidgets('첫 사용이면 안내 글만 — 아무 일도 안 하는 버튼은 없다', (tester) async {
+    testWidgets('첫 사용이면 안내 글과 ＋ 안내 — 아무 일도 안 하는 버튼은 없다', (tester) async {
       await pump(tester);
       final placeholder = tester.widget<AppPlaceholder>(
         find.byType(AppPlaceholder),
       );
       expect(placeholder.message, '일정을 적어 두면 제때 알려 줘요');
+      expect(placeholder.description, '＋ 를 눌러 첫 일정을 적어 보세요');
       expect(placeholder.icon, isNotNull);
       expect(placeholder.onAction, isNull);
     });
@@ -156,6 +160,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2027년 3월'), findsOneWidget);
       expect(cell(DateTime(2027, 3, 10)), findsOneWidget);
+    });
+
+    testWidgets('몇 년짜리 일정도 읽은 범위(앞뒤 한 달)의 날만 나눈다', (tester) async {
+      add('유학', DateTime(2020), end: DateTime(2030), allDay: true);
+      await pump(tester);
+      final days = tester
+          .widget<MonthGrid>(find.byType(MonthGrid))
+          .byDay
+          .keys
+          .toList();
+      expect(days.first, DateTime(2026, 10));
+      expect(days.last, DateTime(2026, 12, 31));
     });
 
     testWidgets('주 시작 설정을 따른다', (tester) async {
@@ -263,7 +279,7 @@ void main() {
         add('앞날 $i', DateTime(2026, 11, 25 + i, 9));
       }
       await pump(tester);
-      await tester.drag(find.text('앞날 0'), const Offset(0, 40));
+      await tester.drag(find.text('앞날 0'), const Offset(0, 60));
       await tester.pumpAndSettle();
       final button = find.textContaining('일정 보기');
       final before = cubit.state.listFrom;
@@ -291,9 +307,51 @@ void main() {
     testWidgets('첫 사용이면 첫 안내, 지난 일정 버튼은 없다', (tester) async {
       await pump(tester);
       expect(find.text('일정을 적어 두면 제때 알려 줘요'), findsOneWidget);
+      expect(find.text('＋ 를 눌러 첫 일정을 적어 보세요'), findsOneWidget);
       expect(find.textContaining('일정 보기'), findsNothing);
+      expect(find.textContaining('길게 누르면'), findsNothing);
     });
   });
+
+  for (final view in [ScheduleView.month, ScheduleView.list]) {
+    group('행(${view.name})', () {
+      setUp(() {
+        prefs.lastView = view;
+        getIt
+          ..registerSingleton<Clock>(clock)
+          ..registerFactory(() => EventDetailCubit(useCase));
+      });
+
+      // 월 보기는 달력 칸의 막대에도 같은 제목이 있다.
+      Finder row(String title) => find.widgetWithText(AppListTile, title);
+
+      testWidgets('누르면 상세, 길게 누르면 동작 시트', (tester) async {
+        add('회의', DateTime(2026, 11, 25, 14));
+        await pump(tester);
+        await tester.tap(row('회의'));
+        await tester.pumpAndSettle();
+        final page = tester.widget<EventDetailPage>(
+          find.byType(EventDetailPage),
+        );
+        expect(page.eventId, '회의');
+        expect(page.occurrenceDay, DateTime(2026, 11, 25));
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+
+        await tester.longPress(row('회의'));
+        await tester.pumpAndSettle();
+        for (final action in ['고치기', '복제', '지우기']) {
+          expect(find.text(action), findsOneWidget);
+        }
+      });
+
+      testWidgets('길게 누르기를 안내한다', (tester) async {
+        add('회의', DateTime(2026, 11, 25, 14));
+        await pump(tester);
+        expect(find.text('일정을 길게 누르면 고치기 · 복제 · 지우기'), findsOneWidget);
+      });
+    });
+  }
 
   testWidgets('읽지 못하면 오류 안내와 다시 시도', (tester) async {
     repo.failure = const FormatException('wall clock');
@@ -371,16 +429,25 @@ void main() {
           textScale: 1.3,
         );
         expect(tester.takeException(), isNull);
-        // 세그먼트 라벨이 줄바꿈 · 잘림 없이 한 줄이다.
+        // 세그먼트 라벨이 잘리지 않고 제 칸(한 칸 = 전체의 1/4) 안에 들어온다.
+        final segments = find.byType(SegmentedButton<ScheduleView>);
         final labels = find.descendant(
-          of: find.byType(SegmentedButton<ScheduleView>),
+          of: segments,
           matching: find.byType(Text),
         );
         expect(labels, findsNWidgets(4));
-        final heights = {
-          for (var i = 0; i < 4; i++) tester.getSize(labels.at(i)).height,
-        };
-        expect(heights, hasLength(1));
+        final cellWidth = tester.getSize(segments).width / 4;
+        for (var i = 0; i < 4; i++) {
+          final paragraph = tester.renderObject<RenderParagraph>(labels.at(i));
+          expect(
+            paragraph.size.width,
+            greaterThanOrEqualTo(
+              paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+            ),
+            reason: '라벨 ${i + 1} 이 잘린다',
+          );
+          expect(tester.getRect(labels.at(i)).width, lessThan(cellWidth));
+        }
       });
     }
   }

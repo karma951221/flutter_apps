@@ -102,6 +102,28 @@ void main() {
     );
   });
 
+  testWidgets('오늘이 공휴일이면 동그라미가 error 색 — 아니면 primary', (tester) async {
+    Color? circle() =>
+        (tester
+                .widgetList<Container>(inCell(today, find.byType(Container)))
+                .map((c) => c.decoration)
+                .whereType<BoxDecoration>()
+                .where((d) => d.shape == BoxShape.circle)
+                .single)
+            .color;
+    Color? date() =>
+        tester.widget<Text>(inCell(today, find.text('25'))).style?.color;
+
+    await pumpScheduleApp(tester, grid(holidays: {today: '임시 공휴일'}));
+    final scheme = Theme.of(tester.element(find.byType(MonthGrid))).colorScheme;
+    expect(circle(), scheme.error);
+    expect(date(), scheme.onError);
+
+    await pumpScheduleApp(tester, grid());
+    expect(circle(), scheme.primary);
+    expect(date(), scheme.onPrimary);
+  });
+
   testWidgets('공휴일에도 막대는 둘까지', (tester) async {
     await pumpScheduleApp(
       tester,

@@ -6036,4 +6036,112 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleDefaultCategory => 'マイ予定';
+
+  @override
+  String get walkScheduleNewEvent => '新しい予定';
+
+  @override
+  String get walkScheduleEditEvent => '予定を編集';
+
+  @override
+  String get walkScheduleEdit => '編集';
+
+  @override
+  String get walkScheduleDuplicate => '複製';
+
+  @override
+  String get walkScheduleDelete => '削除';
+
+  @override
+  String get walkScheduleClose => '閉じる';
+
+  @override
+  String get walkScheduleTitle => 'タイトル';
+
+  @override
+  String get walkScheduleUntitled => '(タイトルなし)';
+
+  @override
+  String get walkScheduleStart => '開始';
+
+  @override
+  String get walkScheduleEnd => '終了';
+
+  @override
+  String get walkScheduleEndBeforeStart => '終了が開始より前になっています';
+
+  @override
+  String walkScheduleOverlap(String title, int others) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: '同じ時間に別の予定があります: $title ほか$others件',
+      zero: '同じ時間に別の予定があります: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategory => 'カテゴリ';
+
+  @override
+  String get walkSchedulePlace => '場所';
+
+  @override
+  String get walkScheduleFindPlace => '場所を探す';
+
+  @override
+  String get walkScheduleNote => 'メモ';
+
+  @override
+  String get walkScheduleReminder => '通知';
+
+  @override
+  String get walkScheduleWhen => '日時';
+
+  @override
+  String get walkScheduleDiscardTitle => '編集をやめますか?';
+
+  @override
+  String get walkScheduleDiscardContent => '変更した内容は保存されません。';
+
+  @override
+  String get walkScheduleDiscardConfirm => 'やめる';
+
+  @override
+  String get walkScheduleSaveFailed => '予定を保存できませんでした';
+
+  @override
+  String get walkScheduleGone => '削除された予定です';
+
+  @override
+  String get walkScheduleRuleUnreadable => '繰り返しルールを読み取れないため、最初の予定だけを表示しています';
+
+  @override
+  String get walkScheduleDeleteTitle => '予定を削除しますか?';
+
+  @override
+  String get walkScheduleDeleteContent => 'ゴミ箱に移動します。30日後に完全に削除されます。';
+
+  @override
+  String get walkScheduleDeleteSeriesContent =>
+      'この予定の繰り返しをすべてゴミ箱に移動します。30日後に完全に削除されます。';
+
+  @override
+  String get walkScheduleTrashed => '予定をゴミ箱に移動しました';
+
+  @override
+  String get walkScheduleTrashFailed => 'ゴミ箱に移動できませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleUndo => '元に戻す';
+
+  @override
+  String get walkScheduleRestoreFailed => '元に戻せませんでした';
+
+  @override
+  String get walkScheduleEmptyFirstHint => '＋ をタップして最初の予定を追加しましょう';
+
+  @override
+  String get walkScheduleLongPressHint => '予定を長押しすると編集・複製・削除';
 }

@@ -70,8 +70,13 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/widget/schedule_new_event_button.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
 import 'package:walk/domain/diary/entity/story.dart';
@@ -210,6 +215,8 @@ void main() {
   late _MockWeather weather;
   late PrefsLockRepository lockRepo;
   late MutableClock clock;
+  late FakeScheduleRepository scheduleRepo;
+  late FakeSchedulePreferences schedulePrefs;
 
   setUpAll(() {
     registerFallbackValue(PeriodKind.week);
@@ -254,6 +261,8 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     lockRepo = PrefsLockRepository(prefs);
     clock = MutableClock(DateTime.now());
+    scheduleRepo = FakeScheduleRepository();
+    schedulePrefs = FakeSchedulePreferences();
     diary = _MockDiaryUseCase();
     weather = _MockWeather();
     whenListen(
@@ -313,9 +322,18 @@ void main() {
       ..registerFactory<WeatherCubit>(() => weather)
       ..registerFactory<ScheduleCubit>(
         () => ScheduleCubit(
-          SpyScheduleUseCase(FakeScheduleRepository()),
-          FakeSchedulePreferences(),
+          SpyScheduleUseCase(scheduleRepo),
+          schedulePrefs,
           clock,
+        ),
+      )
+      ..registerSingleton<SchedulePreferences>(schedulePrefs)
+      ..registerFactory<EventEditorCubit>(
+        () => EventEditorCubit(
+          SpyScheduleUseCase(scheduleRepo),
+          schedulePrefs,
+          clock,
+          SeqIds(),
         ),
       );
     getIt
@@ -956,6 +974,87 @@ void main() {
     await tapToolsTab(tester, '일기');
     expect(find.byType(DiaryNewEntryButton), findsOneWidget);
   });
+
+  testWidgets('일정 ＋ 는 도구 › 일정에서만, 일기 ＋ 와 함께 나오지 않는다', (tester) async {
+    await pump(tester);
+    expect(find.byType(ScheduleNewEventButton), findsNothing);
+
+    await tapToolsTab(tester, '일정');
+    expect(find.byType(ScheduleNewEventButton), findsOneWidget);
+    expect(find.byType(DiaryNewEntryButton), findsNothing);
+
+    await tapTab(tester, '기록');
+    expect(find.byType(ScheduleNewEventButton), findsNothing);
+    expect(find.byType(DiaryNewEntryButton), findsOneWidget);
+
+    await tapTab(tester, '도구');
+    expect(find.byType(ScheduleNewEventButton), findsOneWidget);
+    await tapToolsTab(tester, '날씨');
+    expect(find.byType(ScheduleNewEventButton), findsNothing);
+  });
+
+  testWidgets('일정 ＋ — 고른 날의 기본 시작부터 1시간, 기본 알림으로 작성 화면', (tester) async {
+    clock.value = DateTime(2026, 11, 25, 10, 20);
+    await pump(tester);
+    await tapToolsTab(tester, '일정');
+    final schedule = tester
+        .element(find.byType(SchedulePage))
+        .read<ScheduleCubit>();
+
+    Future<EventContent?> initial() async {
+      await tester.tap(find.byType(ScheduleNewEventButton));
+      await tester.pumpAndSettle();
+      final content = tester
+          .widget<EventEditorPage>(find.byType(EventEditorPage))
+          .initial;
+      await tester.tap(find.byTooltip('닫기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+      return content;
+    }
+
+    var content = await initial();
+    expect(content?.start, DateTime(2026, 11, 25, 11));
+    expect(content?.end, DateTime(2026, 11, 25, 12));
+    expect(content?.reminders, [10]);
+
+    await schedule.selectDay(DateTime(2026, 11, 28));
+    await tester.pumpAndSettle();
+    content = await initial();
+    expect(content?.start, DateTime(2026, 11, 28, 9));
+  });
+
+  for (final view in [ScheduleView.month, ScheduleView.list]) {
+    testWidgets('일정 ＋ 가 마지막 행을 가리지 않는다(${view.name})', (tester) async {
+      schedulePrefs.lastView = view;
+      final now = clock.value = DateTime(2026, 11, 25, 0, 20);
+      for (var i = 0; i < 12; i++) {
+        scheduleRepo.stored.add(
+          scheduleEvent(
+            eventContent(
+              title: '일정 $i',
+              start: DateTime(now.year, now.month, now.day, i),
+            ),
+            id: '$i',
+          ),
+        );
+      }
+      await pump(tester);
+      await tapToolsTab(tester, '일정');
+      final scroll = find.descendant(
+        of: find.byType(SchedulePage),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(scroll, const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final last = tester.getRect(find.widgetWithText(AppListTile, '일정 11'));
+      final button = tester.getRect(
+        find.byType(FloatingActionButton).hitTestable(),
+      );
+      expect(last.overlaps(button), isFalse);
+      expect(last.bottom, lessThanOrEqualTo(button.top));
+    });
+  }
 
   testWidgets('알람 권한 배너 → 알람 설정 화면의 거부된 권한 행이 glow, 돌아오면 권한을 다시 읽는다', (
     tester,

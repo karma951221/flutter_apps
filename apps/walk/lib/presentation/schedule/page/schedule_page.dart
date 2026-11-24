@@ -7,12 +7,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
+import '../../../domain/schedule/entity/occurrence.dart';
 import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../cubit/schedule_cubit.dart';
 import '../cubit/schedule_state.dart';
 import '../widget/schedule_header.dart';
 import '../widget/schedule_list_view.dart';
 import '../widget/schedule_month_view.dart';
+import 'event_actions.dart';
+import 'event_detail_page.dart';
 
 /// 도구 › 일정 — 보기 넷(월 · 주 · 일 · 목록)으로 일정을 본다. 앱바는 도구 탭이 그린다.
 ///
@@ -106,23 +109,22 @@ class _SchedulePageState extends State<SchedulePage> {
       );
     }
     if (!state.loaded) return const AppLoading(delayed: true);
-    // 상세 · 동작 시트가 아직 없어 행을 누르지 못한다(onOpen · onLongPress).
     return switch (state.view) {
       ScheduleView.month => ScheduleMonthView(
         state: state,
         holidayOf: _holidays.nameOf,
         onSelectDay: (day) => unawaited(_cubit.selectDay(day)),
         onMonthChanged: (month) => unawaited(_cubit.showMonth(month)),
-        onOpen: null,
-        onLongPress: null,
+        onOpen: _open,
+        onLongPress: _showActions,
       ),
       ScheduleView.list => ScheduleListView(
         state: state,
         controller: _listScroll,
         holidayOf: _holidays.nameOf,
         onLoadEarlier: () => unawaited(_cubit.loadEarlier()),
-        onOpen: null,
-        onLongPress: null,
+        onOpen: _open,
+        onLongPress: _showActions,
       ),
       // 주 · 일 시간표가 들어오기 전 임시.
       ScheduleView.week || ScheduleView.day => _notice(
@@ -133,6 +135,16 @@ class _SchedulePageState extends State<SchedulePage> {
       ),
     };
   }
+
+  void _open(Occurrence o) => unawaited(
+    EventDetailPage.open(
+      context,
+      eventId: o.eventId,
+      occurrenceDay: o.occurrenceDay,
+    ),
+  );
+
+  void _showActions(Occurrence o) => unawaited(showEventActions(context, o));
 
   Widget _notice(Widget child) =>
       Center(child: SingleChildScrollView(child: child));

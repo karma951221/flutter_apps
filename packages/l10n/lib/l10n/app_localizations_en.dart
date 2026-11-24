@@ -6573,4 +6573,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkScheduleDefaultCategory => 'My events';
+
+  @override
+  String get walkScheduleNewEvent => 'New event';
+
+  @override
+  String get walkScheduleEditEvent => 'Edit event';
+
+  @override
+  String get walkScheduleEdit => 'Edit';
+
+  @override
+  String get walkScheduleDuplicate => 'Duplicate';
+
+  @override
+  String get walkScheduleDelete => 'Delete';
+
+  @override
+  String get walkScheduleClose => 'Close';
+
+  @override
+  String get walkScheduleTitle => 'Title';
+
+  @override
+  String get walkScheduleUntitled => '(No title)';
+
+  @override
+  String get walkScheduleStart => 'Start';
+
+  @override
+  String get walkScheduleEnd => 'End';
+
+  @override
+  String get walkScheduleEndBeforeStart => 'The end is before the start';
+
+  @override
+  String walkScheduleOverlap(String title, int others) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: 'Overlaps with $title and $others more',
+      one: 'Overlaps with $title and 1 more',
+      zero: 'Overlaps with $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategory => 'Category';
+
+  @override
+  String get walkSchedulePlace => 'Place';
+
+  @override
+  String get walkScheduleFindPlace => 'Find a place';
+
+  @override
+  String get walkScheduleNote => 'Notes';
+
+  @override
+  String get walkScheduleReminder => 'Reminders';
+
+  @override
+  String get walkScheduleWhen => 'Date and time';
+
+  @override
+  String get walkScheduleDiscardTitle => 'Discard changes?';
+
+  @override
+  String get walkScheduleDiscardContent => 'Your changes won\'t be saved.';
+
+  @override
+  String get walkScheduleDiscardConfirm => 'Discard';
+
+  @override
+  String get walkScheduleSaveFailed => 'Couldn\'t save the event';
+
+  @override
+  String get walkScheduleGone => 'This event was deleted';
+
+  @override
+  String get walkScheduleRuleUnreadable =>
+      'Couldn\'t read the repeat rule, so only the first event is shown';
+
+  @override
+  String get walkScheduleDeleteTitle => 'Delete this event?';
+
+  @override
+  String get walkScheduleDeleteContent =>
+      'It moves to the trash and is deleted for good after 30 days.';
+
+  @override
+  String get walkScheduleDeleteSeriesContent =>
+      'All repeats of this event move to the trash and are deleted for good after 30 days.';
+
+  @override
+  String get walkScheduleTrashed => 'Event moved to the trash';
+
+  @override
+  String get walkScheduleTrashFailed =>
+      'Couldn\'t move to the trash. Please try again';
+
+  @override
+  String get walkScheduleUndo => 'Undo';
+
+  @override
+  String get walkScheduleRestoreFailed => 'Couldn\'t undo';
+
+  @override
+  String get walkScheduleEmptyFirstHint => 'Tap ＋ to add your first event';
+
+  @override
+  String get walkScheduleLongPressHint =>
+      'Long-press an event to edit, duplicate or delete it';
 }
