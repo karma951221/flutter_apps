@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/data/schedule/channel_event_reminder_scheduler.dart';
@@ -22,8 +25,8 @@ class _FakeTexts implements EventReminderTexts {
   }
 
   @override
-  String body(PlannedReminder r, DateTime now) {
-    log.add('body $now');
+  String body(PlannedReminder r, DateTime now, {required bool is24Hour}) {
+    log.add('body $now ${is24Hour ? '24h' : '12h'}');
     return '본문 ${r.content.place}';
   }
 }
@@ -47,6 +50,10 @@ void main() {
     });
   }
 
+  /// 기기의 24시간제가 [hour24] 이고 걸기는 된다.
+  Object? Function(MethodCall call) device({Object? hour24 = false}) =>
+      (call) => call.method == 'is24Hour' ? hour24 : null;
+
   setUp(() {
     clock.value = DateTime(2026, 11, 25, 10);
     scheduler = ChannelEventReminderScheduler(clock, texts = _FakeTexts());
@@ -66,10 +73,10 @@ void main() {
   Future<({List<Object?> future, List<Object?> due})> send(
     ReminderPlan plan,
   ) async {
-    answer((_) => null);
+    answer(device());
     await scheduler.replaceAll(plan);
-    expect(calls.single.method, 'replaceAll');
-    final args = calls.single.arguments as Map<Object?, Object?>;
+    expect([for (final c in calls) c.method], ['is24Hour', 'replaceAll']);
+    final args = calls.last.arguments as Map<Object?, Object?>;
     expect(args.keys, {'future', 'due'});
     return (
       future: args['future']! as List<Object?>,
@@ -134,7 +141,68 @@ void main() {
 
   test('글을 만들기 전에 준비를 기다리고, 지금 시각을 넘긴다', () async {
     await send(planOf(eventContent(start: at(26, 19)), const [10]));
-    expect(texts.log, ['prepare', 'title', 'body 2026-11-25 10:00:00.000']);
+    expect(texts.log, ['prepare', 'title', 'body 2026-11-25 10:00:00.000 12h']);
+  });
+
+  group('24시간제', () {
+    final binding = TestWidgetsFlutterBinding.instance;
+    final plan = planOf(eventContent(start: at(26, 19)), const [10]);
+    void engine(bool hour24) {
+      binding.platformDispatcher.alwaysUse24HourFormatTestValue = hour24;
+      addTearDown(binding.platformDispatcher.clearAlwaysUse24HourTestValue);
+    }
+
+    test('기기 설정을 네이티브에 묻는다 — 엔진이 아는 값(헤드리스는 늘 12시간제)이 아니라', () async {
+      for (final (hour24, word) in [(true, '24h'), (false, '12h')]) {
+        engine(!hour24);
+        texts.log.clear();
+        answer(device(hour24: hour24));
+        await scheduler.replaceAll(plan);
+        expect(texts.log.last, endsWith(word));
+      }
+    });
+
+    test('물을 수 없으면 엔진이 아는 값', () async {
+      engine(true);
+      for (final reply in <Object? Function(MethodCall)>[
+        device(hour24: null),
+        (call) => call.method == 'is24Hour'
+            ? throw PlatformException(code: 'failed')
+            : null,
+        (call) =>
+            call.method == 'is24Hour' ? throw MissingPluginException() : null,
+      ]) {
+        texts.log.clear();
+        answer(reply);
+        await scheduler.replaceAll(plan);
+        expect(texts.log.last, endsWith('24h'));
+        expect(calls.last.method, 'replaceAll');
+      }
+    });
+  });
+
+  group('네이티브가 답하지 않으면 10초 뒤 걸지 못한 것으로 친다', () {
+    for (final hung in ['is24Hour', 'replaceAll']) {
+      test(hung, () {
+        fakeAsync((async) {
+          answer(
+            (call) => call.method == hung ? Completer<Object?>().future : null,
+          );
+          Object? error;
+          unawaited(
+            scheduler
+                .replaceAll(const ReminderPlan(future: [], due: []))
+                .then((_) {}, onError: (Object e) => error = e),
+          );
+          async.elapse(const Duration(milliseconds: 9900));
+          expect(error, isNull);
+          async.elapse(const Duration(milliseconds: 200));
+          expect(error, isA<TimeoutException>());
+          // 늦게 답해도 옛 계획을 뒤늦게 걸지 않는다.
+          expect(calls.last.method, hung);
+        });
+      });
+    }
   });
 
   test('future 와 due 를 나눠 보낸다', () async {
@@ -154,7 +222,11 @@ void main() {
 
   test('오류는 그대로 올린다', () async {
     for (final code in ['bad_args', 'not_armed', 'failed']) {
-      answer((_) => throw PlatformException(code: code));
+      answer(
+        (call) => call.method == 'is24Hour'
+            ? false
+            : throw PlatformException(code: code),
+      );
       await expectLater(
         scheduler.replaceAll(const ReminderPlan(future: [], due: [])),
         throwsA(isA<PlatformException>()),

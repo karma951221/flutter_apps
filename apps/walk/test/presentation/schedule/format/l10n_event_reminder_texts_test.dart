@@ -20,6 +20,7 @@ void main() {
   Future<({String title, String body})> textOf(
     EventContent content, {
     int before = 10,
+    bool is24Hour = false,
   }) async {
     final plan = planReminders(
       events: [
@@ -31,7 +32,10 @@ void main() {
     );
     await texts.prepare();
     final r = [...plan.future, ...plan.due].single;
-    return (title: texts.title(r), body: texts.body(r, now));
+    return (
+      title: texts.title(r),
+      body: texts.body(r, now, is24Hour: is24Hour),
+    );
   }
 
   DateTime at(int day, int hour) => DateTime(2026, 11, day, hour);
@@ -48,6 +52,14 @@ void main() {
       ),
       (title: '저녁', body: '오늘 오후 7:00–오후 9:00 · 강남역'),
     );
+  });
+
+  test('24시간제면 24시간제로', () async {
+    final text = await textOf(
+      eventContent(start: at(26, 19), end: at(26, 21)),
+      is24Hour: true,
+    );
+    expect(text.body, '오늘 19:00–21:00');
   });
 
   test('제목이 비면 (제목 없음), 장소가 비면 시각만', () async {

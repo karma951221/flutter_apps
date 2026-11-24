@@ -35,6 +35,7 @@ class _MockSuggestions extends Mock implements TransitPointSuggestions {}
 
 void main() {
   late FakeScheduleRepository repo;
+  late FakeEventReminderScheduler reminders;
   SavedEvent? result;
   var closed = false;
 
@@ -47,7 +48,8 @@ void main() {
     final picker = _MockPicker();
     when(() => picker.state).thenReturn(const PointPickerState());
     when(picker.load).thenAnswer((_) async {});
-    final useCase = scheduleUseCase(repo);
+    reminders = FakeEventReminderScheduler();
+    final useCase = scheduleUseCase(repo, reminders: reminders);
     getIt
       ..registerSingleton<Clock>(clock)
       ..registerSingleton<ScheduleUseCase>(useCase)
@@ -153,6 +155,16 @@ void main() {
     final saved = repo.stored.single.content;
     expect((saved.title, saved.note), ('회의', '자료'));
     expect(saved.reminders, [10]);
+  });
+
+  testWidgets('알림 걸기가 멈춰 있어도 저장하면 닫힌다', (tester) async {
+    reminders.gate = Completer<void>();
+    await open(tester);
+    await tester.enterText(key('event-title'), '회의');
+    await tester.pump();
+    await save(tester);
+    expect(closed, isTrue);
+    expect(repo.stored.single.content.title, '회의');
   });
 
   Future<void> reveal(WidgetTester tester, Finder f) async {

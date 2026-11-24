@@ -8,7 +8,7 @@ import '../../../domain/schedule/reminder/event_reminder_texts.dart';
 import '../../../domain/schedule/usecase/reminder_plan.dart';
 import 'schedule_format.dart';
 
-/// [ScheduleFormat] 으로 만드는 일정 알림 글. 시각 모양은 `ChannelReminderScheduler` 처럼 기기 언어를 따른다.
+/// [ScheduleFormat] 으로 만드는 일정 알림 글. 기기 언어를 따른다.
 @LazySingleton(as: EventReminderTexts)
 class L10nEventReminderTexts implements EventReminderTexts {
   const L10nEventReminderTexts();
@@ -23,7 +23,7 @@ class L10nEventReminderTexts implements EventReminderTexts {
       : r.content.title;
 
   @override
-  String body(PlannedReminder r, DateTime now) {
+  String body(PlannedReminder r, DateTime now, {required bool is24Hour}) {
     final when = ScheduleFormat.whenLineFor(
       _l10n(),
       Occurrence(
@@ -34,7 +34,7 @@ class L10nEventReminderTexts implements EventReminderTexts {
         overridden: false,
       ),
       r.at.isAfter(now) ? r.at : now,
-      is24Hour: false,
+      is24Hour: is24Hour,
     );
     final place = r.content.place.trim();
     return place.isEmpty ? when : '$when · $place';

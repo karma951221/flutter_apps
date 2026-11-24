@@ -1,6 +1,7 @@
 package com.karma.walk
 
 import android.content.Context
+import android.text.format.DateFormat
 import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -14,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
  *   저장한 기록과 견준다([EventReminderRules.reconcile]). `atWall` · `startWall` 은 `yyyy-MM-ddTHH:mm`.
  *   목록이 아니면 `bad_args`. 틀린 항목이 있거나(그 기록은 건드리지 않는다) 저장 · 걸기 · 띄우기에 실패한
  *   것이 있으면 나머지를 마치고 `not_armed`.
+ * - `is24Hour` → 기기의 24시간제 설정(알림 글의 시각 모양)
  * - `scheduled` → `[{key, at, state}]`(디버그 · 테스트용)
  * - `takeOpen` → `{eventId, day}`: 알림을 눌러 앱을 열었다([pendingOpen], 읽으면 지운다). 아니면 null
  */
@@ -36,6 +38,7 @@ internal class EventReminderChannel private constructor(private val context: Con
         try {
             when (call.method) {
                 "replaceAll" -> replaceAll(call, result)
+                "is24Hour" -> result.success(DateFormat.is24HourFormat(context))
                 "scheduled" -> result.success(
                     EventReminderStore.read(context).all().map {
                         mapOf(

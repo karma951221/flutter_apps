@@ -8,5 +8,6 @@ abstract interface class EventReminderTexts {
   String title(PlannedReminder r);
 
   /// 시각과 장소. '오늘 · 내일'은 알림이 보일 때 기준 — 앞으로 뜰 것은 뜨는 날, 지난 것은 [now].
-  String body(PlannedReminder r, DateTime now);
+  /// [is24Hour] 는 기기의 24시간제 설정.
+  String body(PlannedReminder r, DateTime now, {required bool is24Hour});
 }

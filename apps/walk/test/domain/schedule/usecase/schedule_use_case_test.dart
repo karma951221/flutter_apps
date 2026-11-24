@@ -459,23 +459,55 @@ void main() {
 
     test('저장 · 지우기 · 되살리기 · 완전히 지우기 뒤 한 번씩, 바뀐 일정으로', () async {
       await useCase.saveEvent(event('a'));
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(1));
       expect(keys(0), ['a|2026-11-26|10']);
       await useCase.trashEvent('a');
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(2));
       expect(keys(1), isEmpty);
       await useCase.restoreEvent('a');
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(3));
       expect(keys(2), ['a|2026-11-26|10']);
       await useCase.trashEvent('a');
       await useCase.deletePermanently('a');
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(5));
+    });
+
+    test('쓰기는 맞추기를 기다리지 않는다 — 네이티브가 멈춰도', () async {
+      reminders.gate = Completer<void>();
+      final rule = Recurrence.tryParse('FREQ=DAILY')!;
+      await useCase.saveEvent(event('a').copyWith(rule: rule));
+      expect(repo.stored.single.id, 'a');
+      final deleted = await useCase.deleteOccurrence(
+        'a',
+        DateTime(2026, 11, 27),
+        EditScope.thisOne,
+      );
+      expect(await useCase.undo(deleted!), isTrue);
+      await useCase.trashEvent('a');
+      await useCase.restoreEvent('a');
+      await useCase.trashEvent('a');
+      await useCase.deletePermanently('a');
+      await useCase.saveCategory(eventCategory('work'));
+      await useCase.deleteCategory('work');
+      expect(repo.stored, isEmpty);
+      // 멈춘 것이 풀리면 마지막 일정으로 한 번만 더 돈다.
+      await pumpEventQueue();
+      expect(reminders.plans, hasLength(1));
+      reminders.gate!.complete();
+      await pumpEventQueue();
+      expect(reminders.plans, hasLength(2));
+      expect(keys(1), isEmpty);
     });
 
     test('저장에 실패하면 맞추지 않는다', () async {
       repo.writeFailure = Exception('io');
       await expectLater(useCase.saveEvent(event('a')), throwsException);
       await expectLater(useCase.trashEvent('a'), throwsException);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
     });
 
@@ -490,6 +522,7 @@ void main() {
       await useCase.trashEvent('a');
       await useCase.restoreEvent('a');
       expect(repo.stored.single.deletedAt, isNull);
+      await pumpEventQueue();
       expect(useCase.remindersFailed, isTrue);
       await expectLater(useCase.syncReminders(), throwsException);
 
@@ -700,6 +733,7 @@ void main() {
       expect(r!.applied.upsertEvents.map((e) => e.id), ['e', 'new']);
       expect(r.applied.upsertEvents.last.createdAt, now);
       expect(changes, 1);
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(1));
       expect(await days(), {
         DateTime(2026, 11, 3): '회의',
@@ -717,6 +751,7 @@ void main() {
       final r = await useCase.previewEdit(edit(EditScope.all, rule: null));
       expect((r!.droppedOverrides, r.droppedCancelled), (1, 1));
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
       expect(repo.stored, [series]);
     });
@@ -730,9 +765,11 @@ void main() {
       expect(r!.applied.droppedOverrides, 1);
       expect(await days(), isNot(before));
       changes = 0;
+      await pumpEventQueue();
       reminders.plans.clear();
       expect(await useCase.undo(r), isTrue);
       expect(changes, 1);
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(1));
       expect(await days(), before);
       expect(repo.stored, [series]);
@@ -746,10 +783,12 @@ void main() {
       );
       final stored = [...repo.storedExceptions['e']!];
       changes = 0;
+      await pumpEventQueue();
       reminders.plans.clear();
       expect(await useCase.undo(r!), isFalse);
       expect(repo.storedExceptions['e'], stored);
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
       // 마지막 것은 된다.
       expect(await useCase.undo(later!), isTrue);
@@ -772,6 +811,7 @@ void main() {
       }
       expect((await useCase.editOccurrence(move))!.applied.unconfirmed, isTrue);
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
       expect(repo.stored, [series]);
 
@@ -850,12 +890,14 @@ void main() {
       final r = await useCase.editOccurrence(edit(EditScope.all, to: opened));
       expect(r!.applied.isEmpty, isTrue);
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
     });
 
     /// [on] 회차의 고치기 · 미리 보기 · 지우기가 모든 범위에서 null 이고 쓰지 않는다.
     Future<void> expectGone(DateTime on) async {
       changes = 0;
+      await pumpEventQueue();
       reminders.plans.clear();
       for (final scope in EditScope.values) {
         final e = edit(scope, on: on);
@@ -865,6 +907,7 @@ void main() {
         expect(await useCase.deleteOccurrence('none', on, scope), isNull);
       }
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
     }
 
@@ -895,12 +938,14 @@ void main() {
     /// [e] 가 그 범위로는 이제 안 된다고 답하고 쓰지 않는다.
     Future<void> expectScopeUnavailable(OccurrenceEdit e) async {
       changes = 0;
+      await pumpEventQueue();
       reminders.plans.clear();
       expect((await useCase.previewEdit(e))!.scopeUnavailable, isTrue);
       final r = await useCase.editOccurrence(e);
       expect(r!.applied.scopeUnavailable, isTrue);
       expect(r.undo.isEmpty, isTrue);
       expect(changes, 0);
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
     }
 
@@ -991,9 +1036,11 @@ void main() {
       final before = await days();
       for (final scope in [EditScope.thisOne, EditScope.following]) {
         changes = 0;
+        await pumpEventQueue();
         reminders.plans.clear();
         final r = await useCase.deleteOccurrence('e', day, scope);
         expect(changes, 1);
+        await pumpEventQueue();
         expect(reminders.plans, hasLength(1));
         expect(await days(), {
           for (final MapEntry(:key, :value) in before.entries)
@@ -1010,6 +1057,7 @@ void main() {
       final r = await useCase.deleteOccurrence('e', day, EditScope.all);
       expect(changes, 1);
       expect((await useCase.trashed()).map((e) => e.id), ['e']);
+      await pumpEventQueue();
       expect(reminders.plans, hasLength(1));
       await useCase.restoreEvent('e');
       expect(await days(), before);
@@ -1025,12 +1073,14 @@ void main() {
         useCase.editOccurrence(edit(EditScope.all)),
         throwsStateError,
       );
+      await pumpEventQueue();
       expect(reminders.plans, isEmpty);
     });
 
     test('맞추지 못해도 고친 것은 된 것이다', () async {
       reminders.failure = StateError('channel');
       expect(await useCase.editOccurrence(edit(EditScope.all)), isNotNull);
+      await pumpEventQueue();
       expect(useCase.remindersFailed, isTrue);
     });
   });

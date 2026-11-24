@@ -46,7 +46,7 @@ void main() {
     final calls = <MethodCall>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
-      return null;
+      return call.method == 'is24Hour' ? true : null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
@@ -64,10 +64,10 @@ void main() {
         allDayMinuteOfDay: 540,
       ),
     );
-    final args = calls.single.arguments as Map<Object?, Object?>;
+    final args = calls.last.arguments as Map<Object?, Object?>;
     final entry =
         (args['future']! as List<Object?>).single! as Map<Object?, Object?>;
     expect(entry['title'], '(제목 없음)');
-    expect(entry['body'], '오늘 오후 7:00–오후 8:00');
+    expect(entry['body'], '오늘 19:00–20:00');
   });
 }

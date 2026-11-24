@@ -470,6 +470,7 @@ void main() {
     test('만들기 전에 실패한 것도 안다', () async {
       useCase.reminders.failure = Exception('not_armed');
       await useCase.saveCategory(eventCategory('work'));
+      await settle();
       final other = ScheduleCubit(useCase, prefs, clock);
       addTearDown(other.close);
       expect(other.state.remindersFailed, isTrue);

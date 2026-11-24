@@ -19,7 +19,8 @@ import 'series_edit.dart';
 
 /// 일정 화면 · 작성 화면이 쓰는 일. 저장소의 예외는 그대로 올린다.
 ///
-/// 일정 · 분류를 쓰고 나면 [syncReminders] 로 미리 알림을 맞춘다 — 맞추지 못해도 쓰기는 된 것이다.
+/// 일정 · 분류를 쓰고 나면 [syncReminders] 를 시작하고 기다리지 않는다 — 맞추지 못해도 쓰기는 된 것이고
+/// [remindersFailed] 가 알린다.
 abstract interface class ScheduleUseCase {
   /// 일정 · 분류가 바뀔 때마다 알린다.
   Stream<void> get changes;
@@ -194,7 +195,7 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
         ).copyWith(reminders: normalizeReminders(e.content.reminders)),
       ),
     );
-    await _resync();
+    _resync();
   }
 
   /// 새 일정이거나 저장된 것과 규칙 · 시작 날이 다른지.
@@ -346,27 +347,27 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
       }
       return r;
     });
-    if (edit case final e? when !e.applied.isEmpty) await _resync();
+    if (edit case final e? when !e.applied.isEmpty) _resync();
     return edit;
   }
 
   @override
   Future<bool> undo(AppliedSeriesEdit edit) async {
     final undone = await _repository.undo(edit);
-    if (undone) await _resync();
+    if (undone) _resync();
     return undone;
   }
 
   @override
   Future<void> trashEvent(String id) async {
     await _repository.trash(id);
-    await _resync();
+    _resync();
   }
 
   @override
   Future<void> restoreEvent(String id) async {
     await _repository.restore(id);
-    await _resync();
+    _resync();
   }
 
   @override
@@ -377,7 +378,7 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   @override
   Future<void> deletePermanently(String id) async {
     await _repository.deletePermanently(id);
-    await _resync();
+    _resync();
   }
 
   @override
@@ -386,23 +387,27 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   @override
   Future<void> saveCategory(EventCategory c) async {
     await _repository.saveCategory(c);
-    await _resync();
+    _resync();
   }
 
   @override
   Future<void> deleteCategory(String id) async {
     await _repository.deleteCategory(id);
-    await _resync();
+    _resync();
   }
 
   /// 저장은 됐으니 맞추지 못해도 던지지 않는다 — 다음 [syncReminders] 가 다시 맞춘다.
-  Future<void> _resync() async {
-    try {
-      await syncReminders();
-    } on Object catch (e, s) {
-      log('sync reminders failed', name: 'schedule', error: e, stackTrace: s);
-    }
-  }
+  /// 쓰기는 이것을 기다리지 않는다.
+  void _resync() => unawaited(
+    syncReminders().onError<Object>(
+      (e, s) => log(
+        'sync reminders failed',
+        name: 'schedule',
+        error: e,
+        stackTrace: s,
+      ),
+    ),
+  );
 
   @override
   Future<List<Occurrence>> overlapping(
