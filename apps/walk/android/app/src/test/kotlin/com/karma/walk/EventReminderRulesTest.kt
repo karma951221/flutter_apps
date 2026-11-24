@@ -1,6 +1,8 @@
 package com.karma.walk
 
 import java.io.File
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -20,7 +22,24 @@ class EventReminderRulesTest {
         end: Long = start + 60 * minute,
         title: String = "저녁 약속",
         body: String = "오늘 19:00–20:00 · 강남역",
-    ) = EventReminderEntry(key, at, start, end, title, body)
+    ) = EventReminderEntry(key, at, start, end, wall(at), wall(start), title, body)
+
+    /** 시간대가 UTC 일 때의 벽시계 글. */
+    private fun wall(millis: Long): String =
+        Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDateTime().toString().take(16)
+
+    /** 같은 벽시계를 다른 시간대에서 다시 셌다 — 동쪽으로 [hours] 시간(서쪽은 음수)만큼 epoch 이 당겨진다. */
+    private fun EventReminderEntry.movedEast(hours: Int): EventReminderEntry {
+        val shift = hours * 60 * minute
+        return copy(at = at - shift, start = start - shift, end = end - shift)
+    }
+
+    /** 일정의 시각을 바꿨다(벽시계도 바뀐다). */
+    private fun EventReminderEntry.editedBy(millis: Long): EventReminderEntry =
+        entry(key, at + millis, start + millis, end + millis, title, body)
+
+    /** 띄우기까지 모두 끝난 뒤의 기록. */
+    private val EventReminderPlan.done: EventReminderBook get() = bookAfterShowing(showNow)
 
     private fun record(
         entry: EventReminderEntry,
@@ -101,8 +120,8 @@ class EventReminderRulesTest {
 
         val plan = reconcile(book(armed(e)), due = listOf(renamed))
 
-        assertEquals(listOf(shown(renamed)), plan.showNow)
-        assertEquals(shown(renamed), plan.book.get(key))
+        assertEquals(listOf(armed(renamed)), plan.showNow)
+        assertEquals(shown(renamed), plan.done.get(key))
         assertTrue(plan.arm.isEmpty())
     }
 
@@ -181,7 +200,7 @@ class EventReminderRulesTest {
 
         val plan = reconcile(
             book(shown(e)),
-            due = listOf(e.copy(at = e.at - minute, start = e.start - minute)),
+            due = listOf(e.editedBy(-minute)),
         )
 
         assertEquals(listOf(7), ids(plan.dismiss))
@@ -232,7 +251,7 @@ class EventReminderRulesTest {
 
         val plan = reconcile(
             book(snoozed(e, now + 5 * minute)),
-            due = listOf(e.copy(start = e.start + minute)),
+            due = listOf(e.copy(start = e.start + minute, startWall = wall(e.start + minute))),
         )
 
         assertNull(plan.book.get(key))
@@ -270,10 +289,10 @@ class EventReminderRulesTest {
         val due = listOf(missed, snooze)
 
         val first = reconcile(start, future, due)
-        val second = reconcile(first.book, future, due)
+        val second = reconcile(first.done, future, due)
 
         assertEquals(listOf(1), ids(first.showNow))
-        assertEquals(first.book, second.book)
+        assertEquals(first.done, second.book)
         assertEquals(first.arm, second.arm)
         assertQuiet(second)
         assertEquals(now + 5 * minute, second.book.get(snooze.key)!!.snoozeAt)
@@ -355,6 +374,290 @@ class EventReminderRulesTest {
         }
     }
 
+    // ── 시간대 변경 · 시각 편집(같은 시각인지는 벽시계로) ──
+
+    @Test
+    fun `east while armed shows the skipped reminder now`() {
+        // 15:00 일정의 14:50 알림. 14:30 에 +1 시간대로 가 현지 15:30 이 됐다.
+        val e = entry(at = now + 20 * minute)
+        val moved = e.movedEast(1)
+
+        val plan = reconcile(book(armed(e)), due = listOf(moved))
+
+        assertEquals(listOf(armed(moved)), plan.showNow)
+        assertEquals(shown(moved), plan.done.get(key))
+        assertTrue(plan.cancel.isEmpty())
+    }
+
+    @Test
+    fun `east while shown keeps the notification and refreshes its epochs`() {
+        val e = entry(at = now - minute, start = now + 9 * minute, end = now + 120 * minute)
+        val moved = e.movedEast(1)
+
+        val plan = reconcile(book(shown(e)), due = listOf(moved))
+
+        assertEquals(shown(moved), plan.book.get(key))
+        // 닫히는 시각(setTimeoutAfter)을 새 end 로 고친다.
+        assertEquals(listOf(shown(moved)), plan.update)
+        assertTrue(plan.dismiss.isEmpty())
+        assertTrue(plan.showNow.isEmpty())
+    }
+
+    @Test
+    fun `east while snoozed keeps the snooze and clamps it to the new end`() {
+        val e = entry(at = now - minute, start = now + 9 * minute, end = now + 62 * minute)
+        val longer = e.copy(end = now + 120 * minute)
+
+        val clamped = reconcile(book(snoozed(e, now + 5 * minute)), due = listOf(e.movedEast(1)))
+        val kept = reconcile(book(snoozed(longer, now + 5 * minute)), due = listOf(longer.movedEast(1)))
+
+        assertEquals(snoozed(e.movedEast(1), now + 2 * minute), clamped.book.get(key))
+        assertEquals(clamped.book.all(), clamped.arm)
+        assertEquals(snoozed(longer.movedEast(1), now + 5 * minute), kept.book.get(key))
+        assertQuiet(clamped)
+        assertQuiet(kept)
+    }
+
+    @Test
+    fun `west while armed arms at the later epoch`() {
+        val e = entry(at = now + 20 * minute)
+        val moved = e.movedEast(-1)
+
+        val plan = reconcile(book(armed(e)), future = listOf(moved))
+
+        assertEquals(listOf(armed(moved)), plan.arm)
+        assertEquals(now + 80 * minute, plan.arm.single().fireAt)
+        assertQuiet(plan)
+    }
+
+    @Test
+    fun `west while shown dismisses and arms again - the same local time is ahead`() {
+        val e = entry(at = now - minute)
+        val moved = e.movedEast(-1)
+
+        val plan = reconcile(book(shown(e)), future = listOf(moved))
+
+        assertEquals(listOf(7), ids(plan.dismiss))
+        assertEquals(listOf(armed(moved)), plan.arm)
+        assertEquals(armed(moved), plan.book.get(key))
+    }
+
+    @Test
+    fun `west while shown and still past keeps it`() {
+        // 하루 전 알림처럼 한 시간을 되돌려도 여전히 지난 시각이다.
+        val e = entry(at = now - 120 * minute, start = now + 30 * minute, end = now + 90 * minute)
+        val moved = e.movedEast(-1)
+
+        val plan = reconcile(book(shown(e)), due = listOf(moved))
+
+        assertEquals(shown(moved), plan.book.get(key))
+        assertEquals(listOf(7), ids(plan.update))
+        assertTrue(plan.dismiss.isEmpty())
+        assertTrue(plan.showNow.isEmpty())
+    }
+
+    @Test
+    fun `west while snoozed drops the snooze when the time is ahead, keeps it when still past`() {
+        val near = entry(at = now - minute)
+        val far = entry(at = now - 120 * minute, start = now + 30 * minute, end = now + 90 * minute)
+
+        val ahead =
+            reconcile(book(snoozed(near, now + 5 * minute)), future = listOf(near.movedEast(-1)))
+        val past = reconcile(book(snoozed(far, now + 5 * minute)), due = listOf(far.movedEast(-1)))
+
+        assertEquals(armed(near.movedEast(-1)), ahead.book.get(key))
+        assertEquals(listOf(armed(near.movedEast(-1))), ahead.arm)
+        assertEquals(snoozed(far.movedEast(-1), now + 5 * minute), past.book.get(key))
+        assertQuiet(past)
+    }
+
+    @Test
+    fun `an event edited so its reminder is in the past does not ring on save`() {
+        val e = entry(at = now + 10 * minute)
+
+        val plan = reconcile(book(armed(e)), due = listOf(e.editedBy(-15 * minute)))
+
+        assertNull(plan.book.get(key))
+        assertTrue(plan.showNow.isEmpty())
+        assertEquals(listOf(7), ids(plan.cancel))
+    }
+
+    @Test
+    fun `an edit in a new zone that lands on the old epoch is still an edit`() {
+        // 벽시계가 바뀌었으면 epoch 이 우연히 같아도 같은 시각이 아니다.
+        val e = entry(at = now - minute)
+        val edited = e.copy(
+            atWall = wall(e.at + 60 * minute),
+            startWall = wall(e.start + 60 * minute),
+        )
+
+        assertNull(reconcile(book(armed(e)), due = listOf(edited)).book.get(key))
+        assertNull(reconcile(book(shown(e)), due = listOf(edited)).book.get(key))
+        assertNull(reconcile(book(snoozed(e, now + minute)), due = listOf(edited)).book.get(key))
+    }
+
+    @Test
+    fun `all-day time setting moved into the past does not ring an armed reminder`() {
+        // 종일 일정: 시작은 그대로, 알림 시각 설정만 앞당겼다.
+        val midnight = now - 500 * minute
+        val e = entry(at = now + 30 * minute, start = midnight, end = midnight + 1440 * minute)
+        val earlier = e.copy(at = now - 30 * minute, atWall = wall(now - 30 * minute))
+
+        val whenArmed = reconcile(book(armed(e)), due = listOf(earlier))
+        val whenShown = reconcile(book(shown(e)), due = listOf(earlier))
+
+        assertNull(whenArmed.book.get(key))
+        assertTrue(whenArmed.showNow.isEmpty())
+        assertEquals(shown(earlier), whenShown.book.get(key))
+        assertQuiet(whenShown)
+    }
+
+    // ── 틀린 항목 ──
+
+    @Test
+    fun `a broken entry leaves its record untouched while the rest goes on`() {
+        val broken = armed(entry(key = "a|2026-11-24|10"), 1)
+        val gone = armed(entry(key = "b|2026-11-24|10"), 2)
+        val fresh = entry(key = "c|2026-11-24|10")
+
+        val plan = EventReminderRules.reconcile(
+            book(broken, gone),
+            future = listOf(fresh),
+            due = emptyList(),
+            now = now,
+            brokenKeys = setOf("a|2026-11-24|10"),
+        )
+
+        assertEquals(broken, plan.book.get(broken.key))
+        assertEquals(listOf(2), ids(plan.cancel))
+        assertEquals(listOf(fresh), plan.arm.map { it.entry })
+    }
+
+    @Test
+    fun `an entry with no readable key keeps every unmatched record`() {
+        val e1 = armed(entry(key = "a|2026-11-24|10"), 1)
+        val e2 = shown(entry(key = "b|2026-11-24|10", at = now - minute), 2)
+        val e3 = snoozed(entry(key = "c|2026-11-24|10", at = now - minute), now + minute, 3)
+        val matched = armed(entry(key = "d|2026-11-24|10"), 4)
+
+        val plan = EventReminderRules.reconcile(
+            book(e1, e2, e3, matched),
+            future = listOf(matched.entry),
+            due = emptyList(),
+            now = now,
+            keepUnmatched = true,
+        )
+
+        assertEquals(listOf(e1, e2, e3, matched), plan.book.all())
+        assertEquals(listOf(4), ids(plan.arm))
+        assertQuiet(plan)
+    }
+
+    @Test
+    fun `a good future entry still wins over a broken one with the same key`() {
+        val moved = entry(at = now + 30 * minute)
+
+        val plan = EventReminderRules.reconcile(
+            book(armed(entry())),
+            future = listOf(moved),
+            due = emptyList(),
+            now = now,
+            brokenKeys = setOf(key),
+        )
+
+        assertEquals(listOf(armed(moved)), plan.arm)
+    }
+
+    // ── 하는 순서 · 실패 ──
+
+    private class FakeDevice(
+        private val log: MutableList<String>,
+        private val failing: Set<String> = emptySet(),
+    ) : EventReminderDevice {
+        private fun did(what: String, record: EventReminderRecord): Boolean {
+            log += "$what ${record.notifId}"
+            return what !in failing
+        }
+
+        override fun disarm(record: EventReminderRecord) = did("disarm", record)
+        override fun dismiss(record: EventReminderRecord) = did("dismiss", record)
+        override fun arm(record: EventReminderRecord) = did("arm", record)
+        override fun update(record: EventReminderRecord) = did("update", record)
+        override fun show(record: EventReminderRecord) = did("show", record)
+    }
+
+    private fun states(book: EventReminderBook) =
+        book.all().joinToString(" ") { "${it.notifId}:${it.state.name.lowercase()}" }
+
+    private fun perform(
+        plan: EventReminderPlan,
+        failing: Set<String> = emptySet(),
+        saved: Boolean = true,
+    ): Pair<Boolean, List<String>> {
+        val log = mutableListOf<String>()
+        val ok = EventReminderRules.perform(
+            plan,
+            save = { book ->
+                log += "save ${states(book)}"
+                saved
+            },
+            device = FakeDevice(log, failing),
+        )
+        return ok to log
+    }
+
+    @Test
+    fun `saves before arming, posts before saving shown`() {
+        val late = entry(key = "a|2026-11-24|10", at = now - minute)
+        val next = entry(key = "b|2026-11-24|10")
+        val plan = reconcile(book(armed(late, 1), armed(next, 2)), listOf(next), listOf(late))
+
+        val (ok, log) = perform(plan)
+
+        assertTrue(ok)
+        assertEquals(
+            listOf("save 1:armed 2:armed", "arm 2", "show 1", "save 1:shown 2:armed"),
+            log,
+        )
+    }
+
+    @Test
+    fun `fire posts before saving shown, also for a snooze`() {
+        val e = entry(at = now)
+        val fired = EventReminderRules.onFire(book(armed(e)), key, 7, now, now)
+        val refired = EventReminderRules.onFire(book(snoozed(e, now)), key, 7, now, now)
+
+        assertEquals(listOf("save 7:armed", "show 7", "save 7:shown"), perform(fired).second)
+        assertEquals(listOf("save 7:snoozed", "show 7", "save 7:shown"), perform(refired).second)
+    }
+
+    @Test
+    fun `a throwing show leaves the record armed and fails, the next due shows it again`() {
+        val e = entry(at = now - minute)
+        val plan = reconcile(book(armed(e)), due = listOf(e))
+
+        val (ok, log) = perform(plan, failing = setOf("show"))
+
+        assertFalse(ok)
+        assertEquals(listOf("save 7:armed", "show 7"), log)
+        assertEquals(listOf(7), ids(reconcile(plan.book, due = listOf(e)).showNow))
+        assertEquals(listOf(7), ids(EventReminderRules.onBoot(plan.book, now).showNow))
+    }
+
+    @Test
+    fun `a failed arm or save fails the call but the rest goes on`() {
+        val a = entry(key = "a|2026-11-24|10")
+        val b = entry(key = "b|2026-11-24|10")
+        val plan = reconcile(book(), future = listOf(a, b))
+
+        val (armOk, armLog) = perform(plan, failing = setOf("arm"))
+        val (saveOk, saveLog) = perform(plan, saved = false)
+
+        assertFalse(armOk)
+        assertFalse(saveOk)
+        for (log in listOf(armLog, saveLog)) assertEquals(2, log.count { it.startsWith("arm") })
+    }
+
     // ── 알림 id ──
 
     @Test
@@ -379,7 +682,7 @@ class EventReminderRulesTest {
         var book = reconcile(EventReminderBook.of(emptyList(), 5), future = listOf(e)).book
         val id = book.get(key)!!.notifId
 
-        book = EventReminderRules.onFire(book, key, id, e.at, e.at).book
+        book = EventReminderRules.onFire(book, key, id, e.at, e.at).done
         book = EventReminderRules.onSnooze(book, key, id, e.at + minute).book
         book = reconcile(book, future = listOf(entry(at = now + 90 * minute))).book
 
@@ -424,8 +727,9 @@ class EventReminderRulesTest {
 
         val plan = EventReminderRules.onBoot(book(armed(e)), now)
 
-        assertEquals(listOf(shown(e)), plan.showNow)
-        assertEquals(shown(e), plan.book.get(key))
+        assertEquals(listOf(armed(e)), plan.showNow)
+        assertEquals(armed(e), plan.book.get(key))
+        assertEquals(shown(e), plan.done.get(key))
     }
 
     @Test
@@ -473,8 +777,8 @@ class EventReminderRulesTest {
         assertEquals(listOf(snoozed(e, now + minute)), pending.arm)
         assertEquals(now + minute, pending.arm.single().fireAt)
         assertQuiet(pending)
-        assertEquals(listOf(shown(e)), missed.showNow)
-        assertEquals(shown(e), missed.book.get(key))
+        assertEquals(listOf(snoozed(e, now - minute)), missed.showNow)
+        assertEquals(shown(e), missed.done.get(key))
     }
 
     @Test
@@ -492,7 +796,7 @@ class EventReminderRulesTest {
         val e = entry(at = now - minute)
 
         val first = EventReminderRules.onBoot(book(armed(e)), now)
-        val second = EventReminderRules.onBoot(first.book, now)
+        val second = EventReminderRules.onBoot(first.done, now)
 
         assertTrue(second.showNow.isEmpty())
     }
@@ -504,12 +808,12 @@ class EventReminderRulesTest {
         val e = entry(at = now)
 
         val first = EventReminderRules.onFire(book(armed(e)), key, 7, now, now)
-        val again = EventReminderRules.onFire(first.book, key, 7, now, now)
+        val again = EventReminderRules.onFire(first.done, key, 7, now, now)
 
-        assertEquals(listOf(shown(e)), first.showNow)
-        assertEquals(shown(e), first.book.get(key))
+        assertEquals(listOf(armed(e)), first.showNow)
+        assertEquals(shown(e), first.done.get(key))
         assertTrue(again.showNow.isEmpty())
-        assertEquals(first.book, again.book)
+        assertEquals(first.done, again.book)
     }
 
     @Test
@@ -518,8 +822,8 @@ class EventReminderRulesTest {
 
         val plan = EventReminderRules.onFire(book(snoozed(e, now)), key, 7, now, now + 1)
 
-        assertEquals(listOf(shown(e)), plan.showNow)
-        assertEquals(shown(e), plan.book.get(key))
+        assertEquals(listOf(snoozed(e, now)), plan.showNow)
+        assertEquals(shown(e), plan.done.get(key))
     }
 
     @Test
@@ -613,9 +917,21 @@ class EventReminderRulesTest {
     }
 
     @Test
+    fun `snooze works on a notification posted just before the process died`() {
+        // 알림은 떴는데 shown 을 저장하기 전에 죽었다.
+        val e = entry(at = now - minute)
+
+        for (r in listOf(armed(e), snoozed(e, now - 1))) {
+            val plan = EventReminderRules.onSnooze(book(r), key, 7, now)
+            assertEquals(snoozed(e, now + 10 * minute), plan.book.get(key))
+            assertEquals(1, plan.arm.size)
+        }
+    }
+
+    @Test
     fun `a dismissed (shown) reminder is not popped up by due`() {
         val e = entry(at = now)
-        val fired = EventReminderRules.onFire(book(armed(e)), key, 7, now, now).book
+        val fired = EventReminderRules.onFire(book(armed(e)), key, 7, now, now).done
         // 닫기 · 밀어 지우기는 기록을 바꾸지 않는다.
         val plan = reconcile(fired, due = listOf(e), at = now + minute)
 
@@ -678,30 +994,49 @@ class EventReminderRulesTest {
         "at" to now,
         "start" to now + minute,
         "end" to now + 2 * minute,
+        "atWall" to "2026-11-24T18:50",
+        "startWall" to "2026-11-24T19:00",
         "title" to "제목",
         "body" to "글",
     ) + changes
 
     @Test
-    fun `malformed entries are skipped and the rest kept`() {
+    fun `malformed entries are skipped, their readable keys remembered`() {
         val parsed = EventReminderRules.entriesOf(
             listOf(
                 raw(),
-                null,
-                "text",
-                raw("key" to "no-parts"),
-                raw("at" to "soon"),
-                raw("end" to null),
-                raw("title" to 3),
-                raw("body" to null),
+                raw("key" to "c|2026-11-24|0", "at" to "soon"),
+                raw("key" to "d|2026-11-24|0", "end" to null),
+                raw("key" to "e|2026-11-24|0", "title" to 3),
+                raw("key" to "f|2026-11-24|0", "body" to null),
+                raw("key" to "g|2026-11-24|0", "atWall" to null),
+                raw("key" to "h|2026-11-24|0", "startWall" to "2026-11-24"),
                 // 작은 수는 Integer 로 온다.
                 raw("key" to "b|2026-11-24|0", "at" to 5),
             ),
         )!!
 
-        assertEquals(listOf(key, "b|2026-11-24|0"), parsed.map { it.key })
-        assertEquals(5L, parsed.last().at)
-        assertEquals(EventReminderEntry(key, now, now + minute, now + 2 * minute, "제목", "글"), parsed.first())
+        assertEquals(listOf(key, "b|2026-11-24|0"), parsed.entries.map { it.key })
+        assertEquals(5L, parsed.entries.last().at)
+        assertEquals(
+            EventReminderEntry(
+                key, now, now + minute, now + 2 * minute,
+                "2026-11-24T18:50", "2026-11-24T19:00", "제목", "글",
+            ),
+            parsed.entries.first(),
+        )
+        assertEquals("cdefgh".map { "$it|2026-11-24|0" }.toSet(), parsed.brokenKeys)
+        assertFalse(parsed.hasUnreadable)
+    }
+
+    @Test
+    fun `an entry whose key cannot be read is flagged`() {
+        for (bad in listOf(null, "text", emptyMap<String, Any>(), raw("key" to 3), raw("key" to "no-parts"))) {
+            val parsed = EventReminderRules.entriesOf(listOf(bad, raw()))!!
+            assertTrue("$bad", parsed.hasUnreadable)
+            assertEquals(1, parsed.entries.size)
+            assertTrue(parsed.brokenKeys.isEmpty())
+        }
     }
 
     @Test
@@ -709,7 +1044,10 @@ class EventReminderRulesTest {
         assertNull(EventReminderRules.entriesOf(null))
         assertNull(EventReminderRules.entriesOf("future"))
         assertNull(EventReminderRules.entriesOf(mapOf("a" to 1)))
-        assertEquals(emptyList<EventReminderEntry>(), EventReminderRules.entriesOf(emptyList<Any>()))
+        assertEquals(
+            EventReminderList(emptyList(), emptySet(), false),
+            EventReminderRules.entriesOf(emptyList<Any>()),
+        )
     }
 
     // ── 알람 쪽과 나뉨 ──

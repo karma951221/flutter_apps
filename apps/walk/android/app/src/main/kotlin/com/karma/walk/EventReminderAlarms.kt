@@ -30,12 +30,23 @@ internal object EventReminderAlarms {
     private const val CHANNEL_ID = "walk_schedule"
     private const val NOTIFICATION_TAG = "schedule"
 
-    /** `replaceAll`. 저장하거나 거는 데 하나라도 실패하면 false(Dart 가 "알림을 걸지 못했어요" 를 띄운다). */
-    fun replaceAll(
-        context: Context,
-        future: List<EventReminderEntry>,
-        due: List<EventReminderEntry>,
-    ): Boolean = run(context) { book, now -> EventReminderRules.reconcile(book, future, due, now) }
+    /**
+     * `replaceAll`. 틀린 항목이 있거나 저장하고 · 걸고 · 띄우는 데 하나라도 실패하면 나머지를 마치고 false
+     * (Dart 가 "알림을 걸지 못했어요" 를 띄운다).
+     */
+    fun replaceAll(context: Context, future: EventReminderList, due: EventReminderList): Boolean {
+        val done = run(context) { book, now ->
+            EventReminderRules.reconcile(
+                book,
+                future.entries,
+                due.entries,
+                now,
+                brokenKeys = future.brokenKeys + due.brokenKeys,
+                keepUnmatched = future.hasUnreadable || due.hasUnreadable,
+            )
+        }
+        return done && !future.isBroken && !due.isBroken
+    }
 
     /** 재부팅 · 업데이트 · 시계 · 시간대 변경: 저장소에서 다시 건다. */
     fun restore(context: Context): Boolean = run(context, EventReminderRules::onBoot)
@@ -52,36 +63,35 @@ internal object EventReminderAlarms {
 
     /** [닫기] 는 알림만 닫는다. 기록은 띄운 것으로 남는다([EventReminderState.SHOWN]). */
     fun dismiss(context: Context, notifId: Int) {
-        guarded("dismiss") { notifications(context).cancel(NOTIFICATION_TAG, notifId) }
+        cancelNotification(context, notifId)
     }
+
+    private fun cancelNotification(context: Context, notifId: Int): Boolean =
+        guarded("dismiss") { notifications(context).cancel(NOTIFICATION_TAG, notifId) }
 
     /** 시각은 앞 일이 끝난 뒤(잠금 안)에 읽는다. */
     private fun run(
         context: Context,
         rule: (EventReminderBook, Long) -> EventReminderPlan,
-    ): Boolean {
-        var applied = false
-        val saved = EventReminderStore.update(
-            context,
-            rule = { book -> rule(book, System.currentTimeMillis()) },
-            apply = { plan -> applied = apply(context, plan) },
-        )
-        return saved && applied
+    ): Boolean = EventReminderStore.update(context, Device(context)) { book ->
+        rule(book, System.currentTimeMillis())
     }
 
-    /** 모두 걸었으면 true. */
-    private fun apply(context: Context, plan: EventReminderPlan): Boolean {
-        for (record in plan.cancel) guarded("cancel") { disarm(context, record.notifId) }
-        for (record in plan.dismiss) dismiss(context, record.notifId)
-        var armed = true
-        for (record in plan.arm) {
-            if (!guarded("arm") { arm(context, record) }) armed = false
+    private class Device(private val context: Context) : EventReminderDevice {
+        override fun disarm(record: EventReminderRecord) =
+            guarded("cancel") { disarm(context, record.notifId) }
+
+        override fun dismiss(record: EventReminderRecord) =
+            cancelNotification(context, record.notifId)
+
+        override fun arm(record: EventReminderRecord) = guarded("arm") { arm(context, record) }
+
+        override fun update(record: EventReminderRecord) = guarded("update") {
+            if (isVisible(context, record.notifId)) show(context, record, silent = true)
         }
-        for (record in plan.update) {
-            guarded("update") { if (isVisible(context, record.notifId)) show(context, record, silent = true) }
-        }
-        for (record in plan.showNow) guarded("show") { show(context, record, silent = false) }
-        return armed
+
+        override fun show(record: EventReminderRecord) =
+            guarded("show") { show(context, record, silent = false) }
     }
 
     private fun arm(context: Context, record: EventReminderRecord) {

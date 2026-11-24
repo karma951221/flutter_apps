@@ -16,24 +16,21 @@ internal object EventReminderStore {
     private const val NEXT_ID = "next_id"
 
     /**
-     * 읽고 → [rule] → 저장하고 → [apply]. 한 번에 하나만 돈다 — 수신기와 두 엔진의 채널이 겹쳐도 저장과
-     * 예약의 순서가 어긋나지 않게 [apply] 까지 묶는다. 저장이 먼저(`commit`)라 걸거나 띄우다 프로세스가
-     * 죽어도 기록이 남고, 다음 재부팅 · `replaceAll` 이 다시 건다.
+     * [rule] 이 정한 것을 한다([EventReminderRules.perform]). 한 번에 하나만 돈다 — 수신기와 두 엔진의
+     * 채널이 겹쳐도 저장과 예약 · 알림의 순서가 어긋나지 않게 처음부터 끝까지 묶는다.
      *
-     * 디스크에 쓰지 못하면 false. 그래도 [apply] 는 한다 — 메모리에는 남아 이 프로세스에서는 울린다.
+     * 저장은 `commit`. 디스크에 쓰지 못해도 메모리에는 남아 이 프로세스에서는 울린다.
      */
     @Synchronized
     fun update(
         context: Context,
+        device: EventReminderDevice,
         rule: (EventReminderBook) -> EventReminderPlan,
-        apply: (EventReminderPlan) -> Unit,
-    ): Boolean {
-        val plan = rule(read(context))
-        val saved = write(context, plan.book)
-        if (!saved) Log.e(TAG, "store commit failed")
-        apply(plan)
-        return saved
-    }
+    ): Boolean = EventReminderRules.perform(
+        plan = rule(read(context)),
+        save = { book -> write(context, book) },
+        device = device,
+    )
 
     @Synchronized
     fun read(context: Context): EventReminderBook {
@@ -50,7 +47,7 @@ internal object EventReminderStore {
         val editor = prefs(context).edit().clear()
         editor.putInt(NEXT_ID, book.nextId)
         for (record in book.all()) editor.putString(RECORD_PREFIX + record.key, encode(record))
-        return editor.commit()
+        return editor.commit().also { if (!it) Log.e(TAG, "store commit failed") }
     }
 
     private fun prefs(context: Context) =
@@ -62,6 +59,8 @@ internal object EventReminderStore {
         .put("at", record.entry.at)
         .put("start", record.entry.start)
         .put("end", record.entry.end)
+        .put("atWall", record.entry.atWall)
+        .put("startWall", record.entry.startWall)
         .put("title", record.entry.title)
         .put("body", record.entry.body)
         .put("state", stateName(record.state))
@@ -77,6 +76,8 @@ internal object EventReminderStore {
                 at = o.getLong("at"),
                 start = o.getLong("start"),
                 end = o.getLong("end"),
+                atWall = o.getString("atWall"),
+                startWall = o.getString("startWall"),
                 title = o.getString("title"),
                 body = o.getString("body"),
             ),

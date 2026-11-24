@@ -3,7 +3,11 @@ package com.karma.walk
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-/** Dart 가 준 일정 알림 하나(`walk/event_reminders` 의 `replaceAll`). 시각은 epoch millis. */
+/**
+ * Dart 가 준 일정 알림 하나(`walk/event_reminders` 의 `replaceAll`). 걸고 닫는 시각은 epoch millis,
+ * "같은 시각인가" 는 벽시계 글([atWall] · [startWall], `yyyy-MM-ddTHH:mm`)로 견준다 — 시간대가 바뀌면
+ * 같은 일정의 epoch 이 바뀐다(일정 설계 §6.2).
+ */
 internal data class EventReminderEntry(
     /** `일정 id|회차 날짜|몇 분 전` ([EventReminderRules.parseKey]). */
     val key: String,
@@ -11,6 +15,8 @@ internal data class EventReminderEntry(
     val start: Long,
     /** 알림이 저절로 닫히는 시각. 이때부터는 띄우지 않는다. */
     val end: Long,
+    val atWall: String,
+    val startWall: String,
     val title: String,
     val body: String,
 )
@@ -66,6 +72,9 @@ internal data class EventReminderBook(
 
     fun get(key: String): EventReminderRecord? = records[key]
 
+    fun with(changed: List<EventReminderRecord>): EventReminderBook =
+        copy(records = records + changed.associateBy { it.key })
+
     companion object {
         /** [storedNextId] 가 없거나 낡았으면(저장값이 깨짐) 쓰는 중인 id 뒤부터 준다. */
         fun of(records: Collection<EventReminderRecord>, storedNextId: Int?): EventReminderBook {
@@ -81,7 +90,8 @@ internal data class EventReminderBook(
 }
 
 /**
- * 규칙이 정한 것. [book] 을 먼저 저장하고([EventReminderStore.update]) 나머지를 한다.
+ * 규칙이 정한 것. [EventReminderRules.perform] 이 한다. [book] 은 띄우기 앞의 기록 — [showNow] 는 아직
+ * `armed`/`snoozed` 이고, 실제로 띄운 것만 [bookAfterShowing] 으로 `shown` 이 된다.
  * - [cancel]: AlarmManager 예약을 지운다 · [dismiss]: 떠 있는 알림을 걷는다
  * - [arm]: [EventReminderRecord.fireAt] 에 건다(이미 걸린 것은 덮는다)
  * - [update]: 아직 떠 있을 때만 소리 없이 고친다 · [showNow]: 띄운다
@@ -93,7 +103,36 @@ internal data class EventReminderPlan(
     val showNow: List<EventReminderRecord> = emptyList(),
     val update: List<EventReminderRecord> = emptyList(),
     val dismiss: List<EventReminderRecord> = emptyList(),
-)
+) {
+    fun bookAfterShowing(shown: List<EventReminderRecord>): EventReminderBook =
+        book.with(shown.map { it.shown() })
+}
+
+/** 규칙이 시키는 기기 일. 실패하면 false(던지지 않는다). */
+internal interface EventReminderDevice {
+    fun disarm(record: EventReminderRecord): Boolean
+
+    fun dismiss(record: EventReminderRecord): Boolean
+
+    fun arm(record: EventReminderRecord): Boolean
+
+    /** 아직 떠 있을 때만 소리 없이 고친다. */
+    fun update(record: EventReminderRecord): Boolean
+
+    fun show(record: EventReminderRecord): Boolean
+}
+
+/**
+ * 채널로 온 목록 하나. [brokenKeys] 는 틀렸지만 열쇠는 읽은 항목, [hasUnreadable] 은 열쇠도 못 읽은 항목이
+ * 있었다는 뜻.
+ */
+internal data class EventReminderList(
+    val entries: List<EventReminderEntry>,
+    val brokenKeys: Set<String>,
+    val hasUnreadable: Boolean,
+) {
+    val isBroken: Boolean get() = brokenKeys.isNotEmpty() || hasUnreadable
+}
 
 /** 알림을 눌러 열 회차. [day] 는 `yyyy-MM-dd`(원래 회차 날짜). */
 internal data class EventReminderKey(val eventId: String, val day: String)
@@ -104,6 +143,7 @@ internal object EventReminderRules {
 
     private const val MAX_KEY_LENGTH = 256
     private val DAY = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    private val WALL = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}")
     private val MINUTES = Regex("[0-9]{1,7}")
 
     /**
@@ -111,12 +151,17 @@ internal object EventReminderRules {
      *
      * 표에 없는 경우 둘. (1) 끝난 일정은 어느 목록에 있어도 버린다. (2) 이미 띄운 것이 시각 그대로
      * `future` 로 오면(계획이 오는 사이에 울렸다 · 시계를 뒤로 돌렸다) 다시 띄우지 않는다([alreadyHandled]).
+     *
+     * 틀린 항목 때문에 걸어 둔 것을 잃지 않는다: [brokenKeys] 의 기록은 그대로 두고, 열쇠도 못 읽은 항목이
+     * 있으면([keepUnmatched]) 어느 목록에도 없는 기록을 걷지 않는다.
      */
     fun reconcile(
         book: EventReminderBook,
         future: List<EventReminderEntry>,
         due: List<EventReminderEntry>,
         now: Long,
+        brokenKeys: Set<String> = emptySet(),
+        keepUnmatched: Boolean = false,
     ): EventReminderPlan {
         val futureByKey = future.filter { it.end > now }.associateBy { it.key }
         val dueByKey = due.filter { it.end > now }.associateBy { it.key }
@@ -127,7 +172,9 @@ internal object EventReminderRules {
             when {
                 next != null && !alreadyHandled(record, next, now) -> changes.rearm(record, next)
                 next != null -> changes.keepOrDrop(record, next, now)
+                record.key in brokenKeys -> Unit
                 late != null -> changes.keepOrDrop(record, late, now)
+                keepUnmatched -> Unit
                 else -> changes.drop(record)
             }
         }
@@ -148,7 +195,7 @@ internal object EventReminderRules {
             when {
                 record.entry.end <= now -> changes.drop(record)
                 fireAt == null -> Unit
-                fireAt <= now -> changes.show(record.shown())
+                fireAt <= now -> changes.show(record)
                 // 시계를 뒤로 돌렸으면 스누즈가 10분보다 멀어진다.
                 record.state == EventReminderState.SNOOZED ->
                     changes.arm(record.snoozed(record.entry, minOf(fireAt, now + SNOOZE_MS)))
@@ -177,7 +224,7 @@ internal object EventReminderRules {
         when {
             record.entry.end <= now -> changes.drop(record)
             fireAt > now -> changes.arm(record)
-            else -> changes.show(record.shown())
+            else -> changes.show(record)
         }
         return changes.toPlan()
     }
@@ -190,12 +237,11 @@ internal object EventReminderRules {
         now: Long,
     ): EventReminderPlan {
         val record = book.get(key)
-        if (record == null ||
-            record.notifId != notifId ||
-            record.state != EventReminderState.SHOWN
-        ) {
-            return EventReminderPlan(book)
-        }
+        if (record == null || record.notifId != notifId) return EventReminderPlan(book)
+        // 시각이 지났는데 `shown` 이 아니면 띄우고 저장하기 전에 죽은 것이다([perform]). 앞으로 걸린 것은
+        // 이미 스누즈했거나 새로 건 것이라 그대로 둔다.
+        val fireAt = record.fireAt
+        if (fireAt != null && fireAt > now) return EventReminderPlan(book)
         val changes = Changes(book)
         if (record.entry.end <= now) {
             changes.drop(record)
@@ -204,6 +250,29 @@ internal object EventReminderRules {
             changes.arm(record.snoozed(record.entry, minOf(now + SNOOZE_MS, record.entry.end)))
         }
         return changes.toPlan()
+    }
+
+    /**
+     * [plan] 을 한다. 걸기는 저장이 먼저 — 걸다 죽어도 기록이 남아 다음 재부팅 · `replaceAll` 이 건다.
+     * 띄우기는 알림이 먼저 — 띄우다 죽거나 실패하면 `armed`/`snoozed` 로 남아 다시 띄운다(같은 id 라 바꿔
+     * 붙을 뿐이다). 반대 순서면 조용히 빠진다.
+     *
+     * 하나가 실패해도 끝까지 한다. 저장 · 걸기 · 띄우기가 하나라도 실패하면 false.
+     */
+    fun perform(
+        plan: EventReminderPlan,
+        save: (EventReminderBook) -> Boolean,
+        device: EventReminderDevice,
+    ): Boolean {
+        var ok = save(plan.book)
+        plan.cancel.forEach { device.disarm(it) }
+        plan.dismiss.forEach { device.dismiss(it) }
+        for (record in plan.arm) if (!device.arm(record)) ok = false
+        plan.update.forEach { device.update(it) }
+        val shown = plan.showNow.filter { device.show(it) }
+        if (shown.size < plan.showNow.size) ok = false
+        if (shown.isNotEmpty() && !save(plan.bookAfterShowing(shown))) ok = false
+        return ok
     }
 
     /** 알림이 저절로 닫힐 때까지(`setTimeoutAfter`). 이미 끝났으면 null. */
@@ -230,26 +299,42 @@ internal object EventReminderRules {
         return EventReminderKey(key.substring(0, dayBar), day)
     }
 
-    /** 채널로 온 목록. 목록이 아니면 null, 항목이 틀렸으면 그 항목만 뺀다. */
-    fun entriesOf(raw: Any?): List<EventReminderEntry>? =
-        (raw as? List<*>)?.mapNotNull(::entryOf)
+    /** 채널로 온 목록. 목록이 아니면 null, 항목이 틀렸으면 그 항목만 빼고 적어 둔다. */
+    fun entriesOf(raw: Any?): EventReminderList? {
+        val list = raw as? List<*> ?: return null
+        val entries = mutableListOf<EventReminderEntry>()
+        val brokenKeys = mutableSetOf<String>()
+        var hasUnreadable = false
+        for (item in list) {
+            val map = item as? Map<*, *>
+            val key = (map?.get("key") as? String)?.takeIf { parseKey(it) != null }
+            if (map == null || key == null) {
+                hasUnreadable = true
+                continue
+            }
+            val entry = entryOf(key, map)
+            if (entry == null) brokenKeys += key else entries += entry
+        }
+        return EventReminderList(entries, brokenKeys, hasUnreadable)
+    }
 
-    private fun entryOf(raw: Any?): EventReminderEntry? {
-        val map = raw as? Map<*, *> ?: return null
-        val key = map["key"] as? String ?: return null
-        if (parseKey(key) == null) return null
+    private fun entryOf(key: String, map: Map<*, *>): EventReminderEntry? {
+        fun wall(name: String) = (map[name] as? String)?.takeIf { WALL.matches(it) }
         return EventReminderEntry(
             key = key,
             at = (map["at"] as? Number)?.toLong() ?: return null,
             start = (map["start"] as? Number)?.toLong() ?: return null,
             end = (map["end"] as? Number)?.toLong() ?: return null,
+            atWall = wall("atWall") ?: return null,
+            startWall = wall("startWall") ?: return null,
             title = map["title"] as? String ?: return null,
             body = map["body"] as? String ?: return null,
         )
     }
 
     /**
-     * 같은 시각의 같은 알림을 이미 띄웠다. 스누즈는 알림 시각이 지났을 때만 — 시각이 앞으로 남았으면
+     * 같은 순간의 같은 알림을 이미 띄웠다 — 여기는 epoch 도 같아야 한다. 벽시계만 같으면(서쪽으로 이동해
+     * 같은 현지 시각이 다시 앞에 옴) 표대로 새로 건다. 스누즈는 알림 시각이 지났을 때만 — 시각이 앞으로 남았으면
      * (시계를 뒤로 돌림) 표대로 스누즈를 버리고 새로 건다.
      */
     private fun alreadyHandled(
@@ -257,7 +342,9 @@ internal object EventReminderRules {
         entry: EventReminderEntry,
         now: Long,
     ): Boolean {
-        if (record.entry.at != entry.at || record.entry.start != entry.start) return false
+        val before = record.entry
+        if (before.at != entry.at || before.start != entry.start) return false
+        if (before.atWall != entry.atWall || before.startWall != entry.startWall) return false
         return when (record.state) {
             EventReminderState.ARMED -> false
             EventReminderState.SHOWN -> true
@@ -282,12 +369,15 @@ internal object EventReminderRules {
             arm(record.armed(entry))
         }
 
-        /** `due` 에 있다(알림 시각은 지났고 일정은 안 끝났다). */
+        /**
+         * `due` 에 있다(알림 시각은 지났고 일정은 안 끝났다). 같은 시각인지는 벽시계로 본다 — 시간대만
+         * 바뀌었으면 남기고 epoch 을 새것으로 고친다. 시각을 바꾼 것은 걷는다(저장하자마자 울리지 않게).
+         */
         fun keepOrDrop(record: EventReminderRecord, entry: EventReminderEntry, now: Long) {
-            val sameStart = record.entry.start == entry.start
+            val sameStart = record.entry.startWall == entry.startWall
             when (record.state) {
                 EventReminderState.ARMED ->
-                    if (record.entry.at == entry.at) show(record.shown(entry)) else drop(record)
+                    if (record.entry.atWall == entry.atWall) show(record.armed(entry)) else drop(record)
                 EventReminderState.SHOWN -> when {
                     !sameStart -> drop(record)
                     else -> {
