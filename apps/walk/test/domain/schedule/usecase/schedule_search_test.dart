@@ -507,8 +507,9 @@ void main() {
   });
 
   group('기준 구현과 같은 답', () {
-    List<(String, DateTime, String)> shape(List<Occurrence> l) => [
-      for (final o in l) (o.eventId, o.content.start, o.content.title),
+    List<(String, DateTime, DateTime, String)> shape(List<Occurrence> l) => [
+      for (final o in l)
+        (o.eventId, o.occurrenceDay, o.content.start, o.content.title),
     ];
 
     test('무작위 일정 · 예외 · 시각', () {
@@ -635,7 +636,7 @@ void main() {
       expect(r.occurrenceDay, DateTime(2026, 11, 23));
     });
 
-    test('300개 시리즈도 빨리 찾는다', () {
+    test('300개 시리즈도 기준 구현보다 훨씬 빨리 찾는다', () {
       final events = [
         for (var i = 0; i < 300; i++)
           scheduleEvent(
@@ -644,11 +645,17 @@ void main() {
             rule: const Recurrence(freq: RecurFreq.daily),
           ),
       ];
+      // 처음 도는 값은 JIT 예열이 섞이니 한 번 돌려 둔다.
+      searchOccurrences(events, {}, '회의', _now);
       final sw = Stopwatch()..start();
       final r = searchOccurrences(events, {}, '회의', _now);
-      sw.stop();
+      final fast = sw.elapsedMicroseconds;
+      sw.reset();
+      final oracle = _oracle(events, {}, '회의', _now);
+      final slow = sw.elapsedMicroseconds;
       expect(r, hasLength(300));
-      expect(sw.elapsedMilliseconds, lessThan(60));
+      expect(shape(r), shape(oracle));
+      expect(fast * 5, lessThan(slow));
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission/permission.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
@@ -125,6 +126,48 @@ void main() {
   Finder cell(DateTime day) => find.byWidgetPredicate(
     (w) => w is MonthCell && w.day == day && w.inMonth,
   );
+
+  group('첫 사용 안내(주 · 일)', () {
+    for (final view in [ScheduleView.week, ScheduleView.day]) {
+      for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+        for (final height in const [432.0, 400.0]) {
+          testWidgets(
+            '탭 몸통 360×${height.round()} · 1.3배 — 안내가 스크롤 없이 보이고 머리는 고정, 눈금 2시간 이상 (${view.name}, $locale)',
+            (tester) async {
+              prefs.lastView = view;
+              await pump(
+                tester,
+                locale: locale,
+                size: Size(360, height),
+                textScale: 1.3,
+              );
+              expect(tester.takeException(), isNull);
+              final l10n = lookupAppLocalizations(locale);
+              final grid = find.byKey(TimeGrid.scrollKey);
+              final hint = find.textContaining(l10n.walkScheduleEmptyFirstHint);
+              expect(hint.hitTestable(), findsOneWidget);
+              expect(
+                tester.getRect(hint).bottom,
+                lessThanOrEqualTo(tester.getRect(grid).top),
+              );
+              expect(find.byType(AllDayStrip).hitTestable(), findsOneWidget);
+              final hour =
+                  tester.getSize(find.byType(TimeGridColumn).first).height / 24;
+              expect(
+                tester.getSize(grid).height,
+                greaterThanOrEqualTo(2 * hour - 1),
+              );
+
+              // 길게 누르기 안내는 어느 크기에서든 정확히 한 번 — 위(길게) 또는 눈금 아래(짧게).
+              await tester.fling(grid, const Offset(0, -3000), 5000);
+              await tester.pumpAndSettle();
+              expect(find.text(l10n.walkScheduleGridHint), findsOneWidget);
+            },
+          );
+        }
+      }
+    }
+  });
 
   group('월', () {
     testWidgets('달 제목 · 달력 · 고른 날의 목록', (tester) async {

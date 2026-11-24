@@ -260,8 +260,8 @@ class _TimeGridPage extends StatelessWidget {
 
   static const _gridKey = ValueKey('time-grid-hours');
 
-  /// 첫 사용 안내가 눈금을 이만큼(시간) 밑으로 줄이지 않는다.
-  static const _hintGridHours = 3;
+  /// 첫 사용 안내가 눈금을 이만큼(시간) 밑으로 줄이지 않는다(눈금은 스크롤된다).
+  static const _hintGridHours = 2;
 
   /// 눈금이 이만큼(시간)도 안 남게 낮으면 머리와 종일 칸도 함께 스크롤한다(가로 화면 · 띠 · 큰 글씨).
   static const _minGridHours = 2;
@@ -290,7 +290,7 @@ class _TimeGridPage extends StatelessWidget {
         final pinned =
             constraints.maxHeight >=
             headerHeight + stripHeight + metrics.hourHeight * _minGridHours;
-        // 첫 사용 안내는 눈금이 몇 시간(_hintGridHours)은 남을 때만 길게, 아니면 한 줄로, 그래도
+        // 첫 사용 안내는 눈금이 2시간(_hintGridHours)은 남을 때만 길게, 아니면 한 줄로, 그래도
         // 안 들어가면 뺀다. 고정이 풀린 낮은 화면은 머리와 함께 스크롤하니 길게.
         final hint = !firstUse
             ? null
@@ -335,8 +335,8 @@ class _TimeGridPage extends StatelessWidget {
                 slivers: [
                   if (!pinned) SliverToBoxAdapter(child: top),
                   SliverToBoxAdapter(key: _gridKey, child: _hours(context)),
-                  // 첫 사용이면 같은 말이 위 안내에 있다.
-                  if (!firstUse)
+                  // 위 안내가 길게 누르기까지 말하면(길게) 여기엔 두지 않는다.
+                  if (hint != _HintSize.full)
                     SliverToBoxAdapter(
                       child: AppFootnote(
                         AppLocalizations.of(context).walkScheduleGridHint,

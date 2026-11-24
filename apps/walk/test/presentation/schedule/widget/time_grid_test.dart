@@ -860,47 +860,6 @@ void main() {
       });
 
       for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
-        for (final height in const [432.0, 400.0]) {
-          testWidgets(
-            '탭 몸통 360×${height.round()} · 1.3배 첫 사용 — 날짜 머리 · 안내가 스크롤 없이 보이고 눈금도 남는다(${view.name}, $locale)',
-            (tester) async {
-              await pump(
-                tester,
-                view: view,
-                hasEvents: false,
-                locale: locale,
-                textScale: 1.3,
-                size: Size(360, height),
-              );
-              expect(tester.takeException(), isNull);
-              expect(header(today).hitTestable(), findsOneWidget);
-              expect(find.byType(AllDayStrip).hitTestable(), findsOneWidget);
-              // 안내 첫 줄이 보인다(짧은 안내여도 첫 일정을 알린다).
-              final hint = find.byWidgetPredicate(
-                (w) =>
-                    w is Text &&
-                    (w.data ?? '').contains(switch (locale.languageCode) {
-                      'ko' => '첫 일정',
-                      'en' => 'first event',
-                      _ => '最初の予定',
-                    }),
-              );
-              expect(hint.hitTestable(), findsOneWidget);
-              expect(
-                tester.getRect(hint).bottom,
-                lessThanOrEqualTo(tester.getRect(vertical()).top),
-              );
-              // 눈금은 세 시간쯤 보인다.
-              expect(
-                tester.getSize(vertical()).height,
-                greaterThanOrEqualTo(3 * hour(tester) - 1),
-              );
-            },
-          );
-        }
-      }
-
-      for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
         testWidgets(
           '360dp · 1.3배에서 안내가 넘치지 않고 눈금도 남는다(${view.name}, $locale)',
           (tester) async {
