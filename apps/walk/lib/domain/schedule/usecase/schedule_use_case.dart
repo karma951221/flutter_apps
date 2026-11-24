@@ -34,7 +34,8 @@ abstract interface class ScheduleUseCase {
   /// 일정이 없거나 휴지통에 있거나 지운 회차면 null.
   Future<Occurrence?> occurrence(String eventId, DateTime day);
 
-  /// 새 일정 · 홑 일정을 저장한다(있으면 덮어쓴다). 알림은 [normalizeReminders] 로 맞춘다.
+  /// 새 일정 · 홑 일정을 저장한다(있으면 덮어쓴다). 알림은 [normalizeReminders] 로 맞추고,
+  /// 반복 일정의 시작이 규칙에 안 맞으면 맞는 첫 날로 옮긴다(끝도 같은 날수만큼).
   Future<void> saveEvent(ScheduleEvent e);
   Future<void> trashEvent(String id);
   Future<void> restoreEvent(String id);
@@ -128,11 +129,17 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
 
   @override
   Future<void> saveEvent(ScheduleEvent e) async {
+    final start = e.content.start;
+    final days = switch (e.rule) {
+      final rule? => dayNumber(rule.normalizeStart(start)) - dayNumber(start),
+      null => 0,
+    };
     await _repository.save(
       e.copyWith(
-        content: e.content.copyWith(
-          reminders: normalizeReminders(e.content.reminders),
-        ),
+        content: shiftDays(
+          e.content,
+          days,
+        ).copyWith(reminders: normalizeReminders(e.content.reminders)),
       ),
     );
     await _resync();

@@ -56,4 +56,17 @@ void main() {
     );
     expect(addWall(start, length).isUtc, isFalse);
   });
+
+  test('dayNumber · dayFromNumber — 시각과 DST 에 흔들리지 않는 날짜 번호', () {
+    expect(dayNumber(DateTime(1970)), 0);
+    expect(dayNumber(DateTime(1969, 12, 31, 23)), -1);
+    expect(
+      dayNumber(DateTime(2026, 11, 25, 23, 59)) -
+          dayNumber(DateTime(2026, 3, 1)),
+      269,
+    );
+    for (final d in [DateTime(1960, 2, 29), DateTime(2026, 3, 8)]) {
+      expect(dayFromNumber(dayNumber(d)), d);
+    }
+  });
 }

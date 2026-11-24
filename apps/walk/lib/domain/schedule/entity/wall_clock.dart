@@ -44,6 +44,14 @@ DateTime _utcOf(DateTime t) =>
 
 DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
+/// 1970-01-01 부터의 날수. 시각 · DST 와 상관없는 날짜 계산에 쓴다.
+int dayNumber(DateTime t) =>
+    DateTime.utc(t.year, t.month, t.day).millisecondsSinceEpoch ~/
+    Duration.millisecondsPerDay;
+
+/// [dayNumber] 의 반대. 로컬 날짜.
+DateTime dayFromNumber(int n) => DateTime(1970, 1, 1 + n);
+
 final _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$');
 
 String _p(int n, int w) => n.toString().padLeft(w, '0');

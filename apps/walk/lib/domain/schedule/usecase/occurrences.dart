@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import '../entity/event_exception.dart';
 import '../entity/occurrence.dart';
+import '../entity/recurrence.dart';
 import '../entity/schedule_event.dart';
 import '../entity/wall_clock.dart';
 
@@ -10,7 +13,8 @@ DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
 /// [from, to) 날짜 범위와 겹치는 회차, 시작 순. to - from ≤ 400일(넘으면 ArgumentError).
 ///
-/// 날짜 계산은 모두 달력 산술이라 DST 날에도 날짜가 밀리지 않는다.
+/// 날짜 계산은 모두 달력 산술이라 DST 날에도 날짜가 밀리지 않는다. 범위 앞에서 시작해 걸친
+/// 회차도 든다.
 List<Occurrence> occurrencesOf(
   ScheduleEvent e,
   List<EventException> exceptions,
@@ -24,28 +28,19 @@ List<Occurrence> occurrencesOf(
   }
   if (e.deletedAt != null) return const [];
 
+  final byDay = _exceptionsByDay(e, exceptions);
+  final first = dayNumber(f);
+  final end = dayNumber(t);
+  final days = _seriesDays(e, first - _spanDays(e.content), end).toSet();
+  // 따로 고친 회차는 밖에서 범위 안으로 옮겨 왔을 수 있다 — 그날이 시리즈의 날일 때만.
+  for (final MapEntry(key: day, value: x) in byDay.entries) {
+    if (x.overrideContent != null && _isSeriesDay(e, day)) days.add(day);
+  }
+
   final result = <Occurrence>[];
-  for (final day in _seriesDays(e, f, t)) {
-    EventException? ex;
-    for (final x in exceptions) {
-      if (x.eventId == e.id && dayOf(x.occurrenceDay) == day) {
-        ex = x;
-        break;
-      }
-    }
-    if (ex != null && ex.cancelled) continue;
-    final override = ex?.overrideContent;
-    final content = override ?? e.content;
-    if (!_overlaps(content, f, t)) continue;
-    result.add(
-      Occurrence(
-        eventId: e.id,
-        occurrenceDay: day,
-        content: content,
-        repeats: e.rule != null || e.rawRule != null,
-        overridden: override != null,
-      ),
-    );
+  for (final day in days) {
+    final o = _occurrence(e, day, byDay[day]);
+    if (o != null && _overlaps(o.content, f, t)) result.add(o);
   }
   result.sort(_compare);
   return result;
@@ -59,35 +54,159 @@ Occurrence? occurrenceOn(
   DateTime day,
 ) {
   if (e.deletedAt != null) return null;
-  final repeats = e.rule != null || e.rawRule != null;
-  final d = dayOf(repeats ? day : e.content.start);
-  final base = occurrencesOf(
-    e,
-    const [],
-    d,
-    _addDays(d, 1),
-  ).where((o) => o.occurrenceDay == d).firstOrNull;
-  final ex = exceptions
-      .where((x) => x.eventId == e.id && dayOf(x.occurrenceDay) == d)
-      .firstOrNull;
-  if (base == null || ex == null) return base;
-  if (ex.cancelled) return null;
-  final override = ex.overrideContent;
-  return override == null
-      ? base
-      : base.copyWith(content: override, overridden: true);
+  final d = dayNumber(_repeats(e) ? day : e.content.start);
+  if (!_isSeriesDay(e, d)) return null;
+  return _occurrence(e, d, _exceptionsByDay(e, exceptions)[d]);
 }
 
-/// 시리즈가 만드는 회차의 "원래 시작 날짜" 들.
+/// [day] 부터는 회차가 없는지(지운 회차 · 옮긴 회차는 보지 않는다).
+bool seriesEndedBefore(ScheduleEvent e, DateTime day) {
+  final start = dayNumber(e.content.start);
+  final last = dayNumber(day) - 1;
+  final rule = e.rule;
+  if (start > last) return false;
+  if (rule == null) return true;
+  final until = rule.until;
+  return until != null && dayNumber(until) <= last ||
+      _countEnd(rule, start, last) != null;
+}
+
+bool _repeats(ScheduleEvent e) => e.rule != null || e.rawRule != null;
+
+/// [e] 의 예외를 원래 날짜([dayNumber])로.
+Map<int, EventException> _exceptionsByDay(
+  ScheduleEvent e,
+  List<EventException> exceptions,
+) => {
+  for (final x in exceptions)
+    if (x.eventId == e.id) dayNumber(x.occurrenceDay): x,
+};
+
+/// 시리즈의 날 [day] 의 회차. 지운 회차면 null.
+Occurrence? _occurrence(ScheduleEvent e, int day, EventException? x) {
+  if (x != null && x.cancelled) return null;
+  final override = x?.overrideContent;
+  return Occurrence(
+    eventId: e.id,
+    occurrenceDay: dayFromNumber(day),
+    content: override ?? shiftDays(e.content, day - dayNumber(e.content.start)),
+    repeats: _repeats(e),
+    overridden: override != null,
+  );
+}
+
+bool _isSeriesDay(ScheduleEvent e, int day) =>
+    _seriesDays(e, day, day + 1).isNotEmpty;
+
+/// 시리즈가 만드는 회차의 "원래 시작 날짜"([dayNumber]) 가운데 [from, to) 의 것, 날짜 순.
 ///
-/// 규칙 펼치기(Task 12)는 여기서만 더한다. 지금은 규칙이 있든(읽을 수 없는
-/// `rawRule` 포함) 없든 첫 회차 하나만 낸다. 예외로 옮겨진 회차가 범위에
-/// 들 수 있으므로 범위로 미리 거르지 않는다 — 겹침 판단은 호출자가 한다.
-List<DateTime> _seriesDays(ScheduleEvent e, DateTime from, DateTime to) {
-  return [dayOf(e.content.start)];
+/// 첫 회차는 규칙과 맞지 않아도 늘 시작 날짜다. 읽을 수 없는 규칙(`rawRule`)은 첫 회차뿐이다.
+Iterable<int> _seriesDays(ScheduleEvent e, int from, int to) sync* {
+  final start = dayNumber(e.content.start);
+  if (from <= start && start < to) yield start;
+  final rule = e.rule;
+  if (rule == null) return;
+  var last = to - 1;
+  if (rule.until case final until?) last = min(last, dayNumber(until));
+  if (rule.count != null) last = _countEnd(rule, start, last) ?? last;
+  yield* _ruleDays(rule, start, from, last);
 }
 
-/// 여러 일정 합치기 + 숨긴 분류 거르기는 호출자 몫. 정렬: start, 종일 먼저, 제목.
+/// [start] 뒤로 [rule] 이 만드는 날 가운데 [from] 부터 [last] 까지(포함). `UNTIL` · `COUNT` 는 보지
+/// 않는다. 시작부터 훑지 않고 [from] 이 든 주기로 건너뛴다.
+Iterable<int> _ruleDays(Recurrence rule, int start, int from, int last) sync* {
+  final lo = max(from, start + 1);
+  if (lo > last) return;
+  switch (rule.freq) {
+    case RecurFreq.daily || RecurFreq.weekly:
+      final (:base, :period, :offsets) = _cycle(rule, start);
+      for (
+        var cycle = base + (lo - base) ~/ period * period;
+        cycle <= last;
+        cycle += period
+      ) {
+        for (final o in offsets) {
+          final day = cycle + o;
+          if (lo <= day && day <= last) yield day;
+        }
+      }
+    case RecurFreq.monthly || RecurFreq.yearly:
+      final s = _utcDay(start);
+      final by = switch (rule) {
+        Recurrence(freq: RecurFreq.monthly, :final monthly?) => monthly,
+        _ => MonthlyBy.day(s.day),
+      };
+      final step = rule.interval * (rule.freq == RecurFreq.yearly ? 12 : 1);
+      final base = _monthNumber(s);
+      final lastMonth = _monthNumber(_utcDay(last));
+      for (
+        var m = base + (_monthNumber(_utcDay(lo)) - base) ~/ step * step;
+        m <= lastMonth;
+        m += step
+      ) {
+        final (year, month) = (m ~/ 12, m % 12 + 1);
+        final d = monthlyDay(by, year, month);
+        if (d == null) continue; // 없는 날은 건너뛴다.
+        final day = dayNumber(DateTime.utc(year, month, d));
+        if (lo <= day && day <= last) yield day;
+      }
+  }
+}
+
+/// `COUNT` 의 마지막 회차. [limit] 뒤면 null. 시작이 첫 회차이고 지운 회차도 센다.
+int? _countEnd(Recurrence rule, int start, int limit) {
+  final count = rule.count;
+  if (count == null) return null;
+  if (count <= 1) return start <= limit ? start : null;
+  var rest = count - 1;
+  switch (rule.freq) {
+    case RecurFreq.daily || RecurFreq.weekly:
+      final (:base, :period, :offsets) = _cycle(rule, start);
+      // 시작이 든 주기에 남은 날 뒤로는 주기마다 같은 수다.
+      final head = [
+        for (final o in offsets)
+          if (base + o > start) base + o,
+      ];
+      var day = 0;
+      if (rest <= head.length) {
+        day = head[rest - 1];
+      } else {
+        rest -= head.length + 1;
+        final cycles = 1 + rest ~/ offsets.length;
+        if (cycles > (limit - base) ~/ period) return null;
+        day = base + cycles * period + offsets[rest % offsets.length];
+      }
+      return day <= limit ? day : null;
+    case RecurFreq.monthly || RecurFreq.yearly:
+      for (final day in _ruleDays(rule, start, start + 1, limit)) {
+        if (--rest == 0) return day;
+      }
+      return null;
+  }
+}
+
+/// 매일 · 매주 규칙의 되풀이 — [base] 부터 [period] 일마다 [offsets] 번째 날들. 매주는 시작이 든
+/// 주(`WKST`)가 첫 주기다.
+({int base, int period, List<int> offsets}) _cycle(Recurrence rule, int start) {
+  if (rule.freq == RecurFreq.daily) {
+    return (base: start, period: rule.interval, offsets: const [0]);
+  }
+  final weekday = _utcDay(start).weekday;
+  int offset(int day) => (day - rule.weekStart) % DateTime.daysPerWeek;
+  return (
+    base: start - offset(weekday),
+    period: rule.interval * DateTime.daysPerWeek,
+    offsets: rule.weekdays.isEmpty
+        ? [offset(weekday)]
+        : (rule.weekdays.map(offset).toList()..sort()),
+  );
+}
+
+DateTime _utcDay(int n) => DateTime.utc(1970, 1, 1 + n);
+
+int _monthNumber(DateTime d) => d.year * 12 + d.month - 1;
+
+/// 여러 일정 합치기 + 숨긴 분류 거르기는 호출자 몫. 정렬: start, 종일 먼저, 제목, 일정 id, 회차 날짜.
 List<Occurrence> occurrencesIn(
   Iterable<ScheduleEvent> events,
   Map<String, List<EventException>> ex,
@@ -104,17 +223,23 @@ List<Occurrence> occurrencesIn(
 /// 회차가 걸치는 날들(달력 칸 배치용). 시각 있는 일정에서 end 가 자정 정각이면
 /// 그날은 빼고, end == start 면 그날 하나.
 List<DateTime> daysCovered(EventContent c) {
+  final (first, last) = _coveredRange(c);
+  return [for (var d = first; !d.isAfter(last); d = _addDays(d, 1)) d];
+}
+
+(DateTime first, DateTime last) _coveredRange(EventContent c) {
   final first = dayOf(c.start);
   var last = dayOf(c.end);
   if (!c.allDay && c.end.isAfter(c.start) && c.end == last) {
     last = _addDays(last, -1);
   }
-  if (last.isBefore(first)) last = first;
-  final days = <DateTime>[];
-  for (var d = first; !d.isAfter(last); d = _addDays(d, 1)) {
-    days.add(d);
-  }
-  return days;
+  return (first, last.isBefore(first) ? first : last);
+}
+
+/// 첫날에서 마지막 날까지의 날수(하루짜리는 0).
+int _spanDays(EventContent c) {
+  final (first, last) = _coveredRange(c);
+  return dayNumber(last) - dayNumber(first);
 }
 
 /// 날짜별로 나눈 회차 — 며칠짜리는 걸친 날마다 든다. 날짜 순이고 하루 안의 순서는 [all] 그대로.
@@ -126,9 +251,12 @@ Map<DateTime, List<Occurrence>> occurrencesByDay(
 }) {
   final byDay = <DateTime, List<Occurrence>>{};
   for (final o in all) {
-    for (final day in daysCovered(o.content)) {
-      if (from != null && day.isBefore(from)) continue;
-      if (to != null && !day.isBefore(to)) break;
+    final (first, last) = _coveredRange(o.content);
+    for (
+      var day = from != null && first.isBefore(from) ? dayOf(from) : first;
+      !day.isAfter(last) && (to == null || day.isBefore(to));
+      day = _addDays(day, 1)
+    ) {
       (byDay[day] ??= []).add(o);
     }
   }
@@ -137,13 +265,16 @@ Map<DateTime, List<Occurrence>> occurrencesByDay(
 }
 
 bool _overlaps(EventContent c, DateTime from, DateTime to) {
-  final days = daysCovered(c);
-  return days.first.isBefore(to) && !days.last.isBefore(from);
+  final (first, last) = _coveredRange(c);
+  return first.isBefore(to) && !last.isBefore(from);
 }
 
 int _compare(Occurrence a, Occurrence b) {
   final s = a.content.start.compareTo(b.content.start);
   if (s != 0) return s;
   if (a.content.allDay != b.content.allDay) return a.content.allDay ? -1 : 1;
-  return a.content.title.compareTo(b.content.title);
+  final title = a.content.title.compareTo(b.content.title);
+  if (title != 0) return title;
+  final id = a.eventId.compareTo(b.eventId);
+  return id != 0 ? id : a.occurrenceDay.compareTo(b.occurrenceDay);
 }

@@ -130,4 +130,26 @@ void main() {
       [10, kMaxReminderMinutes],
     );
   });
+
+  test('shiftDays — 시각과 달력 길이를 지키며 날짜만', () {
+    final c = EventContent(
+      categoryId: 'c',
+      title: '밤샘',
+      note: '',
+      place: '',
+      allDay: false,
+      start: DateTime(2026, 2, 27, 22, 30),
+      end: DateTime(2026, 2, 28, 1),
+      reminders: const [10],
+    );
+    expect(
+      shiftDays(c, 10),
+      c.copyWith(
+        start: DateTime(2026, 3, 9, 22, 30),
+        end: DateTime(2026, 3, 10, 1),
+      ),
+    );
+    expect(shiftDays(c, -58).start, DateTime(2025, 12, 31, 22, 30));
+    expect(shiftDays(c, 0), c);
+  });
 }

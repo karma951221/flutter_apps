@@ -137,11 +137,8 @@ bool anyUpcomingReminder({
   bool upcoming(EventContent c) =>
       c.reminders.isNotEmpty && now.isBefore(_autoCloseAt(c));
   return events.any((e) {
-    final rule = e.rule;
-    if (rule == null) return upcoming(e.content);
-    final until = rule.until;
-    return e.content.reminders.isNotEmpty &&
-            (until == null || !until.isBefore(dayOf(now))) ||
+    if (e.rule == null) return upcoming(e.content);
+    return e.content.reminders.isNotEmpty && !seriesEndedBefore(e, now) ||
         (exceptions[e.id] ?? const []).any(
           (x) => switch (x.overrideContent) {
             final c? => upcoming(c),

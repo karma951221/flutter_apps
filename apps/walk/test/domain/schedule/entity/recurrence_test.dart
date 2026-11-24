@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
+import 'package:walk/domain/schedule/entity/wall_clock.dart';
 
 void main() {
   final cases = <String, Recurrence>{
@@ -92,6 +93,40 @@ void main() {
     ];
     for (final s in bad) {
       expect(Recurrence.tryParse(s), isNull, reason: s);
+    }
+  });
+
+  group('normalizeStart — 규칙에 맞는 첫 날로', () {
+    // 2026-11-25 는 수요일.
+    for (final (text, start, expected) in [
+      ('FREQ=DAILY;INTERVAL=3', '2026-11-25T09:30', '2026-11-25T09:30'),
+      ('FREQ=WEEKLY', '2026-11-25T09:30', '2026-11-25T09:30'),
+      ('FREQ=WEEKLY;BYDAY=WE,TU', '2026-11-25T09:30', '2026-11-25T09:30'),
+      ('FREQ=WEEKLY;BYDAY=MO,FR', '2026-11-25T09:30', '2026-11-27T09:30'),
+      (
+        'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU',
+        '2026-11-25T09:30',
+        '2026-12-01T09:30',
+      ),
+      ('FREQ=MONTHLY', '2026-11-25T09:30', '2026-11-25T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=25', '2026-11-25T09:30', '2026-11-25T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=26', '2026-11-25T09:30', '2026-11-26T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=24', '2026-11-25T09:30', '2026-12-24T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=31', '2026-11-25T09:30', '2026-12-31T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=30', '2027-01-31T09:30', '2027-03-30T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=-1', '2028-02-10T09:30', '2028-02-29T09:30'),
+      ('FREQ=MONTHLY;BYMONTHDAY=-1', '2026-12-31T09:30', '2026-12-31T09:30'),
+      ('FREQ=MONTHLY;BYDAY=2TU', '2026-12-31T09:30', '2027-01-12T09:30'),
+      ('FREQ=MONTHLY;BYDAY=2TU', '2026-11-01T09:30', '2026-11-10T09:30'),
+      ('FREQ=MONTHLY;BYDAY=-1FR', '2026-11-25T09:30', '2026-11-27T09:30'),
+      ('FREQ=YEARLY;INTERVAL=2', '2028-02-29T09:30', '2028-02-29T09:30'),
+    ]) {
+      test('$text $start', () {
+        expect(
+          Recurrence.tryParse(text)!.normalizeStart(parseWallClock(start)),
+          parseWallClock(expected),
+        );
+      });
     }
   });
 }

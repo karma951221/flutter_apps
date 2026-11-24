@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/usecase/reminder_plan.dart';
 
@@ -21,14 +22,19 @@ EventContent content({
   reminders: reminders,
 );
 
-ScheduleEvent event(EventContent c, {String id = 'e', DateTime? deletedAt}) =>
-    ScheduleEvent(
-      id: id,
-      content: c,
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-      deletedAt: deletedAt,
-    );
+ScheduleEvent event(
+  EventContent c, {
+  String id = 'e',
+  DateTime? deletedAt,
+  String? rule,
+}) => ScheduleEvent(
+  id: id,
+  content: c,
+  rule: rule == null ? null : Recurrence.tryParse(rule),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  deletedAt: deletedAt,
+);
 
 ReminderPlan plan(
   List<ScheduleEvent> events,
@@ -319,5 +325,121 @@ void main() {
     );
     final p = plan([e], DateTime(2026, 11, 25, 0, 10));
     expect(p.due.single.end, DateTime(2026, 11, 25, 0, 30));
+  });
+
+  group('반복', () {
+    // 10년 전에 시작한 매주 수요일 19시. 2026-11-25 는 수요일.
+    final weekly = event(
+      content(
+        start: DateTime(2016, 11, 23, 19),
+        end: DateTime(2016, 11, 23, 21),
+      ),
+      rule: 'FREQ=WEEKLY',
+    );
+    EventException ex(DateTime day, [EventContent? o]) => EventException(
+      eventId: 'e',
+      occurrenceDay: day,
+      cancelled: o == null,
+      overrideContent: o,
+      updatedAt: DateTime(2026),
+    );
+    List<String> keys(List<PlannedReminder> l) => [for (final r in l) r.key];
+
+    test('회차마다 — 오래전에 시작한 시리즈도', () {
+      final p = plan([weekly], now);
+      expect(keys(p.due), ['e|2026-11-25|10']);
+      expect(keys(p.future), [
+        'e|2026-12-02|10',
+        'e|2026-12-09|10',
+        'e|2026-12-16|10',
+        'e|2026-12-23|10',
+      ]);
+      expect(p.future.first.at, DateTime(2026, 12, 2, 18, 50));
+      expect(p.future.first.start, DateTime(2026, 12, 2, 19));
+      expect(p.future.first.end, DateTime(2026, 12, 2, 21));
+    });
+
+    test('어제 밤에 시작해 아직 안 끝난 회차는 due', () {
+      final overnight = event(
+        content(
+          start: DateTime(2016, 11, 23, 23),
+          end: DateTime(2016, 11, 24, 2),
+        ),
+        rule: 'FREQ=DAILY',
+      );
+      final p = plan([overnight], DateTime(2026, 11, 25, 1));
+      expect(keys(p.due), ['e|2026-11-24|10']);
+      expect(p.due.single.end, DateTime(2026, 11, 25, 2));
+    });
+
+    test('COUNT · UNTIL 뒤에는 없다', () {
+      for (final limit in ['COUNT=523', 'UNTIL=20261202']) {
+        // 2026-12-02 가 524번째.
+        final p = plan([
+          event(weekly.content, rule: 'FREQ=WEEKLY;$limit'),
+        ], now);
+        expect(
+          keys(p.future),
+          limit == 'COUNT=523' ? isEmpty : ['e|2026-12-02|10'],
+          reason: limit,
+        );
+      }
+    });
+
+    test('지운 회차 · 창 밖으로 옮긴 회차는 없고, 창 안으로 옮겨 온 회차는 있다', () {
+      final p = plan(
+        [weekly],
+        now,
+        exceptions: {
+          'e': [
+            ex(DateTime(2026, 12, 2)),
+            // 밖으로.
+            ex(DateTime(2026, 12, 9), content(start: DateTime(2027, 3, 1, 9))),
+            // 먼 앞날 · 먼 지난날에서 안으로.
+            ex(
+              DateTime(2027, 6, 2),
+              content(start: DateTime(2026, 12, 10, 9), reminders: [30]),
+            ),
+            ex(DateTime(2020, 1, 1), content(start: DateTime(2026, 12, 11, 9))),
+            // 시리즈에 없는 날.
+            ex(DateTime(2020, 1, 2), content(start: DateTime(2026, 12, 12, 9))),
+          ],
+        },
+      );
+      expect(keys(p.future), [
+        'e|2027-06-02|30',
+        'e|2020-01-01|10',
+        'e|2026-12-16|10',
+        'e|2026-12-23|10',
+      ]);
+    });
+
+    test('회차가 많아도 가까운 100개', () {
+      final daily = [
+        for (var i = 0; i < 5; i++)
+          event(
+            content(start: DateTime(2016, 1, 1, 8 + i)),
+            id: 'e$i',
+            rule: 'FREQ=DAILY',
+          ),
+      ];
+      final p = plan(daily, now);
+      expect(p.future, hasLength(100));
+      expect(p.future.first.at, DateTime(2026, 11, 26, 7, 50));
+      expect(p.future.last.at, DateTime(2026, 12, 15, 11, 50));
+    });
+  });
+
+  test('anyUpcomingReminder — COUNT 를 다 쓴 시리즈는 아니다', () {
+    bool any(String rule) => anyUpcomingReminder(
+      events: [event(content(start: DateTime(2026, 11, 20, 9)), rule: rule)],
+      exceptions: const {},
+      now: now,
+    );
+    expect(any('FREQ=DAILY;COUNT=5'), isFalse); // 11-24 까지
+    expect(any('FREQ=DAILY;COUNT=6'), isTrue);
+    expect(any('FREQ=MONTHLY;COUNT=2'), isTrue);
+    expect(any('FREQ=YEARLY;INTERVAL=99;COUNT=2'), isTrue);
+    expect(any('FREQ=DAILY;COUNT=1'), isFalse);
   });
 }

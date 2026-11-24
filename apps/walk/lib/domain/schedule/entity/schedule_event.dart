@@ -69,6 +69,18 @@ class EventContent with _$EventContent {
   });
 }
 
+/// [c] 를 [days] 일 옮긴 것. 시계 시각과 달력 길이는 그대로다(DST 날에도).
+EventContent shiftDays(EventContent c, int days) {
+  if (days == 0) return c;
+  DateTime shift(DateTime t) =>
+      DateTime(t.year, t.month, t.day + days, t.hour, t.minute);
+  final start = shift(c.start);
+  final end = shift(c.end);
+  // 없는 시각(DST)이라 시작만 뒤로 밀렸으면 끝도 함께.
+  final pushed = end.isBefore(start) && !c.end.isBefore(c.start);
+  return c.copyWith(start: start, end: pushed ? start : end);
+}
+
 /// 일정 한 건(시리즈 또는 홑 일정).
 ///
 /// [rawRule]: 읽을 수 없는 규칙 원문(스펙 §11). `rule == null && rawRule != null`

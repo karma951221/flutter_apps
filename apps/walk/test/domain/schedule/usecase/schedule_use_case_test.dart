@@ -123,6 +123,16 @@ void main() {
       expect(await useCase.hasAnyEvent(), isFalse);
     });
 
+    test('끝난 반복 일정도 있는 것이다', () async {
+      repo.stored.add(
+        scheduleEvent(
+          eventContent(start: DateTime(2020)),
+          rule: const Recurrence(freq: RecurFreq.daily, count: 1),
+        ),
+      );
+      expect(await useCase.hasAnyEvent(), isTrue);
+    });
+
     test('범위 밖 · 숨긴 분류 일정도 있는 것으로 친다', () async {
       repo
         ..storedCategories = [defaultCategory.copyWith(visible: false)]
@@ -193,6 +203,21 @@ void main() {
       expect(await overlap(at(10), at(11), exceptId: 'm'), isEmpty);
     });
 
+    test('다른 반복 일정의 회차와 겹친다 — 반복 초안은 제 시간만 본다', () async {
+      repo.stored
+        ..clear()
+        ..add(
+          scheduleEvent(
+            eventContent(title: '스터디', start: DateTime(2020, 1, 1, 10)),
+            id: 's',
+            rule: const Recurrence(freq: RecurFreq.weekly), // 수요일
+          ),
+        );
+      expect(await overlap(at(10, 30), at(12)), ['스터디']);
+      expect(await overlap(at(34, 30), at(36)), isEmpty); // 목요일
+      expect(await overlap(at(10, 30), at(12), exceptId: 's'), isEmpty);
+    });
+
     test('400일보다 긴 일정도 던지지 않는다', () async {
       expect(await overlap(at(9), DateTime(2028, 11, 25)), ['회의', '점', '밤샘']);
     });
@@ -214,6 +239,36 @@ void main() {
     expect(changes, 3);
     expect(await useCase.categories(), [defaultCategory]);
     await useCase.syncReminders();
+  });
+
+  test('저장할 때 반복 일정의 시작을 규칙에 맞는 첫 날로 — 길이는 그대로', () async {
+    Future<EventContent> saved(Recurrence? rule, {String? rawRule}) async {
+      await useCase.saveEvent(
+        scheduleEvent(
+          eventContent(
+            start: DateTime(2026, 11, 25, 22), // 수요일
+            end: DateTime(2026, 11, 26, 1),
+          ),
+          rule: rule,
+          rawRule: rawRule,
+        ),
+      );
+      return repo.stored.single.content;
+    }
+
+    final moved = await saved(
+      const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
+    );
+    expect(moved.start, DateTime(2026, 11, 27, 22));
+    expect(moved.end, DateTime(2026, 11, 28, 1));
+    for (final kept in [
+      await saved(null),
+      await saved(null, rawRule: 'FREQ=WEEKLY;BYDAY=FR;BYSETPOS=1'),
+      await saved(const Recurrence(freq: RecurFreq.weekly)),
+    ]) {
+      expect(kept.start, DateTime(2026, 11, 25, 22));
+      expect(kept.end, DateTime(2026, 11, 26, 1));
+    }
   });
 
   test('저장할 때 알림을 정리한다 — 오름차순 · 중복 없음 · 최대 5개', () async {
@@ -568,6 +623,10 @@ void main() {
         expect(o?.repeats, isTrue);
         expect(o?.overridden, isFalse);
         expect(await useCase.occurrence('e', DateTime(2026, 11, 1)), isNull);
+
+        final later = await useCase.occurrence('e', DateTime(2027, 11, 3));
+        expect(later?.occurrenceDay, DateTime(2027, 11, 3));
+        expect(later?.content.start, DateTime(2027, 11, 3, 9));
       });
 
       test('지운 회차는 null — 다른 회차의 예외는 상관없다', () async {

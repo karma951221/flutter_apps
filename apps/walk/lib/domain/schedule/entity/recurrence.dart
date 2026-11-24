@@ -89,6 +89,34 @@ class Recurrence with _$Recurrence {
     return parts.join(';');
   }
 
+  /// [start] 와 같거나 뒤에서 규칙에 맞는 첫 날의 같은 시각(스펙 §6.1). 간격은 새 시작부터 센다.
+  DateTime normalizeStart(DateTime start) {
+    DateTime on(int y, int m, int d) =>
+        DateTime(y, m, d, start.hour, start.minute);
+    switch (freq) {
+      case RecurFreq.daily || RecurFreq.yearly:
+        return start;
+      case RecurFreq.weekly:
+        for (var i = 0; i < DateTime.daysPerWeek; i++) {
+          final t = on(start.year, start.month, start.day + i);
+          if (weekdays.contains(t.weekday)) return t;
+        }
+        return start;
+      case RecurFreq.monthly:
+        final by = monthly;
+        if (by == null) return start;
+        // 맞는 날이 없는 달은 잇달아 오지 않는다.
+        for (var i = 0; i <= 2; i++) {
+          final first = DateTime.utc(start.year, start.month + i);
+          final day = monthlyDay(by, first.year, first.month);
+          if (day != null && (i > 0 || day >= start.day)) {
+            return on(first.year, first.month, day);
+          }
+        }
+        return start;
+    }
+  }
+
   /// 부분집합 밖이거나 읽을 수 없으면 null(던지지 않는다).
   static Recurrence? tryParse(String s) {
     try {
@@ -96,6 +124,22 @@ class Recurrence with _$Recurrence {
     } on Object {
       return null;
     }
+  }
+}
+
+/// [by] 가 그 달에 고르는 날. 없는 날(30일 달의 31일)이면 null.
+int? monthlyDay(MonthlyBy by, int year, int month) {
+  final last = DateTime.utc(year, month + 1, 0);
+  switch (by) {
+    case MonthlyByDay(:final day):
+      return day <= last.day ? day : null;
+    case MonthlyByLastDay():
+      return last.day;
+    case MonthlyByNthWeekday(nth: -1, :final weekday):
+      return last.day - (last.weekday - weekday) % 7;
+    case MonthlyByNthWeekday(:final nth, :final weekday):
+      final first = DateTime.utc(year, month);
+      return 1 + (weekday - first.weekday) % 7 + 7 * (nth - 1);
   }
 }
 
