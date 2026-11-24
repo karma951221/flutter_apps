@@ -410,6 +410,56 @@ void main() {
     });
   });
 
+  group('whenLine 날짜 경계', () {
+    String f(Occurrence o, DateTime n, {AppLocalizations? l}) =>
+        ScheduleFormat.whenLineFor(l ?? ko, o, n, is24Hour: true);
+
+    test('정각 자정에 끝나는 여러 날 일정은 끝의 진짜 날짜를 적는다', () {
+      final o = _occ(DateTime(2026, 11, 24, 22), DateTime(2026, 11, 26));
+      expect(f(o, now), '오늘 22:00 – 11월 26일 (목) 00:00');
+    });
+
+    test('같은 날 22:00–24:00 은 다른 날을 말하지 않는다', () {
+      final o = _occ(DateTime(2026, 11, 24, 22), DateTime(2026, 11, 25));
+      expect(f(o, now), '오늘 22:00–00:00');
+    });
+
+    test('다른 해의 now — 연도를 적는다', () {
+      final o = _occ(DateTime(2026, 11, 24, 19), DateTime(2026, 11, 24, 21));
+      expect(f(o, DateTime(2027, 1, 5)), '2026년 11월 24일 (화) 19:00–21:00');
+    });
+
+    test('월말 · 연말의 내일', () {
+      Occurrence at(DateTime d) => _occ(
+        DateTime(d.year, d.month, d.day, 9),
+        DateTime(d.year, d.month, d.day, 10),
+      );
+      expect(
+        f(at(DateTime(2026, 12, 1)), DateTime(2026, 11, 30, 8)),
+        '내일 09:00–10:00',
+      );
+      expect(
+        f(at(DateTime(2027, 1, 1)), DateTime(2026, 12, 31, 8)),
+        '내일 09:00–10:00',
+      );
+      expect(
+        f(at(DateTime(2027, 1, 1)), DateTime(2026, 12, 30, 8)),
+        '2027년 1월 1일 (금) 09:00–10:00',
+      );
+    });
+
+    test('어제 시작해 내일 끝나는 일정', () {
+      final o = _occ(DateTime(2026, 11, 23, 22), DateTime(2026, 11, 25, 2));
+      expect(f(o, now), '어제 22:00 – 내일 02:00');
+      final all = _occ(
+        DateTime(2026, 11, 23),
+        DateTime(2026, 11, 25),
+        allDay: true,
+      );
+      expect(f(all, now), '어제 – 내일');
+    });
+  });
+
   testWidgets('context 래퍼는 기기 24시간 설정을 따른다', (tester) async {
     late String line24;
     late String line12;

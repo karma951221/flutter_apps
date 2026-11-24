@@ -84,8 +84,14 @@ abstract final class ScheduleFormat {
       if (content.allDay) {
         return '${label(span.first)} $_range ${label(span.last)}';
       }
+      // 시각 일정의 끝 날짜는 `end` 자신의 날이다(정각 자정이면 마지막 날이 아니라 그 자정의 날).
+      final endDay = DateTime(
+        content.end.year,
+        content.end.month,
+        content.end.day,
+      );
       return '${label(span.first)} ${_time(l, content.start, is24Hour)} '
-          '$_range ${label(span.last)} ${_time(l, content.end, is24Hour)}';
+          '$_range ${label(endDay)} ${_time(l, content.end, is24Hour)}';
     }
     final time = content.allDay
         ? l.walkScheduleAllDay
