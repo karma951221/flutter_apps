@@ -741,24 +741,65 @@ void main() {
       expect(reminders.plans, isEmpty);
     });
 
-    test('일정 · 회차가 그사이 없어졌으면 null', () async {
-      for (final e in [
-        edit(EditScope.thisOne, on: DateTime(2026, 12)), // 지운 회차
-        edit(EditScope.thisOne, on: DateTime(2026, 11, 25)),
-      ]) {
+    /// [on] 회차의 고치기 · 미리 보기 · 지우기가 모든 범위에서 null 이고 쓰지 않는다.
+    Future<void> expectGone(DateTime on) async {
+      changes = 0;
+      reminders.plans.clear();
+      for (final scope in EditScope.values) {
+        final e = edit(scope, on: on);
         expect(await useCase.editOccurrence(e), isNull);
         expect(await useCase.previewEdit(e), isNull);
-        expect(
-          await useCase.deleteOccurrence('e', e.occurrenceDay, e.scope),
-          isNull,
-        );
+        expect(await useCase.deleteOccurrence('e', on, scope), isNull);
+        expect(await useCase.deleteOccurrence('none', on, scope), isNull);
       }
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+    }
+
+    test('지운 회차 · 회차가 아닌 날은 null', () async {
+      await expectGone(DateTime(2026, 12));
+      await expectGone(DateTime(2026, 11, 25));
+      expect(repo.stored, [series]);
+    });
+
+    test('그사이 홑 일정이 되어 그날 회차가 없으면 null', () async {
+      repo.stored[0] = series.copyWith(rule: null);
+      await expectGone(day);
+    });
+
+    test('그사이 휴지통에 들어갔으면 null — 되살리지 않는다', () async {
+      await repo.trash('e');
+      await expectGone(day);
+      expect(repo.stored.single.deletedAt, isNotNull);
+    });
+
+    test('미리 본 뒤 휴지통에 들어가도 되살리지 않는다', () async {
+      expect(await useCase.previewEdit(edit(EditScope.all)), isNotNull);
       await repo.trash('e');
       expect(await useCase.editOccurrence(edit(EditScope.all)), isNull);
-      for (final scope in EditScope.values) {
-        for (final id in ['e', 'none']) {
-          expect(await useCase.deleteOccurrence(id, day, scope), isNull);
-        }
+      expect(repo.stored.single.deletedAt, isNotNull);
+    });
+
+    test('마지막 남은 회차를 지우면 휴지통 — 되살리면 · 되돌리면 지우기 전', () async {
+      repo.stored[0] = series.copyWith(rule: weekly.copyWith(count: 2));
+      repo.storedExceptions['e'] = [exception(DateTime(2026, 11, 3))];
+      final before = await days();
+      final stored = repo.stored.single;
+      for (final scope in [EditScope.thisOne, EditScope.following]) {
+        final r = await useCase.deleteOccurrence(
+          'e',
+          DateTime(2026, 11, 10),
+          scope,
+        );
+        expect((await useCase.trashed()).map((e) => e.id), ['e']);
+        expect(await days(), isEmpty);
+        await useCase.restoreEvent('e');
+        expect(await days(), before);
+        expect(repo.storedExceptions['e'], hasLength(1));
+        await repo.trash('e');
+        await repo.applySeriesEdit(r!.undo);
+        expect(repo.stored, [stored]);
+        expect(await days(), before);
       }
     });
 
@@ -783,10 +824,14 @@ void main() {
     test('모두 지우기는 휴지통 — 되살리면 예외까지 그대로', () async {
       final before = await days();
       final r = await useCase.deleteOccurrence('e', day, EditScope.all);
-      expect(r!.applied.isEmpty && r.undo.isEmpty, isTrue);
+      expect(changes, 1);
       expect((await useCase.trashed()).map((e) => e.id), ['e']);
       expect(reminders.plans, hasLength(1));
       await useCase.restoreEvent('e');
+      expect(await days(), before);
+      await repo.trash('e');
+      await repo.applySeriesEdit(r!.undo);
+      expect(repo.stored, [series]);
       expect(await days(), before);
     });
 

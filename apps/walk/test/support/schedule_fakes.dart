@@ -199,6 +199,18 @@ class FakeScheduleRepository implements ScheduleRepository {
       throw UnimplementedError();
 
   @override
+  Future<SeriesEditResult?> editSeries(
+    String id,
+    SeriesEditResult? Function(ScheduleEvent, List<EventException>) plan,
+  ) async {
+    final series = await event(id);
+    if (series == null || series.deletedAt != null) return null;
+    final r = plan(series, [...?storedExceptions[id]]);
+    if (r != null && !r.isEmpty) await applySeriesEdit(r);
+    return r;
+  }
+
+  @override
   Future<void> applySeriesEdit(SeriesEditResult r) async {
     if (writeFailure case final f?) throw f;
     void remove(String id, DateTime day) =>

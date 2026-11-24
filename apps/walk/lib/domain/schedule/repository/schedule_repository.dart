@@ -21,6 +21,18 @@ abstract interface class ScheduleRepository {
   Future<void> putException(EventException x);
   Future<void> removeException(String eventId, DateTime occurrenceDay);
 
+  /// 지금 저장된 시리즈와 그 예외로 [plan] 이 낸 것을 한 트랜잭션으로 쓰고 그것을 돌려준다 — 읽기와
+  /// 쓰기 사이에 다른 쓰기가 끼지 않는다. 일정이 없거나 휴지통에 있으면 [plan] 을 부르지 않고 null.
+  /// [plan] 이 null 이나 빈 것을 주면 쓰지 않는다.
+  Future<SeriesEditResult?> editSeries(
+    String id,
+    SeriesEditResult? Function(
+      ScheduleEvent series,
+      List<EventException> exceptions,
+    )
+    plan,
+  );
+
   /// [r] 을 한 트랜잭션으로 쓴다 — 빼는 것이 먼저, 넣는 것이 나중. 실패하면 아무것도 쓰지 않는다.
   Future<void> applySeriesEdit(SeriesEditResult r);
 

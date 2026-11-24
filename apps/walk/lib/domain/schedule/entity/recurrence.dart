@@ -24,6 +24,7 @@ sealed class MonthlyBy with _$MonthlyBy {
 ///
 /// [weekdays] 는 매주일 때만 쓴다(비면 시작일의 요일). [monthly] 는 매월일 때만 쓰고
 /// 비면 시작일의 일. 매년은 시작일의 월일. [until] 은 날짜이고 포함한다.
+/// [weekStart] 는 격주 이상의 기준 주 — 만들 때는 설정값, 날짜를 옮기면 함께 밀려 아무 요일이나 된다.
 @freezed
 class Recurrence with _$Recurrence {
   @override
@@ -79,7 +80,7 @@ class Recurrence with _$Recurrence {
           break;
       }
     }
-    parts.add('WKST=${weekStart == DateTime.monday ? 'MO' : 'SU'}');
+    parts.add('WKST=${_dayCodes[weekStart - 1]}');
     final u = until;
     if (u != null) {
       parts.add('UNTIL=${formatWallDate(u).replaceAll('-', '')}');
@@ -178,11 +179,7 @@ Recurrence? _parse(String s) {
 
   var weekStart = DateTime.monday; // RFC 기본
   if (map['WKST'] case final v?) {
-    weekStart = switch (v) {
-      'SU' => DateTime.sunday,
-      'MO' => DateTime.monday,
-      _ => 0,
-    };
+    weekStart = _dayCodes.indexOf(v) + 1;
     if (weekStart == 0) return null;
   }
 

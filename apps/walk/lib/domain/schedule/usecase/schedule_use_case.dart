@@ -45,15 +45,15 @@ abstract interface class ScheduleUseCase {
   Future<void> saveEvent(ScheduleEvent e);
 
   /// [editOccurrence] 가 쓸 것 — 쓰지 않는다. 버릴 회차가 있으면 먼저 확인받는 데 쓴다.
-  /// 일정이 없거나 휴지통에 있거나 그 회차가 없으면 null.
+  /// 일정이 없거나 휴지통에 있거나 그날 회차가 없으면 null.
   Future<SeriesEditResult?> previewEdit(OccurrenceEdit edit);
 
   /// 반복 일정의 회차를 범위만큼 고친다([planSeriesEdit]). 바꾼 것이 없으면 쓰지 않는다.
-  /// 일정이 없거나 휴지통에 있거나 그 회차가 없으면 null.
+  /// 일정이 없거나 휴지통에 있거나 그날 회차가 없으면 null — 쓰는 트랜잭션 안에서 본다.
   Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit);
 
-  /// 반복 일정의 회차를 범위만큼 지운다([planSeriesDelete]). 모두는 휴지통으로 — 되살리기로
-  /// 되돌리므로 빈 결과를 준다. 일정이 없거나 휴지통에 있거나 그 회차가 없으면 null.
+  /// 일정의 회차를 범위만큼 지운다([planSeriesDelete]). 모두는 휴지통으로. 일정이 없거나 휴지통에
+  /// 있거나 그날 회차가 없으면 null — 쓰는 트랜잭션 안에서 본다.
   Future<AppliedSeriesEdit?> deleteOccurrence(
     String eventId,
     DateTime day,
@@ -177,82 +177,83 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   }
 
   @override
-  Future<SeriesEditResult?> previewEdit(OccurrenceEdit edit) async =>
-      (await _planEdit(edit))?.applied;
+  Future<SeriesEditResult?> previewEdit(OccurrenceEdit edit) async {
+    final series = await _repository.event(edit.eventId);
+    if (series == null) return null;
+    final exceptions = (await _repository.exceptions())[edit.eventId];
+    return _planEdit(edit, series, exceptions ?? const []);
+  }
 
   @override
-  Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit) async =>
-      _apply(await _planEdit(edit));
+  Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit) => _editSeries(
+    edit.eventId,
+    (series, exceptions) => _planEdit(edit, series, exceptions),
+  );
 
   @override
   Future<AppliedSeriesEdit?> deleteOccurrence(
     String eventId,
     DateTime day,
     EditScope scope,
-  ) async {
+  ) => _editSeries(eventId, (series, exceptions) {
+    if (!_occursOn(series, exceptions, day)) return null;
+    final now = _clock.now();
     if (scope == EditScope.all) {
-      final series = await _repository.event(eventId);
-      if (series == null || series.deletedAt != null) return null;
-      await trashEvent(eventId);
-      return (
-        applied: const SeriesEditResult(),
-        undo: const SeriesEditResult(),
-      );
+      return SeriesEditResult(upsertEvents: [series.copyWith(deletedAt: now)]);
     }
-    return _apply(
-      await _planSeries(
-        eventId,
-        day,
-        (series, exceptions) => planSeriesDelete(
-          series: series,
-          exceptions: exceptions,
-          occurrenceDay: day,
-          scope: scope,
-          now: _clock.now(),
-        ),
-      ),
-    );
-  }
-
-  Future<AppliedSeriesEdit?> _planEdit(OccurrenceEdit edit) => _planSeries(
-    edit.eventId,
-    edit.occurrenceDay,
-    (series, exceptions) => planSeriesEdit(
+    return planSeriesDelete(
       series: series,
       exceptions: exceptions,
-      occurrenceDay: edit.occurrenceDay,
-      opened: edit.opened,
-      edited: edit.edited,
-      openedRule: edit.openedRule,
-      editedRule: edit.editedRule,
-      scope: edit.scope,
-      newId: edit.newId,
-      now: _clock.now(),
-    ),
-  );
-
-  /// 일정 [eventId] 의 [day] 회차가 있으면 [plan] 과 그것을 되돌리는 쓰기.
-  Future<AppliedSeriesEdit?> _planSeries(
-    String eventId,
-    DateTime day,
-    SeriesEditResult Function(ScheduleEvent, List<EventException>) plan,
-  ) async {
-    final series = await _repository.event(eventId);
-    if (series == null) return null;
-    final exceptions = (await _repository.exceptions())[eventId] ?? const [];
-    if (occurrenceOn(series, exceptions, day) == null) return null;
-    final applied = plan(series, exceptions);
-    return (
-      applied: applied,
-      undo: undoSeriesEdit(applied, series: series, exceptions: exceptions),
+      occurrenceDay: day,
+      scope: scope,
+      now: now,
     );
-  }
+  });
 
-  Future<AppliedSeriesEdit?> _apply(AppliedSeriesEdit? edit) async {
-    if (edit == null || edit.applied.isEmpty) return edit;
-    await _repository.applySeriesEdit(edit.applied);
-    await _resync();
-    return edit;
+  SeriesEditResult? _planEdit(
+    OccurrenceEdit edit,
+    ScheduleEvent series,
+    List<EventException> exceptions,
+  ) => !_occursOn(series, exceptions, edit.occurrenceDay)
+      ? null
+      : planSeriesEdit(
+          series: series,
+          exceptions: exceptions,
+          occurrenceDay: edit.occurrenceDay,
+          opened: edit.opened,
+          edited: edit.edited,
+          openedRule: edit.openedRule,
+          editedRule: edit.editedRule,
+          scope: edit.scope,
+          newId: edit.newId,
+          now: _clock.now(),
+        );
+
+  /// 휴지통 밖의 [series] 에 원래 날짜가 [day] 인 회차가 있는지. 홑 일정도 날짜를 본다.
+  bool _occursOn(
+    ScheduleEvent series,
+    List<EventException> exceptions,
+    DateTime day,
+  ) => switch (occurrenceOn(series, exceptions, day)) {
+    final o? => dayNumber(o.occurrenceDay) == dayNumber(day),
+    null => false,
+  };
+
+  Future<AppliedSeriesEdit?> _editSeries(
+    String eventId,
+    SeriesEditResult? Function(ScheduleEvent, List<EventException>) plan,
+  ) async {
+    var undo = const SeriesEditResult();
+    final applied = await _repository.editSeries(eventId, (series, exceptions) {
+      final r = plan(series, exceptions);
+      if (r != null) {
+        undo = undoSeriesEdit(r, series: series, exceptions: exceptions);
+      }
+      return r;
+    });
+    if (applied == null) return null;
+    if (!applied.isEmpty) await _resync();
+    return (applied: applied, undo: undo);
   }
 
   @override

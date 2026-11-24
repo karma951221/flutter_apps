@@ -95,27 +95,50 @@ class DriftScheduleRepository implements ScheduleRepository {
           .go();
 
   @override
-  Future<void> applySeriesEdit(SeriesEditResult r) async {
-    await _db.transaction(() async {
-      for (final (eventId, day) in r.removeExceptions) {
-        await _deleteException(eventId, day);
-      }
-      await (_db.delete(
-        _db.exceptions,
-      )..where((x) => x.eventId.isIn(r.removeEvents))).go();
-      await (_db.delete(
-        _db.events,
-      )..where((e) => e.id.isIn(r.removeEvents))).go();
-      for (final e in r.upsertEvents) {
-        await _db.into(_db.events).insertOnConflictUpdate(eventToCompanion(e));
-      }
-      for (final x in r.upsertExceptions) {
-        await _db
-            .into(_db.exceptions)
-            .insertOnConflictUpdate(exceptionToCompanion(x));
-      }
+  Future<SeriesEditResult?> editSeries(
+    String id,
+    SeriesEditResult? Function(ScheduleEvent, List<EventException>) plan,
+  ) async {
+    final r = await _db.transaction(() async {
+      final series = await event(id);
+      if (series == null || series.deletedAt != null) return null;
+      final rows =
+          await (_db.select(_db.exceptions)
+                ..where((x) => x.eventId.equals(id))
+                ..orderBy([(x) => OrderingTerm.asc(x.occurrenceDay)]))
+              .get();
+      final r = plan(series, [for (final row in rows) exceptionFromRow(row)]);
+      if (r != null && !r.isEmpty) await _writeSeriesEdit(r);
+      return r;
     });
+    if (r != null && !r.isEmpty) _notify();
+    return r;
+  }
+
+  @override
+  Future<void> applySeriesEdit(SeriesEditResult r) async {
+    await _db.transaction(() => _writeSeriesEdit(r));
     _notify();
+  }
+
+  Future<void> _writeSeriesEdit(SeriesEditResult r) async {
+    for (final (eventId, day) in r.removeExceptions) {
+      await _deleteException(eventId, day);
+    }
+    await (_db.delete(
+      _db.exceptions,
+    )..where((x) => x.eventId.isIn(r.removeEvents))).go();
+    await (_db.delete(
+      _db.events,
+    )..where((e) => e.id.isIn(r.removeEvents))).go();
+    for (final e in r.upsertEvents) {
+      await _db.into(_db.events).insertOnConflictUpdate(eventToCompanion(e));
+    }
+    for (final x in r.upsertExceptions) {
+      await _db
+          .into(_db.exceptions)
+          .insertOnConflictUpdate(exceptionToCompanion(x));
+    }
   }
 
   @override

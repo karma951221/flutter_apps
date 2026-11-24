@@ -48,6 +48,21 @@ void main() {
     });
   });
 
+  test('WKST 는 아무 요일이나 — 날짜를 옮긴 격주 규칙이 쓴다', () {
+    const codes = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+    for (final (i, code) in codes.indexed) {
+      final rule = Recurrence(
+        freq: RecurFreq.weekly,
+        interval: 2,
+        weekdays: const {DateTime.tuesday},
+        weekStart: i + 1,
+      );
+      final text = 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;WKST=$code';
+      expect(rule.toRRule(), text);
+      expect(Recurrence.tryParse(text), rule);
+    }
+  });
+
   test('WKST 가 없으면 RFC 기본(월요일)', () {
     expect(Recurrence.tryParse('FREQ=DAILY')!.weekStart, DateTime.monday);
   });
@@ -74,7 +89,9 @@ void main() {
       'FREQ=DAILY;UNTIL=20260231',
       'FREQ=DAILY;UNTIL=2026-12-30',
       'FREQ=DAILY;UNTIL=20261230T000000Z',
-      'FREQ=DAILY;WKST=WE',
+      'FREQ=DAILY;WKST=XX',
+      'FREQ=DAILY;WKST=1',
+      'FREQ=DAILY;WKST=MO,TU',
       'FREQ=DAILY;BYDAY=MO',
       'FREQ=WEEKLY;BYDAY=2MO',
       'FREQ=WEEKLY;BYDAY=MO,MO',

@@ -147,7 +147,9 @@ SeriesEditResult planSeriesEdit({
   ).plan(scope);
 }
 
-/// [series] 의 [occurrenceDay] 회차(부터)를 지운다. 모두는 휴지통으로 따로 — [ArgumentError].
+/// [series] 의 [occurrenceDay] 회차(부터)를 지운다. 보이는 회차가 남지 않으면 시리즈를 지우기 전
+/// 그대로(규칙 · 예외까지) 휴지통에 넣는다 — 되살리면 지우기 전이 된다. 모두는 휴지통으로 따로 —
+/// [ArgumentError].
 SeriesEditResult planSeriesDelete({
   required ScheduleEvent series,
   required List<EventException> exceptions,
@@ -158,6 +160,9 @@ SeriesEditResult planSeriesDelete({
   final target = _Target(series, exceptions, occurrenceDay, now)
     ..require(scope, changed: const {}, ruleChanged: false);
   switch (scope) {
+    case EditScope.thisOne when !target.othersVisible:
+    case EditScope.following when !target.frontVisible:
+      return SeriesEditResult(upsertEvents: [target.trashed]);
     case EditScope.thisOne:
       return SeriesEditResult(upsertExceptions: [target.cancelled]);
     case EditScope.following:
@@ -213,9 +218,11 @@ Recurrence shiftRule(
   return switch (r.freq) {
     RecurFreq.daily || RecurFreq.yearly => moved,
     RecurFreq.weekly => moved.copyWith(
-      weekdays: {
-        for (final w in r.weekdays) (w - 1 + days) % DateTime.daysPerWeek + 1,
-      },
+      weekdays: {for (final w in r.weekdays) _shiftWeekday(w, days)},
+      // 격주 이상은 주의 시작도 옮겨야 쉬는 주까지 그대로 밀린다.
+      weekStart: r.interval == 1
+          ? r.weekStart
+          : _shiftWeekday(r.weekStart, days),
     ),
     RecurFreq.monthly => moved.copyWith(
       monthly: switch (r.monthly) {
@@ -225,6 +232,9 @@ Recurrence shiftRule(
     ),
   };
 }
+
+int _shiftWeekday(int weekday, int days) =>
+    (weekday - 1 + days) % DateTime.daysPerWeek + 1;
 
 MonthlyBy _shiftMonthly(MonthlyBy by, DateTime day) {
   final lastDay = DateTime.utc(day.year, day.month + 1, 0).day;
@@ -303,6 +313,21 @@ class _Target {
     }
   }
 
+  /// 지운 회차의 날.
+  late final cancelledDays = {
+    for (final (day, x) in exceptions)
+      if (x.cancelled) day,
+  };
+
+  /// [day] 앞에 보이는 회차가 있는지.
+  bool get frontVisible => _hasVisible(series, cancelledDays, before: day);
+
+  /// [day] 말고 보이는 회차가 있는지.
+  bool get othersVisible => _hasVisible(series, {...cancelledDays, day});
+
+  /// 휴지통에 넣은 시리즈.
+  ScheduleEvent get trashed => series.copyWith(deletedAt: now);
+
   EventException get cancelled => EventException(
     eventId: series.id,
     occurrenceDay: dayFromNumber(day),
@@ -321,6 +346,17 @@ class _Target {
     );
   }
 }
+
+/// 벽시계 글로 적을 수 있는 마지막 날의 다음 날. 끝없는 시리즈도 여기까지만 본다.
+final _endOfTime = dayNumber(DateTime.utc(10000));
+
+/// [e] 에 [cancelled] 가 아닌 회차가 [before] 앞에 있는지.
+bool _hasVisible(ScheduleEvent e, Set<int> cancelled, {int? before}) =>
+    seriesDays(
+      e,
+      dayNumber(e.content.start),
+      before ?? _endOfTime,
+    ).any((d) => !cancelled.contains(d));
 
 class _Edit {
   _Edit(
@@ -393,10 +429,15 @@ class _Edit {
       createdAt: target.now,
       updatedAt: target.now,
     );
-    return _moveExceptions(
-      target.rowsFromDay,
-      to: event,
-    ).copyWith(upsertEvents: [target.ended, event]);
+    final moved = _moveExceptions(target.rowsFromDay, to: event);
+    if (target.frontVisible) {
+      return moved.copyWith(upsertEvents: [target.ended, event]);
+    }
+    // 앞에 보이는 것이 없으면 원래 시리즈는 고치기 전 그대로 휴지통으로 — 예외도 두고 간다.
+    return moved.copyWith(
+      upsertEvents: [target.trashed, event],
+      removeExceptions: const [],
+    );
   }
 
   /// [event] 시리즈의 고른 회차를 [content] 로 따로 둔다. 시리즈가 만든 것과 같으면 따로 두지 않는다.
@@ -422,11 +463,18 @@ class _Edit {
     );
   }
 
-  /// [rows] 를 새 시리즈 [to] 의 회차로 옮긴다. 옮길 곳이 없는 것은 빼고 센다.
+  /// [rows] 를 새 시리즈 [to] 의 회차로 옮긴다. 옮길 곳이 없는 것은 빼고 센다. 옮기면 [to] 에
+  /// 보이는 회차가 없을 때는 지운 회차를 모두 빼고 센다 — 고친 것이 통째로 사라지지 않게.
+  /// 고른 회차는 지운 회차가 아니고 모두 같은 날수만큼 옮기므로 지운 날이 고친 날을 덮지 않는다.
   SeriesEditResult _moveExceptions(
     Iterable<(int, EventException)> rows, {
     required ScheduleEvent to,
   }) {
+    final movedCancelled = {
+      for (final (day, x) in rows)
+        if (x.cancelled && isSeriesDay(series, day)) day + days,
+    };
+    final keepCancelled = _hasVisible(to, movedCancelled);
     final upserts = <EventException>[];
     final removes = <(String, DateTime)>[];
     var overrides = 0;
@@ -437,7 +485,7 @@ class _Edit {
         // 어느 회차도 아니던 예외(복원 자료)는 새 시리즈에서 되살아나지 않게 치운다.
       } else if (x.cancelled) {
         final moved = day + days;
-        if (isSeriesDay(to, moved)) {
+        if (keepCancelled && isSeriesDay(to, moved)) {
           kept = x.copyWith(
             eventId: to.id,
             occurrenceDay: dayFromNumber(moved),
@@ -492,15 +540,11 @@ class _Edit {
   int _seriesStart(Recurrence? rule) {
     if (rule == null) {
       // 지운 첫 회차는 살리지 않는다 — 고른 회차까지는 남은 회차가 있다.
-      final cancelled = {
-        for (final (day, x) in target.exceptions)
-          if (x.cancelled) day,
-      };
       return seriesDays(
             series,
             target.start,
             target.day + 1,
-          ).firstWhere((d) => !cancelled.contains(d)) +
+          ).firstWhere((d) => !target.cancelledDays.contains(d)) +
           days;
     }
     if (ruleChanged) return _fit(rule, target.start + days);
@@ -509,8 +553,7 @@ class _Edit {
   }
 
   /// 날짜를 옮긴 [rule] 의 시작 — (옛 시작 + 움직인 날수)가 든 달 · 주에서 맞는 날(매년은 옮긴 날과의
-  /// 햇수를 지킨 날). 간격의 주기는 옮긴 회차의 새 날을 따르므로 그 달 · 주가 쉬는 때면 다음
-  /// 주기다. 날짜가 달라져 앞 회차가 늘었으면 옮긴 회차가 `COUNT` 안에 남게 늦춘다.
+  /// 햇수를 지킨 날). 간격의 주기는 옮긴 회차의 새 날을 따르므로 그 달이 쉬는 때면 다음 주기다. 날짜가 달라져 앞 회차가 늘었으면 옮긴 회차가 `COUNT` 안에 남게 늦춘다.
   int _movedStart(Recurrence rule) {
     final moved = target.day + days;
     final shifted = target.start + days;

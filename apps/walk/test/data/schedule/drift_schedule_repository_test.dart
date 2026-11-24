@@ -448,6 +448,85 @@ void main() {
     });
   });
 
+  group('editSeries', () {
+    final day = DateTime(2026, 11, 24);
+    final series = ev(
+      'a',
+      rule: const Recurrence(
+        freq: RecurFreq.weekly,
+        weekdays: {DateTime.tuesday},
+      ),
+    );
+
+    test('지금 저장된 것으로 계획해 쓰고 쓴 것을 준다 — changes 는 한 번', () async {
+      await repo.save(series);
+      await repo.putException(cancel('a', day));
+      await repo.putException(cancel('other', day));
+      final before = await settled();
+      final plan = SeriesEditResult(
+        upsertExceptions: [cancel('a', DateTime(2026, 12))],
+      );
+      (ScheduleEvent, List<EventException>)? seen;
+      final r = await repo.editSeries('a', (s, xs) {
+        seen = (s, xs);
+        return plan;
+      });
+      expect(r, plan);
+      expect(seen!.$1, series);
+      expect(seen!.$2, [cancel('a', day)]);
+      expect(await settled(), before + 1);
+      expect((await repo.exceptions())['a'], hasLength(2));
+    });
+
+    test('일정이 없거나 휴지통이면 계획하지 않고 null', () async {
+      await repo.save(series);
+      await repo.trash('a');
+      final before = await settled();
+      for (final id in ['a', 'none']) {
+        final r = await repo.editSeries(
+          id,
+          (s, _) => SeriesEditResult(upsertEvents: [s]),
+        );
+        expect(r, isNull);
+      }
+      expect((await repo.event('a'))!.deletedAt, isNotNull);
+      expect(await settled(), before);
+    });
+
+    test('계획이 null 이거나 비었으면 쓰지 않는다', () async {
+      await repo.save(series);
+      final before = await settled();
+      expect(await repo.editSeries('a', (_, _) => null), isNull);
+      expect(
+        await repo.editSeries('a', (_, _) => const SeriesEditResult()),
+        const SeriesEditResult(),
+      );
+      expect(await settled(), before);
+    });
+
+    test('계획 중에 던지면 쓰지 않고 그대로 올린다', () async {
+      await repo.save(series);
+      final before = await settled();
+      await expectLater(
+        repo.editSeries('a', (_, _) => throw ArgumentError('scope')),
+        throwsArgumentError,
+      );
+      expect(await settled(), before);
+    });
+
+    test('같은 때의 다른 쓰기와 섞이지 않는다 — 앞선 지우기를 보고 되살리지 않는다', () async {
+      await repo.save(series);
+      final trash = repo.trash('a');
+      final edit = repo.editSeries(
+        'a',
+        (s, _) => SeriesEditResult(upsertEvents: [s]),
+      );
+      await trash;
+      expect(await edit, isNull);
+      expect((await repo.event('a'))!.deletedAt, isNotNull);
+    });
+  });
+
   test('changes 는 쓰기마다 한 번', () async {
     Future<void> expectOne(Future<void> Function() write) async {
       final before = await settled();
