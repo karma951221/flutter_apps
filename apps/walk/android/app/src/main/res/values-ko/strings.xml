@@ -12,4 +12,8 @@
     <string name="location_record_notification_normal">위치 기록 중 · 평소</string>
     <string name="location_record_notification_interval">위치 기록 중 · %1$d초마다</string>
     <string name="location_record_stop">끄기</string>
+    <string name="event_reminder_channel_name">일정 알림</string>
+    <string name="event_reminder_public_title">일정 알림</string>
+    <string name="event_reminder_snooze">10분 뒤 다시</string>
+    <string name="event_reminder_close">닫기</string>
 </resources>

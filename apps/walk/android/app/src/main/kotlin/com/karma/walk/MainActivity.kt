@@ -39,8 +39,11 @@ class MainActivity : FlutterFragmentActivity() {
     private var pickBackupDocument: ActivityResultLauncher<Intent>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 위젯을 눌러 열었다(다시 만들어진 액티비티 · 최근 앱에서 연 옛 인텐트는 빼고).
-        if (savedInstanceState == null) noteWidgetLaunch(intent)
+        // 위젯 · 일정 알림을 눌러 열었다(다시 만들어진 액티비티 · 최근 앱에서 연 옛 인텐트는 빼고).
+        if (savedInstanceState == null) {
+            noteWidgetLaunch(intent)
+            noteEventReminderOpen(intent)
+        }
         super.onCreate(savedInstanceState)
         // 하루 한 번 예약 채우기. 이미 걸려 있으면 그대로 둔다(KEEP).
         DailyAlarmSyncWorker.enqueue(applicationContext)
@@ -60,12 +63,30 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         // 떠 있던 앱을 위젯으로 다시 열었다. Dart 는 복귀(resumed)에서 `takeLaunch` 로 읽는다.
         noteWidgetLaunch(intent)
+        // 일정 알림을 눌렀다. Dart 는 같은 때 `takeOpen` 으로 읽는다.
+        noteEventReminderOpen(intent)
     }
 
     private fun noteWidgetLaunch(intent: Intent?) {
         if (intent?.action != NextAlarmWidgetProvider.ACTION_OPEN_ALARMS) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         WidgetChannel.launchPending = true
+    }
+
+    /**
+     * 이 액티비티는 밖에 열려 있어 다른 앱도 이 인텐트를 보낼 수 있다 — 열쇠 형식만 보고, 일정이 정말
+     * 있는지는 Dart 가 본다.
+     */
+    private fun noteEventReminderOpen(intent: Intent?) {
+        if (intent?.action != EventReminderAlarms.ACTION_OPEN) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val key = try {
+            intent.getStringExtra(EventReminderAlarms.EXTRA_KEY)
+        } catch (e: RuntimeException) {
+            // 밖에서 온 extra 묶음은 풀다가 던질 수 있다(BadParcelableException).
+            null
+        }
+        EventReminderRules.parseKey(key)?.let { EventReminderChannel.pendingOpen = it }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -150,6 +171,7 @@ class MainActivity : FlutterFragmentActivity() {
         backupFiles = BackupFileChannel(applicationContext, messenger) { backupLauncher.launch(it) }
         HolidayCalendarChannel.attach(applicationContext, flutterEngine)
         ReminderChannel.attach(applicationContext, messenger)
+        EventReminderChannel.attach(applicationContext, messenger)
         RingLogChannel.attach(applicationContext, messenger)
         WidgetChannel.attach(applicationContext, messenger)
         // 지도: 상시 위치 기록 켜기 · 끄기 · 상태 · inbox 수거.

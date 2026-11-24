@@ -98,6 +98,17 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- 일정 알림: 띄우기 · 버튼. 재부팅 · 앱 업데이트 · 시계 · 시간대가 바뀌면 다시 건다(TIME_SET ·
+             TIMEZONE_CHANGED 도 암시적 방송 제한의 예외다). 시스템이 보내는 방송이라 exported 가 아니어도 온다. -->
+        <receiver android:name=".EventReminderReceiver" android:exported="false" />
+        <receiver android:name=".EventReminderSystemReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
         <!-- 지도: 상시 위치 기록. 재부팅 · 앱 업데이트 뒤 다시 띄우기 · 정지 감지 전환 받기. -->
         <service
             android:name=".location.LocationRecordService"
