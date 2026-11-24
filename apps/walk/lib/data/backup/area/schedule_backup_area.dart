@@ -86,8 +86,7 @@ class ScheduleBackupArea implements BackupAreaSource {
     };
   }
 
-  /// 모양을 보고, 벽시계 글을 읽을 수 있는지도 본다 — 읽을 수 없는 행이 하나라도 들어오면
-  /// 이후 일정을 펼칠 때마다 던진다.
+  /// 모양을 보고, 벽시계 글을 읽을 수 있는지도 본다 — 읽을 수 없는 행은 복원해도 보이지 않는다.
   @override
   Future<void> validate(Directory root) async {
     final data = await _readData(root);
@@ -131,7 +130,7 @@ class ScheduleBackupArea implements BackupAreaSource {
   Future<TableRows> _readData(Directory root) =>
       readTableRows(_areaDir(root), _dataFile, _tables);
 
-  /// 일정의 시작 · 끝, 예외의 회차 날짜 · 시작 · 끝이 벽시계 글인지.
+  /// `eventFromRow` · `exceptionFromRow` 가 읽는 시각 열이 모두 벽시계 글인지.
   void _checkWallClocks(TableRows data) {
     bool readable(Object? v, {bool nullable = false}) {
       if (v == null) return nullable;
@@ -146,13 +145,19 @@ class ScheduleBackupArea implements BackupAreaSource {
 
     final ok =
         data[_db.events.actualTableName]!.every(
-          (r) => readable(r['start_at']) && readable(r['end_at']),
+          (r) =>
+              readable(r['start_at']) &&
+              readable(r['end_at']) &&
+              readable(r['created_at']) &&
+              readable(r['updated_at']) &&
+              readable(r['deleted_at'], nullable: true),
         ) &&
         data[_db.exceptions.actualTableName]!.every(
           (r) =>
               readable(r['occurrence_day']) &&
               readable(r['start_at'], nullable: true) &&
-              readable(r['end_at'], nullable: true),
+              readable(r['end_at'], nullable: true) &&
+              readable(r['updated_at']),
         );
     if (!ok) throw const BackupException(BackupFailure.integrity);
   }

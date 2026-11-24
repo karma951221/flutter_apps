@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:core/core.dart';
 import 'package:drift/drift.dart';
@@ -43,7 +44,26 @@ class DriftScheduleRepository implements ScheduleRepository {
         (e) => OrderingTerm.asc(e.startAt),
         (e) => OrderingTerm.asc(e.id),
       ]);
-    return [for (final r in await q.get()) eventFromRow(r)];
+    return [
+      for (final r in await q.get())
+        ?_readable('event', r.id, () => eventFromRow(r)),
+    ];
+  }
+
+  /// [read] 한 것. 시각 글이 깨진 행이면 null — 한 행 때문에 모든 일정이 안 보이지 않게 건너뛴다.
+  ///
+  /// 오류에는 그 열의 글이 들어 있어 적지 않는다 — 로그에 일정 내용이 남지 않게.
+  static T? _readable<T extends Object>(
+    String table,
+    String id,
+    T Function() read,
+  ) {
+    try {
+      return read();
+    } on FormatException {
+      log('unreadable $table row: $id', name: 'schedule');
+      return null;
+    }
   }
 
   @override
@@ -61,7 +81,8 @@ class DriftScheduleRepository implements ScheduleRepository {
     )..orderBy([(x) => OrderingTerm.asc(x.occurrenceDay)])).get();
     final map = <String, List<EventException>>{};
     for (final r in rows) {
-      (map[r.eventId] ??= []).add(exceptionFromRow(r));
+      final x = _readable('exception', r.eventId, () => exceptionFromRow(r));
+      if (x != null) (map[r.eventId] ??= []).add(x);
     }
     return map;
   }

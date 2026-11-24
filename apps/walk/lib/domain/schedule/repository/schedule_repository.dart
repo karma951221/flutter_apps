@@ -9,11 +9,11 @@ abstract interface class ScheduleRepository {
   /// 쓰기마다 한 번 알린다.
   Stream<void> get changes;
 
-  /// [deleted] 가 true 면 휴지통만.
+  /// [deleted] 가 true 면 휴지통만. 읽을 수 없는 행은 뺀다.
   Future<List<ScheduleEvent>> events({bool deleted = false});
   Future<ScheduleEvent?> event(String id);
 
-  /// 일정 id 별 예외(휴지통 일정 것도 포함).
+  /// 일정 id 별 예외(휴지통 일정 것도 포함). 읽을 수 없는 행은 뺀다.
   Future<Map<String, List<EventException>>> exceptions();
 
   /// 있으면 덮어쓴다.

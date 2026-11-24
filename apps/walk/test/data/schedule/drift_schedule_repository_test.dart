@@ -87,6 +87,45 @@ void main() {
     return changes;
   }
 
+  group('읽을 수 없는 행', () {
+    Future<void> corrupt(String table, String column, String id) =>
+        db.customStatement(
+          "UPDATE $table SET $column = '회의' WHERE "
+          "${table == 'events' ? 'id' : 'event_id'} = '$id'",
+        );
+
+    for (final column in ['start_at', 'end_at', 'created_at', 'updated_at']) {
+      test('일정 하나의 $column 이 깨져도 나머지를 읽는다 — 행은 건드리지 않는다', () async {
+        await repo.save(ev('a'));
+        await repo.save(ev('b'));
+        await corrupt('events', column, 'a');
+        expect([for (final e in await repo.events()) e.id], ['b']);
+        expect(await db.select(db.events).get(), hasLength(2));
+      });
+    }
+
+    test('휴지통 일정 하나의 deleted_at 이 깨져도 나머지를 읽는다', () async {
+      await repo.save(ev('a'));
+      await repo.save(ev('b'));
+      await repo.trash('a');
+      await repo.trash('b');
+      await corrupt('events', 'deleted_at', 'a');
+      expect([for (final e in await repo.events(deleted: true)) e.id], ['b']);
+    });
+
+    for (final column in ['occurrence_day', 'updated_at']) {
+      test('따로 둔 회차 하나의 $column 이 깨져도 나머지를 읽는다', () async {
+        await repo.putException(cancel('a', DateTime(2026, 12)));
+        await repo.putException(cancel('b', DateTime(2026, 12)));
+        await corrupt('exceptions', column, 'a');
+        expect(await repo.exceptions(), {
+          'b': [cancel('b', DateTime(2026, 12))],
+        });
+        expect(await db.select(db.exceptions).get(), hasLength(2));
+      });
+    }
+  });
+
   test('저장 · 읽기 왕복, 시각은 벽시계 글로 들어간다', () async {
     await repo.save(ev('a'));
     final row = await db

@@ -248,6 +248,11 @@ void main() {
       ('start_at', 'tomorrow'),
       ('end_at', '2026-02-31T10:00'),
       ('start_at', null),
+      ('created_at', 'yesterday'),
+      ('created_at', null),
+      ('updated_at', '2026-11-25 10:00'),
+      ('updated_at', null),
+      ('deleted_at', 'x'),
     ]) {
       test('an event whose $column is $value', () async {
         final data = await exported();
@@ -285,6 +290,32 @@ void main() {
         ],
       });
       expect(await validate(), BackupFailure.integrity);
+    });
+
+    for (final value in ['x', null]) {
+      test('an exception whose updated_at is $value', () async {
+        final data = await exported();
+        final rows = (data['exceptions']! as List).cast<Map<String, Object?>>();
+        await writeData({
+          ...data,
+          'exceptions': [
+            {...rows.first, 'updated_at': value},
+          ],
+        });
+        expect(await validate(), BackupFailure.integrity);
+      });
+    }
+
+    test('but accepts an event that is not in the trash', () async {
+      final data = await exported();
+      final events = (data['events']! as List).cast<Map<String, Object?>>();
+      await writeData({
+        ...data,
+        'events': [
+          for (final e in events) {...e, 'deleted_at': null},
+        ],
+      });
+      expect(await validate(), isNull);
     });
 
     test('and accepts the untouched export', () async {
