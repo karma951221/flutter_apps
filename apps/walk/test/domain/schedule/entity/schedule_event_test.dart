@@ -1,0 +1,117 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/schedule/entity/event_exception.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
+
+EventContent content({
+  String categoryId = 'default',
+  String title = '회의',
+  String note = '',
+  String place = '',
+  double? lat,
+  double? lng,
+  bool allDay = false,
+  DateTime? start,
+  DateTime? end,
+  List<int> reminders = const [10],
+}) => EventContent(
+  categoryId: categoryId,
+  title: title,
+  note: note,
+  place: place,
+  lat: lat,
+  lng: lng,
+  allDay: allDay,
+  start: start ?? DateTime(2026, 11, 24, 19),
+  end: end ?? DateTime(2026, 11, 24, 20),
+  reminders: reminders,
+);
+
+void main() {
+  group('changedFields', () {
+    test('같으면 비어 있다', () {
+      expect(changedFields(content(), content()), isEmpty);
+    });
+
+    test('장소 글만 바뀌어도 {place}', () {
+      expect(changedFields(content(), content(place: '카페')), {
+        EventField.place,
+      });
+    });
+
+    test('좌표만 바뀌어도 {place}', () {
+      expect(changedFields(content(), content(lat: 37.5, lng: 127)), {
+        EventField.place,
+      });
+    });
+
+    test('칸마다 하나씩', () {
+      expect(changedFields(content(), content(categoryId: 'x')), {
+        EventField.category,
+      });
+      expect(changedFields(content(), content(title: 'a')), {EventField.title});
+      expect(changedFields(content(), content(note: 'a')), {EventField.note});
+      expect(changedFields(content(), content(allDay: true)), {
+        EventField.allDay,
+      });
+      expect(
+        changedFields(content(), content(start: DateTime(2026, 11, 24, 18))),
+        {EventField.start},
+      );
+      expect(
+        changedFields(content(), content(end: DateTime(2026, 11, 24, 21))),
+        {EventField.end},
+      );
+      expect(changedFields(content(), content(reminders: [5, 10])), {
+        EventField.reminders,
+      });
+    });
+
+    test('여러 칸', () {
+      expect(changedFields(content(), content(title: 'a', note: 'b')), {
+        EventField.title,
+        EventField.note,
+      });
+    });
+  });
+
+  group('freezed 동등', () {
+    test('List 칸은 깊게 비교한다', () {
+      expect(content(reminders: [5, 10]), content(reminders: [5, 10]));
+      expect(content(reminders: [5, 10]), isNot(content(reminders: [5])));
+    });
+
+    test('Recurrence 의 Set 칸은 깊게 비교한다', () {
+      expect(
+        Recurrence(
+          freq: RecurFreq.weekly,
+          weekdays: {DateTime.tuesday, DateTime.thursday},
+        ),
+        Recurrence(
+          freq: RecurFreq.weekly,
+          weekdays: {DateTime.thursday, DateTime.tuesday},
+        ),
+      );
+    });
+
+    test('ScheduleEvent · EventException', () {
+      final now = DateTime(2026, 11, 24);
+      ScheduleEvent ev() => ScheduleEvent(
+        id: 'e',
+        content: content(),
+        rule: const Recurrence(freq: RecurFreq.daily),
+        createdAt: now,
+        updatedAt: now,
+      );
+      expect(ev(), ev());
+      EventException ex() => EventException(
+        eventId: 'e',
+        occurrenceDay: now,
+        cancelled: false,
+        overrideContent: content(),
+        updatedAt: now,
+      );
+      expect(ex(), ex());
+    });
+  });
+}

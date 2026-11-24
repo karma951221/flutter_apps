@@ -1,0 +1,102 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import 'recurrence.dart';
+
+part 'schedule_event.freezed.dart';
+
+/// 일정의 내용 칸 전부. 시리즈와 따로 고친 회차가 같은 모양을 쓴다.
+///
+/// [reminders]: 시각 있는 일정은 '몇 분 전', 종일은 '며칠 전 × 1440'(0 = 당일).
+/// 오름차순 · 중복 없음 · 최대 5개.
+/// [end]: 종일이면 마지막 날(포함), 시각 있으면 포함하지 않는 끝.
+@freezed
+class EventContent with _$EventContent {
+  @override
+  final String categoryId;
+  @override
+  final String title;
+  @override
+  final String note;
+  @override
+  final String place;
+  @override
+  final double? lat;
+  @override
+  final double? lng;
+  @override
+  final bool allDay;
+  @override
+  final DateTime start;
+  @override
+  final DateTime end;
+  @override
+  final List<int> reminders;
+
+  const EventContent({
+    required this.categoryId,
+    required this.title,
+    required this.note,
+    required this.place,
+    this.lat,
+    this.lng,
+    required this.allDay,
+    required this.start,
+    required this.end,
+    required this.reminders,
+  });
+}
+
+/// 일정 한 건(시리즈 또는 홑 일정).
+///
+/// [rawRule]: 읽을 수 없는 규칙 원문(스펙 §11). `rule == null && rawRule != null`
+/// 이면 첫 회차만 보인다.
+@freezed
+class ScheduleEvent with _$ScheduleEvent {
+  @override
+  final String id;
+  @override
+  final EventContent content;
+  @override
+  final Recurrence? rule;
+  @override
+  final String? rawRule;
+  @override
+  final DateTime createdAt;
+  @override
+  final DateTime updatedAt;
+  @override
+  final DateTime? deletedAt;
+
+  const ScheduleEvent({
+    required this.id,
+    required this.content,
+    this.rule,
+    this.rawRule,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+}
+
+/// 작성 화면이 비교하는 칸. 장소는 place · lat · lng 를 함께 본다.
+enum EventField { category, title, note, place, allDay, start, end, reminders }
+
+/// [a] 와 [b] 사이에 값이 다른 칸.
+Set<EventField> changedFields(EventContent a, EventContent b) => {
+  if (a.categoryId != b.categoryId) EventField.category,
+  if (a.title != b.title) EventField.title,
+  if (a.note != b.note) EventField.note,
+  if (a.place != b.place || a.lat != b.lat || a.lng != b.lng) EventField.place,
+  if (a.allDay != b.allDay) EventField.allDay,
+  if (a.start != b.start) EventField.start,
+  if (a.end != b.end) EventField.end,
+  if (!_sameList(a.reminders, b.reminders)) EventField.reminders,
+};
+
+bool _sameList(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
