@@ -31,10 +31,10 @@ List<Occurrence> occurrencesOf(
   final byDay = _exceptionsByDay(e, exceptions);
   final first = dayNumber(f);
   final end = dayNumber(t);
-  final days = _seriesDays(e, first - _spanDays(e.content), end).toSet();
+  final days = seriesDays(e, first - _spanDays(e.content), end).toSet();
   // 따로 고친 회차는 밖에서 범위 안으로 옮겨 왔을 수 있다 — 그날이 시리즈의 날일 때만.
   for (final MapEntry(key: day, value: x) in byDay.entries) {
-    if (x.overrideContent != null && _isSeriesDay(e, day)) days.add(day);
+    if (x.overrideContent != null && isSeriesDay(e, day)) days.add(day);
   }
 
   final result = <Occurrence>[];
@@ -55,7 +55,7 @@ Occurrence? occurrenceOn(
 ) {
   if (e.deletedAt != null) return null;
   final d = dayNumber(_repeats(e) ? day : e.content.start);
-  if (!_isSeriesDay(e, d)) return null;
+  if (!isSeriesDay(e, d)) return null;
   return _occurrence(e, d, _exceptionsByDay(e, exceptions)[d]);
 }
 
@@ -95,13 +95,14 @@ Occurrence? _occurrence(ScheduleEvent e, int day, EventException? x) {
   );
 }
 
-bool _isSeriesDay(ScheduleEvent e, int day) =>
-    _seriesDays(e, day, day + 1).isNotEmpty;
+/// [day]([dayNumber])가 시리즈가 만드는 회차의 날인지. 지운 회차도 센다.
+bool isSeriesDay(ScheduleEvent e, int day) =>
+    seriesDays(e, day, day + 1).isNotEmpty;
 
 /// 시리즈가 만드는 회차의 "원래 시작 날짜"([dayNumber]) 가운데 [from, to) 의 것, 날짜 순.
 ///
 /// 첫 회차는 규칙과 맞지 않아도 늘 시작 날짜다. 읽을 수 없는 규칙(`rawRule`)은 첫 회차뿐이다.
-Iterable<int> _seriesDays(ScheduleEvent e, int from, int to) sync* {
+Iterable<int> seriesDays(ScheduleEvent e, int from, int to) sync* {
   final start = dayNumber(e.content.start);
   if (from <= start && start < to) yield start;
   final rule = e.rule;
@@ -112,35 +113,40 @@ Iterable<int> _seriesDays(ScheduleEvent e, int from, int to) sync* {
   yield* _ruleDays(rule, start, from, last);
 }
 
-/// [start] 뒤로 [rule] 이 만드는 날 가운데 [from] 부터 [last] 까지(포함). `UNTIL` · `COUNT` 는 보지
-/// 않는다. 시작부터 훑지 않고 [from] 이 든 주기로 건너뛴다.
-Iterable<int> _ruleDays(Recurrence rule, int start, int from, int last) sync* {
-  final lo = max(from, start + 1);
-  if (lo > last) return;
+/// [start] 에 맞춘 [cycleDays] 가운데 [start] 뒤의 것.
+Iterable<int> _ruleDays(Recurrence rule, int start, int from, int last) =>
+    cycleDays(rule, start, max(from, start + 1), last);
+
+/// [anchor]([dayNumber])가 든 주기에 맞춘 [rule] 의 날 가운데 [from] 부터 [last] 까지(포함), 날짜 순.
+/// 앞뒤로 끝이 없다 — [anchor] 앞의 날도 주고 `UNTIL` · `COUNT` 는 보지 않는다. [from] 이 든 주기로
+/// 건너뛴다.
+Iterable<int> cycleDays(Recurrence rule, int anchor, int from, int last) sync* {
+  if (from > last) return;
+  // 나머지(%)는 늘 0 이상이라 앵커 앞에서도 내림이 된다.
+  int cycleOf(int n, int base, int period) => n - (n - base) % period;
   switch (rule.freq) {
     case RecurFreq.daily || RecurFreq.weekly:
-      final (:base, :period, :offsets) = _cycle(rule, start);
+      final (:base, :period, :offsets) = _cycle(rule, anchor);
       for (
-        var cycle = base + (lo - base) ~/ period * period;
+        var cycle = cycleOf(from, base, period);
         cycle <= last;
         cycle += period
       ) {
         for (final o in offsets) {
           final day = cycle + o;
-          if (lo <= day && day <= last) yield day;
+          if (from <= day && day <= last) yield day;
         }
       }
     case RecurFreq.monthly || RecurFreq.yearly:
-      final s = _utcDay(start);
+      final a = _utcDay(anchor);
       final by = switch (rule) {
         Recurrence(freq: RecurFreq.monthly, :final monthly?) => monthly,
-        _ => MonthlyBy.day(s.day),
+        _ => MonthlyBy.day(a.day),
       };
       final step = rule.interval * (rule.freq == RecurFreq.yearly ? 12 : 1);
-      final base = _monthNumber(s);
       final lastMonth = _monthNumber(_utcDay(last));
       for (
-        var m = base + (_monthNumber(_utcDay(lo)) - base) ~/ step * step;
+        var m = cycleOf(_monthNumber(_utcDay(from)), _monthNumber(a), step);
         m <= lastMonth;
         m += step
       ) {
@@ -148,7 +154,7 @@ Iterable<int> _ruleDays(Recurrence rule, int start, int from, int last) sync* {
         final d = monthlyDay(by, year, month);
         if (d == null) continue; // 없는 날은 건너뛴다.
         final day = dayNumber(DateTime.utc(year, month, d));
-        if (lo <= day && day <= last) yield day;
+        if (from <= day && day <= last) yield day;
       }
   }
 }

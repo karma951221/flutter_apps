@@ -10,6 +10,7 @@ import '../../domain/schedule/entity/schedule_event.dart';
 import '../../domain/schedule/entity/schedule_trash.dart';
 import '../../domain/schedule/entity/wall_clock.dart';
 import '../../domain/schedule/repository/schedule_repository.dart';
+import '../../domain/schedule/usecase/series_edit.dart';
 import 'database/schedule_database.dart';
 import 'database/schedule_mapper.dart';
 
@@ -81,12 +82,39 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   @override
   Future<void> removeException(String eventId, DateTime occurrenceDay) async {
-    await (_db.delete(_db.exceptions)..where(
-          (x) =>
-              x.eventId.equals(eventId) &
-              x.occurrenceDay.equals(formatWallDate(occurrenceDay)),
-        ))
-        .go();
+    await _deleteException(eventId, occurrenceDay);
+    _notify();
+  }
+
+  Future<void> _deleteException(String eventId, DateTime occurrenceDay) =>
+      (_db.delete(_db.exceptions)..where(
+            (x) =>
+                x.eventId.equals(eventId) &
+                x.occurrenceDay.equals(formatWallDate(occurrenceDay)),
+          ))
+          .go();
+
+  @override
+  Future<void> applySeriesEdit(SeriesEditResult r) async {
+    await _db.transaction(() async {
+      for (final (eventId, day) in r.removeExceptions) {
+        await _deleteException(eventId, day);
+      }
+      await (_db.delete(
+        _db.exceptions,
+      )..where((x) => x.eventId.isIn(r.removeEvents))).go();
+      await (_db.delete(
+        _db.events,
+      )..where((e) => e.id.isIn(r.removeEvents))).go();
+      for (final e in r.upsertEvents) {
+        await _db.into(_db.events).insertOnConflictUpdate(eventToCompanion(e));
+      }
+      for (final x in r.upsertExceptions) {
+        await _db
+            .into(_db.exceptions)
+            .insertOnConflictUpdate(exceptionToCompanion(x));
+      }
+    });
     _notify();
   }
 

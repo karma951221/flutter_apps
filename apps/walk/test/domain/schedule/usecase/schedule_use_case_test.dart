@@ -6,7 +6,9 @@ import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
+import 'package:walk/domain/schedule/usecase/series_edit.dart';
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/schedule_fakes.dart';
@@ -269,6 +271,47 @@ void main() {
       expect(kept.start, DateTime(2026, 11, 25, 22));
       expect(kept.end, DateTime(2026, 11, 26, 1));
     }
+  });
+
+  test('저장된 규칙 · 시작 날이 그대로면 규칙에 안 맞는 시작(복원 자료)도 옮기지 않는다', () async {
+    const friday = Recurrence(
+      freq: RecurFreq.weekly,
+      interval: 2,
+      weekdays: {DateTime.friday},
+    );
+    final odd = scheduleEvent(
+      eventContent(start: DateTime(2026, 11, 25, 22)),
+      rule: friday,
+    );
+    repo.stored.add(odd);
+    Future<DateTime> saved(ScheduleEvent e) async {
+      await useCase.saveEvent(e);
+      return repo.stored.single.content.start;
+    }
+
+    expect(
+      await saved(odd.copyWith(content: odd.content.copyWith(title: '새 제목'))),
+      DateTime(2026, 11, 25, 22),
+    );
+    expect(
+      await saved(
+        odd.copyWith(
+          content: odd.content.copyWith(
+            start: DateTime(2026, 11, 25, 9),
+            end: DateTime(2026, 11, 25, 10),
+          ),
+        ),
+      ),
+      DateTime(2026, 11, 25, 9),
+    );
+    expect(
+      await saved(odd.copyWith(rule: friday.copyWith(interval: 1))),
+      DateTime(2026, 11, 27, 22),
+    );
+    expect(
+      await saved(odd.copyWith(content: shiftDays(odd.content, 7))),
+      DateTime(2026, 12, 4, 22),
+    );
   });
 
   test('저장할 때 알림을 정리한다 — 오름차순 · 중복 없음 · 최대 5개', () async {
@@ -583,6 +626,183 @@ void main() {
         expect(await has([series]), isTrue);
         expect(await has([series.copyWith(id: 'other')]), isFalse);
       });
+    });
+  });
+
+  group('시리즈 고치기 · 지우기', () {
+    final day = DateTime(2026, 11, 24); // 화요일
+    const weekly = Recurrence(
+      freq: RecurFreq.weekly,
+      weekdays: {DateTime.tuesday},
+    );
+    final series = scheduleEvent(
+      eventContent(start: DateTime(2026, 11, 3, 9)),
+      rule: weekly,
+    );
+    final opened = eventContent(start: DateTime(2026, 11, 24, 9));
+    EventException exception(DateTime day, [EventContent? c]) => EventException(
+      eventId: 'e',
+      occurrenceDay: day,
+      cancelled: c == null,
+      overrideContent: c,
+      updatedAt: DateTime(2026),
+    );
+    final now = DateTime(2026, 11, 20, 8);
+    late FakeEventReminderScheduler reminders;
+    late int changes;
+
+    setUp(() {
+      reminders = FakeEventReminderScheduler();
+      useCase = scheduleUseCase(
+        repo,
+        clock: MutableClock(now),
+        reminders: reminders,
+      );
+      repo.stored.add(series);
+      repo.storedExceptions['e'] = [
+        exception(DateTime(2026, 12)),
+        exception(
+          DateTime(2026, 12, 8),
+          eventContent(title: '따로', start: DateTime(2026, 12, 9, 9)),
+        ),
+      ];
+      changes = 0;
+      final sub = useCase.changes.listen((_) => changes++);
+      addTearDown(sub.cancel);
+    });
+
+    OccurrenceEdit edit(
+      EditScope scope, {
+      EventContent? to,
+      Recurrence? rule = weekly,
+      DateTime? on,
+    }) => OccurrenceEdit(
+      eventId: 'e',
+      occurrenceDay: on ?? day,
+      opened: opened,
+      edited: to ?? opened.copyWith(title: '새 제목'),
+      openedRule: weekly,
+      editedRule: rule,
+      scope: scope,
+      newId: 'new',
+    );
+
+    Future<Map<DateTime, String>> days() async => {
+      for (final o in await useCase.occurrences(
+        DateTime(2026, 11),
+        DateTime(2027),
+      ))
+        dayOf(o.content.start): o.content.title,
+    };
+
+    test('고치면 한 번에 쓰고 한 번 알리고 미리 알림을 맞춘다', () async {
+      final r = await useCase.editOccurrence(edit(EditScope.following));
+      expect(r!.applied.upsertEvents.map((e) => e.id), ['e', 'new']);
+      expect(r.applied.upsertEvents.last.createdAt, now);
+      expect(changes, 1);
+      expect(reminders.plans, hasLength(1));
+      expect(await days(), {
+        DateTime(2026, 11, 3): '회의',
+        DateTime(2026, 11, 10): '회의',
+        DateTime(2026, 11, 17): '회의',
+        DateTime(2026, 11, 24): '새 제목',
+        DateTime(2026, 12, 9): '따로',
+        DateTime(2026, 12, 15): '새 제목',
+        DateTime(2026, 12, 22): '새 제목',
+        DateTime(2026, 12, 29): '새 제목',
+      });
+    });
+
+    test('미리 보기는 쓰지 않는다 — 버릴 것의 수', () async {
+      final r = await useCase.previewEdit(edit(EditScope.all, rule: null));
+      expect((r!.droppedOverrides, r.droppedCancelled), (1, 1));
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+      expect(repo.stored, [series]);
+    });
+
+    test('undo 를 쓰면 고치기 전으로', () async {
+      final before = await days();
+      final r = await useCase.editOccurrence(
+        edit(EditScope.following, to: shiftDays(opened, 2)),
+      );
+      expect(r!.applied.droppedOverrides, 1);
+      expect(await days(), isNot(before));
+      await repo.applySeriesEdit(r.undo);
+      expect(await days(), before);
+      expect(repo.stored, [series]);
+      expect(repo.storedExceptions['new'] ?? const [], isEmpty);
+    });
+
+    test('바꾼 것이 없으면 쓰지 않는다', () async {
+      final r = await useCase.editOccurrence(edit(EditScope.all, to: opened));
+      expect(r!.applied.isEmpty, isTrue);
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+    });
+
+    test('일정 · 회차가 그사이 없어졌으면 null', () async {
+      for (final e in [
+        edit(EditScope.thisOne, on: DateTime(2026, 12)), // 지운 회차
+        edit(EditScope.thisOne, on: DateTime(2026, 11, 25)),
+      ]) {
+        expect(await useCase.editOccurrence(e), isNull);
+        expect(await useCase.previewEdit(e), isNull);
+        expect(
+          await useCase.deleteOccurrence('e', e.occurrenceDay, e.scope),
+          isNull,
+        );
+      }
+      await repo.trash('e');
+      expect(await useCase.editOccurrence(edit(EditScope.all)), isNull);
+      for (final scope in EditScope.values) {
+        for (final id in ['e', 'none']) {
+          expect(await useCase.deleteOccurrence(id, day, scope), isNull);
+        }
+      }
+    });
+
+    test('이 일정만 · 이후 모두 지우기, 되돌리기', () async {
+      final before = await days();
+      for (final scope in [EditScope.thisOne, EditScope.following]) {
+        changes = 0;
+        reminders.plans.clear();
+        final r = await useCase.deleteOccurrence('e', day, scope);
+        expect(changes, 1);
+        expect(reminders.plans, hasLength(1));
+        expect(await days(), {
+          for (final MapEntry(:key, :value) in before.entries)
+            if (scope == EditScope.thisOne ? key != day : key.isBefore(day))
+              key: value,
+        });
+        await repo.applySeriesEdit(r!.undo);
+        expect(await days(), before);
+      }
+    });
+
+    test('모두 지우기는 휴지통 — 되살리면 예외까지 그대로', () async {
+      final before = await days();
+      final r = await useCase.deleteOccurrence('e', day, EditScope.all);
+      expect(r!.applied.isEmpty && r.undo.isEmpty, isTrue);
+      expect((await useCase.trashed()).map((e) => e.id), ['e']);
+      expect(reminders.plans, hasLength(1));
+      await useCase.restoreEvent('e');
+      expect(await days(), before);
+    });
+
+    test('쓰지 못하면 던지고 맞추지 않는다', () async {
+      repo.writeFailure = StateError('disk');
+      await expectLater(
+        useCase.editOccurrence(edit(EditScope.all)),
+        throwsStateError,
+      );
+      expect(reminders.plans, isEmpty);
+    });
+
+    test('맞추지 못해도 고친 것은 된 것이다', () async {
+      reminders.failure = StateError('channel');
+      expect(await useCase.editOccurrence(edit(EditScope.all)), isNotNull);
+      expect(useCase.remindersFailed, isTrue);
     });
   });
 

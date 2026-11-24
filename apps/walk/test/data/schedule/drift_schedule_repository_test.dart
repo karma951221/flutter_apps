@@ -10,6 +10,7 @@ import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/usecase/series_edit.dart';
 
 class _FixedClock extends Clock {
   _FixedClock(this.value);
@@ -345,6 +346,106 @@ void main() {
     final x = (await repo.exceptions())['a']!.single;
     expect(x.overrideContent!.categoryId, kDefaultCategoryId);
     expect(await settled(), before + 1);
+  });
+
+  group('applySeriesEdit', () {
+    final day = DateTime(2026, 11, 24);
+    const weekly = Recurrence(
+      freq: RecurFreq.weekly,
+      weekdays: {DateTime.tuesday},
+    );
+    EventException override(String id, DateTime day) => EventException(
+      eventId: id,
+      occurrenceDay: day,
+      cancelled: false,
+      overrideContent: content(),
+      updatedAt: DateTime(2026, 11, 3),
+    );
+
+    test('나누기를 한 번에 — changes 는 한 번', () async {
+      final series = ev('a', rule: weekly);
+      await repo.save(series);
+      await repo.putException(cancel('a', DateTime(2026, 12)));
+      await repo.putException(override('a', DateTime(2026, 12, 8)));
+      await repo.putException(cancel('other', day));
+      final before = await settled();
+
+      final ended = series.copyWith(
+        rule: weekly.copyWith(until: DateTime(2026, 11, 23)),
+      );
+      final split = ev('new', rule: weekly);
+      await repo.applySeriesEdit(
+        SeriesEditResult(
+          upsertEvents: [ended, split],
+          upsertExceptions: [cancel('new', DateTime(2026, 12))],
+          removeExceptions: [
+            ('a', DateTime(2026, 12)),
+            ('a', DateTime(2026, 12, 8)),
+          ],
+        ),
+      );
+
+      expect(await settled(), before + 1);
+      expect(await repo.event('a'), ended);
+      expect(await repo.event('new'), split);
+      expect(await repo.exceptions(), {
+        'other': [cancel('other', day)],
+        'new': [cancel('new', DateTime(2026, 12))],
+      });
+    });
+
+    test('따로 고친 회차를 지우면 내용이 남지 않는다', () async {
+      await repo.putException(override('a', day));
+      await repo.applySeriesEdit(
+        SeriesEditResult(upsertExceptions: [cancel('a', day)]),
+      );
+      expect((await repo.exceptions())['a'], [cancel('a', day)]);
+    });
+
+    test('빼는 것이 먼저, 넣는 것이 나중 — 일정은 예외까지 뺀다', () async {
+      await repo.save(ev('a', rule: weekly));
+      await repo.save(ev('new', rule: weekly));
+      await repo.putException(cancel('new', day));
+      await repo.putException(override('a', day));
+      await repo.applySeriesEdit(
+        SeriesEditResult(
+          upsertExceptions: [cancel('a', day)],
+          removeExceptions: [('a', day)],
+          removeEvents: ['new'],
+        ),
+      );
+      expect(await repo.event('new'), isNull);
+      expect(await repo.exceptions(), {
+        'a': [cancel('a', day)],
+      });
+    });
+
+    test('하나라도 실패하면 아무것도 쓰지 않고 알리지 않는다', () async {
+      final series = ev('a', rule: weekly);
+      await repo.save(series);
+      await repo.putException(cancel('a', day));
+      final before = await settled();
+      await db.customStatement(
+        'CREATE TRIGGER fail BEFORE INSERT ON exceptions '
+        "BEGIN SELECT RAISE(ABORT, 'no'); END",
+      );
+
+      await expectLater(
+        repo.applySeriesEdit(
+          SeriesEditResult(
+            upsertEvents: [ev('a'), ev('new')],
+            upsertExceptions: [cancel('new', day)],
+            removeExceptions: [('a', day)],
+          ),
+        ),
+        throwsA(anything),
+      );
+
+      expect(await settled(), before);
+      expect(await repo.event('a'), series);
+      expect(await repo.event('new'), isNull);
+      expect((await repo.exceptions())['a'], [cancel('a', day)]);
+    });
   });
 
   test('changes 는 쓰기마다 한 번', () async {

@@ -16,6 +16,7 @@ import 'package:walk/domain/schedule/reminder/event_reminder_scheduler.dart';
 import 'package:walk/domain/schedule/repository/schedule_repository.dart';
 import 'package:walk/domain/schedule/usecase/reminder_plan.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
+import 'package:walk/domain/schedule/usecase/series_edit.dart';
 
 EventContent eventContent({
   String title = '회의',
@@ -196,6 +197,26 @@ class FakeScheduleRepository implements ScheduleRepository {
   @override
   Future<void> removeException(String eventId, DateTime occurrenceDay) =>
       throw UnimplementedError();
+
+  @override
+  Future<void> applySeriesEdit(SeriesEditResult r) async {
+    if (writeFailure case final f?) throw f;
+    void remove(String id, DateTime day) =>
+        storedExceptions[id]?.removeWhere((x) => x.occurrenceDay == day);
+    for (final (id, day) in r.removeExceptions) {
+      remove(id, day);
+    }
+    r.removeEvents.forEach(storedExceptions.remove);
+    final replaced = {...r.removeEvents, for (final e in r.upsertEvents) e.id};
+    stored
+      ..removeWhere((e) => replaced.contains(e.id))
+      ..addAll(r.upsertEvents);
+    for (final x in r.upsertExceptions) {
+      remove(x.eventId, x.occurrenceDay);
+      (storedExceptions[x.eventId] ??= []).add(x);
+    }
+    notify();
+  }
 
   @override
   Future<int> purgeTrash(DateTime now) async {

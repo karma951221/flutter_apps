@@ -2,6 +2,7 @@ import '../entity/event_category.dart';
 import '../entity/event_exception.dart';
 import '../entity/schedule_event.dart';
 import '../entity/schedule_trash.dart';
+import '../usecase/series_edit.dart';
 
 /// 일정 저장소. id 와 `updatedAt` 은 호출자가 정한다.
 abstract interface class ScheduleRepository {
@@ -19,6 +20,9 @@ abstract interface class ScheduleRepository {
   Future<void> save(ScheduleEvent e);
   Future<void> putException(EventException x);
   Future<void> removeException(String eventId, DateTime occurrenceDay);
+
+  /// [r] 을 한 트랜잭션으로 쓴다 — 빼는 것이 먼저, 넣는 것이 나중. 실패하면 아무것도 쓰지 않는다.
+  Future<void> applySeriesEdit(SeriesEditResult r);
 
   /// 이미 휴지통에 있으면 그대로 둔다(30일은 처음 지운 때부터).
   Future<void> trash(String id);
