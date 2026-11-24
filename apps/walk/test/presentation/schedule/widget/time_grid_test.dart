@@ -798,6 +798,16 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('길게 누르기를 안내한다', (tester) async {
+    await pump(tester);
+    await tester.fling(vertical(), const Offset(0, -3000), 5000);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기'),
+      findsOneWidget,
+    );
+  });
+
   group('첫 사용 안내', () {
     const first = '일정을 적어 두면 제때 알려 줘요\n＋ 를 눌러 첫 일정을 적어 보세요';
     const longPress = '빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기';
@@ -826,14 +836,69 @@ void main() {
         expect(tester.getTopLeft(find.text(longPress)), before);
       });
 
-      testWidgets('일정이 있으면 안내가 없다 — 눈금 아래에도(${view.name})', (tester) async {
+      testWidgets('일정이 있으면 첫 사용 안내는 없고 길게 누르기 안내는 눈금 아래에 한 번(${view.name})', (
+        tester,
+      ) async {
         await pump(tester, view: view);
-        expect(find.text(longPress), findsNothing);
+        expect(find.textContaining('첫 일정'), findsNothing);
         await tester.fling(vertical(), const Offset(0, -3000), 5000);
         await tester.pumpAndSettle();
-        expect(find.text(longPress), findsNothing);
-        expect(find.textContaining('첫 일정'), findsNothing);
+        expect(find.text(longPress), findsOneWidget);
       });
+
+      testWidgets('첫 사용이면 길게 누르기 안내는 눈금 아래에 또 나오지 않는다(${view.name})', (
+        tester,
+      ) async {
+        await pump(tester, view: view, hasEvents: false);
+        await tester.fling(vertical(), const Offset(0, -3000), 5000);
+        await tester.pumpAndSettle();
+        expect(find.text(longPress), findsOneWidget);
+        expect(
+          tester.getRect(find.text(longPress)).bottom,
+          lessThanOrEqualTo(tester.getRect(vertical()).top),
+        );
+      });
+
+      for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+        for (final height in const [432.0, 400.0]) {
+          testWidgets(
+            '탭 몸통 360×${height.round()} · 1.3배 첫 사용 — 날짜 머리 · 안내가 스크롤 없이 보이고 눈금도 남는다(${view.name}, $locale)',
+            (tester) async {
+              await pump(
+                tester,
+                view: view,
+                hasEvents: false,
+                locale: locale,
+                textScale: 1.3,
+                size: Size(360, height),
+              );
+              expect(tester.takeException(), isNull);
+              expect(header(today).hitTestable(), findsOneWidget);
+              expect(find.byType(AllDayStrip).hitTestable(), findsOneWidget);
+              // 안내 첫 줄이 보인다(짧은 안내여도 첫 일정을 알린다).
+              final hint = find.byWidgetPredicate(
+                (w) =>
+                    w is Text &&
+                    (w.data ?? '').contains(switch (locale.languageCode) {
+                      'ko' => '첫 일정',
+                      'en' => 'first event',
+                      _ => '最初の予定',
+                    }),
+              );
+              expect(hint.hitTestable(), findsOneWidget);
+              expect(
+                tester.getRect(hint).bottom,
+                lessThanOrEqualTo(tester.getRect(vertical()).top),
+              );
+              // 눈금은 세 시간쯤 보인다.
+              expect(
+                tester.getSize(vertical()).height,
+                greaterThanOrEqualTo(3 * hour(tester) - 1),
+              );
+            },
+          );
+        }
+      }
 
       for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
         testWidgets(
@@ -852,7 +917,7 @@ void main() {
         );
       }
 
-      testWidgets('낮은 화면에서는 머리와 함께 스크롤하고 넘치지 않는다(${view.name})', (
+      testWidgets('아주 낮은 화면에서도 넘치지 않고 머리는 그대로 고정이다(${view.name})', (
         tester,
       ) async {
         await pump(
@@ -863,10 +928,7 @@ void main() {
           textScale: 1.3,
         );
         expect(tester.takeException(), isNull);
-        await tester.fling(vertical(), const Offset(0, 5000), 8000);
-        await tester.pumpAndSettle();
-        expect(find.text(longPress), findsOneWidget);
-        expect(find.text(first), findsOneWidget);
+        expect(header(today).hitTestable(), findsOneWidget);
       });
     }
   });

@@ -1,12 +1,10 @@
+import 'dart:math';
+
 import '../entity/event_exception.dart';
 import '../entity/occurrence.dart';
 import '../entity/schedule_event.dart';
 import '../entity/wall_clock.dart';
 import 'occurrences.dart';
-
-/// 한 번의 검색이 시리즈 하나에 펼쳐 볼 구간 수의 끝(구간당 [maxExpandDays]일, 약 110년).
-/// 끝없는 시리즈가 이것을 넘도록 찾지 못하는 일은 없지만 멈춤을 보장하는 안전망이다.
-const _maxWindows = 100;
 
 /// [query] 낱말이 모두 들어 있는 일정(휴지통 제외), 입력 순서대로.
 ///
@@ -99,64 +97,67 @@ Occurrence? _representative(
   List<String> terms,
   DateTime now,
 ) {
-  bool matches(Occurrence o) => _matches(o.content, terms);
   final overrides = [
     for (final x in _matchingOverrides(e, exceptions, terms))
       ?occurrenceOn(e, exceptions, x.occurrenceDay),
   ];
   final base = _matches(e.content, terms);
+  // 시리즈의 기본 내용을 따르는 회차(따로 고치거나 지운 날은 뺀다 — 고친 것은 위 [overrides]).
+  final plain = base ? _PlainDays(e, exceptions) : null;
 
-  // 다음 것: 따로 고친 후보와 시리즈를 펼쳐 찾은 것 가운데 가장 이른 것.
+  // 다음 것: 따로 고친 후보와 기본 회차 가운데 가장 이른 것.
   final next = [
     ...overrides.where((o) => _endsAfter(o.content, now)),
-    ?(base ? _firstMatch(e, exceptions, now, matches) : null),
+    ?plain?.firstEndingAfter(now),
   ]..sort(_byStart);
   if (next.isNotEmpty) return next.first;
 
-  final last = [
-    ...overrides,
-    ?(base ? _lastMatch(e, exceptions, now, matches) : null),
-  ]..sort(_byStart);
+  final last = [...overrides, ?plain?.last(now)]..sort(_byStart);
   return last.lastOrNull;
 }
 
-/// [now] 이후에도 안 끝난 첫 회차 가운데 [matches] 인 것. 구간을 [maxExpandDays]일씩 펼쳐 간다.
-Occurrence? _firstMatch(
-  ScheduleEvent e,
-  List<EventException> exceptions,
-  DateTime now,
-  bool Function(Occurrence) matches,
-) {
-  var from = dayOf(now);
-  for (var i = 0; i < _maxWindows; i++) {
-    if (seriesEndedBefore(e, from) || dayNumber(from) >= endOfWallClock) {
-      return null;
-    }
-    final to = addDays(from, maxExpandDays);
-    for (final o in occurrencesOf(e, exceptions, from, to)) {
-      if (_endsAfter(o.content, now) && matches(o)) return o;
-    }
-    from = to;
-  }
-  return null;
-}
+/// 시리즈 [e] 의 날 가운데 기본 내용 그대로인 회차들. 날을 게으르게([seriesDays]) 걸으므로 한 회차를
+/// 찾는 데 시리즈 길이가 들지 않는다.
+class _PlainDays {
+  _PlainDays(this._e, List<EventException> exceptions)
+    : _special = {
+        for (final x in exceptions)
+          if (x.eventId == _e.id && (x.cancelled || x.overrideContent != null))
+            dayNumber(x.occurrenceDay),
+      };
 
-/// [now] 까지의 마지막 회차 가운데 [matches] 인 것. 구간을 뒤로 [maxExpandDays]일씩 가며 시리즈의
-/// 시작까지만 본다.
-Occurrence? _lastMatch(
-  ScheduleEvent e,
-  List<EventException> exceptions,
-  DateTime now,
-  bool Function(Occurrence) matches,
-) {
-  final first = dayOf(e.content.start);
-  var to = addDays(dayOf(now), 1);
-  for (var i = 0; i < _maxWindows * 4 && to.isAfter(first); i++) {
-    final from = addDays(to, -maxExpandDays);
-    final found = occurrencesOf(e, exceptions, from, to).where(matches).toList()
-      ..sort(_byStart);
-    if (found.isNotEmpty) return found.last;
-    to = from;
+  final ScheduleEvent _e;
+
+  /// 지웠거나 따로 고친 날([dayNumber]).
+  final Set<int> _special;
+
+  late final int _start = dayNumber(_e.content.start);
+
+  Occurrence _at(int day) => Occurrence(
+    eventId: _e.id,
+    occurrenceDay: dayFromNumber(day),
+    content: shiftDays(_e.content, day - _start),
+    repeats: _e.rule != null || _e.rawRule != null,
+    overridden: false,
+  );
+
+  Iterable<int> _days(int from, int to) =>
+      seriesDays(_e, from, to).where((d) => !_special.contains(d));
+
+  /// [now] 에도 안 끝난 첫 회차. 진행 중인 여러 날 회차도 든다.
+  Occurrence? firstEndingAfter(DateTime now) {
+    final (first, last) = coveredRange(_e.content);
+    final from = dayNumber(now) - (dayNumber(last) - dayNumber(first));
+    for (final d in _days(max(from, _start), endOfWallClock)) {
+      final o = _at(d);
+      if (_endsAfter(o.content, now)) return o;
+    }
+    return null;
   }
-  return null;
+
+  /// 마지막 회차 — [firstEndingAfter] 가 없을 때 쓴다(모든 회차가 지났다).
+  Occurrence? last(DateTime now) {
+    final d = _days(_start, dayNumber(now) + 1).lastOrNull;
+    return d == null ? null : _at(d);
+  }
 }

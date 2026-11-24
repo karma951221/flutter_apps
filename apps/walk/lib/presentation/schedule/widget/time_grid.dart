@@ -260,6 +260,9 @@ class _TimeGridPage extends StatelessWidget {
 
   static const _gridKey = ValueKey('time-grid-hours');
 
+  /// 첫 사용 안내가 눈금을 이만큼(시간) 밑으로 줄이지 않는다.
+  static const _hintGridHours = 3;
+
   /// 눈금이 이만큼(시간)도 안 남게 낮으면 머리와 종일 칸도 함께 스크롤한다(가로 화면 · 띠 · 큰 글씨).
   static const _minGridHours = 2;
 
@@ -283,15 +286,24 @@ class _TimeGridPage extends StatelessWidget {
     final firstUse = !_state.hasEvents;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final hintHeight = firstUse
-            ? _FirstUseHint.heightOf(context, constraints.maxWidth)
-            : 0.0;
+        // 머리 고정은 안내와 상관없이 정한다 — 안내가 머리를 밀어내면 안 된다.
         final pinned =
             constraints.maxHeight >=
-            headerHeight +
-                stripHeight +
-                hintHeight +
-                metrics.hourHeight * _minGridHours;
+            headerHeight + stripHeight + metrics.hourHeight * _minGridHours;
+        // 첫 사용 안내는 눈금이 몇 시간(_hintGridHours)은 남을 때만 길게, 아니면 한 줄로, 그래도
+        // 안 들어가면 뺀다. 고정이 풀린 낮은 화면은 머리와 함께 스크롤하니 길게.
+        final hint = !firstUse
+            ? null
+            : !pinned
+            ? _HintSize.full
+            : _HintSize.fitting(
+                context,
+                constraints.maxWidth,
+                constraints.maxHeight -
+                    headerHeight -
+                    stripHeight -
+                    metrics.hourHeight * _hintGridHours,
+              );
         final top = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -308,7 +320,7 @@ class _TimeGridPage extends StatelessWidget {
               onCreate: grid.onCreateAllDay,
             ),
             // 첫 사용 안내는 눈금 아래가 아니라 스크롤 없이 보이는 머리 쪽에 둔다.
-            if (firstUse) const _FirstUseHint(),
+            if (hint != null) _FirstUseHint(size: hint),
           ],
         );
         return Column(
@@ -323,6 +335,13 @@ class _TimeGridPage extends StatelessWidget {
                 slivers: [
                   if (!pinned) SliverToBoxAdapter(child: top),
                   SliverToBoxAdapter(key: _gridKey, child: _hours(context)),
+                  // 첫 사용이면 같은 말이 위 안내에 있다.
+                  if (!firstUse)
+                    SliverToBoxAdapter(
+                      child: AppFootnote(
+                        AppLocalizations.of(context).walkScheduleGridHint,
+                      ),
+                    ),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: ScheduleNewEventButton.clearance),
                   ),
@@ -470,38 +489,72 @@ class _GridLines extends CustomPainter {
       old.color != color;
 }
 
-/// 일정이 하나도 없을 때(첫 사용) 눈금 위에 두는 안내 — 월 · 목록 보기와 같은 말에 길게 누르기를 더한다.
-/// 일정이 생기면 그리지 않는다.
+/// 첫 사용 안내의 크기 — 길게(첫 안내 두 줄 + 길게 누르기) 또는 짧게(＋ 안내만).
+enum _HintSize {
+  full,
+  short;
+
+  /// 안내 문단 하나의 여백. 높이를 가늠할 때도 같은 값을 쓴다.
+  static const padding = EdgeInsets.fromLTRB(
+    AppSpacing.md,
+    AppSpacing.xs,
+    AppSpacing.md,
+    AppSpacing.sm,
+  );
+
+  /// [room] 높이 안에 드는 가장 긴 안내, 하나도 안 들어가면 null.
+  static _HintSize? fitting(BuildContext context, double width, double room) {
+    for (final size in values) {
+      if (_FirstUseHint.heightOf(context, width, size) <= room) return size;
+    }
+    return null;
+  }
+}
+
+/// 일정이 하나도 없을 때(첫 사용) 눈금 위에 두는 안내 — 월 · 목록 보기와 같은 말에 길게 누르기를
+/// 더한다. 일정이 생기면 그리지 않고 길게 누르기 안내는 눈금 아래로 간다.
 class _FirstUseHint extends StatelessWidget {
-  const _FirstUseHint();
+  const _FirstUseHint({required this.size});
 
-  static String _first(AppLocalizations l10n) =>
-      '${l10n.walkScheduleEmptyFirst}\n${l10n.walkScheduleEmptyFirstHint}';
+  final _HintSize size;
 
-  /// 그릴 때의 높이 — 머리를 고정할지 가늠하는 데 쓴다.
-  static double heightOf(BuildContext context, double width) {
-    final l10n = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
-    final textWidth = width - 2 * AppSpacing.md;
-    double text(String s) => (TextPainter(
-      text: TextSpan(text: s, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout(maxWidth: textWidth)).height;
-    return text(_first(l10n)) +
-        text(l10n.walkScheduleGridHint) +
-        2 * (AppSpacing.xs + AppSpacing.md);
+  /// 안내 글(문단마다).
+  static List<String> _texts(AppLocalizations l10n, _HintSize size) =>
+      switch (size) {
+        _HintSize.full => [
+          '${l10n.walkScheduleEmptyFirst}\n${l10n.walkScheduleEmptyFirstHint}',
+          l10n.walkScheduleGridHint,
+        ],
+        _HintSize.short => [l10n.walkScheduleEmptyFirstHint],
+      };
+
+  /// 그릴 때의 높이 — 머리를 고정한 채 들어가는지 가늠하는 데 쓴다.
+  static double heightOf(BuildContext context, double width, _HintSize size) {
+    final style = DefaultTextStyle.of(context).style
+        .merge(Theme.of(context).textTheme.bodySmall)
+        .copyWith(
+          fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+        );
+    final textWidth = width - _HintSize.padding.horizontal;
+    var total = 0.0;
+    for (final text in _texts(AppLocalizations.of(context), size)) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: textWidth);
+      total += painter.height + _HintSize.padding.vertical;
+      painter.dispose();
+    }
+    return total;
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppFootnote(_first(l10n)),
-        AppFootnote(l10n.walkScheduleGridHint),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final text in _texts(AppLocalizations.of(context), size))
+        AppFootnote(text, padding: _HintSize.padding),
+    ],
+  );
 }
