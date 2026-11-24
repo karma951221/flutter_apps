@@ -48,6 +48,16 @@ class OccurrenceEdit with _$OccurrenceEdit {
   });
 }
 
+/// 쓴 것([applied])과 그것을 되돌리는 쓰기([undo]), 쓰기 전의 시리즈([before]).
+typedef AppliedSeriesEdit = ({
+  SeriesEditResult applied,
+  SeriesEditResult undo,
+  ScheduleEvent before,
+});
+
+/// 사라지는 따로 고친 회차 · 지운 회차의 수.
+typedef DroppedCounts = ({int overrides, int cancelled});
+
 /// 시리즈를 고친 결과 — 저장소가 한 번에 쓴다. 빼는 것이 먼저고 넣는 것이 나중이다.
 ///
 /// [droppedOverrides] · [droppedCancelled]: 사라지는 따로 고친 회차 · 지운 회차의 수. 0 보다 크면
@@ -75,6 +85,11 @@ class SeriesEditResult with _$SeriesEditResult {
   @override
   final bool scopeUnavailable;
 
+  /// 확인받은 것보다 많이 버린다 — [droppedOverrides] · [droppedCancelled] 만 있는 빈 결과이고 쓴 것이
+  /// 없다. 다시 확인받는다.
+  @override
+  final bool unconfirmed;
+
   const SeriesEditResult({
     this.upsertEvents = const [],
     this.upsertExceptions = const [],
@@ -83,7 +98,11 @@ class SeriesEditResult with _$SeriesEditResult {
     this.droppedOverrides = 0,
     this.droppedCancelled = 0,
     this.scopeUnavailable = false,
+    this.unconfirmed = false,
   });
+
+  DroppedCounts get dropped =>
+      (overrides: droppedOverrides, cancelled: droppedCancelled);
 
   bool get isEmpty =>
       upsertEvents.isEmpty &&
@@ -91,6 +110,11 @@ class SeriesEditResult with _$SeriesEditResult {
       removeExceptions.isEmpty &&
       removeEvents.isEmpty;
 }
+
+/// [dropped] 가 [confirmed] 안에 드는지.
+bool droppedWithin(DroppedCounts dropped, DroppedCounts confirmed) =>
+    dropped.overrides <= confirmed.overrides &&
+    dropped.cancelled <= confirmed.cancelled;
 
 const _timeFields = {EventField.allDay, EventField.start, EventField.end};
 
@@ -214,6 +238,69 @@ SeriesEditResult undoSeriesEdit(
     ],
   );
 }
+
+/// [edit] 를 쓴 뒤로 그 행들이 그대로여서 되돌려도 새 것을 덮지 않는지. [events] · [exceptions] 는 지금
+/// 저장된 것(휴지통 포함, 다른 일정 것이 섞여도 된다).
+///
+/// `updatedAt` 은 분까지만 저장해 같은 분에 고친 것을 모른다 — 행 전체를 견준다. 이 일정만 고친 것은
+/// 시리즈 행을 쓰지 않지만 그것도 그대로여야 한다(날짜가 옮겨졌으면 그날의 회차가 아니다).
+bool canUndoSeriesEdit(
+  AppliedSeriesEdit edit, {
+  required Iterable<ScheduleEvent> events,
+  required Iterable<EventException> exceptions,
+}) {
+  final (:applied, :undo, :before) = edit;
+  final stored = {for (final e in events) e.id: _storedEvent(e)};
+  final rows = {
+    for (final x in exceptions)
+      (x.eventId, dayNumber(x.occurrenceDay)): _storedException(x),
+  };
+  final written = {for (final e in applied.upsertEvents) e.id: e};
+  final writtenRows = {
+    for (final x in applied.upsertExceptions)
+      (x.eventId, dayNumber(x.occurrenceDay)): x,
+  };
+  final expected = {
+    if (!applied.removeEvents.contains(before.id)) before.id: before,
+    ...written,
+  };
+  return {before.id, ...written.keys}.every(
+        (id) =>
+            stored[id] ==
+            switch (expected[id]) {
+              null => null,
+              final e => _storedEvent(e),
+            },
+      ) &&
+      writtenRows.entries.every(
+        (row) => rows[row.key] == _storedException(row.value),
+      ) &&
+      applied.removeExceptions.every((key) {
+        final row = (key.$1, dayNumber(key.$2));
+        return writtenRows.containsKey(row) || !rows.containsKey(row);
+      }) &&
+      // 되돌리며 예외까지 치울 일정에 생긴 예외.
+      rows.keys.every(
+        (row) =>
+            !undo.removeEvents.contains(row.$1) || writtenRows.containsKey(row),
+      );
+}
+
+ScheduleEvent _storedEvent(ScheduleEvent e) => e.copyWith(
+  createdAt: _toMinute(e.createdAt),
+  updatedAt: _toMinute(e.updatedAt),
+  deletedAt: switch (e.deletedAt) {
+    null => null,
+    final t => _toMinute(t),
+  },
+);
+
+EventException _storedException(EventException x) =>
+    x.copyWith(updatedAt: _toMinute(x.updatedAt));
+
+/// 저장되는 만큼 — 벽시계 글은 분까지다.
+DateTime _toMinute(DateTime t) =>
+    DateTime(t.year, t.month, t.day, t.hour, t.minute);
 
 /// 회차를 [oldDay] 에서 [newDay] 로 옮긴 시리즈의 규칙(스펙 §5.3 날짜 옮김 표). 매년, 그리고 날을
 /// 적지 않은 매주 · 매월은 시작을 따르므로 그대로다.
@@ -360,15 +447,12 @@ class _Target {
   }
 }
 
-/// 벽시계 글로 적을 수 있는 마지막 날의 다음 날. 끝없는 시리즈도 여기까지만 본다.
-final _endOfTime = dayNumber(DateTime.utc(10000));
-
 /// [e] 에 [cancelled] 가 아닌 회차가 [before] 앞에 있는지.
 bool _hasVisible(ScheduleEvent e, Set<int> cancelled, {int? before}) =>
     seriesDays(
       e,
       dayNumber(e.content.start),
-      before ?? _endOfTime,
+      before ?? endOfWallClock,
     ).any((d) => !cancelled.contains(d));
 
 class _Edit {

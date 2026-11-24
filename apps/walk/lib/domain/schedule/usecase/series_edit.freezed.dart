@@ -206,7 +206,7 @@ case _:
 /// @nodoc
 mixin _$SeriesEditResult {
 
- List<ScheduleEvent> get upsertEvents; List<EventException> get upsertExceptions; List<(String, DateTime)> get removeExceptions; List<String> get removeEvents; int get droppedOverrides; int get droppedCancelled; bool get scopeUnavailable;
+ List<ScheduleEvent> get upsertEvents; List<EventException> get upsertExceptions; List<(String, DateTime)> get removeExceptions; List<String> get removeEvents; int get droppedOverrides; int get droppedCancelled; bool get scopeUnavailable; bool get unconfirmed;
 /// Create a copy of SeriesEditResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -217,16 +217,16 @@ $SeriesEditResultCopyWith<SeriesEditResult> get copyWith => _$SeriesEditResultCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesEditResult&&const DeepCollectionEquality().equals(other.upsertEvents, upsertEvents)&&const DeepCollectionEquality().equals(other.upsertExceptions, upsertExceptions)&&const DeepCollectionEquality().equals(other.removeExceptions, removeExceptions)&&const DeepCollectionEquality().equals(other.removeEvents, removeEvents)&&(identical(other.droppedOverrides, droppedOverrides) || other.droppedOverrides == droppedOverrides)&&(identical(other.droppedCancelled, droppedCancelled) || other.droppedCancelled == droppedCancelled)&&(identical(other.scopeUnavailable, scopeUnavailable) || other.scopeUnavailable == scopeUnavailable));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesEditResult&&const DeepCollectionEquality().equals(other.upsertEvents, upsertEvents)&&const DeepCollectionEquality().equals(other.upsertExceptions, upsertExceptions)&&const DeepCollectionEquality().equals(other.removeExceptions, removeExceptions)&&const DeepCollectionEquality().equals(other.removeEvents, removeEvents)&&(identical(other.droppedOverrides, droppedOverrides) || other.droppedOverrides == droppedOverrides)&&(identical(other.droppedCancelled, droppedCancelled) || other.droppedCancelled == droppedCancelled)&&(identical(other.scopeUnavailable, scopeUnavailable) || other.scopeUnavailable == scopeUnavailable)&&(identical(other.unconfirmed, unconfirmed) || other.unconfirmed == unconfirmed));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(upsertEvents),const DeepCollectionEquality().hash(upsertExceptions),const DeepCollectionEquality().hash(removeExceptions),const DeepCollectionEquality().hash(removeEvents),droppedOverrides,droppedCancelled,scopeUnavailable);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(upsertEvents),const DeepCollectionEquality().hash(upsertExceptions),const DeepCollectionEquality().hash(removeExceptions),const DeepCollectionEquality().hash(removeEvents),droppedOverrides,droppedCancelled,scopeUnavailable,unconfirmed);
 
 @override
 String toString() {
-  return 'SeriesEditResult(upsertEvents: $upsertEvents, upsertExceptions: $upsertExceptions, removeExceptions: $removeExceptions, removeEvents: $removeEvents, droppedOverrides: $droppedOverrides, droppedCancelled: $droppedCancelled, scopeUnavailable: $scopeUnavailable)';
+  return 'SeriesEditResult(upsertEvents: $upsertEvents, upsertExceptions: $upsertExceptions, removeExceptions: $removeExceptions, removeEvents: $removeEvents, droppedOverrides: $droppedOverrides, droppedCancelled: $droppedCancelled, scopeUnavailable: $scopeUnavailable, unconfirmed: $unconfirmed)';
 }
 
 
@@ -237,7 +237,7 @@ abstract mixin class $SeriesEditResultCopyWith<$Res>  {
   factory $SeriesEditResultCopyWith(SeriesEditResult value, $Res Function(SeriesEditResult) _then) = _$SeriesEditResultCopyWithImpl;
 @useResult
 $Res call({
- List<ScheduleEvent> upsertEvents, List<EventException> upsertExceptions, List<(String, DateTime)> removeExceptions, List<String> removeEvents, int droppedOverrides, int droppedCancelled, bool scopeUnavailable
+ List<ScheduleEvent> upsertEvents, List<EventException> upsertExceptions, List<(String, DateTime)> removeExceptions, List<String> removeEvents, int droppedOverrides, int droppedCancelled, bool scopeUnavailable, bool unconfirmed
 });
 
 
@@ -254,7 +254,7 @@ class _$SeriesEditResultCopyWithImpl<$Res>
 
 /// Create a copy of SeriesEditResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? upsertEvents = null,Object? upsertExceptions = null,Object? removeExceptions = null,Object? removeEvents = null,Object? droppedOverrides = null,Object? droppedCancelled = null,Object? scopeUnavailable = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? upsertEvents = null,Object? upsertExceptions = null,Object? removeExceptions = null,Object? removeEvents = null,Object? droppedOverrides = null,Object? droppedCancelled = null,Object? scopeUnavailable = null,Object? unconfirmed = null,}) {
   return _then(SeriesEditResult(
 upsertEvents: null == upsertEvents ? _self.upsertEvents : upsertEvents // ignore: cast_nullable_to_non_nullable
 as List<ScheduleEvent>,upsertExceptions: null == upsertExceptions ? _self.upsertExceptions : upsertExceptions // ignore: cast_nullable_to_non_nullable
@@ -263,6 +263,7 @@ as List<(String, DateTime)>,removeEvents: null == removeEvents ? _self.removeEve
 as List<String>,droppedOverrides: null == droppedOverrides ? _self.droppedOverrides : droppedOverrides // ignore: cast_nullable_to_non_nullable
 as int,droppedCancelled: null == droppedCancelled ? _self.droppedCancelled : droppedCancelled // ignore: cast_nullable_to_non_nullable
 as int,scopeUnavailable: null == scopeUnavailable ? _self.scopeUnavailable : scopeUnavailable // ignore: cast_nullable_to_non_nullable
+as bool,unconfirmed: null == unconfirmed ? _self.unconfirmed : unconfirmed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

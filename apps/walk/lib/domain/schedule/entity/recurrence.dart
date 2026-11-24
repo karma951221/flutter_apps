@@ -144,6 +144,20 @@ int? monthlyDay(MonthlyBy by, int year, int month) {
   }
 }
 
+/// [day] 에서 시작하는 매월 반복의 고를 거리 — n일 · 1~4번째 요일 · 마지막 요일 · 마지막 날 가운데
+/// 그날이 맞는 것.
+List<MonthlyBy> monthlyChoices(DateTime day) {
+  final lastDay = DateTime.utc(day.year, day.month + 1, 0).day;
+  final nth = (day.day - 1) ~/ DateTime.daysPerWeek + 1;
+  return [
+    MonthlyBy.day(day.day),
+    if (nth <= 4) MonthlyBy.nthWeekday(nth, day.weekday),
+    if (day.day + DateTime.daysPerWeek > lastDay)
+      MonthlyBy.nthWeekday(-1, day.weekday),
+    if (day.day == lastDay) const MonthlyBy.lastDay(),
+  ];
+}
+
 const _dayCodes = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
 Recurrence? _parse(String s) {

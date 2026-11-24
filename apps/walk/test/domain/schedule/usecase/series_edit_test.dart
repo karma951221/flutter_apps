@@ -1766,6 +1766,199 @@ void main() {
     });
   });
 
+  group('canUndoSeriesEdit', () {
+    final day = _d(11, 24);
+    final s = _series(_weeklyTue, _d(11, 3));
+    final xs = [
+      _cancel(_d(12, 1)),
+      _override(_d(12, 8), _content(_d(12, 9), title: '따로')),
+    ];
+
+    /// 초까지 있는 지금 — 저장하면 분까지만 남는다.
+    final now = DateTime(2026, 11, 20, 8, 30, 45);
+
+    AppliedSeriesEdit edit(
+      EditScope scope, {
+      EventContent? to,
+      List<EventException>? exceptions,
+    }) {
+      final applied = planSeriesEdit(
+        series: s,
+        exceptions: exceptions ?? xs,
+        occurrenceDay: day,
+        opened: _content(day),
+        edited: to ?? _content(day, title: '새 제목'),
+        openedRule: _weeklyTue,
+        editedRule: _weeklyTue,
+        scope: scope,
+        newId: 'new',
+        now: now,
+      );
+      return (
+        applied: applied,
+        undo: undoSeriesEdit(applied, series: s, exceptions: exceptions ?? xs),
+        before: s,
+      );
+    }
+
+    AppliedSeriesEdit delete(EditScope scope) {
+      final applied = planSeriesDelete(
+        series: s,
+        exceptions: xs,
+        occurrenceDay: day,
+        scope: scope,
+        now: now,
+      );
+      return (
+        applied: applied,
+        undo: undoSeriesEdit(applied, series: s, exceptions: xs),
+        before: s,
+      );
+    }
+
+    /// 저장했다 읽은 모양 — 시각이 분까지다.
+    _State stored(AppliedSeriesEdit e) {
+      DateTime minute(DateTime t) =>
+          DateTime(t.year, t.month, t.day, t.hour, t.minute);
+      final after = _State([s], xs).apply(e.applied);
+      return _State(
+        [
+          for (final x in after.events.values)
+            x.copyWith(
+              createdAt: minute(x.createdAt),
+              updatedAt: minute(x.updatedAt),
+              deletedAt: x.deletedAt == null ? null : minute(x.deletedAt!),
+            ),
+        ],
+        [
+          for (final x in after.rows)
+            x.copyWith(updatedAt: minute(x.updatedAt)),
+        ],
+      );
+    }
+
+    bool can(AppliedSeriesEdit e, _State state) => canUndoSeriesEdit(
+      e,
+      events: state.events.values,
+      exceptions: state.rows,
+    );
+
+    final cases = {
+      '이 일정만 고치기': edit(EditScope.thisOne),
+      '이후 모두 고치기': edit(EditScope.following),
+      '이후 모두 옮기기': edit(EditScope.following, to: _content(_d(11, 25))),
+      '이 일정만 지우기': delete(EditScope.thisOne),
+      '이후 모두 지우기': delete(EditScope.following),
+    };
+
+    for (final MapEntry(key: name, value: e) in cases.entries) {
+      group(name, () {
+        test('그대로면 된다', () => expect(can(e, stored(e)), isTrue));
+
+        test('상관없는 일정 · 예외가 바뀌어도 된다', () {
+          final state = stored(e);
+          state.events['z'] = s.copyWith(id: 'z');
+          final x = _cancel(day).copyWith(eventId: 'z');
+          state.exceptions[('z', day)] = x;
+          expect(can(e, state), isTrue);
+        });
+
+        test('시리즈가 바뀌었으면 — 같은 분에 고친 것도 — 안 된다', () {
+          for (final id in stored(e).events.keys) {
+            final state = stored(e);
+            final row = state.events[id]!;
+            state.events[id] = row.copyWith(
+              content: row.content.copyWith(title: '그사이'),
+            );
+            expect(can(e, state), isFalse, reason: id);
+            state.events[id] = row.copyWith(updatedAt: _d(11, 21));
+            expect(can(e, state), isFalse, reason: id);
+          }
+        });
+
+        test('지워졌거나 휴지통에 들어갔으면 안 된다', () {
+          for (final id in stored(e).events.keys) {
+            final state = stored(e);
+            state.events[id] = state.events[id]!.copyWith(
+              deletedAt: _d(11, 21),
+            );
+            expect(can(e, state), isFalse, reason: id);
+            state.events.remove(id);
+            expect(can(e, state), isFalse, reason: id);
+          }
+        });
+
+        test('쓴 예외가 바뀌었거나 없어졌으면 안 된다', () {
+          for (final x in e.applied.upsertExceptions) {
+            final key = (x.eventId, x.occurrenceDay);
+            final state = stored(e);
+            state.exceptions[key] = x.copyWith(updatedAt: _d(11, 21));
+            expect(can(e, state), isFalse);
+            state.exceptions.remove(key);
+            expect(can(e, state), isFalse);
+          }
+        });
+
+        test('뺀 자리에 새 예외가 생겼으면 안 된다', () {
+          for (final (id, on) in e.applied.removeExceptions) {
+            final state = stored(e);
+            state.exceptions[(id, on)] = _cancel(on).copyWith(eventId: id);
+            expect(can(e, state), isFalse);
+          }
+        });
+      });
+    }
+
+    test('되돌리면 치울 새 시리즈에 예외가 더 생겼으면 안 된다', () {
+      final e = cases['이후 모두 고치기']!;
+      final state = stored(e);
+      state.exceptions[('new', _d(12, 15))] = _cancel(
+        _d(12, 15),
+      ).copyWith(eventId: 'new');
+      expect(can(e, state), isFalse);
+    });
+
+    test('원래 시리즈를 치운 나누기 — 되살아나 있으면 안 된다', () {
+      final hidden = [
+        for (final d in [3, 10, 17]) _cancel(_d(11, d)),
+      ];
+      final e = edit(EditScope.following, exceptions: hidden);
+      expect(e.applied.removeEvents, ['e']);
+      final state = stored(e);
+      state.exceptions.removeWhere((k, _) => k.$1 == 'e');
+      expect(can(e, state), isTrue);
+      state.events['e'] = s;
+      expect(can(e, state), isFalse);
+    });
+
+    test('예외를 거두기만 한 이 일정만 고치기 — 시리즈가 바뀌었으면 안 된다', () {
+      final own = [_override(day, _content(day, title: '따로'))];
+      final applied = planSeriesEdit(
+        series: s,
+        exceptions: own,
+        occurrenceDay: day,
+        opened: _content(day, title: '따로'),
+        edited: _content(day),
+        openedRule: _weeklyTue,
+        editedRule: _weeklyTue,
+        scope: EditScope.thisOne,
+        newId: 'new',
+        now: now,
+      );
+      expect(applied.upsertExceptions, isEmpty);
+      final e = (
+        applied: applied,
+        undo: undoSeriesEdit(applied, series: s, exceptions: own),
+        before: s,
+      );
+      expect(can(e, _State([s])), isTrue);
+      expect(
+        can(e, _State([s.copyWith(content: _content(_d(11, 4)))])),
+        isFalse,
+      );
+    });
+  });
+
   test('undoSeriesEdit — 적용하기 전으로', () {
     final s = _series(_weeklyTue, _d(11, 3));
     final xs = [

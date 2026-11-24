@@ -4,15 +4,21 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
 import 'package:walk/domain/transit/usecase/transit_point_suggestions.dart';
 import 'package:walk/presentation/alarm/widget/alarm_time_wheel.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/event_editor_state.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
+import 'package:walk/presentation/schedule/widget/edit_scope_dialog.dart';
+import 'package:walk/presentation/schedule/widget/event_editor_form.dart';
 import 'package:walk/presentation/transit/cubit/point_picker_cubit.dart';
 import 'package:walk/presentation/transit/cubit/point_picker_state.dart';
 import 'package:walk/presentation/transit/page/point_picker_page.dart';
@@ -28,7 +34,7 @@ class _MockSuggestions extends Mock implements TransitPointSuggestions {}
 
 void main() {
   late FakeScheduleRepository repo;
-  bool? result;
+  SavedEvent? result;
   var closed = false;
 
   final clock = MutableClock(DateTime(2026, 11, 25, 10));
@@ -43,6 +49,7 @@ void main() {
     final useCase = scheduleUseCase(repo);
     getIt
       ..registerSingleton<Clock>(clock)
+      ..registerSingleton<ScheduleUseCase>(useCase)
       ..registerFactory(
         () => EventEditorCubit(
           useCase,
@@ -63,6 +70,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     String? eventId,
+    DateTime? day,
     EventContent? initial,
     Locale locale = const Locale('ko'),
     bool dark = false,
@@ -78,6 +86,7 @@ void main() {
             result = await EventEditorPage.open(
               context,
               eventId: eventId,
+              occurrenceDay: day,
               initial: initial,
             );
             closed = true;
@@ -139,7 +148,7 @@ void main() {
     await tester.pump();
     await save(tester);
     expect(closed, isTrue);
-    expect(result, isTrue);
+    expect(result, isNotNull);
     final saved = repo.stored.single.content;
     expect((saved.title, saved.note), ('회의', '자료'));
     expect(saved.reminders, [10]);
@@ -193,6 +202,8 @@ void main() {
     await tester.tap(find.byTooltip('알림 빼기: 10분 전'));
     await tester.pumpAndSettle();
     await save(tester);
+    await tester.tap(find.text('모두'));
+    await tester.pumpAndSettle();
     expect(repo.stored.single.content.reminders, isEmpty);
   });
 
@@ -418,7 +429,7 @@ void main() {
 
       repo.writeFailure = null;
       await save(tester);
-      expect(result, isTrue);
+      expect(result, isNotNull);
       expect(repo.stored, hasLength(1));
     });
 
@@ -450,79 +461,370 @@ void main() {
       gate.complete();
       await tester.pumpAndSettle();
       expect(closed, isTrue);
-      expect(result, isTrue);
+      expect(result, isNotNull);
       expect(repo.saves, 1);
     });
   });
 
-  group('반복 일정', () {
-    const locked = '반복 일정의 날짜와 시각은 아직 바꿀 수 없어요';
-
-    for (final (name, rule, rawRule) in [
-      ('rule', const Recurrence(freq: RecurFreq.weekly), null),
-      ('rawRule', null, 'FREQ=HOURLY'),
-    ]) {
-      testWidgets('날짜 · 시각 · 종일을 잠그고 까닭을 말한다($name)', (tester) async {
-        final content = eventContent(title: '회의', start: at(14));
-        repo.stored.add(scheduleEvent(content, rule: rule, rawRule: rawRule));
-        await open(tester, eventId: 'e');
-        expect(find.widgetWithText(AppFootnote, locked), findsOneWidget);
-
-        for (final k in [
-          'event-start-date',
-          'event-start-time',
-          'event-end-date',
-          'event-end-time',
-        ]) {
-          expect(tester.widget<AppButton>(key(k)).onPressed, isNull, reason: k);
-          await tester.tap(key(k), warnIfMissed: false);
-          await tester.pumpAndSettle();
-          expect(find.byType(DatePickerDialog), findsNothing);
-          expect(find.byType(AlarmTimeWheel), findsNothing);
-        }
-        await tester.tap(find.text('종일'), warnIfMissed: false);
-        await tester.pumpAndSettle();
-        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-
-        await tester.enterText(key('event-title'), '새 제목');
-        await tester.enterText(key('event-place'), '회사');
-        await tester.enterText(key('event-note'), '자료');
-        await tester.pump();
-        await save(tester);
-        expect(result, isTrue);
-        expect(
-          repo.stored.single.content,
-          content.copyWith(title: '새 제목', place: '회사', note: '자료'),
-        );
-      });
+  group('반복', () {
+    // 매주 수요일, 11월 4일부터. 연 회차는 11월 25일.
+    const weekly = Recurrence(
+      freq: RecurFreq.weekly,
+      weekdays: {DateTime.wednesday},
+    );
+    final series = scheduleEvent(
+      eventContent(title: '회의', start: DateTime(2026, 11, 4, 14)),
+      rule: weekly,
+    );
+    final day = DateTime(2026, 11, 25);
+    EventException exception(DateTime on, [EventContent? c]) => EventException(
+      eventId: 'e',
+      occurrenceDay: on,
+      cancelled: c == null,
+      overrideContent: c,
+      updatedAt: day,
+    );
+    String repeat(WidgetTester tester) =>
+        ((tester.widget<AppListTile>(key('event-repeat')).subtitle! as Text)
+            .data)!;
+    Future<void> openSeries(
+      WidgetTester tester, {
+      ScheduleEvent? event,
+      DateTime? on,
+    }) async {
+      repo.stored.add(event ?? series);
+      await open(tester, eventId: 'e', day: on ?? day);
     }
+
+    Future<void> pickRule(WidgetTester tester, String choice) async {
+      await reveal(tester, key('event-repeat'));
+      await tester.tap(key('event-repeat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(choice));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> retitle(WidgetTester tester, [String title = '새 제목']) async {
+      await tester.enterText(key('event-title'), title);
+      await tester.pump();
+    }
+
+    testWidgets('새 일정 — 고르면 반복 말이 보이고 규칙이 저장된다', (tester) async {
+      await open(tester, initial: eventContent(start: at(14)));
+      expect(repeat(tester), '안 함');
+      await pickRule(tester, '매주 수');
+      expect(repeat(tester), '매주 수');
+      await save(tester);
+      expect(repo.stored.single.rule, weekly);
+      expect(result, (eventId: 'id-1', day: day));
+    });
+
+    testWidgets('시작이 규칙에 안 맞으면 옮길 날을 저장 전에 말한다', (tester) async {
+      await open(tester, initial: eventContent(start: at(14)));
+      await pickRule(tester, '매주 수');
+      expect(find.textContaining('옮겨 저장해요'), findsNothing);
+      await reveal(tester, key('event-start-date'));
+      await pickDate(tester, 'event-start-date', 27);
+      expect(find.text('반복에 맞춰 12월 2일 (수)로 옮겨 저장해요'), findsOneWidget);
+      await save(tester);
+      expect(repo.stored.single.content.start, DateTime(2026, 12, 2, 14));
+    });
+
+    testWidgets('첫 일정이 끝나는 날 뒤면 알리고 저장을 막는다', (tester) async {
+      await open(tester, initial: eventContent(start: at(14)));
+      final context = tester.element(find.byType(EventEditorForm));
+      context.read<EventEditorCubit>().setRule(
+        weekly.copyWith(until: DateTime(2026, 11, 26)),
+      );
+      await tester.pumpAndSettle();
+      expect(saveButton(tester).onPressed, isNotNull);
+      await pickDate(tester, 'event-start-date', 27);
+      expect(
+        find.widgetWithText(AppBanner, '반복이 끝나는 날이 첫 일정보다 앞이에요'),
+        findsOneWidget,
+      );
+      expect(saveButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('연 회차의 날짜 · 시각을 보이고 잠그지 않는다', (tester) async {
+      await openSeries(tester);
+      expect(label(tester, 'event-start-date'), '11월 25일 (수)');
+      expect(repeat(tester), '매주 수');
+      for (final k in ['event-start-date', 'event-end-time']) {
+        expect(tester.widget<AppButton>(key(k)).onPressed, isNotNull);
+      }
+    });
+
+    testWidgets('바꾼 것이 없으면 묻지 않고 닫힌다', (tester) async {
+      await openSeries(tester);
+      await save(tester);
+      expect(find.byType(EditScopeDialog), findsNothing);
+      expect(closed, isTrue);
+      expect(repo.stored, [series]);
+    });
+
+    testWidgets('범위를 고르다 취소하면 쓴 것을 지닌 채 머문다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester);
+      await save(tester);
+      expect(find.text('어디까지 고칠까요?'), findsOneWidget);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(find.text('새 제목'), findsOneWidget);
+      expect(repo.stored, [series]);
+      expect(saveButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('이 일정만 — 스낵바 되돌리기로 원래 회차', (tester) async {
+      await openSeries(tester);
+      await retitle(tester);
+      await save(tester);
+      await tester.tap(find.text('이 일정만'));
+      await tester.pumpAndSettle();
+      expect(result, (eventId: 'e', day: day));
+      expect(repo.storedExceptions['e']!.single.overrideContent!.title, '새 제목');
+      expect(find.text('일정을 고쳤어요'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(repo.storedExceptions['e'], isEmpty);
+      expect(repo.stored, [series]);
+    });
+
+    testWidgets('되돌리기는 5초 뒤 사라진다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester);
+      await save(tester);
+      await tester.tap(find.text('이후 모두'));
+      await tester.pumpAndSettle();
+      expect(find.text('되돌리기'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(find.text('되돌리기'), findsNothing);
+    });
+
+    testWidgets('그사이 바뀌었으면 되돌리지 않고 알린다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester);
+      await save(tester);
+      await tester.tap(find.text('이후 모두'));
+      await tester.pumpAndSettle();
+      final i = repo.stored.indexWhere((e) => e.id == 'id-1');
+      final later = repo.stored[i].copyWith(
+        content: repo.stored[i].content.copyWith(title: '더 새 제목'),
+      );
+      repo.stored[i] = later;
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+      expect(find.text('그사이 일정이 바뀌어 되돌리지 않았어요'), findsOneWidget);
+      expect(repo.stored[i], later);
+    });
+
+    testWidgets('모두 — 되돌리기 스낵바가 없다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester);
+      await save(tester);
+      await tester.tap(find.text('모두'));
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+      expect(repo.stored.single.content.title, '새 제목');
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('첫 회차에서 반복을 바꾸면 묻지 않되 모두라고 말한다', (tester) async {
+      await openSeries(tester, on: DateTime(2026, 11, 4));
+      await pickRule(tester, '매일');
+      expect(find.text('바꾼 내용이 모든 반복에 저장돼요'), findsOneWidget);
+      await save(tester);
+      expect(find.byType(EditScopeDialog), findsNothing);
+      expect(closed, isTrue);
+      expect(find.text('모든 반복에 저장했어요'), findsOneWidget);
+      expect(repo.stored.single.rule!.freq, RecurFreq.daily);
+    });
+
+    testWidgets('날짜를 옮기면 저장될 반복을 보이고, 이 일정만이면 그대로라고 말한다', (tester) async {
+      await openSeries(tester);
+      await pickDate(tester, 'event-start-date', 26);
+      expect(repeat(tester), '매주 목');
+      expect(find.textContaining('이 일정만 고치면 반복은 그대로예요'), findsOneWidget);
+      await save(tester);
+      await tester.tap(find.text('이 일정만'));
+      await tester.pumpAndSettle();
+      expect(repo.stored, [series]);
+    });
+
+    testWidgets('따로 고친 회차는 반복이 잠기고 까닭을 말한다', (tester) async {
+      repo.storedExceptions['e'] = [
+        exception(day, eventContent(title: '따로', start: at(9))),
+      ];
+      await openSeries(tester);
+      expect(find.text('따로'), findsOneWidget);
+      expect(tester.widget<AppListTile>(key('event-repeat')).enabled, isFalse);
+      expect(find.text('따로 고친 일정이라 반복은 여기서 바꿀 수 없어요'), findsOneWidget);
+      await pickDate(tester, 'event-start-date', 27);
+      await save(tester);
+      expect(find.byType(EditScopeDialog), findsNothing);
+      expect(closed, isTrue);
+      expect(find.text('모든 반복에 저장했어요'), findsNothing);
+      expect(repo.stored, [series]);
+    });
+
+    testWidgets('사라질 날이 있으면 두 수를 말하고 확인받는다', (tester) async {
+      repo.storedExceptions['e'] = [
+        exception(DateTime(2026, 11, 11)),
+        exception(
+          DateTime(2026, 12, 2),
+          eventContent(start: DateTime(2026, 12, 3, 9)),
+        ),
+      ];
+      await openSeries(tester);
+      await pickRule(tester, '매월 25일');
+      await save(tester);
+      expect(find.text('이 일정만'), findsNothing);
+      await tester.tap(find.text('모두'));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(find.text('따로 고친 날 1개 · 지운 날 1개가 사라져요.'), findsOneWidget);
+      await tester.tap(find.descendant(of: dialog, matching: find.text('취소')));
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(repo.stored, [series]);
+
+      await save(tester);
+      await tester.tap(find.text('모두'));
+      await tester.pumpAndSettle();
+      // 확인을 묻는 사이 하나가 더 생기면 다시 묻는다.
+      repo.storedExceptions['e']!.add(exception(DateTime(2026, 11, 18)));
+      await tester.tap(find.descendant(of: dialog, matching: find.text('저장')));
+      await tester.pumpAndSettle();
+      expect(find.text('따로 고친 날 1개 · 지운 날 2개가 사라져요.'), findsOneWidget);
+      expect(repo.stored, [series]);
+      await tester.tap(find.descendant(of: dialog, matching: find.text('저장')));
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+      expect(repo.stored.single.rule!.freq, RecurFreq.monthly);
+    });
+
+    testWidgets('그사이 바뀌었으면 알리고 쓴 것을 지닌 채 머문다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester, '쓴 것');
+      await save(tester);
+      repo.stored[0] = series.copyWith(
+        content: eventContent(title: '회의', start: at(14)),
+      );
+      await tester.tap(find.text('이후 모두'));
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(find.text('그사이 일정이 바뀌었어요. 확인하고 다시 저장해 주세요'), findsOneWidget);
+      expect(find.text('일정을 고쳤어요'), findsNothing);
+      expect(find.text('쓴 것'), findsOneWidget);
+    });
+
+    testWidgets('범위를 고르는 사이 지워졌으면 지워진 일정이라고 한다', (tester) async {
+      await openSeries(tester);
+      await retitle(tester, '쓴 것');
+      await save(tester);
+      await repo.trash('e');
+      await tester.tap(find.text('모두'));
+      await tester.pumpAndSettle();
+      expect(closed, isFalse);
+      expect(find.text('지워진 일정이에요'), findsOneWidget);
+      expect(find.text('쓴 것'), findsOneWidget);
+    });
+
+    testWidgets('읽을 수 없는 규칙 — 잠그고 까닭을 말하며 내용만 모두에', (tester) async {
+      final raw = series.copyWith(rule: null, rawRule: 'FREQ=HOURLY');
+      await openSeries(tester, event: raw, on: DateTime(2026, 11, 4));
+      expect(
+        find.widgetWithText(
+          AppBanner,
+          '반복 규칙을 읽을 수 없어 날짜와 시각, 반복은 바꿀 수 없어요. '
+          '다른 내용은 반복 전체에 저장해요',
+        ),
+        findsOneWidget,
+      );
+      for (final k in [
+        'event-start-date',
+        'event-start-time',
+        'event-end-date',
+        'event-end-time',
+      ]) {
+        expect(tester.widget<AppButton>(key(k)).onPressed, isNull, reason: k);
+      }
+      expect(repeat(tester), '읽을 수 없는 반복');
+      expect(tester.widget<AppListTile>(key('event-repeat')).enabled, isFalse);
+      await tester.tap(find.text('종일'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await retitle(tester);
+      await save(tester);
+      expect(find.byType(EditScopeDialog), findsNothing);
+      expect(find.text('모든 반복에 저장했어요'), findsOneWidget);
+      expect(repo.stored.single.content, raw.content.copyWith(title: '새 제목'));
+      expect(repo.stored.single.rawRule, 'FREQ=HOURLY');
+    });
 
     testWidgets('홑 일정 · 새 일정은 잠그지 않는다', (tester) async {
       repo.stored.add(scheduleEvent(eventContent(start: at(14))));
       await open(tester, eventId: 'e');
-      expect(find.text(locked), findsNothing);
       expect(
         tester.widget<AppButton>(key('event-start-date')).onPressed,
         isNotNull,
       );
+      expect(tester.widget<AppListTile>(key('event-repeat')).enabled, isTrue);
     });
 
     for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
-      testWidgets('360dp · 글자 1.3배 · 다크에서 넘치지 않는다($locale)', (tester) async {
-        repo.stored.add(
-          scheduleEvent(eventContent(start: at(14)), rawRule: 'FREQ=HOURLY'),
-        );
-        await open(
+      for (final (name, event) in [
+        (
+          '규칙',
+          series.copyWith(
+            rule: weekly.copyWith(
+              weekdays: {1, 2, 3, 4, 5},
+              interval: 2,
+              until: DateTime(2027, 12, 30),
+            ),
+          ),
+        ),
+        ('읽을 수 없는 규칙', series.copyWith(rule: null, rawRule: 'FREQ=HOURLY')),
+      ]) {
+        testWidgets('360dp · 글자 1.3배 · 다크에서 넘치지 않는다($locale · $name)', (
           tester,
-          eventId: 'e',
-          locale: locale,
-          dark: true,
-          size: const Size(360, 640),
-          textScale: 1.3,
-        );
-        expect(find.byType(AppFootnote), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
+        ) async {
+          repo.stored.add(event);
+          await open(
+            tester,
+            eventId: 'e',
+            day: DateTime(2026, 11, 4),
+            locale: locale,
+            dark: true,
+            size: const Size(360, 640),
+            textScale: 1.3,
+          );
+          expect(tester.takeException(), isNull);
+          await tester.scrollUntilVisible(
+            key('event-repeat'),
+            200,
+            scrollable: find
+                .descendant(
+                  of: find.byType(ListView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          if (event.rule == null) return;
+          tester
+              .element(find.byType(EventEditorForm))
+              .read<EventEditorCubit>()
+              .setTitle('새 제목');
+          await tester.pumpAndSettle();
+          await save(tester);
+          expect(find.byType(EditScopeDialog), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   });
 

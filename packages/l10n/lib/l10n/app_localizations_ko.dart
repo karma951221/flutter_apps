@@ -6155,7 +6155,134 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkScheduleLongPressHint => '일정을 길게 누르면 고치기 · 복제 · 지우기';
 
   @override
-  String get walkScheduleRepeatTimeLocked => '반복 일정의 날짜와 시각은 아직 바꿀 수 없어요';
+  String get walkScheduleRepeatNone => '안 함';
+
+  @override
+  String get walkScheduleRepeatCustom => '직접';
+
+  @override
+  String get walkScheduleRepeatInterval => '간격';
+
+  @override
+  String get walkScheduleRepeatIntervalRange => '1~99 사이로 적어 주세요';
+
+  @override
+  String get walkScheduleRepeatUnitDay => '일';
+
+  @override
+  String get walkScheduleRepeatUnitWeek => '주';
+
+  @override
+  String get walkScheduleRepeatUnitMonth => '월';
+
+  @override
+  String get walkScheduleRepeatUnitYear => '년';
+
+  @override
+  String get walkScheduleRepeatWeekdays => '요일';
+
+  @override
+  String get walkScheduleRepeatMonthDay => '날';
+
+  @override
+  String get walkScheduleRepeatEnds => '반복 끝';
+
+  @override
+  String get walkScheduleRepeatEndNever => '없음';
+
+  @override
+  String get walkScheduleRepeatEndUntil => '날짜까지';
+
+  @override
+  String get walkScheduleRepeatEndCount => '횟수';
+
+  @override
+  String get walkScheduleRepeatCountRange => '1~999 사이로 적어 주세요';
+
+  @override
+  String get walkScheduleRepeatLastDay => '마지막 날짜';
+
+  @override
+  String get walkScheduleRepeatUntilBeforeStart => '반복이 끝나는 날이 첫 일정보다 앞이에요';
+
+  @override
+  String get walkScheduleRepeatDone => '완료';
+
+  @override
+  String walkScheduleRepeatMovedStart(String date) {
+    return '반복에 맞춰 $date로 옮겨 저장해요';
+  }
+
+  @override
+  String get walkScheduleRepeatShifted =>
+      '옮긴 날짜에 맞춘 반복이에요. 이 일정만 고치면 반복은 그대로예요';
+
+  @override
+  String get walkScheduleRepeatOverridden => '따로 고친 일정이라 반복은 여기서 바꿀 수 없어요';
+
+  @override
+  String get walkScheduleRepeatUnreadable => '읽을 수 없는 반복';
+
+  @override
+  String get walkScheduleRepeatUnreadableLocked =>
+      '반복 규칙을 읽을 수 없어 날짜와 시각, 반복은 바꿀 수 없어요. 다른 내용은 반복 전체에 저장해요';
+
+  @override
+  String get walkScheduleRepeatAllOnly => '바꾼 내용이 모든 반복에 저장돼요';
+
+  @override
+  String get walkScheduleScopeEditTitle => '어디까지 고칠까요?';
+
+  @override
+  String get walkScheduleScopeDeleteTitle => '어디까지 지울까요?';
+
+  @override
+  String get walkScheduleScopeThis => '이 일정만';
+
+  @override
+  String get walkScheduleScopeFollowing => '이후 모두';
+
+  @override
+  String get walkScheduleScopeAll => '모두';
+
+  @override
+  String get walkScheduleDropTitle => '이대로 저장할까요?';
+
+  @override
+  String walkScheduleDropOverrides(int n) {
+    return '따로 고친 날 $n개';
+  }
+
+  @override
+  String walkScheduleDropCancelled(int n) {
+    return '지운 날 $n개';
+  }
+
+  @override
+  String walkScheduleDropContent(String items) {
+    return '$items가 사라져요.';
+  }
+
+  @override
+  String get walkScheduleChangedMeanwhile => '그사이 일정이 바뀌었어요. 확인하고 다시 저장해 주세요';
+
+  @override
+  String get walkScheduleChangedMeanwhileDelete => '그사이 일정이 바뀌어 지우지 않았어요';
+
+  @override
+  String get walkScheduleEdited => '일정을 고쳤어요';
+
+  @override
+  String get walkScheduleEditedAll => '모든 반복에 저장했어요';
+
+  @override
+  String get walkScheduleDeleted => '일정을 지웠어요';
+
+  @override
+  String get walkScheduleDeleteFailed => '일정을 지우지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleUndoConflict => '그사이 일정이 바뀌어 되돌리지 않았어요';
 
   @override
   String get walkScheduleSettingsTitle => '일정 설정';

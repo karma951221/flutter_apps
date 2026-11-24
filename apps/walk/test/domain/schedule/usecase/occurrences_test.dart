@@ -56,6 +56,37 @@ void main() {
     expect(r.single.occurrenceDay, d24);
   });
 
+  group('nearestSeriesDay', () {
+    final start = DateTime(2026, 11, 3, 9); // 화요일
+    ScheduleEvent series(Recurrence? rule) => event(
+      content(start: start, end: start),
+      rule: rule,
+    );
+    const weekly = Recurrence(freq: RecurFreq.weekly);
+
+    test('그날이나 그 뒤의 첫 회차', () {
+      final e = series(weekly);
+      expect(nearestSeriesDay(e, DateTime(2026, 11, 24)), d24);
+      expect(nearestSeriesDay(e, DateTime(2026, 11, 18, 23)), d24);
+      expect(nearestSeriesDay(e, DateTime(2020)), DateTime(2026, 11, 3));
+      expect(
+        nearestSeriesDay(
+          series(const Recurrence(freq: RecurFreq.yearly, interval: 50)),
+          d24,
+        ),
+        DateTime(2076, 11, 3),
+      );
+    });
+
+    test('뒤에 없으면 마지막 회차', () {
+      expect(
+        nearestSeriesDay(series(weekly.copyWith(count: 2)), d24),
+        DateTime(2026, 11, 10),
+      );
+      expect(nearestSeriesDay(series(null), d24), DateTime(2026, 11, 3));
+    });
+  });
+
   test('ends exactly at midnight stays one day', () {
     final c = content(
       start: DateTime(2026, 11, 24, 22),

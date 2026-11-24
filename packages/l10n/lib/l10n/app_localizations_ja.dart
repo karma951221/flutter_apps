@@ -6146,7 +6146,134 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkScheduleLongPressHint => '予定を長押しすると編集・複製・削除';
 
   @override
-  String get walkScheduleRepeatTimeLocked => '繰り返し予定の日時はまだ変更できません';
+  String get walkScheduleRepeatNone => 'なし';
+
+  @override
+  String get walkScheduleRepeatCustom => 'カスタム';
+
+  @override
+  String get walkScheduleRepeatInterval => '間隔';
+
+  @override
+  String get walkScheduleRepeatIntervalRange => '1〜99で入力してください';
+
+  @override
+  String get walkScheduleRepeatUnitDay => '日';
+
+  @override
+  String get walkScheduleRepeatUnitWeek => '週';
+
+  @override
+  String get walkScheduleRepeatUnitMonth => 'か月';
+
+  @override
+  String get walkScheduleRepeatUnitYear => '年';
+
+  @override
+  String get walkScheduleRepeatWeekdays => '曜日';
+
+  @override
+  String get walkScheduleRepeatMonthDay => '日にち';
+
+  @override
+  String get walkScheduleRepeatEnds => '繰り返しの終了';
+
+  @override
+  String get walkScheduleRepeatEndNever => 'なし';
+
+  @override
+  String get walkScheduleRepeatEndUntil => '日付まで';
+
+  @override
+  String get walkScheduleRepeatEndCount => '回数';
+
+  @override
+  String get walkScheduleRepeatCountRange => '1〜999で入力してください';
+
+  @override
+  String get walkScheduleRepeatLastDay => '最終日';
+
+  @override
+  String get walkScheduleRepeatUntilBeforeStart => '繰り返しの終了日が最初の予定より前です';
+
+  @override
+  String get walkScheduleRepeatDone => '完了';
+
+  @override
+  String walkScheduleRepeatMovedStart(String date) {
+    return '繰り返しに合わせて$dateに移して保存します';
+  }
+
+  @override
+  String get walkScheduleRepeatShifted =>
+      '移した日付に合わせた繰り返しです。この予定だけ変更する場合、繰り返しはそのままです';
+
+  @override
+  String get walkScheduleRepeatOverridden => '個別に変更した予定のため、ここでは繰り返しを変更できません';
+
+  @override
+  String get walkScheduleRepeatUnreadable => '読み取れない繰り返し';
+
+  @override
+  String get walkScheduleRepeatUnreadableLocked =>
+      '繰り返しのルールを読み取れないため、日時と繰り返しは変更できません。その他の変更は繰り返し全体に保存します';
+
+  @override
+  String get walkScheduleRepeatAllOnly => '変更はすべての繰り返しに保存されます';
+
+  @override
+  String get walkScheduleScopeEditTitle => 'どこまで変更しますか？';
+
+  @override
+  String get walkScheduleScopeDeleteTitle => 'どこまで削除しますか？';
+
+  @override
+  String get walkScheduleScopeThis => 'この予定のみ';
+
+  @override
+  String get walkScheduleScopeFollowing => 'これ以降すべて';
+
+  @override
+  String get walkScheduleScopeAll => 'すべて';
+
+  @override
+  String get walkScheduleDropTitle => 'このまま保存しますか？';
+
+  @override
+  String walkScheduleDropOverrides(int n) {
+    return '個別に変更した日$n件';
+  }
+
+  @override
+  String walkScheduleDropCancelled(int n) {
+    return '削除した日$n件';
+  }
+
+  @override
+  String walkScheduleDropContent(String items) {
+    return '$itemsがなくなります。';
+  }
+
+  @override
+  String get walkScheduleChangedMeanwhile => 'その間に予定が変わりました。確認してもう一度保存してください';
+
+  @override
+  String get walkScheduleChangedMeanwhileDelete => 'その間に予定が変わったため、削除しませんでした';
+
+  @override
+  String get walkScheduleEdited => '予定を変更しました';
+
+  @override
+  String get walkScheduleEditedAll => 'すべての繰り返しに保存しました';
+
+  @override
+  String get walkScheduleDeleted => '予定を削除しました';
+
+  @override
+  String get walkScheduleDeleteFailed => '予定を削除できませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleUndoConflict => 'その間に予定が変わったため、元に戻しませんでした';
 
   @override
   String get walkScheduleSettingsTitle => '予定設定';

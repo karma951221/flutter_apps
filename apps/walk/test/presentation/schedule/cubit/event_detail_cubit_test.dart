@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
+import 'package:walk/domain/schedule/entity/event_exception.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_detail_state.dart';
@@ -70,6 +72,49 @@ void main() {
     await useCase.restoreEvent('e');
     await settle();
     expect(cubit.state, isA<EventDetailLoaded>());
+  });
+
+  group('follow', () {
+    final other = event.copyWith(
+      id: 'new',
+      content: event.content.copyWith(title: '새 시리즈'),
+    );
+    String title() =>
+        (cubit.state as EventDetailLoaded).occurrence.content.title;
+
+    test('새 시리즈를 보이고, 없어지면(되돌리기) 원래 것', () async {
+      repo.stored.addAll([event, other]);
+      await cubit.start('e', day);
+      await cubit.follow((eventId: 'new', day: day));
+      expect(title(), '새 시리즈');
+      repo.stored.removeLast();
+      repo.notify();
+      await settle();
+      expect(title(), '회의');
+    });
+
+    test('같은 일정이면 앞의 날로 돌아가지 않는다', () async {
+      repo.stored.add(
+        event.copyWith(rule: const Recurrence(freq: RecurFreq.daily)),
+      );
+      await cubit.start('e', day);
+      await cubit.follow((eventId: 'e', day: DateTime(2026, 11, 26)));
+      expect(
+        (cubit.state as EventDetailLoaded).occurrence.occurrenceDay,
+        DateTime(2026, 11, 26),
+      );
+      repo.storedExceptions['e'] = [
+        EventException(
+          eventId: 'e',
+          occurrenceDay: DateTime(2026, 11, 26),
+          cancelled: true,
+          updatedAt: day,
+        ),
+      ];
+      repo.notify();
+      await settle();
+      expect(cubit.state, const EventDetailState.gone());
+    });
   });
 
   test('못 읽으면 failed, 다시 읽으면 풀린다', () async {

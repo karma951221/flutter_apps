@@ -6,12 +6,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../domain/alarm/permission/alarm_permissions.dart';
+import '../../../domain/schedule/entity/occurrence.dart';
+import '../../../domain/schedule/entity/recurrence.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/entity/wall_clock.dart';
 import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../../../domain/schedule/usecase/new_event_start.dart';
 import '../../../domain/schedule/usecase/occurrences.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
+import '../../../domain/schedule/usecase/series_edit.dart';
 import 'event_editor_state.dart';
 
 /// 일정 작성 · 고치기. [startNew] 나 [startEdit] 로 시작한다.
@@ -31,10 +34,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   final IdGenerator _ids;
   final AlarmPermissions _permissions;
 
-  /// 고치는 일정. 새 일정이면 null.
-  String? _editingId;
-
-  /// 새 일정의 id. 저장에 실패해 다시 저장해도 같은 일정이다.
+  /// 새 일정 · 나눈 시리즈의 id. 저장에 실패해 다시 저장해도 같은 일정이다.
   late final _newId = _ids.newId();
 
   /// 종일을 켜기 전의 시각과 그때의 날짜 — 다시 끄면 시각을 되살린다.
@@ -57,6 +57,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
       isNew: true,
       opened: content,
       draft: content,
+      weekStart: prefs.weekStart,
     );
   }
 
@@ -74,31 +75,37 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     return _readCategories();
   }
 
-  /// [id] 일정을 읽어 채운다. 반복 일정이면 시리즈의 내용이다.
-  Future<void> startEdit(String id) async {
-    _editingId = id;
+  /// [id] 일정의 [day] 회차(원래 시작 날짜)를 읽어 채운다. 따로 고친 회차면 그 회차의 내용이다.
+  /// [day] 가 없으면 첫 회차.
+  Future<void> startEdit(String id, [DateTime? day]) async {
     emit(state.copyWith(status: EventEditorStatus.loading, isNew: false));
     final ScheduleEvent? event;
+    Occurrence? occurrence;
     try {
       event = await _useCase.event(id);
+      if (event != null) {
+        occurrence = await _useCase.occurrence(id, day ?? event.content.start);
+      }
     } on Object catch (e, s) {
       log('event failed', name: 'schedule', error: e, stackTrace: s);
       if (!isClosed) emit(state.copyWith(status: EventEditorStatus.failed));
       return;
     }
     if (isClosed) return;
-    if (event == null || event.deletedAt != null) {
+    if (event == null || occurrence == null) {
       emit(state.copyWith(status: EventEditorStatus.gone));
       return;
     }
+    final content = occurrence.repeats ? occurrence.content : event.content;
     emit(
       state.copyWith(
         status: EventEditorStatus.ready,
-        opened: event.content,
-        draft: event.content,
+        opened: content,
+        draft: content,
         openedRule: event.rule,
-        draftRule: event.rule,
-        timeLocked: _repeats(event),
+        series: event,
+        occurrenceDay: occurrence.occurrenceDay,
+        overridden: occurrence.repeats && occurrence.overridden,
       ),
     );
     unawaited(_readOverlaps());
@@ -121,6 +128,13 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   void pickPlace(String place, {required double lat, required double lng}) =>
       _edit(state.draft.copyWith(place: place, lat: lat, lng: lng));
 
+  /// 반복을 고른다. null 은 안 함. 보이던 것을 다시 고르면 바꾼 것이 아니다.
+  void setRule(Recurrence? rule) {
+    if (state.ruleLocked || rule == state.rule) return;
+    emit(state.copyWith(draftRule: rule, ruleEdited: true));
+    unawaited(_readOverlaps());
+  }
+
   /// 알림을 더한다. 이미 있거나 [kMaxReminders]개가 찼으면 그대로.
   void addReminder(int minutes) {
     final now = state.draft.reminders;
@@ -141,7 +155,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
 
   /// 길이를 지키며 끝도 옮긴다. 끝이 이미 시작보다 앞이면 끝은 그대로 둔다.
   void setStart(DateTime start) {
-    if (state.timeLocked) return;
+    if (state.ruleUnreadable) return;
     final d = state.draft;
     final end = state.endBeforeStart
         ? d.end
@@ -150,14 +164,14 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   }
 
   void setEnd(DateTime end) {
-    if (state.timeLocked) return;
+    if (state.ruleUnreadable) return;
     _edit(state.draft.copyWith(end: end), timeChanged: true);
   }
 
   /// 종일이면 날짜만 남긴다. 끄면 켜기 전의 시각을, 처음부터 종일이었으면 새 일정의 기본 시각을 쓴다.
   void setAllDay(bool allDay) {
     final d = state.draft;
-    if (state.timeLocked || allDay == d.allDay) return;
+    if (state.ruleUnreadable || allDay == d.allDay) return;
     final DateTime start;
     final DateTime end;
     if (allDay) {
@@ -239,7 +253,10 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     try {
       overlaps = state.endBeforeStart
           ? const []
-          : await _useCase.overlapping(state.draft, exceptId: _editingId);
+          : await _useCase.overlapping(
+              state.normalizedDraft,
+              exceptId: state.series?.id,
+            );
     } on Object catch (e, s) {
       // 겹침은 안내일 뿐이다.
       log('overlapping failed', name: 'schedule', error: e, stackTrace: s);
@@ -249,34 +266,38 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     emit(state.copyWith(overlaps: overlaps));
   }
 
-  /// 저장했으면 true. 막혔거나(끝 < 시작 · 이미 저장) 실패하면 false — 실패는 [EventEditorState.failure].
-  ///
-  /// 빈 제목은 [untitled] 로 저장한다. 반복 규칙은 저장된 것을 그대로 둔다. 알림이 있으면 저장한 뒤
-  /// 알림 권한을 묻는다.
-  Future<bool> save({required String untitled}) async {
+  /// 빈 제목은 [untitled] 로 저장한다. 반복 일정은 바꾼 칸만 [scope]([EventEditorState.scopes] 가운데
+  /// 하나)에 쓰고, [confirmed] 보다 많은 회차가 사라지면 쓰지 않는다. 알림이 있으면 저장한 뒤 알림
+  /// 권한을 묻는다.
+  Future<EventSaveOutcome> save({
+    required String untitled,
+    EditScope? scope,
+    DroppedCounts confirmed = (overrides: 0, cancelled: 0),
+  }) async {
     if (state.saving ||
         state.status != EventEditorStatus.ready ||
-        state.endBeforeStart) {
-      return false;
+        !state.canSave) {
+      return const EventSaveOutcome.blocked();
     }
-    emit(state.copyWith(saving: true, failure: null));
-    final draft = state.draft;
-    final title = draft.title.trim();
-    final content = draft.copyWith(
-      title: title.isEmpty ? untitled : title,
-      place: draft.place.trim(),
-    );
+    emit(state.copyWith(saving: true));
+    final content = state.content(untitled: untitled);
+    EventSaveOutcome outcome;
     try {
-      final event = await _eventToSave(content);
-      if (event == null) return _fail(const Failure.notFound());
-      await _useCase.saveEvent(event);
-      if (content.reminders.isNotEmpty) await _ensureNotification();
-      // saving 을 풀지 않는다 — 화면이 닫히는 동안 또 눌러도 저장하지 않게.
-      return true;
+      outcome = state.repeats
+          ? await _saveOccurrence(content, scope, confirmed)
+          : await _saveSingle(content);
+      if (outcome is EventSaveChanged) await _refresh();
     } on Object catch (e, s) {
       log('save failed', name: 'schedule', error: e, stackTrace: s);
-      return _fail(const Failure.unknown());
+      outcome = const EventSaveOutcome.failed();
     }
+    if (outcome is EventSaved) {
+      // saving 을 풀지 않는다 — 화면이 닫히는 동안 또 눌러도 저장하지 않게.
+      if (content.reminders.isNotEmpty) await _ensureNotification();
+    } else if (!isClosed) {
+      emit(state.copyWith(saving: false));
+    }
+    return outcome;
   }
 
   /// 알림 권한을 묻는다(세션에 한 번). 거부 · 실패해도 저장은 끝난 것이다 — 일정 화면의 띠가 알린다.
@@ -288,37 +309,126 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     }
   }
 
-  bool _fail(Failure failure) {
-    if (!isClosed) emit(state.copyWith(saving: false, failure: failure));
-    return false;
-  }
-
-  /// 저장할 일정. 고치는 사이 지워졌으면 null — 저장하면 되살아나므로.
-  Future<ScheduleEvent?> _eventToSave(EventContent content) async {
+  /// 새 일정 · 홑 일정. 고치는 사이 지워졌으면 저장하지 않는다 — 저장하면 되살아나므로.
+  Future<EventSaveOutcome> _saveSingle(EventContent content) async {
     final now = _clock.now();
-    final id = _editingId;
-    if (id == null) {
-      return ScheduleEvent(
-        id: _newId,
-        content: content,
-        createdAt: now,
-        updatedAt: now,
-      );
+    final opened = state.series;
+    final event = ScheduleEvent(
+      id: opened?.id ?? _newId,
+      content: content,
+      rule: state.rule,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final saved = EventSaveOutcome.saved((
+      eventId: event.id,
+      day: dayOf(state.normalizedDraft.start),
+    ));
+    if (opened == null) {
+      await _useCase.saveEvent(event);
+      return saved;
     }
-    final current = await _useCase.event(id);
-    if (current == null || current.deletedAt != null) return null;
-    // 반복 일정의 날짜 · 시각은 저장된 것을 지킨다([EventEditorState.timeLocked]).
-    final kept = _repeats(current)
-        ? content.copyWith(
-            allDay: current.content.allDay,
-            start: current.content.start,
-            end: current.content.end,
-          )
-        : content;
-    return current.copyWith(content: kept, updatedAt: now);
+    final current = await _useCase.event(opened.id);
+    if (current == null || current.deletedAt != null) {
+      return const EventSaveOutcome.gone();
+    }
+    // 그사이 반복이 되었다 — 홑 일정으로 덮지 않는다.
+    if (current.rule != null || current.rawRule != null) {
+      return const EventSaveOutcome.changed();
+    }
+    if (changedFields(state.opened, content).isNotEmpty || state.ruleChanged) {
+      await _useCase.saveEvent(event.copyWith(createdAt: current.createdAt));
+    }
+    return saved;
   }
 
-  static bool _repeats(ScheduleEvent e) => e.rule != null || e.rawRule != null;
+  Future<EventSaveOutcome> _saveOccurrence(
+    EventContent content,
+    EditScope? scope,
+    DroppedCounts confirmed,
+  ) async {
+    final id = state.series!.id;
+    final day = state.occurrenceDay!;
+    final changed = changedFields(state.opened, content);
+    if (changed.isEmpty && !state.ruleChanged) {
+      return EventSaveOutcome.saved((eventId: id, day: day));
+    }
+    if (scope == null) return const EventSaveOutcome.changed();
+    final edit = OccurrenceEdit(
+      eventId: id,
+      occurrenceDay: day,
+      opened: state.opened,
+      edited: content,
+      // 바꾸지 않았으면 같은 값 — 날짜에 맞춰 규칙을 옮기는 것은 시리즈 편집이 한다.
+      openedRule: state.movedRule,
+      editedRule: state.rule,
+      scope: scope,
+      newId: _newId,
+    );
+    final preview = await _useCase.previewEdit(edit);
+    if (preview == null) return const EventSaveOutcome.gone();
+    if (preview.scopeUnavailable) return const EventSaveOutcome.changed();
+    if (!droppedWithin(preview.dropped, confirmed)) {
+      return EventSaveOutcome.confirmDropped(preview.dropped);
+    }
+    final r = await _useCase.editOccurrence(edit, confirmed: confirmed);
+    if (r == null) return const EventSaveOutcome.gone();
+    final applied = r.applied;
+    if (applied.scopeUnavailable) return const EventSaveOutcome.changed();
+    if (applied.unconfirmed) {
+      return EventSaveOutcome.confirmDropped(applied.dropped);
+    }
+    return EventSaveOutcome.saved(
+      _occurrenceAfter(edit, applied),
+      undo: scope == EditScope.all || applied.isEmpty ? null : r,
+    );
+  }
+
+  /// [edit] 를 쓴 뒤의 그 회차.
+  static SavedEvent _occurrenceAfter(
+    OccurrenceEdit edit,
+    SeriesEditResult applied,
+  ) {
+    final id = edit.scope == EditScope.following ? edit.newId : edit.eventId;
+    final event = applied.upsertEvents.where((e) => e.id == id).firstOrNull;
+    final moved = dayNumber(edit.edited.start) - dayNumber(edit.opened.start);
+    return (
+      eventId: id,
+      day: event == null
+          ? edit.occurrenceDay
+          : nearestSeriesDay(
+              event,
+              dayFromNumber(dayNumber(edit.occurrenceDay) + moved),
+            ),
+    );
+  }
+
+  /// 그사이 달라진 일정을 다시 읽는다 — 다시 저장할 때의 범위가 지금 것에 맞게. 쓴 것은 남기되 이제
+  /// 바꿀 수 없는 칸은 되돌린다.
+  Future<void> _refresh() async {
+    final id = state.series!.id;
+    final event = await _useCase.event(id);
+    final occurrence = await _useCase.occurrence(id, state.occurrenceDay!);
+    if (isClosed || event == null || occurrence == null) return;
+    final next = state.copyWith(
+      series: event,
+      occurrenceDay: occurrence.occurrenceDay,
+      overridden: occurrence.repeats && occurrence.overridden,
+      openedRule: event.rule,
+    );
+    emit(
+      next.copyWith(
+        ruleEdited: next.ruleEdited && !next.ruleLocked,
+        draft: next.ruleUnreadable
+            ? next.draft.copyWith(
+                allDay: next.opened.allDay,
+                start: next.opened.start,
+                end: next.opened.end,
+              )
+            : next.draft,
+      ),
+    );
+  }
 }
 
 /// 종일을 켜기 전의 시작 · 끝과, 종일로 바뀐 날짜.

@@ -10,6 +10,7 @@ import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/usecase/series_edit.dart';
 
 class _FixedClock extends Clock {
@@ -552,6 +553,108 @@ void main() {
       final restored = await rows();
       expect(restored.$1, hidden.$1);
       expect(restored.$2, hidden.$2);
+    });
+
+    group('undo', () {
+      /// 초까지 있는 시각 — 저장하면 분까지만 남는다.
+      final now = DateTime(2026, 11, 25, 12, 34, 56);
+      late AppliedSeriesEdit edit;
+
+      setUp(() async {
+        await repo.save(series);
+        await repo.putException(cancel('a', DateTime(2026, 12, 8)));
+        await repo.editSeries('a', (s, xs) {
+          final applied = planSeriesEdit(
+            series: s,
+            exceptions: xs,
+            occurrenceDay: DateTime(2026, 12, 15),
+            opened: content(
+              start: DateTime(2026, 12, 15, 19),
+              end: DateTime(2026, 12, 15, 20),
+            ),
+            edited: content(
+              start: DateTime(2026, 12, 15, 21),
+              end: DateTime(2026, 12, 15, 22),
+            ).copyWith(title: '새 제목', reminders: [60, 0]),
+            openedRule: s.rule,
+            editedRule: s.rule,
+            scope: EditScope.following,
+            newId: 'new',
+            now: now,
+          );
+          edit = (
+            applied: applied,
+            undo: undoSeriesEdit(applied, series: s, exceptions: xs),
+            before: s,
+          );
+          return applied;
+        });
+      });
+
+      test('그대로면 되돌리고 한 번 알린다', () async {
+        final before = await settled();
+        expect(await repo.undo(edit), isTrue);
+        expect(await settled(), before + 1);
+        expect(await repo.events(), [series]);
+        // 두 번은 안 된다.
+        expect(await repo.undo(edit), isFalse);
+        expect(await repo.events(), [series]);
+      });
+
+      test('새 시리즈를 고쳤거나 회차를 지웠으면 쓰지 않는다', () async {
+        await repo.putException(cancel('new', DateTime(2026, 12, 22)));
+        final before = await settled();
+        expect(await repo.undo(edit), isFalse);
+        expect(await settled(), before);
+        expect(await repo.event('new'), isNotNull);
+
+        await repo.removeException('new', DateTime(2026, 12, 22));
+        final event = (await repo.event('new'))!;
+        await repo.save(
+          event.copyWith(content: event.content.copyWith(title: '더 새 제목')),
+        );
+        expect(await repo.undo(edit), isFalse);
+        expect((await repo.event('new'))!.content.title, '더 새 제목');
+      });
+
+      test('원래 시리즈가 휴지통에 들어갔으면 되살리지 않는다', () async {
+        await repo.trash('a');
+        expect(await repo.undo(edit), isFalse);
+        expect((await repo.event('a'))!.deletedAt, isNotNull);
+      });
+
+      test('지우기도 되돌린다 — 휴지통에 들어간 시리즈까지', () async {
+        await repo.undo(edit);
+        for (final (scope, day) in [
+          (EditScope.thisOne, DateTime(2026, 12)),
+          (EditScope.following, DateTime(2026, 12)),
+          (EditScope.following, DateTime(2026, 11, 24)),
+        ]) {
+          await repo.editSeries('a', (s, xs) {
+            final applied =
+                scope == EditScope.following && day == dayOf(s.content.start)
+                ? SeriesEditResult(upsertEvents: [s.copyWith(deletedAt: now)])
+                : planSeriesDelete(
+                    series: s,
+                    exceptions: xs,
+                    occurrenceDay: day,
+                    scope: scope,
+                    now: now,
+                  );
+            edit = (
+              applied: applied,
+              undo: undoSeriesEdit(applied, series: s, exceptions: xs),
+              before: s,
+            );
+            return applied;
+          });
+          expect(await repo.undo(edit), isTrue, reason: '$scope $day');
+          expect(await repo.events(), [series]);
+          expect((await repo.exceptions())['a'], [
+            cancel('a', DateTime(2026, 12, 8)),
+          ]);
+        }
+      });
     });
 
     test('일정이 없거나 휴지통이면 계획하지 않고 null', () async {

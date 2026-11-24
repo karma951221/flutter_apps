@@ -725,13 +725,69 @@ void main() {
       final before = await days();
       final r = await useCase.editOccurrence(
         edit(EditScope.following, to: shiftDays(opened, 2)),
+        confirmed: (overrides: 1, cancelled: 0),
       );
       expect(r!.applied.droppedOverrides, 1);
       expect(await days(), isNot(before));
-      await repo.applySeriesEdit(r.undo);
+      changes = 0;
+      reminders.plans.clear();
+      expect(await useCase.undo(r), isTrue);
+      expect(changes, 1);
+      expect(reminders.plans, hasLength(1));
       expect(await days(), before);
       expect(repo.stored, [series]);
       expect(repo.storedExceptions['new'] ?? const [], isEmpty);
+    });
+
+    test('그사이 바뀌었으면 되돌리지 않는다 — 새 것을 덮지 않게', () async {
+      final r = await useCase.editOccurrence(edit(EditScope.thisOne));
+      final later = await useCase.editOccurrence(
+        edit(EditScope.thisOne, to: opened.copyWith(title: '더 새 제목')),
+      );
+      final stored = [...repo.storedExceptions['e']!];
+      changes = 0;
+      reminders.plans.clear();
+      expect(await useCase.undo(r!), isFalse);
+      expect(repo.storedExceptions['e'], stored);
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+      // 마지막 것은 된다.
+      expect(await useCase.undo(later!), isTrue);
+    });
+
+    test('확인받은 것보다 많이 버리면 쓰지 않고 수를 알린다', () async {
+      final move = edit(EditScope.all, rule: null);
+      for (final confirmed in [
+        (overrides: 0, cancelled: 1),
+        (overrides: 1, cancelled: 0),
+        (overrides: 9, cancelled: 0),
+      ]) {
+        final r = await useCase.editOccurrence(move, confirmed: confirmed);
+        expect(r!.applied.unconfirmed, isTrue);
+        expect(
+          (r.applied.droppedOverrides, r.applied.droppedCancelled),
+          (1, 1),
+        );
+        expect(r.undo.isEmpty, isTrue);
+      }
+      expect((await useCase.editOccurrence(move))!.applied.unconfirmed, isTrue);
+      expect(changes, 0);
+      expect(reminders.plans, isEmpty);
+      expect(repo.stored, [series]);
+
+      // 확인받은 것보다 적으면 그대로 쓴다.
+      final r = await useCase.editOccurrence(
+        move,
+        confirmed: (overrides: 2, cancelled: 1),
+      );
+      expect(r!.applied.unconfirmed, isFalse);
+      expect(changes, 1);
+    });
+
+    test('되돌리지 못하면 던진다', () async {
+      final r = await useCase.editOccurrence(edit(EditScope.thisOne));
+      repo.writeFailure = StateError('disk');
+      await expectLater(useCase.undo(r!), throwsStateError);
     });
 
     test('바꾼 것이 없으면 쓰지 않는다', () async {

@@ -52,6 +52,9 @@ int dayNumber(DateTime t) =>
 /// [dayNumber] 의 반대. 로컬 날짜.
 DateTime dayFromNumber(int n) => DateTime(1970, 1, 1 + n);
 
+/// 벽시계 글로 적을 수 있는 마지막 날의 다음 날([dayNumber]). 끝없는 시리즈도 여기까지만 본다.
+final endOfWallClock = dayNumber(DateTime.utc(10000));
+
 final _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$');
 
 String _p(int n, int w) => n.toString().padLeft(w, '0');

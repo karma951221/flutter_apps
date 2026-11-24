@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/schedule/entity/occurrence.dart';
+import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../cubit/event_detail_cubit.dart';
 import '../cubit/event_detail_state.dart';
 import '../format/schedule_format.dart';
@@ -58,8 +59,9 @@ class _DetailView extends StatefulWidget {
 }
 
 class _DetailViewState extends State<_DetailView> {
-  /// 지우고 닫히는 동안은 보던 내용을 그대로 둔다('지워진 일정' 안내가 번쩍이지 않게).
-  bool _leaving = false;
+  /// 고치거나 지우는 동안은 보던 내용을 그대로 둔다 — 나뉘거나 옮겨진 회차를 찾기 전에, 또는 지우고
+  /// 닫히는 사이에 '지워진 일정' 안내가 번쩍이지 않게.
+  bool _frozen = false;
   EventDetailState _shown = const EventDetailState.loading();
 
   Future<void> _onMenu(Occurrence o, _MenuAction action) async {
@@ -67,15 +69,23 @@ class _DetailViewState extends State<_DetailView> {
       case _MenuAction.duplicate:
         await duplicateEvent(context, o);
       case _MenuAction.trash:
-        _leaving = true;
-        final trashed = await trashEvent(context, o);
+        _frozen = true;
+        final deleted = await deleteEvent(context, o);
         if (!mounted) return;
-        if (trashed) {
+        if (deleted) {
           Navigator.of(context).pop();
         } else {
-          setState(() => _leaving = false);
+          setState(() => _frozen = false);
         }
     }
+  }
+
+  Future<void> _edit(Occurrence o) async {
+    _frozen = true;
+    final saved = await editEvent(context, o);
+    if (!mounted) return;
+    if (saved != null) await context.read<EventDetailCubit>().follow(saved);
+    if (mounted) setState(() => _frozen = false);
   }
 
   @override
@@ -83,7 +93,7 @@ class _DetailViewState extends State<_DetailView> {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<EventDetailCubit, EventDetailState>(
       builder: (context, latest) {
-        final state = _leaving ? _shown : _shown = latest;
+        final state = _frozen ? _shown : _shown = latest;
         return Scaffold(
           appBar: AppBar(
             actions: [
@@ -91,7 +101,7 @@ class _DetailViewState extends State<_DetailView> {
                 AppButton.text(
                   label: l10n.walkScheduleEdit,
                   compact: true,
-                  onPressed: () => unawaited(editEvent(context, occurrence)),
+                  onPressed: () => unawaited(_edit(occurrence)),
                 ),
                 AppOverflowMenu(
                   items: [
@@ -188,7 +198,12 @@ class _Detail extends StatelessWidget {
           _row(
             Icons.repeat,
             l10n.walkScheduleRepeats,
-            ScheduleFormat.recurrence(l10n, rule, start: event.content.start),
+            ScheduleFormat.recurrence(
+              l10n,
+              rule,
+              start: event.content.start,
+              weekStart: getIt<SchedulePreferences>().weekStart,
+            ),
           ),
         if (content.reminders.isNotEmpty)
           _row(

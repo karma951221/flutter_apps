@@ -231,6 +231,17 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
+  Future<bool> undo(AppliedSeriesEdit edit) async {
+    final can = canUndoSeriesEdit(
+      edit,
+      events: stored,
+      exceptions: storedExceptions.values.expand((l) => l),
+    );
+    if (can) await applySeriesEdit(edit.undo);
+    return can;
+  }
+
+  @override
   Future<int> purgeTrash(DateTime now) async {
     if (writeFailure case final f?) throw f;
     final before = stored.length;

@@ -13,6 +13,7 @@ import '../cubit/event_editor_cubit.dart';
 import '../cubit/event_editor_state.dart';
 import 'category_dot.dart';
 import 'event_time_field.dart';
+import 'recurrence_field.dart';
 import 'reminders_field.dart';
 
 /// 일정 작성 화면의 칸들. 위쪽 [EventEditorCubit] 을 고친다.
@@ -106,7 +107,7 @@ class _EventEditorFormState extends State<EventEditorForm> {
         AppSwitchTile(
           title: Text(l10n.walkScheduleAllDay),
           value: draft.allDay,
-          onChanged: state.timeLocked ? null : _cubit.setAllDay,
+          onChanged: state.ruleUnreadable ? null : _cubit.setAllDay,
         ),
         EventTimeField(
           label: l10n.walkScheduleStart,
@@ -115,7 +116,7 @@ class _EventEditorFormState extends State<EventEditorForm> {
           value: draft.start,
           allDay: draft.allDay,
           now: now,
-          onChanged: state.timeLocked ? null : _cubit.setStart,
+          onChanged: state.ruleUnreadable ? null : _cubit.setStart,
         ),
         EventTimeField(
           label: l10n.walkScheduleEnd,
@@ -125,9 +126,13 @@ class _EventEditorFormState extends State<EventEditorForm> {
           allDay: draft.allDay,
           now: now,
           error: state.endBeforeStart ? l10n.walkScheduleEndBeforeStart : null,
-          onChanged: state.timeLocked ? null : _cubit.setEnd,
+          onChanged: state.ruleUnreadable ? null : _cubit.setEnd,
         ),
-        if (state.timeLocked) AppFootnote(l10n.walkScheduleRepeatTimeLocked),
+        if (state.ruleUnreadable)
+          AppBanner(
+            tone: AppBannerTone.warning,
+            message: l10n.walkScheduleRepeatUnreadableLocked,
+          ),
         if (overlaps.isNotEmpty)
           AppBanner(
             message: l10n.walkScheduleOverlap(
@@ -146,6 +151,7 @@ class _EventEditorFormState extends State<EventEditorForm> {
             onTap: () => unawaited(_pickCategory()),
           ),
         ),
+        RecurrenceField(state: state, now: now, onChanged: _cubit.setRule),
         RemindersField(
           reminders: draft.reminders,
           allDay: draft.allDay,

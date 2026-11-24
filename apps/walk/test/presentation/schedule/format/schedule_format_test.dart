@@ -52,23 +52,19 @@ void main() {
       expect(ScheduleFormat.recurrence(ja, r), '毎週 火、木 · 12月30日まで');
     });
 
-    test('요일은 한 주의 시작 요일부터 센다', () {
-      final r = Recurrence(
-        freq: RecurFreq.weekly,
-        weekdays: {DateTime.sunday, DateTime.monday},
-        weekStart: DateTime.monday,
-      );
-      expect(ScheduleFormat.recurrence(ko, r), '매주 월, 일');
-      expect(
-        ScheduleFormat.recurrence(
-          ko,
-          Recurrence(
-            freq: RecurFreq.weekly,
-            weekdays: {DateTime.sunday, DateTime.monday},
-          ),
-        ),
-        '매주 일, 월',
-      );
+    test('요일은 설정의 한 주의 시작부터 — 규칙의 기준 주와 상관없다', () {
+      for (final wkst in [1, 3, 7]) {
+        final r = Recurrence(
+          freq: RecurFreq.weekly,
+          weekdays: {DateTime.sunday, DateTime.monday, DateTime.thursday},
+          weekStart: wkst,
+        );
+        expect(ScheduleFormat.recurrence(ko, r), '매주 월, 목, 일');
+        expect(
+          ScheduleFormat.recurrence(ko, r, weekStart: DateTime.sunday),
+          '매주 일, 월, 목',
+        );
+      }
     });
 
     test('격주 · 매일 · 매년', () {

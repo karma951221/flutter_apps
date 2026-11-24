@@ -6688,8 +6688,153 @@ class AppLocalizationsEn extends AppLocalizations {
       'Long-press an event to edit, duplicate or delete it';
 
   @override
-  String get walkScheduleRepeatTimeLocked =>
-      'The date and time of repeating events can\'t be changed yet';
+  String get walkScheduleRepeatNone => 'Never';
+
+  @override
+  String get walkScheduleRepeatCustom => 'Custom';
+
+  @override
+  String get walkScheduleRepeatInterval => 'Interval';
+
+  @override
+  String get walkScheduleRepeatIntervalRange => 'Enter a number from 1 to 99';
+
+  @override
+  String get walkScheduleRepeatUnitDay => 'Days';
+
+  @override
+  String get walkScheduleRepeatUnitWeek => 'Weeks';
+
+  @override
+  String get walkScheduleRepeatUnitMonth => 'Months';
+
+  @override
+  String get walkScheduleRepeatUnitYear => 'Years';
+
+  @override
+  String get walkScheduleRepeatWeekdays => 'Days of the week';
+
+  @override
+  String get walkScheduleRepeatMonthDay => 'Day of the month';
+
+  @override
+  String get walkScheduleRepeatEnds => 'Ends';
+
+  @override
+  String get walkScheduleRepeatEndNever => 'Never';
+
+  @override
+  String get walkScheduleRepeatEndUntil => 'On a date';
+
+  @override
+  String get walkScheduleRepeatEndCount => 'After a number of times';
+
+  @override
+  String get walkScheduleRepeatCountRange => 'Enter a number from 1 to 999';
+
+  @override
+  String get walkScheduleRepeatLastDay => 'Last date';
+
+  @override
+  String get walkScheduleRepeatUntilBeforeStart =>
+      'The repeat ends before the first event';
+
+  @override
+  String get walkScheduleRepeatDone => 'Done';
+
+  @override
+  String walkScheduleRepeatMovedStart(String date) {
+    return 'To match the repeat, it will be saved on $date';
+  }
+
+  @override
+  String get walkScheduleRepeatShifted =>
+      'The repeat follows the new date. It stays the same if you change only this event';
+
+  @override
+  String get walkScheduleRepeatOverridden =>
+      'This event was changed on its own, so its repeat can\'t be changed here';
+
+  @override
+  String get walkScheduleRepeatUnreadable => 'Unreadable repeat';
+
+  @override
+  String get walkScheduleRepeatUnreadableLocked =>
+      'The repeat rule couldn\'t be read, so the date, time and repeat can\'t be changed. Other changes are saved to all repeats';
+
+  @override
+  String get walkScheduleRepeatAllOnly =>
+      'Your changes will be saved to all repeats';
+
+  @override
+  String get walkScheduleScopeEditTitle => 'Which events should change?';
+
+  @override
+  String get walkScheduleScopeDeleteTitle => 'Which events should be deleted?';
+
+  @override
+  String get walkScheduleScopeThis => 'This event only';
+
+  @override
+  String get walkScheduleScopeFollowing => 'This and following events';
+
+  @override
+  String get walkScheduleScopeAll => 'All events';
+
+  @override
+  String get walkScheduleDropTitle => 'Save these changes?';
+
+  @override
+  String walkScheduleDropOverrides(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days changed on their own',
+      one: '1 day changed on its own',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleDropCancelled(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n deleted days',
+      one: '1 deleted day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleDropContent(String items) {
+    return 'You will lose: $items.';
+  }
+
+  @override
+  String get walkScheduleChangedMeanwhile =>
+      'This event changed in the meantime. Please check and save again';
+
+  @override
+  String get walkScheduleChangedMeanwhileDelete =>
+      'This event changed in the meantime, so it wasn\'t deleted';
+
+  @override
+  String get walkScheduleEdited => 'Event updated';
+
+  @override
+  String get walkScheduleEditedAll => 'Saved to all repeats';
+
+  @override
+  String get walkScheduleDeleted => 'Event deleted';
+
+  @override
+  String get walkScheduleDeleteFailed =>
+      'Couldn\'t delete the event. Please try again';
+
+  @override
+  String get walkScheduleUndoConflict =>
+      'This event changed in the meantime, so it wasn\'t undone';
 
   @override
   String get walkScheduleSettingsTitle => 'Schedule settings';

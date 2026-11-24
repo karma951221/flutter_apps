@@ -121,6 +121,33 @@ class DriftScheduleRepository implements ScheduleRepository {
     _notify();
   }
 
+  @override
+  Future<bool> undo(AppliedSeriesEdit edit) async {
+    final ids = {
+      edit.before.id,
+      for (final e in edit.applied.upsertEvents) e.id,
+    };
+    final undone = await _db.transaction(() async {
+      final events = await (_db.select(
+        _db.events,
+      )..where((e) => e.id.isIn(ids))).get();
+      final exceptions = await (_db.select(
+        _db.exceptions,
+      )..where((x) => x.eventId.isIn(ids))).get();
+      if (!canUndoSeriesEdit(
+        edit,
+        events: events.map(eventFromRow),
+        exceptions: exceptions.map(exceptionFromRow),
+      )) {
+        return false;
+      }
+      await _writeSeriesEdit(edit.undo);
+      return true;
+    });
+    if (undone) _notify();
+    return undone;
+  }
+
   Future<void> _writeSeriesEdit(SeriesEditResult r) async {
     for (final (eventId, day) in r.removeExceptions) {
       await _deleteException(eventId, day);

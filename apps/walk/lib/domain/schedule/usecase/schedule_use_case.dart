@@ -16,9 +16,6 @@ import 'occurrences.dart';
 import 'reminder_plan.dart';
 import 'series_edit.dart';
 
-/// 쓴 것과, 그것을 되돌리는 쓰기([ScheduleRepository.applySeriesEdit]).
-typedef AppliedSeriesEdit = ({SeriesEditResult applied, SeriesEditResult undo});
-
 /// 일정 화면 · 작성 화면이 쓰는 일. 저장소의 예외는 그대로 올린다.
 ///
 /// 일정 · 분류를 쓰고 나면 [syncReminders] 로 미리 알림을 맞춘다 — 맞추지 못해도 쓰기는 된 것이다.
@@ -51,7 +48,11 @@ abstract interface class ScheduleUseCase {
 
   /// 반복 일정의 회차를 범위만큼 고친다([planSeriesEdit]). 바꾼 것이 없으면 쓰지 않는다.
   /// null 과 `applied.scopeUnavailable` 은 [previewEdit] 과 같다 — 쓰는 트랜잭션 안에서 본다.
-  Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit);
+  /// [confirmed] 보다 많이 버리면 쓰지 않는다([SeriesEditResult.unconfirmed]).
+  Future<AppliedSeriesEdit?> editOccurrence(
+    OccurrenceEdit edit, {
+    DroppedCounts confirmed,
+  });
 
   /// 일정의 회차를 범위만큼 지운다([planSeriesDelete]). 모두는 휴지통으로. null 과
   /// `applied.scopeUnavailable` 은 [previewEdit] 과 같다 — 쓰는 트랜잭션 안에서 본다.
@@ -60,6 +61,10 @@ abstract interface class ScheduleUseCase {
     DateTime day,
     EditScope scope,
   );
+
+  /// [editOccurrence] · [deleteOccurrence] 를 되돌리고 true. 그 행들이 그사이 바뀌었으면 되돌리지 않고
+  /// false — 새 것을 덮지 않는다.
+  Future<bool> undo(AppliedSeriesEdit edit);
   Future<void> trashEvent(String id);
   Future<void> restoreEvent(String id);
 
@@ -186,10 +191,18 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   }
 
   @override
-  Future<AppliedSeriesEdit?> editOccurrence(OccurrenceEdit edit) => _editSeries(
-    edit.eventId,
-    (series, exceptions) => _planEdit(edit, series, exceptions),
-  );
+  Future<AppliedSeriesEdit?> editOccurrence(
+    OccurrenceEdit edit, {
+    DroppedCounts confirmed = (overrides: 0, cancelled: 0),
+  }) => _editSeries(edit.eventId, (series, exceptions) {
+    final r = _planEdit(edit, series, exceptions);
+    if (r == null || droppedWithin(r.dropped, confirmed)) return r;
+    return SeriesEditResult(
+      droppedOverrides: r.droppedOverrides,
+      droppedCancelled: r.droppedCancelled,
+      unconfirmed: true,
+    );
+  });
 
   @override
   Future<AppliedSeriesEdit?> deleteOccurrence(
@@ -269,17 +282,27 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
     String eventId,
     SeriesEditResult? Function(ScheduleEvent, List<EventException>) plan,
   ) async {
-    var undo = const SeriesEditResult();
-    final applied = await _repository.editSeries(eventId, (series, exceptions) {
+    AppliedSeriesEdit? edit;
+    await _repository.editSeries(eventId, (series, exceptions) {
       final r = plan(series, exceptions);
       if (r != null) {
-        undo = undoSeriesEdit(r, series: series, exceptions: exceptions);
+        edit = (
+          applied: r,
+          undo: undoSeriesEdit(r, series: series, exceptions: exceptions),
+          before: series,
+        );
       }
       return r;
     });
-    if (applied == null) return null;
-    if (!applied.isEmpty) await _resync();
-    return (applied: applied, undo: undo);
+    if (edit case final e? when !e.applied.isEmpty) await _resync();
+    return edit;
+  }
+
+  @override
+  Future<bool> undo(AppliedSeriesEdit edit) async {
+    final undone = await _repository.undo(edit);
+    if (undone) await _resync();
+    return undone;
   }
 
   @override

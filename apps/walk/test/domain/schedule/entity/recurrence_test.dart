@@ -146,4 +146,51 @@ void main() {
       });
     }
   });
+
+  group('monthlyChoices', () {
+    List<MonthlyBy> on(int y, int m, int d) =>
+        monthlyChoices(DateTime(y, m, d));
+
+    test('n일 · n번째 요일', () {
+      expect(on(2026, 11, 10), const [
+        MonthlyBy.day(10),
+        MonthlyBy.nthWeekday(2, DateTime.tuesday),
+      ]);
+    });
+
+    test('마지막 주면 마지막 요일도 — 넷째이면서 마지막', () {
+      expect(on(2026, 11, 24), const [
+        MonthlyBy.day(24),
+        MonthlyBy.nthWeekday(4, DateTime.tuesday),
+        MonthlyBy.nthWeekday(-1, DateTime.tuesday),
+      ]);
+    });
+
+    test('다섯째 주는 마지막 요일만 · 마지막 날', () {
+      expect(on(2026, 11, 29), const [
+        MonthlyBy.day(29),
+        MonthlyBy.nthWeekday(-1, DateTime.sunday),
+      ]);
+      expect(on(2026, 11, 30), const [
+        MonthlyBy.day(30),
+        MonthlyBy.nthWeekday(-1, DateTime.monday),
+        MonthlyBy.lastDay(),
+      ]);
+      expect(on(2026, 2, 28), const [
+        MonthlyBy.day(28),
+        MonthlyBy.nthWeekday(4, DateTime.saturday),
+        MonthlyBy.nthWeekday(-1, DateTime.saturday),
+        MonthlyBy.lastDay(),
+      ]);
+    });
+
+    test('고른 것은 모두 그날에 맞는다', () {
+      for (var i = 0; i < 1500; i++) {
+        final day = DateTime(2026, 1, 1 + i);
+        for (final by in monthlyChoices(day)) {
+          expect(monthlyDay(by, day.year, day.month), day.day);
+        }
+      }
+    });
+  });
 }

@@ -99,6 +99,16 @@ Occurrence? _occurrence(ScheduleEvent e, int day, EventException? x) {
 bool isSeriesDay(ScheduleEvent e, int day) =>
     seriesDays(e, day, day + 1).isNotEmpty;
 
+/// [day] 와 같거나 뒤의 첫 회차의 원래 시작 날짜, 없으면 앞의 마지막. 지운 회차도 센다.
+DateTime nearestSeriesDay(ScheduleEvent e, DateTime day) {
+  final start = dayNumber(e.content.start);
+  final d = max(dayNumber(day), start);
+  return dayFromNumber(
+    seriesDays(e, d, endOfWallClock).firstOrNull ??
+        seriesDays(e, start, d).last,
+  );
+}
+
 /// 시리즈가 만드는 회차의 "원래 시작 날짜"([dayNumber]) 가운데 [from, to) 의 것, 날짜 순.
 ///
 /// 첫 회차는 규칙과 맞지 않아도 늘 시작 날짜다. 읽을 수 없는 규칙(`rawRule`)은 첫 회차뿐이다.

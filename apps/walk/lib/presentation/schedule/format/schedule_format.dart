@@ -105,10 +105,12 @@ abstract final class ScheduleFormat {
 
   /// `매주 화, 목 · 12월 30일까지`. 요일 · 날이 비어 있는 규칙(시작일을 따른다)은
   /// [start] 가 있어야 그 요일 · 날을 적는다. [start] 가 없으면 `매주` · `매월` 까지만.
+  /// 요일은 [weekStart](설정의 한 주의 시작)부터 — 규칙의 기준 주는 아무 요일이나 될 수 있다.
   static String recurrence(
     AppLocalizations l,
     Recurrence r, {
     DateTime? start,
+    int weekStart = DateTime.monday,
   }) {
     final locale = l.localeName;
     final parts = <String>[];
@@ -117,18 +119,16 @@ abstract final class ScheduleFormat {
         parts.add(l.walkScheduleEveryDay(r.interval));
       case RecurFreq.weekly:
         final days = r.weekdays.isNotEmpty
-            ? (r.weekdays.toList()..sort(
-                (a, b) => _fromWeekStart(
-                  a,
-                  r.weekStart,
-                ).compareTo(_fromWeekStart(b, r.weekStart)),
-              ))
+            ? [
+                for (final d in weekdaysFrom(weekStart))
+                  if (r.weekdays.contains(d)) d,
+              ]
             : [if (start != null) start.weekday];
         final head = l.walkScheduleEveryWeek(r.interval);
         parts.add(
           days.isEmpty
               ? head
-              : '$head ${l.walkScheduleOnWeekdays(days.map((d) => _weekday(locale, d)).join(l.walkScheduleWeekdaySeparator))}',
+              : '$head ${l.walkScheduleOnWeekdays(days.map((d) => weekday(l, d)).join(l.walkScheduleWeekdaySeparator))}',
         );
       case RecurFreq.monthly:
         final head = l.walkScheduleEveryMonth(r.interval);
@@ -136,8 +136,13 @@ abstract final class ScheduleFormat {
           MonthlyByDay(:final day) => l.walkScheduleOnMonthDay(day),
           MonthlyByNthWeekday(:final nth, :final weekday) =>
             nth == -1
-                ? l.walkScheduleOnLastWeekday(_weekday(locale, weekday))
-                : l.walkScheduleOnNthWeekday('$nth', _weekday(locale, weekday)),
+                ? l.walkScheduleOnLastWeekday(
+                    ScheduleFormat.weekday(l, weekday),
+                  )
+                : l.walkScheduleOnNthWeekday(
+                    '$nth',
+                    ScheduleFormat.weekday(l, weekday),
+                  ),
           MonthlyByLastDay() => l.walkScheduleOnLastDay,
           null => start == null ? null : l.walkScheduleOnMonthDay(start.day),
         };
@@ -195,12 +200,19 @@ abstract final class ScheduleFormat {
     return DiaryFormat.dayHeader(l, d, now);
   }
 
-  /// 2024-01-01 이 월요일이라 1~7(월~일)을 그대로 쓴다.
-  static String _weekday(String locale, int weekday) =>
-      DateFormat.E(locale).format(DateTime(2024, 1, weekday));
+  /// `화`. 2024-01-01 이 월요일이라 1~7(월~일)을 그대로 쓴다.
+  static String weekday(AppLocalizations l, int weekday) =>
+      DateFormat.E(l.localeName).format(DateTime(2024, 1, weekday));
 
-  static int _fromWeekStart(int weekday, int weekStart) =>
-      (weekday - weekStart + 7) % 7;
+  /// `화요일`.
+  static String weekdayLong(AppLocalizations l, int weekday) =>
+      DateFormat.EEEE(l.localeName).format(DateTime(2024, 1, weekday));
+
+  /// [weekStart] 부터의 일곱 요일(1~7).
+  static List<int> weekdaysFrom(int weekStart) => [
+    for (var i = 0; i < DateTime.daysPerWeek; i++)
+      (weekStart - 1 + i) % DateTime.daysPerWeek + 1,
+  ];
 }
 
 /// 회차가 걸치는 날들 — 종일 `end` 는 마지막 날 포함, 시각 있는 `end` 는 포함하지 않는 끝

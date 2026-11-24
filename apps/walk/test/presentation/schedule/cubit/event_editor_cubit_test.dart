@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission/permission.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
@@ -8,6 +7,8 @@ import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/entity/wall_clock.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
+import 'package:walk/domain/schedule/usecase/series_edit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_state.dart';
 
@@ -45,7 +46,13 @@ void main() {
 
   EventContent draft() => cubit.state.draft;
   Future<void> settle() => Future<void>.delayed(Duration.zero);
-  Future<bool> save() => cubit.save(untitled: '(제목 없음)');
+  Future<EventSaveOutcome> saveAs([
+    EditScope? scope,
+    DroppedCounts confirmed = (overrides: 0, cancelled: 0),
+  ]) => cubit.save(untitled: '(제목 없음)', scope: scope, confirmed: confirmed);
+  Future<bool> save([EditScope? scope]) async =>
+      await saveAs(scope) is EventSaved;
+  Set<EditScope> scopes() => cubit.state.scopes(untitled: '(제목 없음)');
 
   Future<void> edit(EventContent content, {String id = 'e'}) async {
     repo.stored.add(scheduleEvent(content, id: id));
@@ -398,125 +405,35 @@ void main() {
       expect(cubit.state.status, EventEditorStatus.ready);
     });
 
-    test('반복 규칙은 건드리지 않는다', () async {
-      const rule = Recurrence(freq: RecurFreq.weekly, count: 5);
-      repo.stored.addAll([
-        scheduleEvent(eventContent(start: at(9)), rule: rule),
-        scheduleEvent(
-          eventContent(start: at(9)),
-          id: 'raw',
-          rawRule: 'FREQ=HOURLY',
-        ),
-      ]);
-      await cubit.startEdit('e');
-      expect(cubit.state.openedRule, rule);
-      cubit.setTitle('새 제목');
-      await save();
-      final saved = repo.stored.firstWhere((e) => e.id == 'e');
-      expect(saved.content.title, '새 제목');
-      expect(saved.rule, rule);
-
-      final other = EventEditorCubit(
-        scheduleUseCase(repo),
-        prefs,
-        clock,
-        SeqIds(),
-        fakeAlarmPermissions(),
-      );
-      addTearDown(other.close);
-      await other.startEdit('raw');
-      other.setTitle('새 제목');
-      await other.save(untitled: '');
-      final raw = repo.stored.firstWhere((e) => e.id == 'raw');
-      expect(raw.content.title, '새 제목');
-      expect((raw.rule, raw.rawRule), (null, 'FREQ=HOURLY'));
-    });
-
-    for (final (name, rule, rawRule) in [
-      ('rule', const Recurrence(freq: RecurFreq.weekly), null),
-      ('rawRule', null, 'FREQ=HOURLY'),
-    ]) {
-      test('반복 일정($name)은 날짜 · 시각 · 종일이 바뀌지 않는다', () async {
-        final content = eventContent(start: at(14));
-        repo.stored.add(scheduleEvent(content, rule: rule, rawRule: rawRule));
-        await cubit.startEdit('e');
-        expect(cubit.state.timeLocked, isTrue);
-        cubit
-          ..setStart(DateTime(2026, 12, 1, 9))
-          ..setEnd(DateTime(2026, 12, 1, 10))
-          ..setAllDay(true);
-        expect(draft(), content);
-
-        cubit
-          ..setTitle('새 제목')
-          ..setCategory('work')
-          ..setPlace('회사')
-          ..setNote('자료');
-        expect(await save(), isTrue);
-        final saved = repo.stored.single;
-        expect(
-          saved.content,
-          content.copyWith(
-            title: '새 제목',
-            categoryId: 'work',
-            place: '회사',
-            note: '자료',
-          ),
-        );
-        expect((saved.rule, saved.rawRule), (rule, rawRule));
-      });
-    }
-
-    test('예외가 있는 시리즈 — 고쳐도 지운 회차는 지운 채, 다른 회차는 그대로', () async {
-      final series = scheduleEvent(
-        eventContent(start: at(14)),
-        rule: const Recurrence(freq: RecurFreq.weekly),
-      );
-      repo
-        ..stored.add(series)
-        ..storedExceptions['e'] = [
-          EventException(
-            eventId: 'e',
-            occurrenceDay: day(25),
-            cancelled: true,
-            updatedAt: now,
-          ),
-        ];
-      await cubit.startEdit('e');
-      cubit
-        ..setStart(DateTime(2026, 11, 26, 14))
-        ..setTitle('새 제목');
-      expect(await save(), isTrue);
-      final useCase = scheduleUseCase(repo);
-      expect(await useCase.occurrence('e', day(25)), isNull);
-      expect(await useCase.occurrences(day(1), DateTime(2026, 12)), isEmpty);
-    });
-
-    test('홑 일정은 잠기지 않는다', () async {
-      await edit(eventContent(start: at(14)));
-      expect(cubit.state.timeLocked, isFalse);
-    });
-
-    test('고치는 사이 반복이 되었으면 시각은 저장된 것을 지킨다', () async {
+    test('고치는 사이 반복이 되었으면 덮지 않고 알린다 — 다시 저장하면 범위를 고른다', () async {
       final content = eventContent(start: at(14));
       await edit(content);
-      cubit
-        ..setTitle('새 제목')
-        ..setStart(DateTime(2026, 12, 1, 9));
-      repo.stored[0] = scheduleEvent(
-        content,
-        rule: const Recurrence(freq: RecurFreq.daily),
-      );
+      cubit.setTitle('새 제목');
+      const daily = Recurrence(freq: RecurFreq.daily);
+      repo.stored[0] = scheduleEvent(content, rule: daily);
+      expect(scopes(), isEmpty);
+      expect(await saveAs(), const EventSaveOutcome.changed());
+      expect(repo.saves, 0);
+      expect(draft().title, '새 제목');
+      expect(cubit.state.saving, isFalse);
+
+      expect(scopes(), {EditScope.thisOne, EditScope.all});
+      expect(await save(EditScope.all), isTrue);
+      expect(repo.stored.single.content.title, '새 제목');
+      expect(repo.stored.single.rule, daily);
+    });
+
+    test('바꾼 것이 없으면 쓰지 않고 닫는다', () async {
+      await edit(eventContent(start: at(14)));
       expect(await save(), isTrue);
-      expect(repo.stored.single.content, content.copyWith(title: '새 제목'));
+      expect(repo.saves, 0);
     });
 
     test('고치는 사이 휴지통에 갔으면 되살리지 않고 알린다', () async {
       await edit(eventContent(start: at(9)));
       cubit.setTitle('쓴 것');
       await repo.trash('e');
-      expect(await save(), isFalse);
-      expect(cubit.state.failure, const Failure.notFound());
+      expect(await saveAs(), const EventSaveOutcome.gone());
       expect(cubit.state.saving, isFalse);
       expect(draft().title, '쓴 것');
       expect(repo.saves, 0);
@@ -526,9 +443,412 @@ void main() {
     test('고치는 사이 영구히 지워졌으면 다시 만들지 않는다', () async {
       await edit(eventContent(start: at(9)));
       repo.stored.clear();
-      expect(await save(), isFalse);
-      expect(cubit.state.failure, const Failure.notFound());
+      cubit.setTitle('쓴 것');
+      expect(await saveAs(), const EventSaveOutcome.gone());
       expect(repo.stored, isEmpty);
+    });
+  });
+
+  group('반복 칸', () {
+    const weekly = Recurrence(
+      freq: RecurFreq.weekly,
+      weekdays: {DateTime.wednesday},
+    );
+
+    test('새 일정에 걸면 규칙이 저장된다 — 안 함으로 되돌리면 바꾼 것이 없다', () async {
+      await cubit.startNew(eventContent(start: at(14)));
+      cubit.setRule(weekly);
+      expect(cubit.state.rule, weekly);
+      expect(cubit.state.hasChanges, isTrue);
+      cubit.setRule(null);
+      expect(cubit.state.hasChanges, isFalse);
+      cubit.setRule(weekly);
+      expect(await save(), isTrue);
+      expect(repo.stored.single.rule, weekly);
+      expect(repo.stored.single.content.start, at(14));
+    });
+
+    test('시작이 규칙에 안 맞으면 옮길 날을 알리고 그날로 저장한다', () async {
+      await cubit.startNew(eventContent(start: at(14)));
+      const friday = Recurrence(
+        freq: RecurFreq.weekly,
+        weekdays: {DateTime.friday},
+      );
+      cubit.setRule(friday);
+      expect(cubit.state.movedStart, DateTime(2026, 11, 27, 14));
+      expect(cubit.state.normalizedDraft.end, DateTime(2026, 11, 27, 15));
+      expect(draft().start, at(14));
+      final outcome = await saveAs() as EventSaved;
+      expect(repo.stored.single.content.start, DateTime(2026, 11, 27, 14));
+      expect(outcome.saved, (eventId: 'id-1', day: day(27)));
+      expect(outcome.undo, isNull);
+    });
+
+    test('겹침은 옮긴 날로 본다', () async {
+      repo.stored.add(
+        scheduleEvent(
+          eventContent(title: '금요일', start: DateTime(2026, 11, 27, 14)),
+          id: 'm',
+        ),
+      );
+      await cubit.startNew(eventContent(start: at(14)));
+      await settle();
+      expect(cubit.state.overlaps, isEmpty);
+      cubit.setRule(
+        const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
+      );
+      await settle();
+      expect([for (final o in cubit.state.overlaps) o.content.title], ['금요일']);
+    });
+
+    test('첫 일정이 끝나는 날 뒤면 저장을 막는다', () async {
+      await cubit.startNew(eventContent(start: at(14)));
+      // 11월 25일은 들지만 첫 금요일(27일)은 넘는다.
+      cubit.setRule(
+        Recurrence(
+          freq: RecurFreq.weekly,
+          weekdays: const {DateTime.friday},
+          until: day(26),
+        ),
+      );
+      expect(cubit.state.untilBeforeStart, isTrue);
+      expect(await saveAs(), const EventSaveOutcome.blocked());
+      expect(repo.stored, isEmpty);
+
+      cubit.setRule(cubit.state.rule!.copyWith(until: day(27)));
+      expect(cubit.state.untilBeforeStart, isFalse);
+      // 시작을 끝나는 날 뒤로 옮겨도 막는다.
+      cubit.setStart(DateTime(2026, 11, 28, 14));
+      expect(cubit.state.canSave, isFalse);
+    });
+
+    test('홑 일정에 걸기 — 저장하면 시리즈', () async {
+      await edit(eventContent(start: at(14)));
+      cubit.setRule(weekly);
+      expect(scopes(), isEmpty);
+      expect(await save(), isTrue);
+      expect(repo.stored.single.id, 'e');
+      expect(repo.stored.single.rule, weekly);
+      expect(repo.stored.single.createdAt, DateTime(2026));
+    });
+  });
+
+  group('반복 일정', () {
+    // 매주 수요일, 11월 4일부터.
+    const weekly = Recurrence(
+      freq: RecurFreq.weekly,
+      weekdays: {DateTime.wednesday},
+    );
+    final series = scheduleEvent(
+      eventContent(title: '회의', start: DateTime(2026, 11, 4, 14)),
+      rule: weekly,
+    );
+    EventException exception(DateTime day, [EventContent? c]) => EventException(
+      eventId: 'e',
+      occurrenceDay: day,
+      cancelled: c == null,
+      overrideContent: c,
+      updatedAt: now,
+    );
+    final useCase = <DefaultScheduleUseCase>[];
+    setUp(() => useCase.add(scheduleUseCase(repo)));
+    Future<Map<DateTime, String>> days() async => {
+      for (final o in await useCase.last.occurrences(
+        DateTime(2026, 11),
+        DateTime(2026, 12, 12),
+      ))
+        o.content.start: o.content.title,
+    };
+    Future<void> open([DateTime? on, ScheduleEvent? event]) async {
+      repo.stored.add(event ?? series);
+      await cubit.startEdit('e', on ?? day(25));
+    }
+
+    test('연 회차의 내용을 고친다 — 따로 고친 회차면 그 회차의 것', () async {
+      await open();
+      expect(draft(), eventContent(title: '회의', start: at(14)));
+      expect(cubit.state.hasChanges, isFalse);
+      expect(cubit.state.rule, weekly);
+
+      final own = eventContent(title: '따로', start: DateTime(2026, 11, 12, 9));
+      repo.storedExceptions['e'] = [exception(day(11), own)];
+      await cubit.startEdit('e', day(11));
+      expect(draft(), own);
+      expect(cubit.state.overridden, isTrue);
+      expect(cubit.state.ruleLocked, isTrue);
+    });
+
+    test('지운 회차 · 회차가 아닌 날은 gone', () async {
+      repo.storedExceptions['e'] = [exception(day(25))];
+      await open();
+      expect(cubit.state.status, EventEditorStatus.gone);
+      await cubit.startEdit('e', day(26));
+      expect(cubit.state.status, EventEditorStatus.gone);
+    });
+
+    test('범위 — 바꾼 것에 따라 고를 수 있는 것만', () async {
+      await open();
+      expect(scopes(), isEmpty);
+      cubit.setTitle('새 제목');
+      expect(scopes(), EditScope.values.toSet());
+      cubit.setRule(const Recurrence(freq: RecurFreq.daily));
+      expect(scopes(), {EditScope.following, EditScope.all});
+
+      await cubit.startEdit('e', day(4));
+      cubit
+        ..setRule(weekly)
+        ..setTitle('새 제목');
+      expect(scopes(), {EditScope.thisOne, EditScope.all});
+      cubit.setRule(null);
+      expect(scopes(), {EditScope.all});
+    });
+
+    test('바꾼 것이 없으면 묻지 않고 쓰지 않는다', () async {
+      await open();
+      cubit
+        ..setTitle('x')
+        ..setTitle('회의');
+      final outcome = await saveAs() as EventSaved;
+      expect(outcome.undo, isNull);
+      expect(repo.stored, [series]);
+    });
+
+    test('이 일정만 — 그 회차만 바뀌고 되돌릴 수 있다', () async {
+      await open();
+      final before = await days();
+      cubit
+        ..setTitle('새 제목')
+        ..setStart(at(16));
+      final outcome = await saveAs(EditScope.thisOne) as EventSaved;
+      expect(outcome.saved, (eventId: 'e', day: day(25)));
+      expect(await days(), {
+        for (final MapEntry(:key, :value) in before.entries)
+          if (key == at(14)) at(16): '새 제목' else key: value,
+      });
+      expect(await useCase.last.undo(outcome.undo!), isTrue);
+      expect(await days(), before);
+    });
+
+    test('이후 모두 — 새 시리즈의 회차를 돌려준다', () async {
+      await open();
+      cubit.setTitle('새 제목');
+      final outcome = await saveAs(EditScope.following) as EventSaved;
+      expect(outcome.saved, (eventId: 'id-1', day: day(25)));
+      expect(outcome.undo, isNotNull);
+      expect(repo.stored.last.id, 'id-1');
+      expect(repo.stored.last.rule, weekly);
+      expect((await days()).values, ['회의', '회의', '회의', '새 제목', '새 제목', '새 제목']);
+    });
+
+    test('모두 — 되돌리기는 없다', () async {
+      await open();
+      cubit.setTitle('새 제목');
+      final outcome = await saveAs(EditScope.all) as EventSaved;
+      expect(outcome.saved, (eventId: 'e', day: day(25)));
+      expect(outcome.undo, isNull);
+      expect(repo.stored.single.content.title, '새 제목');
+      expect(repo.stored.single.content.start, DateTime(2026, 11, 4, 14));
+    });
+
+    test('날짜만 옮기면 규칙을 바꾼 것이 아니고, 보이는 규칙은 옮긴 것', () async {
+      await open();
+      cubit.setStart(DateTime(2026, 11, 26, 14));
+      expect(cubit.state.ruleChanged, isFalse);
+      expect(cubit.state.rule!.weekdays, {DateTime.thursday});
+      expect(cubit.state.movedStart, isNull);
+      expect(scopes(), EditScope.values.toSet());
+      final outcome = await saveAs(EditScope.all) as EventSaved;
+      expect(outcome.saved, (eventId: 'e', day: day(26)));
+      expect(repo.stored.single.rule, cubit.state.rule);
+      expect(repo.stored.single.content.start, DateTime(2026, 11, 5, 14));
+    });
+
+    test('옮긴 규칙을 그대로 다시 골라도 바꾼 것이 아니다', () async {
+      await open();
+      cubit
+        ..setStart(DateTime(2026, 11, 26, 14))
+        ..setRule(
+          const Recurrence(
+            freq: RecurFreq.weekly,
+            weekdays: {DateTime.thursday},
+          ),
+        );
+      expect(cubit.state.ruleChanged, isFalse);
+    });
+
+    test('날짜를 옮긴 뒤 옛 규칙을 고르면 그 규칙으로', () async {
+      final until = weekly.copyWith(
+        freq: RecurFreq.daily,
+        weekdays: const {},
+        until: day(30),
+      );
+      await open(null, series.copyWith(rule: until));
+      cubit.setStart(DateTime(2026, 11, 26, 14));
+      expect(cubit.state.rule!.until, DateTime(2026, 12));
+      cubit.setRule(until);
+      expect(cubit.state.ruleChanged, isTrue);
+      expect(await save(EditScope.following), isTrue);
+      expect(repo.stored.last.rule, until);
+    });
+
+    test('따로 고친 회차 — 반복을 바꿀 수 없고, 옮긴 날짜가 규칙을 건드리지 않는다', () async {
+      repo.storedExceptions['e'] = [
+        exception(day(25), eventContent(title: '따로', start: at(9))),
+      ];
+      await open();
+      cubit
+        ..setRule(null)
+        ..setStart(DateTime(2026, 11, 27, 9));
+      expect(cubit.state.rule, weekly);
+      expect(scopes(), {EditScope.thisOne});
+      expect(await save(EditScope.thisOne), isTrue);
+      expect(repo.stored, [series]);
+      expect(
+        repo.storedExceptions['e']!.single.overrideContent!.start,
+        DateTime(2026, 11, 27, 9),
+      );
+    });
+
+    test('사라질 것이 있으면 쓰지 않고 수를 알린다 — 확인받으면 쓴다', () async {
+      repo.storedExceptions['e'] = [
+        exception(day(11)),
+        exception(
+          DateTime(2026, 12, 2),
+          eventContent(start: DateTime(2026, 12, 3, 9)),
+        ),
+      ];
+      await open();
+      cubit.setRule(
+        const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
+      );
+      const dropped = (overrides: 1, cancelled: 1);
+      expect(
+        await saveAs(EditScope.all),
+        const EventSaveOutcome.confirmDropped(dropped),
+      );
+      expect(cubit.state.saving, isFalse);
+      expect(repo.stored, [series]);
+      expect(await saveAs(EditScope.all, dropped), isA<EventSaved>());
+      expect(repo.stored.single.rule, cubit.state.rule);
+    });
+
+    test('확인받는 사이 더 사라지게 됐으면 다시 확인받는다', () async {
+      repo.storedExceptions['e'] = [exception(day(11))];
+      await open();
+      cubit.setRule(
+        const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
+      );
+      const first = (overrides: 0, cancelled: 1);
+      expect(
+        await saveAs(EditScope.all),
+        const EventSaveOutcome.confirmDropped(first),
+      );
+      repo.storedExceptions['e']!.add(exception(day(18)));
+      expect(
+        await saveAs(EditScope.all, first),
+        const EventSaveOutcome.confirmDropped((overrides: 0, cancelled: 2)),
+      );
+      expect(repo.stored, [series]);
+    });
+
+    test('고치는 사이 지워졌으면 되살리지 않고 알린다', () async {
+      await open();
+      cubit.setTitle('쓴 것');
+      await repo.trash('e');
+      expect(await saveAs(EditScope.all), const EventSaveOutcome.gone());
+      expect(draft().title, '쓴 것');
+      expect(cubit.state.saving, isFalse);
+      expect(repo.stored.single.deletedAt, isNotNull);
+    });
+
+    test('그사이 따로 고친 회차가 되었으면 — 쓴 것은 남고 범위가 다시 정해진다', () async {
+      await open();
+      cubit
+        ..setStart(at(16))
+        ..setTitle('쓴 것');
+      expect(scopes(), EditScope.values.toSet());
+      repo.storedExceptions['e'] = [
+        exception(day(25), eventContent(title: '따로', start: at(9))),
+      ];
+      expect(await saveAs(EditScope.all), const EventSaveOutcome.changed());
+      expect(repo.stored, [series]);
+      expect(cubit.state.saving, isFalse);
+      expect((draft().title, draft().start), ('쓴 것', at(16)));
+      expect(scopes(), {EditScope.thisOne});
+      expect(await save(EditScope.thisOne), isTrue);
+      expect(repo.storedExceptions['e']!.single.overrideContent!.title, '쓴 것');
+    });
+
+    test('그사이 따로 고친 회차가 되면 바꾼 반복은 물린다 — 조용히 버리지 않게', () async {
+      await open();
+      cubit.setRule(const Recurrence(freq: RecurFreq.daily));
+      repo.storedExceptions['e'] = [
+        exception(day(25), eventContent(title: '따로', start: at(9))),
+      ];
+      expect(
+        await saveAs(EditScope.following),
+        const EventSaveOutcome.changed(),
+      );
+      expect(cubit.state.ruleLocked, isTrue);
+      expect(cubit.state.rule, weekly);
+    });
+
+    test('그사이 첫 회차가 되었으면 이후 모두가 없어진다', () async {
+      await open();
+      cubit.setTitle('쓴 것');
+      repo.stored[0] = series.copyWith(
+        content: eventContent(title: '회의', start: at(14)),
+      );
+      expect(
+        await saveAs(EditScope.following),
+        const EventSaveOutcome.changed(),
+      );
+      expect(scopes(), {EditScope.thisOne, EditScope.all});
+    });
+
+    test('쓰지 못하면 머문다', () async {
+      await open();
+      cubit.setTitle('쓴 것');
+      repo.writeFailure = Exception('disk');
+      expect(await saveAs(EditScope.thisOne), const EventSaveOutcome.failed());
+      expect(cubit.state.saving, isFalse);
+      repo.writeFailure = null;
+      expect(await save(EditScope.thisOne), isTrue);
+    });
+
+    test('읽을 수 없는 규칙 — 날짜 · 시각 · 종일 · 반복은 잠기고 내용은 모두에', () async {
+      final raw = series.copyWith(rule: null, rawRule: 'FREQ=HOURLY');
+      await open(day(4), raw);
+      cubit
+        ..setStart(at(9))
+        ..setEnd(at(20))
+        ..setAllDay(true)
+        ..setRule(weekly);
+      expect(draft(), raw.content);
+      expect(cubit.state.rule, isNull);
+      cubit
+        ..setTitle('새 제목')
+        ..setPlace('회사');
+      expect(scopes(), {EditScope.all});
+      final outcome = await saveAs(EditScope.all) as EventSaved;
+      expect(outcome.undo, isNull);
+      expect(
+        repo.stored.single.content,
+        raw.content.copyWith(title: '새 제목', place: '회사'),
+      );
+      expect(repo.stored.single.rawRule, 'FREQ=HOURLY');
+    });
+
+    test('그사이 규칙을 읽을 수 없게 됐으면 날짜는 되돌리고 내용은 남긴다', () async {
+      await open(day(4));
+      cubit
+        ..setTitle('쓴 것')
+        ..setStart(DateTime(2026, 11, 5, 14));
+      repo.stored[0] = series.copyWith(rule: null, rawRule: 'FREQ=HOURLY');
+      expect(await saveAs(EditScope.all), const EventSaveOutcome.changed());
+      expect(draft().start, DateTime(2026, 11, 4, 14));
+      expect(draft().title, '쓴 것');
+      expect(await save(EditScope.all), isTrue);
     });
   });
 
@@ -537,14 +857,12 @@ void main() {
       await cubit.startNew();
       cubit.setTitle('회의');
       repo.writeFailure = Exception('disk');
-      expect(await save(), isFalse);
-      expect(cubit.state.failure, const Failure.unknown());
+      expect(await saveAs(), const EventSaveOutcome.failed());
       expect(cubit.state.saving, isFalse);
       expect(draft().title, '회의');
 
       repo.writeFailure = null;
       expect(await save(), isTrue);
-      expect(cubit.state.failure, isNull);
       expect(repo.stored, hasLength(1));
     });
 
@@ -615,9 +933,8 @@ void main() {
         ),
       );
       await cubit.startEdit('e');
-      expect(cubit.state.timeLocked, isTrue);
       cubit.addReminder(30);
-      expect(await save(), isTrue);
+      expect(await save(EditScope.all), isTrue);
       expect(repo.stored.single.content.reminders, [30]);
     });
   });
@@ -660,7 +977,7 @@ void main() {
         addTearDown(c.close);
         await c.startNew(eventContent(start: at(14)));
         c.addReminder(10);
-        expect(await c.save(untitled: ''), isTrue);
+        expect(await c.save(untitled: ''), isA<EventSaved>());
       }
       expect(notification.requests, 1);
       expect(repo.stored, isNotEmpty);
@@ -670,7 +987,6 @@ void main() {
       notification.failure = Exception('plugin');
       cubit.addReminder(10);
       expect(await save(), isTrue);
-      expect(cubit.state.failure, isNull);
       expect(repo.stored, hasLength(1));
     });
 
