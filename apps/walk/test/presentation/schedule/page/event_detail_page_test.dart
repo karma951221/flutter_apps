@@ -23,7 +23,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    final useCase = DefaultScheduleUseCase(repo, const Clock());
+    final useCase = scheduleUseCase(repo);
     final prefs = FakeSchedulePreferences();
     final clock = MutableClock(DateTime(2026, 11, 25, 10));
     getIt
@@ -32,7 +32,13 @@ void main() {
       ..registerSingleton<SchedulePreferences>(prefs)
       ..registerFactory(() => EventDetailCubit(useCase))
       ..registerFactory(
-        () => EventEditorCubit(useCase, prefs, clock, SeqIds()),
+        () => EventEditorCubit(
+          useCase,
+          prefs,
+          clock,
+          SeqIds(),
+          fakeAlarmPermissions(),
+        ),
       );
   });
   tearDown(() async {

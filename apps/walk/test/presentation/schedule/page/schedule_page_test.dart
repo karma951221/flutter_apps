@@ -4,18 +4,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:permission/permission.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/domain/walk/entity/health_access.dart';
+import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_detail_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
+import 'package:walk/presentation/schedule/widget/schedule_header.dart';
+import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/schedule_fakes.dart';
 import '../schedule_test_app.dart';
+
+class _MockWalk extends Mock implements WalkUseCase {}
 
 void main() {
   late FakeScheduleRepository repo;
@@ -23,8 +31,17 @@ void main() {
   late FakeSchedulePreferences prefs;
   late MutableClock clock;
   late ScheduleCubit cubit;
+  late FakePermissionSource notification;
+  late SettingsPermissionsCubit permissions;
 
   setUp(() {
+    notification = FakePermissionSource();
+    final walk = _MockWalk();
+    when(walk.access).thenAnswer((_) async => HealthAccess.granted);
+    permissions = SettingsPermissionsCubit(
+      fakeAlarmPermissions(notification),
+      walk,
+    );
     repo = FakeScheduleRepository();
     useCase = SpyScheduleUseCase(repo);
     prefs = FakeSchedulePreferences();
@@ -35,6 +52,7 @@ void main() {
   });
   tearDown(() async {
     await cubit.close();
+    await permissions.close();
     await repo.close();
     await getIt.reset();
   });
@@ -64,8 +82,11 @@ void main() {
     addTearDown(shown.dispose);
     await pumpScheduleApp(
       tester,
-      BlocProvider.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: permissions),
+        ],
         child: ValueListenableBuilder(
           valueListenable: shown,
           builder: (_, value, _) => SchedulePage(active: value),
@@ -411,6 +432,93 @@ void main() {
     resume();
     await tester.pumpAndSettle();
     expect(cubit.state.today, DateTime(2026, 11, 27));
+  });
+
+  group('띠', () {
+    const blocked = '알림이 꺼져 있어 일정을 알려 드릴 수 없어요';
+    const failed = '알림을 걸지 못했어요';
+
+    void addWithReminder() => repo.stored.add(
+      scheduleEvent(
+        eventContent(start: DateTime(2036, 1, 1, 9)).copyWith(reminders: [10]),
+      ),
+    );
+    AppBanner banner(WidgetTester tester, String message) =>
+        tester.widget<AppBanner>(find.widgetWithText(AppBanner, message));
+
+    testWidgets('권한이 막혔으면 알리고 [설정 열기] — 허용하고 돌아오면 거둔다', (tester) async {
+      notification.status = PermissionStatus.permanentlyDenied;
+      addWithReminder();
+      await pump(tester);
+      expect(find.byType(AppBanner), findsNothing); // 아직 확인 중
+
+      await permissions.check();
+      await tester.pumpAndSettle();
+      expect(banner(tester, blocked).tone, AppBannerTone.warning);
+      await tester.tap(find.text('설정 열기'));
+      expect(notification.settingsOpened, 1);
+      expect(notification.requests, 0);
+
+      notification.status = PermissionStatus.granted;
+      await permissions.check();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBanner), findsNothing);
+    });
+
+    testWidgets('권한이 없어도 알림 붙은 일정이 없으면 조용하다', (tester) async {
+      notification.status = PermissionStatus.denied;
+      await permissions.check();
+      add('회의', DateTime(2026, 11, 25, 14));
+      await pump(tester);
+      expect(find.byType(AppBanner), findsNothing);
+
+      addWithReminder();
+      repo.notify();
+      await tester.pumpAndSettle();
+      expect(find.text(blocked), findsOneWidget);
+    });
+
+    testWidgets('걸지 못했으면 다음에 될 때까지', (tester) async {
+      await pump(tester);
+      useCase.reminders.failure = Exception('not_armed');
+      await useCase.saveCategory(eventCategory('work'));
+      await tester.pumpAndSettle();
+      expect(banner(tester, failed).tone, AppBannerTone.warning);
+
+      useCase.reminders.failure = null;
+      await useCase.syncReminders();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBanner), findsNothing);
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      for (final view in ScheduleView.values) {
+        for (final dark in [false, true]) {
+          testWidgets(
+            '둘 다여도 360dp · 1.3배에서 넘치지 않고 달력이 보인다($locale, ${view.name}, dark: $dark)',
+            (tester) async {
+              prefs.lastView = view;
+              notification.status = PermissionStatus.denied;
+              await permissions.check();
+              addWithReminder();
+              useCase.reminders.failure = Exception('not_armed');
+              await useCase.saveCategory(eventCategory('work'));
+              await pump(
+                tester,
+                locale: locale,
+                dark: dark,
+                size: const Size(360, 420),
+                textScale: 1.3,
+              );
+              expect(tester.takeException(), isNull);
+              expect(find.byType(AppBanner), findsNWidgets(2));
+              final header = tester.getRect(find.byType(ScheduleHeader));
+              expect(header.bottom, lessThan(420 * 0.8));
+            },
+          );
+        }
+      }
+    }
   });
 
   for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {

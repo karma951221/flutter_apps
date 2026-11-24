@@ -1865,7 +1865,7 @@
   "walkScheduleTrash": "Trash",
   "walkScheduleTrashEmpty": "The trash is empty",
   "walkScheduleTrashDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
-  "walkScheduleTrashDueToday": "Deleted today",
+  "walkScheduleTrashDueToday": "Will be deleted today",
   "walkScheduleTrashHint": "Tap an event to restore it or delete it forever. Events are deleted after 30 days.",
   "walkScheduleTrashRestore": "Restore",
   "walkScheduleTrashPurge": "Delete forever",
@@ -1875,5 +1875,18 @@
   "walkScheduleTrashRestored": "Event restored",
   "walkScheduleTrashPurged": "Event deleted forever",
   "walkScheduleTrashRestoreFailed": "Couldn't restore. Please try again",
-  "walkScheduleTrashPurgeFailed": "Couldn't delete. Please try again"
+  "walkScheduleTrashPurgeFailed": "Couldn't delete. Please try again",
+  "walkScheduleReminderAdd": "Add reminder",
+  "walkScheduleReminderMax": "Up to {n} reminders",
+  "walkScheduleReminderRemove": "Remove reminder: {label}",
+  "walkScheduleReminderCustom": "Custom",
+  "walkScheduleReminderAmount": "How long before",
+  "walkScheduleReminderUnitMinute": "Min",
+  "walkScheduleReminderUnitHour": "Hours",
+  "walkScheduleReminderUnitDay": "Days",
+  "walkScheduleReminderTooFar": "Up to {days} days before",
+  "walkScheduleReminderDuplicate": "This reminder is already set",
+  "walkScheduleReminderAddConfirm": "Add",
+  "walkScheduleRemindersFailed": "Couldn't set reminders",
+  "walkScheduleNotificationBlocked": "Notifications are off, so event reminders can't be shown"
 }

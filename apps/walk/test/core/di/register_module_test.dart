@@ -13,6 +13,7 @@ import 'package:walk/domain/backup/backup_files.dart';
 import 'package:walk/domain/backup/restore_notice.dart';
 
 import '../../support/diary_fixtures.dart';
+import '../../support/schedule_fakes.dart';
 
 class _Module extends RegisterModule {}
 
@@ -80,21 +81,34 @@ void main() {
     );
   });
 
-  // Task 11 전에는 복원 뒤 일정 알림 다시 맞추기가 비어 있다 — 실패 안내 없이 끝난다.
-  test(
-    'schedule backup area is provided with a no-op reminder resync',
-    () async {
+  group('schedule backup area', () {
+    late SpyScheduleUseCase schedule;
+
+    Future<Set<RestoreNotice>> afterRestore() async {
       SharedPreferences.setMockInitialValues({});
       final db = ScheduleDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-
       final area = _Module().scheduleBackupArea(
         db,
         await SharedPreferences.getInstance(),
+        schedule,
       );
-
       expect(area.id, BackupAreaId.schedule);
-      expect(await area.afterRestore(), isEmpty);
-    },
-  );
+      return area.afterRestore();
+    }
+
+    setUp(() => schedule = SpyScheduleUseCase(FakeScheduleRepository()));
+
+    test('복원 뒤 일정 알림을 다시 맞춘다', () async {
+      expect(await afterRestore(), isEmpty);
+      expect(schedule.syncs, 1);
+    });
+
+    test('맞추지 못하면 안내한다', () async {
+      schedule.syncFailure = Exception('not_armed');
+      expect(await afterRestore(), {
+        RestoreNotice.scheduleReminderResyncFailed,
+      });
+    });
+  });
 }

@@ -14,6 +14,7 @@ import '../cubit/schedule_state.dart';
 import '../widget/schedule_header.dart';
 import '../widget/schedule_list_view.dart';
 import '../widget/schedule_month_view.dart';
+import '../widget/schedule_reminder_banners.dart';
 import 'event_actions.dart';
 import 'event_detail_page.dart';
 
@@ -34,6 +35,9 @@ class SchedulePage extends StatefulWidget {
 class _SchedulePageState extends State<SchedulePage> {
   final _holidays = getIt<HolidayCalendar>();
   late final AppLifecycleListener _lifecycle;
+
+  /// 띠가 차지하는 최대 높이(화면에 대한 비율).
+  static const _bannerFraction = 0.35;
 
   /// 목록 보기의 스크롤. 0 이 오늘이다.
   final _listScroll = ScrollController(keepScrollOffset: false);
@@ -83,17 +87,28 @@ class _SchedulePageState extends State<SchedulePage> {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<ScheduleCubit, ScheduleState>(
-        builder: (context, state) => Column(
-          children: [
-            ScheduleHeader(
-              state: state,
-              onPrevious: () => unawaited(_cubit.previous()),
-              onNext: () => unawaited(_cubit.next()),
-              onToday: _goToday,
-              onViewChanged: (view) => unawaited(_cubit.setView(view)),
-            ),
-            Expanded(child: _body(AppLocalizations.of(context), state)),
-          ],
+        builder: (context, state) => LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              // 큰 글씨 · 작은 화면에서도 달력이 남게 — 넘치면 띠끼리 스크롤된다.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * _bannerFraction,
+                ),
+                child: SingleChildScrollView(
+                  child: ScheduleReminderBanners(state: state),
+                ),
+              ),
+              ScheduleHeader(
+                state: state,
+                onPrevious: () => unawaited(_cubit.previous()),
+                onNext: () => unawaited(_cubit.next()),
+                onToday: _goToday,
+                onViewChanged: (view) => unawaited(_cubit.setView(view)),
+              ),
+              Expanded(child: _body(AppLocalizations.of(context), state)),
+            ],
+          ),
         ),
       );
 

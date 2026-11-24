@@ -43,6 +43,10 @@ class SettingsPermissionsCubit extends Cubit<SettingsPermissionsState> {
     await check();
   }
 
+  /// 앱 설정을 연다. 결과는 복귀 때 읽는다.
+  Future<void> openNotificationSettings() =>
+      _permissions.notification.openSettings();
+
   /// 런타임 다이얼로그가 없는 권한 — 해당 설정 화면이 열리고, 결과는 복귀 때 읽는다.
   Future<void> openExactAlarm() => _permissions.exactAlarm.openSettings();
 

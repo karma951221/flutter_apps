@@ -6121,17 +6121,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkScheduleDeleteTitle => '予定を削除しますか?';
 
   @override
-  String get walkScheduleDeleteContent => 'ゴミ箱に移動します。30日後に完全に削除されます。';
+  String get walkScheduleDeleteContent => 'ごみ箱に移動します。30日後に完全に削除されます。';
 
   @override
   String get walkScheduleDeleteSeriesContent =>
-      'この予定の繰り返しをすべてゴミ箱に移動します。30日後に完全に削除されます。';
+      'この予定の繰り返しをすべてごみ箱に移動します。30日後に完全に削除されます。';
 
   @override
-  String get walkScheduleTrashed => '予定をゴミ箱に移動しました';
+  String get walkScheduleTrashed => '予定をごみ箱に移動しました';
 
   @override
-  String get walkScheduleTrashFailed => 'ゴミ箱に移動できませんでした。もう一度お試しください';
+  String get walkScheduleTrashFailed => 'ごみ箱に移動できませんでした。もう一度お試しください';
 
   @override
   String get walkScheduleUndo => '元に戻す';
@@ -6242,10 +6242,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkScheduleCategoriesLoadFailed => 'カテゴリを読み込めませんでした';
 
   @override
-  String get walkScheduleTrash => 'ゴミ箱';
+  String get walkScheduleTrash => 'ごみ箱';
 
   @override
-  String get walkScheduleTrashEmpty => 'ゴミ箱は空です';
+  String get walkScheduleTrashEmpty => 'ごみ箱は空です';
 
   @override
   String walkScheduleTrashDaysLeft(int days) {
@@ -6285,4 +6285,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleTrashPurgeFailed => '削除できませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleReminderAdd => '通知を追加';
+
+  @override
+  String walkScheduleReminderMax(int n) {
+    return '$n件まで追加できます';
+  }
+
+  @override
+  String walkScheduleReminderRemove(String label) {
+    return '通知を外す: $label';
+  }
+
+  @override
+  String get walkScheduleReminderCustom => 'カスタム';
+
+  @override
+  String get walkScheduleReminderAmount => 'どのくらい前';
+
+  @override
+  String get walkScheduleReminderUnitMinute => '分';
+
+  @override
+  String get walkScheduleReminderUnitHour => '時間';
+
+  @override
+  String get walkScheduleReminderUnitDay => '日';
+
+  @override
+  String walkScheduleReminderTooFar(int days) {
+    return '$days日前まで設定できます';
+  }
+
+  @override
+  String get walkScheduleReminderDuplicate => 'すでに設定されている通知です';
+
+  @override
+  String get walkScheduleReminderAddConfirm => '追加';
+
+  @override
+  String get walkScheduleRemindersFailed => '通知を設定できませんでした';
+
+  @override
+  String get walkScheduleNotificationBlocked => '通知がオフのため、予定をお知らせできません';
 }

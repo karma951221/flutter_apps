@@ -13,6 +13,7 @@ import '../cubit/event_editor_cubit.dart';
 import '../cubit/event_editor_state.dart';
 import 'category_dot.dart';
 import 'event_time_field.dart';
+import 'reminders_field.dart';
 
 /// 일정 작성 화면의 칸들. 위쪽 [EventEditorCubit] 을 고친다.
 ///
@@ -144,6 +145,12 @@ class _EventEditorFormState extends State<EventEditorForm> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => unawaited(_pickCategory()),
           ),
+        ),
+        RemindersField(
+          reminders: draft.reminders,
+          allDay: draft.allDay,
+          onAdd: _cubit.addReminder,
+          onRemove: _cubit.removeReminder,
         ),
         _field(
           TextField(

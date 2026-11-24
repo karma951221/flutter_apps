@@ -6806,7 +6806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get walkScheduleTrashDueToday => 'Deleted today';
+  String get walkScheduleTrashDueToday => 'Will be deleted today';
 
   @override
   String get walkScheduleTrashHint =>
@@ -6841,4 +6841,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleTrashPurgeFailed =>
       'Couldn\'t delete. Please try again';
+
+  @override
+  String get walkScheduleReminderAdd => 'Add reminder';
+
+  @override
+  String walkScheduleReminderMax(int n) {
+    return 'Up to $n reminders';
+  }
+
+  @override
+  String walkScheduleReminderRemove(String label) {
+    return 'Remove reminder: $label';
+  }
+
+  @override
+  String get walkScheduleReminderCustom => 'Custom';
+
+  @override
+  String get walkScheduleReminderAmount => 'How long before';
+
+  @override
+  String get walkScheduleReminderUnitMinute => 'Min';
+
+  @override
+  String get walkScheduleReminderUnitHour => 'Hours';
+
+  @override
+  String get walkScheduleReminderUnitDay => 'Days';
+
+  @override
+  String walkScheduleReminderTooFar(int days) {
+    return 'Up to $days days before';
+  }
+
+  @override
+  String get walkScheduleReminderDuplicate => 'This reminder is already set';
+
+  @override
+  String get walkScheduleReminderAddConfirm => 'Add';
+
+  @override
+  String get walkScheduleRemindersFailed => 'Couldn\'t set reminders';
+
+  @override
+  String get walkScheduleNotificationBlocked =>
+      'Notifications are off, so event reminders can\'t be shown';
 }

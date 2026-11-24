@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:permission/permission.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/entity/wall_clock.dart';
-import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_state.dart';
 
@@ -19,6 +19,7 @@ void main() {
   late FakeSchedulePreferences prefs;
   late MutableClock clock;
   late EventEditorCubit cubit;
+  late FakePermissionSource notification;
 
   final now = DateTime(2026, 11, 25, 10, 20);
   DateTime at(int h, [int m = 0]) => DateTime(2026, 11, 25, h, m);
@@ -28,11 +29,13 @@ void main() {
     repo = FakeScheduleRepository();
     prefs = FakeSchedulePreferences();
     clock = MutableClock(now);
+    notification = FakePermissionSource();
     cubit = EventEditorCubit(
-      DefaultScheduleUseCase(repo, const Clock()),
+      scheduleUseCase(repo),
       prefs,
       clock,
       SeqIds(),
+      fakeAlarmPermissions(notification),
     );
   });
   tearDown(() async {
@@ -228,10 +231,11 @@ void main() {
           eventContent(start: at(hour), end: at(hour)),
         ]) {
           final c = EventEditorCubit(
-            DefaultScheduleUseCase(repo, const Clock()),
+            scheduleUseCase(repo),
             prefs,
             clock,
             SeqIds(),
+            fakeAlarmPermissions(),
           );
           addTearDown(c.close);
           await c.startNew(content);
@@ -413,10 +417,11 @@ void main() {
       expect(saved.rule, rule);
 
       final other = EventEditorCubit(
-        DefaultScheduleUseCase(repo, const Clock()),
+        scheduleUseCase(repo),
         prefs,
         clock,
         SeqIds(),
+        fakeAlarmPermissions(),
       );
       addTearDown(other.close);
       await other.startEdit('raw');
@@ -482,7 +487,7 @@ void main() {
         ..setStart(DateTime(2026, 11, 26, 14))
         ..setTitle('새 제목');
       expect(await save(), isTrue);
-      final useCase = DefaultScheduleUseCase(repo, const Clock());
+      final useCase = scheduleUseCase(repo);
       expect(await useCase.occurrence('e', day(25)), isNull);
       expect(await useCase.occurrences(day(1), DateTime(2026, 12)), isEmpty);
     });
@@ -563,6 +568,117 @@ void main() {
       await cubit.close();
       gate.complete();
       expect(await saving, isTrue);
+    });
+  });
+
+  group('알림', () {
+    setUp(() => cubit.startNew(eventContent(start: at(14))));
+
+    test('더하면 가까운 것부터, 있는 것은 그대로', () {
+      cubit
+        ..addReminder(60)
+        ..addReminder(0)
+        ..addReminder(10)
+        ..addReminder(60);
+      expect(draft().reminders, [0, 10, 60]);
+      expect(cubit.state.hasChanges, isTrue);
+    });
+
+    test('다섯이 차면 더 들어가지 않는다 — 더 가까운 것이어도', () {
+      for (final m in [10, 20, 30, 40, 50, 5]) {
+        cubit.addReminder(m);
+      }
+      expect(draft().reminders, [10, 20, 30, 40, 50]);
+    });
+
+    test('한도 밖은 들어가지 않는다', () {
+      cubit
+        ..addReminder(-1)
+        ..addReminder(kMaxReminderMinutes + 1)
+        ..addReminder(kMaxReminderMinutes);
+      expect(draft().reminders, [kMaxReminderMinutes]);
+    });
+
+    test('뺀다', () {
+      cubit
+        ..addReminder(10)
+        ..addReminder(60)
+        ..removeReminder(10);
+      expect(draft().reminders, [60]);
+    });
+
+    test('반복 일정도 알림은 고칠 수 있다', () async {
+      repo.stored.add(
+        scheduleEvent(
+          eventContent(start: at(14)),
+          rule: const Recurrence(freq: RecurFreq.daily),
+        ),
+      );
+      await cubit.startEdit('e');
+      expect(cubit.state.timeLocked, isTrue);
+      cubit.addReminder(30);
+      expect(await save(), isTrue);
+      expect(repo.stored.single.content.reminders, [30]);
+    });
+  });
+
+  group('알림 권한', () {
+    setUp(() {
+      notification.status = PermissionStatus.denied;
+      return cubit.startNew(eventContent(start: at(14)));
+    });
+
+    test('알림이 있는 일정을 저장한 뒤 묻는다', () async {
+      cubit.addReminder(10);
+      expect(await save(), isTrue);
+      expect(notification.requests, 1);
+      expect(repo.stored, hasLength(1));
+    });
+
+    test('알림이 없거나 이미 허용이면 묻지 않는다', () async {
+      expect(await save(), isTrue);
+      expect(notification.requests, 0);
+
+      notification.status = PermissionStatus.granted;
+      await cubit.startNew(eventContent(start: at(14)));
+      cubit.addReminder(10);
+      await save();
+      expect(notification.requests, 0);
+    });
+
+    test('거부해도 저장된다 — 이번 세션에는 다시 묻지 않는다', () async {
+      notification.answer = PermissionStatus.denied;
+      final permissions = fakeAlarmPermissions(notification);
+      for (var i = 0; i < 2; i++) {
+        final c = EventEditorCubit(
+          scheduleUseCase(repo),
+          prefs,
+          clock,
+          SeqIds(),
+          permissions,
+        );
+        addTearDown(c.close);
+        await c.startNew(eventContent(start: at(14)));
+        c.addReminder(10);
+        expect(await c.save(untitled: ''), isTrue);
+      }
+      expect(notification.requests, 1);
+      expect(repo.stored, isNotEmpty);
+    });
+
+    test('묻다 실패해도 저장된 것이다', () async {
+      notification.failure = Exception('plugin');
+      cubit.addReminder(10);
+      expect(await save(), isTrue);
+      expect(cubit.state.failure, isNull);
+      expect(repo.stored, hasLength(1));
+    });
+
+    test('저장에 실패하면 묻지 않는다', () async {
+      repo.writeFailure = Exception('io');
+      cubit.addReminder(10);
+      expect(await save(), isFalse);
+      expect(notification.requests, 0);
     });
   });
 }

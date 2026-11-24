@@ -93,6 +93,16 @@ void main() {
   );
 
   blocTest<SettingsPermissionsCubit, SettingsPermissionsState>(
+    '알림 설정 열기는 다시 묻지 않고 설정을 연다',
+    build: build,
+    act: (cubit) => cubit.openNotificationSettings(),
+    verify: (_) {
+      verify(notification.openSettings).called(1);
+      verifyNever(notification.requestAgain);
+    },
+  );
+
+  blocTest<SettingsPermissionsCubit, SettingsPermissionsState>(
     '정확한 알람 · 전체 화면 알림은 설정을 연다',
     build: build,
     act: (cubit) async {

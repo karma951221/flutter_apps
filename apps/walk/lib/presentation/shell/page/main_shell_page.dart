@@ -25,6 +25,7 @@ import '../../../domain/location/repository/location_preferences.dart';
 import '../../../domain/location/repository/location_repository.dart';
 import '../../../domain/lock/device_auth.dart';
 import '../../../domain/lock/lock_repository.dart';
+import '../../../domain/schedule/reminder/event_reminder_scheduler.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/settings/repository/settings_repository.dart';
 import '../../../domain/walk/usecase/walk_use_case.dart';
@@ -48,6 +49,7 @@ import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../schedule/cubit/schedule_cubit.dart';
+import '../../schedule/page/event_detail_page.dart';
 import '../../schedule/widget/schedule_new_event_button.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
@@ -67,6 +69,7 @@ enum ShellTab { tools, log, chat, settings }
 /// 알람 예약 동기화(`AlarmUseCase.sync`)는 여기 한 곳에서 한다 — 시작과 복귀(resumed),
 /// 그리고 앱이 떠 있을 때 네이티브 `BackgroundDispatcher`(시간대 변경 · 하루 한 번 작업 ·
 /// 미리 알림 액션)가 [backgroundChannel] 로 부르는 `resync` · `reminderAction`. 그 앞에 공휴일 캐시(`HolidayRefresher`)를 갱신한다.
+/// 시작 · 복귀 · `resync` 에서는 알람 다음에 일정 알림(`ScheduleUseCase.syncReminders`)도 맞춘다.
 /// 알람 목록 · 설정 권한 · 공휴일 설정 cubit 을 소유해, 복귀하거나 위에 얹힌
 /// 화면(편집 · 울림 · 설정)이 걷힐 때 다시 읽는다.
 ///
@@ -85,6 +88,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   final _alarmUseCase = getIt<AlarmUseCase>();
   final _holidays = getIt<HolidayRefresher>();
   final _homeWidget = getIt<NextAlarmWidget>();
+  final _schedule = getIt<ScheduleUseCase>();
+  final _eventReminders = getIt<EventReminderScheduler>();
   late final _alarms = AlarmListCubit(
     _alarmUseCase,
     getIt<AlarmPermissions>(),
@@ -284,11 +289,14 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   /// 바로 앱을 열면, 헤드리스가 `skippedAt` 을 쓰기 직전 상태로 sync 해 건너뛴 회차를 다시 걸 수 있다.
   /// 네이티브 일(`resync` · `reminderAction`)은 기다리지 않는다 — 디스패처가 그 일을 돌리는 중이다.
   ///
-  /// 홈 화면 위젯을 눌러 열었으면(시작 · 복귀) 먼저 도구 › 알람으로 바꾼다.
+  /// 홈 화면 위젯을 눌러 열었으면(시작 · 복귀) 먼저 도구 › 알람으로 바꾼다. 일정 알림을 눌러 열었으면
+  /// 그 회차의 상세를 연다 — 뒤의 일을 기다리지 않는다.
   Future<void> _refresh() async {
     await _openFromHomeWidget();
+    unawaited(_openFromEventReminder());
     await awaitBackgroundIdle();
     await _reload(_alarmUseCase.sync);
+    unawaited(syncScheduleQuietly(_schedule.syncReminders));
     // 네이티브 울림 기록(200줄)을 앱 DB 로 옮긴다. 화면을 막지 않고, 실패해도 다음에 다시 한다.
     unawaited(getIt<RingArchiver>().archive().catchError((Object _) {}));
     // 보관 기간이 지난 대화 · 13개월 지난 사용량을 지운다. 화면을 막지 않는다.
@@ -301,7 +309,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   /// 일정 DB 에 쓰는 일이라 헤드리스 엔진에서는 부르지 않는다.
   Future<void> _purgeScheduleTrash() async {
     try {
-      await getIt<ScheduleUseCase>().purgeTrash();
+      await _schedule.purgeTrash();
     } on Object catch (e, s) {
       log('purge trash failed', name: 'schedule', error: e, stackTrace: s);
     }
@@ -332,7 +340,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ///
   /// - `resync`: 시간대가 바뀌었거나 하루 한 번 작업이다 — 지금 시간대의 벽시계로 예약을 다시 걸고
   ///   ([AlarmUseCase.timeZoneChanged] 는 시간대가 그대로면 같은 예약을 다시 걸 뿐이다) 목록을
-  ///   읽은 뒤 응답한다.
+  ///   읽고, 일정 알림을 맞춘 뒤 응답한다(일정의 실패는 응답에 영향이 없다).
   /// - `reminderAction`(`{action: 'skip', packageId}`): 미리 알림의 [이번만 끄기] · [다음 알람
   ///   건너뛰기] — 그 회차를 건너뛰고 목록을 읽은 뒤 성공 여부로 응답한다. `false` 면 네이티브가
   ///   알림을 남겨 다시 누를 수 있게 한다.
@@ -340,6 +348,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     switch (call.method) {
       case 'resync':
         await _reload(_alarmUseCase.timeZoneChanged);
+        await syncScheduleQuietly(_schedule.syncReminders);
         return null;
       case 'reminderAction':
         final packageId = switch (call.arguments) {
@@ -373,6 +382,51 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         _toolsSection = ToolsSection.alarm;
       });
     }
+  }
+
+  /// 일정 알림을 눌러 열었으면 도구 › 일정으로 바꾸고 그 회차의 상세를 연다. 지워진 일정이면 일정 화면에서
+  /// 알린다. 네이티브가 한 번만 주므로([EventReminderScheduler.takeOpen]) 두 번 열리지 않는다.
+  ///
+  /// 셸 위에 얹힌 화면은 걷어 낸다 — 뒤로가기를 막는 화면(쓰던 글 · 알람 울림)이 나오면 거기서 멈추고
+  /// 그 위에 연다.
+  Future<void> _openFromEventReminder() async {
+    final ({String eventId, DateTime day})? open;
+    try {
+      open = await _eventReminders.takeOpen();
+    } on Object {
+      return;
+    }
+    if (open == null) return;
+    final (:eventId, :day) = open;
+    var gone = false;
+    try {
+      gone = await _schedule.occurrence(eventId, day) == null;
+    } on Object catch (e, s) {
+      // 상세가 다시 읽어 보고 오류를 알린다.
+      log('event failed', name: 'schedule', error: e, stackTrace: s);
+    }
+    if (!mounted) return;
+    final shell = _route;
+    Navigator.of(context).popUntil(
+      (route) =>
+          route == shell ||
+          route.isFirst ||
+          route.popDisposition == RoutePopDisposition.doNotPop,
+    );
+    setState(() {
+      _tab = ShellTab.tools;
+      _toolsSection = ToolsSection.schedule;
+    });
+    if (gone) {
+      AppSnackBar.info(
+        context,
+        message: AppLocalizations.of(context).walkScheduleGone,
+      );
+      return;
+    }
+    unawaited(
+      EventDetailPage.open(context, eventId: eventId, occurrenceDay: day),
+    );
   }
 
   void _select(ShellTab tab) => setState(() => _tab = tab);

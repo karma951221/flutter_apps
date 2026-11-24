@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
@@ -18,7 +17,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    useCase = DefaultScheduleUseCase(repo, const Clock());
+    useCase = scheduleUseCase(repo);
     cubit = EventDetailCubit(useCase);
   });
   tearDown(() async {

@@ -71,10 +71,13 @@ import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/reminder/event_reminder_scheduler.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
+import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/page/event_detail_page.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
@@ -219,6 +222,7 @@ void main() {
   late MutableClock clock;
   late FakeScheduleRepository scheduleRepo;
   late FakeSchedulePreferences schedulePrefs;
+  late SpyScheduleUseCase schedule;
 
   setUpAll(() {
     registerFallbackValue(PeriodKind.week);
@@ -265,6 +269,7 @@ void main() {
     clock = MutableClock(DateTime.now());
     scheduleRepo = FakeScheduleRepository();
     schedulePrefs = FakeSchedulePreferences();
+    schedule = SpyScheduleUseCase(scheduleRepo, clock);
     diary = _MockDiaryUseCase();
     weather = _MockWeather();
     whenListen(
@@ -323,22 +328,19 @@ void main() {
       ..registerSingleton<PlaceSource>(_MockPlaceSource())
       ..registerFactory<WeatherCubit>(() => weather)
       ..registerFactory<ScheduleCubit>(
-        () => ScheduleCubit(
-          SpyScheduleUseCase(scheduleRepo),
-          schedulePrefs,
-          clock,
-        ),
+        () => ScheduleCubit(schedule, schedulePrefs, clock),
       )
       ..registerSingleton<SchedulePreferences>(schedulePrefs)
-      ..registerSingleton<ScheduleUseCase>(
-        SpyScheduleUseCase(scheduleRepo, clock),
-      )
+      ..registerSingleton<ScheduleUseCase>(schedule)
+      ..registerSingleton<EventReminderScheduler>(schedule.reminders)
+      ..registerFactory<EventDetailCubit>(() => EventDetailCubit(schedule))
       ..registerFactory<EventEditorCubit>(
         () => EventEditorCubit(
-          SpyScheduleUseCase(scheduleRepo),
+          schedule,
           schedulePrefs,
           clock,
           SeqIds(),
+          fakeAlarmPermissions(),
         ),
       );
     getIt
@@ -1286,6 +1288,260 @@ void main() {
 
     expect(await reply, isNull);
     verifyNever(alarms.timeZoneChanged);
+  });
+
+  group('일정 알림', () {
+    final day = DateTime(2026, 11, 26);
+
+    void addEvent(String id) => scheduleRepo.stored.add(
+      scheduleEvent(
+        eventContent(
+          title: id,
+          start: DateTime(2026, 11, 26, 9),
+        ).copyWith(reminders: [10]),
+        id: id,
+      ),
+    );
+    void tapNotification(String id) =>
+        schedule.reminders.open = (eventId: id, day: day);
+    NavigatorState navigator(WidgetTester tester) =>
+        tester.state<NavigatorState>(find.byType(Navigator).first);
+    Finder detail(String id) => find.descendant(
+      of: find.byType(EventDetailPage),
+      matching: find.text(id),
+    );
+    Future<void> comeBack(WidgetTester tester) async {
+      resume(tester);
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() => clock.value = DateTime(2026, 11, 25, 10));
+
+    group('맞추기', () {
+      testWidgets('시작 · 복귀할 때 알람 sync 가 끝난 뒤', (tester) async {
+        final gate = Completer<void>();
+        when(alarms.sync).thenAnswer((_) => gate.future);
+        addEvent('a');
+        await pump(tester);
+        expect(schedule.syncs, 0);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(schedule.syncs, 1);
+        expect(schedule.reminders.plans.single.future.single.eventId, 'a');
+
+        await comeBack(tester);
+        expect(schedule.syncs, 2);
+      });
+
+      testWidgets('알람 sync 가 실패해도 일정은 맞춘다', (tester) async {
+        when(alarms.sync).thenThrow(Exception('scheduler'));
+        await pump(tester);
+        expect(schedule.syncs, 1);
+      });
+
+      testWidgets('timeZoneChanged resyncs schedule after alarms', (
+        tester,
+      ) async {
+        await pump(tester);
+        final before = schedule.syncs;
+        final gate = Completer<void>();
+        when(alarms.timeZoneChanged).thenAnswer((_) => gate.future);
+
+        final reply = platformResync(tester);
+        await tester.pump();
+        expect(schedule.syncs, before);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(schedule.syncs, before + 1);
+        expect(await reply, isNotNull);
+      });
+
+      testWidgets('resync 중 일정이 실패해도 알람 목록을 읽고 응답한다', (tester) async {
+        await pump(tester);
+        clearInteractions(alarms);
+        schedule.syncFailure = Exception('not_armed');
+
+        final reply = platformResync(tester);
+        await tester.pumpAndSettle();
+
+        verifyInOrder([alarms.timeZoneChanged, alarms.list]);
+        final envelope = await reply;
+        expect(const StandardMethodCodec().decodeEnvelope(envelope!), isNull);
+      });
+
+      testWidgets('resync 는 일정까지 맞춘 뒤에 응답한다(먼저 답하면 프로세스가 멈출 수 있다)', (
+        tester,
+      ) async {
+        await pump(tester);
+        final gate = schedule.reminders.gate = Completer<void>();
+        var replied = false;
+        unawaited(platformResync(tester).then((_) => replied = true));
+        await tester.pump();
+        await tester.pump();
+        expect(replied, isFalse);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(replied, isTrue);
+      });
+    });
+
+    group('눌러 열기', () {
+      testWidgets('앱이 꺼져 있었으면 — 시작하며 도구 › 일정 + 상세', (tester) async {
+        addEvent('회의');
+        tapNotification('회의');
+        await pump(tester);
+        expect(detail('회의'), findsOneWidget);
+
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(onstage(SchedulePage), isTrue);
+        expect(toolsSection(tester), ToolsSection.schedule);
+        expect(find.byType(EventDetailPage), findsNothing);
+      });
+
+      testWidgets('다른 탭을 보던 중이면 탭을 바꾸고 상세', (tester) async {
+        addEvent('회의');
+        await pump(tester);
+        await tapTab(tester, '물어보기');
+        tapNotification('회의');
+        await comeBack(tester);
+        expect(detail('회의'), findsOneWidget);
+
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(onstage(SchedulePage), isTrue);
+      });
+
+      testWidgets('한 번 누르면 한 번만 — 복귀를 또 해도, 닫은 뒤에도 다시 열지 않는다', (tester) async {
+        addEvent('회의');
+        tapNotification('회의');
+        await pump(tester);
+        await comeBack(tester);
+        await comeBack(tester);
+        expect(
+          find.byType(EventDetailPage, skipOffstage: false),
+          findsOneWidget,
+        );
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        await comeBack(tester);
+        expect(find.byType(EventDetailPage), findsNothing);
+      });
+
+      testWidgets('얹힌 화면은 걷고 상세 — 다른 일정의 상세가 쌓이지 않는다', (tester) async {
+        addEvent('회의');
+        addEvent('저녁');
+        tapNotification('회의');
+        await pump(tester);
+        tapNotification('저녁');
+        await comeBack(tester);
+        expect(detail('저녁'), findsOneWidget);
+        expect(
+          find.byType(EventDetailPage, skipOffstage: false),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('쓰던 글이 있는 화면은 버리지 않고 그 위에 연다', (tester) async {
+        addEvent('회의');
+        await pump(tester);
+        unawaited(
+          navigator(tester).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const PopScope(
+                canPop: false,
+                child: Scaffold(body: Text('쓰던 글')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        // 그 위에 시트가 열려 있으면 시트만 걷는다.
+        unawaited(
+          showAppSheet<void>(
+            context: tester.element(find.text('쓰던 글')),
+            builder: (_) => const AppSheetScaffold(title: '시트', children: []),
+          ),
+        );
+        await tester.pumpAndSettle();
+        tapNotification('회의');
+        await comeBack(tester);
+        expect(detail('회의'), findsOneWidget);
+        expect(find.text('시트', skipOffstage: false), findsNothing);
+
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('쓰던 글'), findsOneWidget);
+      });
+
+      testWidgets('지워진 일정이면 일정 화면에서 알린다', (tester) async {
+        await pump(tester);
+        await tapTab(tester, '기록');
+        unawaited(
+          navigator(tester).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const Scaffold(body: Text('얹힌 화면')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        tapNotification('없음');
+        await comeBack(tester);
+        expect(onstage(SchedulePage), isTrue);
+        expect(find.text('지워진 일정이에요'), findsOneWidget);
+        expect(find.byType(EventDetailPage), findsNothing);
+        expect(find.text('얹힌 화면'), findsNothing);
+      });
+
+      testWidgets('꺼져 있던 앱에서 지워진 일정이어도 안내가 보인다', (tester) async {
+        tapNotification('없음');
+        await pump(tester);
+        expect(onstage(SchedulePage), isTrue);
+        expect(find.text('지워진 일정이에요'), findsOneWidget);
+      });
+
+      testWidgets('휴지통의 일정도 지워진 일정이다', (tester) async {
+        scheduleRepo.stored.add(
+          scheduleEvent(
+            eventContent(start: DateTime(2026, 11, 26, 9)),
+            id: 'trashed',
+            deletedAt: DateTime(2026, 11, 24),
+          ),
+        );
+        tapNotification('trashed');
+        await pump(tester);
+        expect(find.text('지워진 일정이에요'), findsOneWidget);
+      });
+
+      testWidgets('일정을 읽지 못하면 상세가 다시 시도를 보인다', (tester) async {
+        addEvent('회의');
+        tapNotification('회의');
+        scheduleRepo.failure = Exception('db');
+        await pump(tester);
+        expect(find.byType(EventDetailPage), findsOneWidget);
+        expect(find.text('지워진 일정이에요'), findsNothing);
+      });
+
+      testWidgets('알람 일이 오래 걸려도 기다리지 않고 연다', (tester) async {
+        final gate = Completer<void>();
+        when(alarms.sync).thenAnswer((_) => gate.future);
+        addEvent('회의');
+        tapNotification('회의');
+        await pump(tester);
+        expect(detail('회의'), findsOneWidget);
+        gate.complete();
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('읽기에 실패해도 시작은 그대로다', (tester) async {
+        schedule.reminders.openFailure = PlatformException(code: 'failed');
+        await pump(tester);
+        expect(onstage(AlarmListPage), isTrue);
+        verify(alarms.sync).called(1);
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 
   /// 네이티브(미리 알림 액션 수신기)가 메인 엔진에 `reminderAction` 을 부른 것처럼 보낸다.

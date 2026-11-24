@@ -31,6 +31,7 @@ import '../../data/diary/database/diary_database.dart';
 import '../../data/diary/location/current_place_source.dart';
 import '../../data/diary/location/geocoding_place_namer.dart';
 import '../../data/location/database/location_database.dart';
+import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
@@ -42,6 +43,7 @@ import '../../domain/chat/chat_settings.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/diary/location/place_source.dart';
 import '../../domain/profile/profile_repository.dart';
+import '../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../domain/transit/repository/transit_key_store.dart';
 import '../../domain/transit/usecase/transit_api_key.dart';
 
@@ -91,7 +93,7 @@ abstract class RegisterModule {
   /// 일정(분류 · 일정 · 따로 고친 회차). 다른 DB 와 섞지 않는다 — 백업 · 복원이 DB 단위다.
   @LazySingleton(dispose: disposeScheduleDatabase)
   ScheduleDatabase scheduleDatabase() =>
-      ScheduleDatabase(driftDatabase(name: 'schedule'));
+      ScheduleDatabase(openScheduleDatabase());
 
   /// 일기 미디어가 사는 폴더. DI 준비 중에 경로를 받아 둔다.
   @preResolve
@@ -173,12 +175,8 @@ abstract class RegisterModule {
   ScheduleBackupArea scheduleBackupArea(
     ScheduleDatabase db,
     SharedPreferences prefs,
-  ) => ScheduleBackupArea(
-    db,
-    prefs,
-    // Task 11 에서 ScheduleUseCase.syncReminders 로 바꾼다 — 그때까지는 걸 예약이 없다.
-    () async {},
-  );
+    ScheduleUseCase schedule,
+  ) => ScheduleBackupArea(db, prefs, schedule.syncReminders);
 
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton

@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
-import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
 import 'package:walk/domain/transit/usecase/transit_point_suggestions.dart';
 import 'package:walk/presentation/alarm/widget/alarm_time_wheel.dart';
@@ -41,7 +40,7 @@ void main() {
     final picker = _MockPicker();
     when(() => picker.state).thenReturn(const PointPickerState());
     when(picker.load).thenAnswer((_) async {});
-    final useCase = DefaultScheduleUseCase(repo, const Clock());
+    final useCase = scheduleUseCase(repo);
     getIt
       ..registerSingleton<Clock>(clock)
       ..registerFactory(
@@ -50,6 +49,7 @@ void main() {
           FakeSchedulePreferences(),
           clock,
           SeqIds(),
+          fakeAlarmPermissions(),
         ),
       )
       ..registerFactory<PointPickerCubit>(() => picker)
@@ -143,6 +143,57 @@ void main() {
     final saved = repo.stored.single.content;
     expect((saved.title, saved.note), ('회의', '자료'));
     expect(saved.reminders, [10]);
+  });
+
+  Future<void> reveal(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('알림 — 기본 알림이 있고, 더하고 빼서 저장한다', (tester) async {
+    await open(tester);
+    expect(find.text('10분 전'), findsOneWidget);
+    await reveal(tester, key('event-reminder-add'));
+    await tester.tap(key('event-reminder-add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1시간 전'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byTooltip('알림 빼기: 10분 전'));
+    await tester.tap(find.byTooltip('알림 빼기: 10분 전'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(repo.stored.single.content.reminders, [60]);
+  });
+
+  testWidgets('알림 — 종일을 켜면 날 단위 알림만 고른다', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('종일'));
+    await tester.pumpAndSettle();
+    expect(find.text('당일'), findsOneWidget);
+    await reveal(tester, key('event-reminder-add'));
+    await tester.tap(key('event-reminder-add'));
+    await tester.pumpAndSettle();
+    expect(find.text('1시간 전'), findsNothing);
+    expect(find.text('직접 입력'), findsNothing);
+    await tester.tap(find.text('1주 전'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(repo.stored.single.content.reminders, [0, 7 * 1440]);
+  });
+
+  testWidgets('알림 — 반복 일정도 고칠 수 있다', (tester) async {
+    repo.stored.add(
+      scheduleEvent(
+        eventContent(start: at(14)).copyWith(reminders: [10]),
+        rule: const Recurrence(freq: RecurFreq.daily),
+      ),
+    );
+    await open(tester, eventId: 'e');
+    await reveal(tester, find.byTooltip('알림 빼기: 10분 전'));
+    await tester.tap(find.byTooltip('알림 빼기: 10분 전'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(repo.stored.single.content.reminders, isEmpty);
   });
 
   testWidgets('제목을 비우면 (제목 없음)', (tester) async {

@@ -42,6 +42,14 @@ class ScheduleState with _$ScheduleState {
   /// 일정이 하나라도 있는지(범위 밖 · 숨긴 분류 포함). 첫 사용 안내가 쓴다.
   @override
   final bool hasEvents;
+
+  /// 알림이 붙은 안 끝난 일정이 있는지(범위 밖 · 숨긴 분류 포함). 알림 권한 안내가 쓴다.
+  @override
+  final bool hasReminders;
+
+  /// 미리 알림을 걸지 못했는지 — 다음에 걸릴 때까지.
+  @override
+  final bool remindersFailed;
   @override
   final bool loading;
 
@@ -61,6 +69,8 @@ class ScheduleState with _$ScheduleState {
     this.occurrences = const [],
     this.categories = const {},
     this.hasEvents = true,
+    this.hasReminders = false,
+    this.remindersFailed = false,
     this.loading = true,
     this.loaded = false,
     this.failure,

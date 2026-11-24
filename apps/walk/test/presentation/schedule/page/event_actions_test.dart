@@ -23,7 +23,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    final useCase = DefaultScheduleUseCase(repo, const Clock());
+    final useCase = scheduleUseCase(repo);
     final clock = MutableClock(DateTime(2026, 11, 25, 10));
     getIt
       ..registerSingleton<Clock>(clock)
@@ -34,6 +34,7 @@ void main() {
           FakeSchedulePreferences(),
           clock,
           SeqIds(),
+          fakeAlarmPermissions(),
         ),
       );
   });

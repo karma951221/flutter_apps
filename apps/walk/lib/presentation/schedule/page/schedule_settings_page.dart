@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../diary/format/diary_format.dart';
@@ -34,10 +35,6 @@ class _ScheduleSettingsPageState extends State<ScheduleSettingsPage> {
 
   /// 고르기 시트에서 '없음'(닫은 것과 구별한다).
   static const _none = -1;
-
-  static const _day = Duration.minutesPerDay;
-  static const _timedPresets = [0, 5, 10, 30, 60, _day];
-  static const _allDayPresets = [0, _day, 2 * _day, 7 * _day];
 
   @override
   void initState() {
@@ -74,7 +71,7 @@ class _ScheduleSettingsPageState extends State<ScheduleSettingsPage> {
   }) async {
     final l10n = AppLocalizations.of(context);
     final minutes = {
-      ...allDay ? _allDayPresets : _timedPresets,
+      ...allDay ? kAllDayReminderPresets : kTimedReminderPresets,
       ?current,
     }.toList()..sort();
     final picked = await SettingsChoiceSheet.show<int>(

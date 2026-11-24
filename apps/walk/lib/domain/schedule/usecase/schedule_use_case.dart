@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:core/core.dart';
@@ -7,10 +8,15 @@ import '../entity/event_category.dart';
 import '../entity/occurrence.dart';
 import '../entity/schedule_event.dart';
 import '../entity/wall_clock.dart';
+import '../reminder/event_reminder_scheduler.dart';
+import '../repository/schedule_preferences.dart';
 import '../repository/schedule_repository.dart';
 import 'occurrences.dart';
+import 'reminder_plan.dart';
 
 /// 일정 화면 · 작성 화면이 쓰는 일. 저장소의 예외는 그대로 올린다.
+///
+/// 일정 · 분류를 쓰고 나면 [syncReminders] 로 미리 알림을 맞춘다 — 맞추지 못해도 쓰기는 된 것이다.
 abstract interface class ScheduleUseCase {
   /// 일정 · 분류가 바뀔 때마다 알린다.
   Stream<void> get changes;
@@ -52,16 +58,41 @@ abstract interface class ScheduleUseCase {
   /// 숨긴 분류도 본다(보이지 않아도 그 시간은 차 있다). [exceptId] 일정은 뺀다.
   Future<List<Occurrence>> overlapping(EventContent c, {String? exceptId});
 
-  /// 미리 알림 예약을 다시 맞춘다. 아직 하는 일이 없다.
+  /// 알림이 붙은 안 끝난 일정이 있는지. 알림 권한 안내가 쓴다.
+  Future<bool> hasUpcomingReminders();
+
+  /// 미리 알림 예약을 지금 일정 · 설정에 맞춘다. 맞추지 못하면 던진다([remindersFailed]).
+  ///
+  /// 읽기만 한다 — 헤드리스 엔진에서도 부른다. 도는 동안 부른 것들은 끝난 뒤 한 번만 더 돌고,
+  /// 그 한 번은 일정을 새로 읽는다. 돌려준 것은 부른 때의 일정이 담긴 실행이 끝나면 끝난다.
   Future<void> syncReminders();
+
+  /// 마지막 [syncReminders] 가 실패했는지.
+  bool get remindersFailed;
+
+  /// [remindersFailed] 가 바뀔 때마다 그 값.
+  Stream<bool> get remindersFailedChanges;
 }
 
-@LazySingleton(as: ScheduleUseCase)
+/// getIt.reset 때 `remindersFailedChanges` 를 닫는다.
+void disposeScheduleUseCase(ScheduleUseCase u) =>
+    (u as DefaultScheduleUseCase).dispose();
+
+@LazySingleton(as: ScheduleUseCase, dispose: disposeScheduleUseCase)
 class DefaultScheduleUseCase implements ScheduleUseCase {
-  DefaultScheduleUseCase(this._repository, this._clock);
+  DefaultScheduleUseCase(
+    this._repository,
+    this._clock,
+    this._prefs,
+    this._reminders,
+  );
 
   final ScheduleRepository _repository;
   final Clock _clock;
+  final SchedulePreferences _prefs;
+  final EventReminderScheduler _reminders;
+
+  void dispose() => unawaited(_failedChanges.close());
 
   @override
   Stream<void> get changes => _repository.changes;
@@ -96,19 +127,28 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   }
 
   @override
-  Future<void> saveEvent(ScheduleEvent e) => _repository.save(
-    e.copyWith(
-      content: e.content.copyWith(
-        reminders: normalizeReminders(e.content.reminders),
+  Future<void> saveEvent(ScheduleEvent e) async {
+    await _repository.save(
+      e.copyWith(
+        content: e.content.copyWith(
+          reminders: normalizeReminders(e.content.reminders),
+        ),
       ),
-    ),
-  );
+    );
+    await _resync();
+  }
 
   @override
-  Future<void> trashEvent(String id) => _repository.trash(id);
+  Future<void> trashEvent(String id) async {
+    await _repository.trash(id);
+    await _resync();
+  }
 
   @override
-  Future<void> restoreEvent(String id) => _repository.restore(id);
+  Future<void> restoreEvent(String id) async {
+    await _repository.restore(id);
+    await _resync();
+  }
 
   @override
   Future<List<ScheduleEvent>> trashed() async =>
@@ -116,8 +156,10 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
         ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
 
   @override
-  Future<void> deletePermanently(String id) =>
-      _repository.deletePermanently(id);
+  Future<void> deletePermanently(String id) async {
+    await _repository.deletePermanently(id);
+    await _resync();
+  }
 
   @override
   Future<int> purgeTrash() => _repository.purgeTrash(_clock.now());
@@ -160,7 +202,69 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
   }
 
   @override
-  Future<void> syncReminders() async {}
+  Future<bool> hasUpcomingReminders() async => anyUpcomingReminder(
+    events: await _repository.events(),
+    exceptions: await _repository.exceptions(),
+    now: _clock.now(),
+  );
+
+  bool _syncing = false;
+
+  /// 도는 것이 끝난 뒤 한 번 더 돌 실행. 그사이 부른 것들이 함께 기다린다.
+  Completer<void>? _nextSync;
+
+  @override
+  Future<void> syncReminders() {
+    if (_syncing) return (_nextSync ??= Completer<void>()).future;
+    final run = Completer<void>();
+    unawaited(_syncInTurn(run));
+    return run.future;
+  }
+
+  Future<void> _syncInTurn(Completer<void> first) async {
+    _syncing = true;
+    for (Completer<void>? run = first; run != null;) {
+      try {
+        await _syncOnce();
+        _setRemindersFailed(false);
+        run.complete();
+      } on Object catch (e, s) {
+        _setRemindersFailed(true);
+        run.completeError(e, s);
+      }
+      run = _nextSync;
+      _nextSync = null;
+    }
+    _syncing = false;
+  }
+
+  Future<void> _syncOnce() async {
+    final events = await _repository.events();
+    final exceptions = await _repository.exceptions();
+    await _reminders.replaceAll(
+      planReminders(
+        events: events,
+        exceptions: exceptions,
+        now: _clock.now(),
+        allDayMinuteOfDay: _prefs.allDayReminderMinuteOfDay,
+      ),
+    );
+  }
+
+  bool _remindersFailed = false;
+  final _failedChanges = StreamController<bool>.broadcast();
+
+  @override
+  bool get remindersFailed => _remindersFailed;
+
+  @override
+  Stream<bool> get remindersFailedChanges => _failedChanges.stream;
+
+  void _setRemindersFailed(bool failed) {
+    if (failed == _remindersFailed) return;
+    _remindersFailed = failed;
+    if (!_failedChanges.isClosed) _failedChanges.add(failed);
+  }
 
   Future<List<Occurrence>> _expand(DateTime from, DateTime to) async =>
       occurrencesIn(

@@ -19,6 +19,8 @@ class ScheduleDatabase extends _$ScheduleDatabase {
   );
 
   /// 기본 분류가 없으면 만든다. 열 때와 백업 복원 뒤에 부른다.
+  ///
+  /// 메인 · 헤드리스 엔진이 없던 DB 를 함께 처음 열면 다른 쪽이 먼저 만들었을 수 있다.
   Future<void> ensureDefaultCategory() async {
     final has = await (select(
       categories,
@@ -32,6 +34,7 @@ class ScheduleDatabase extends _$ScheduleDatabase {
         sort: 0,
         isDefault: const Value(true),
       ),
+      mode: InsertMode.insertOrIgnore,
     );
   }
 }

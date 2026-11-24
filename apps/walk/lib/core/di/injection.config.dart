@@ -85,6 +85,7 @@ import '../../data/lock/channel_screen_lock_settings.dart' as _i952;
 import '../../data/lock/local_auth_device_auth.dart' as _i982;
 import '../../data/lock/prefs_lock_repository.dart' as _i691;
 import '../../data/profile/prefs_profile_repository.dart' as _i33;
+import '../../data/schedule/channel_event_reminder_scheduler.dart' as _i591;
 import '../../data/schedule/database/schedule_database.dart' as _i444;
 import '../../data/schedule/drift_schedule_repository.dart' as _i777;
 import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
@@ -179,6 +180,7 @@ import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
+import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
@@ -517,6 +519,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i91.SettingsRepository>(),
       ),
     );
+    gh.lazySingleton<_i714.EventReminderScheduler>(
+      () => _i591.ChannelEventReminderScheduler(gh<_i494.Clock>()),
+    );
     gh.lazySingleton<_i31.ChatHistorySettings>(
       () => _i433.PrefsChatHistorySettings(gh<_i460.SharedPreferences>()),
     );
@@ -563,12 +568,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i439.DeviceAuth>(
       () => _i982.LocalAuthDeviceAuth(gh<_i152.LocalAuthentication>()),
-    );
-    gh.lazySingleton<_i687.ScheduleBackupArea>(
-      () => registerModule.scheduleBackupArea(
-        gh<_i444.ScheduleDatabase>(),
-        gh<_i460.SharedPreferences>(),
-      ),
     );
     gh.lazySingleton<_i870.MediaStore>(
       () => _i928.FileMediaStore(
@@ -645,8 +644,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i31.ChatHistorySettings>(),
       ),
     );
+    gh.lazySingleton<_i870.ScheduleUseCase>(
+      () => _i870.DefaultScheduleUseCase(
+        gh<_i384.ScheduleRepository>(),
+        gh<_i494.Clock>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i714.EventReminderScheduler>(),
+      ),
+      dispose: _i870.disposeScheduleUseCase,
+    );
     gh.lazySingleton<_i858.ChatImageSource>(
       () => _i957.CompressedChatImageSource(gh<_i870.MediaStore>()),
+    );
+    gh.factory<_i417.EventEditorCubit>(
+      () => _i417.EventEditorCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i933.AlarmPermissions>(),
+      ),
     );
     gh.lazySingleton<_i382.ChatSearchTools>(
       () => _i382.ChatSearchTools(gh<_i46.ChatMemoryStore>()),
@@ -657,12 +674,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i497.Directory>(instanceName: 'workspaceRoot'),
         gh<_i460.SharedPreferences>(),
         gh<_i111.ChatSettings>(),
-      ),
-    );
-    gh.lazySingleton<_i870.ScheduleUseCase>(
-      () => _i870.DefaultScheduleUseCase(
-        gh<_i384.ScheduleRepository>(),
-        gh<_i494.Clock>(),
       ),
     );
     gh.factory<_i638.LocationSync>(
@@ -776,6 +787,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i687.ScheduleBackupArea>(
+      () => registerModule.scheduleBackupArea(
+        gh<_i444.ScheduleDatabase>(),
+        gh<_i460.SharedPreferences>(),
+        gh<_i870.ScheduleUseCase>(),
+      ),
+    );
     gh.factory<_i510.FindTransitRoutes>(
       () => _i510.FindTransitRoutes(
         gh<_i859.TransitRouteSource>(),
@@ -804,14 +822,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i673.StayNamer>(),
         gh<_i993.LocationRecorder>(),
         gh<_i494.Clock>(),
-      ),
-    );
-    gh.factory<_i417.EventEditorCubit>(
-      () => _i417.EventEditorCubit(
-        gh<_i870.ScheduleUseCase>(),
-        gh<_i1013.SchedulePreferences>(),
-        gh<_i494.Clock>(),
-        gh<_i494.IdGenerator>(),
       ),
     );
     gh.lazySingleton<_i856.DraftWriter>(

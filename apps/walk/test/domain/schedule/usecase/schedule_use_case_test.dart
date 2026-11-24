@@ -1,4 +1,5 @@
-import 'package:core/core.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
@@ -18,7 +19,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    useCase = DefaultScheduleUseCase(repo, const Clock());
+    useCase = scheduleUseCase(repo);
   });
   tearDown(() => repo.close());
 
@@ -253,7 +254,7 @@ void main() {
 
     test('purgeTrash — 지금부터 30일이 지난 것만', () async {
       final now = DateTime(2026, 12, 31, 12);
-      useCase = DefaultScheduleUseCase(repo, MutableClock(now));
+      useCase = scheduleUseCase(repo, clock: MutableClock(now));
       repo.stored.addAll([
         trashed('old', DateTime(2026, 11, 30, 12)),
         trashed('keep', DateTime(2026, 12, 2, 12)),
@@ -299,6 +300,234 @@ void main() {
       await spy.saveCategory(eventCategory('work'));
       await spy.deleteCategory('work');
       expect(spy.syncs, 2);
+    });
+  });
+
+  group('미리 알림 맞추기', () {
+    final now = DateTime(2026, 11, 25, 10);
+    late FakeEventReminderScheduler reminders;
+    late FakeSchedulePreferences prefs;
+
+    ScheduleEvent event(
+      String id, {
+      DateTime? start,
+      bool allDay = false,
+      List<int> before = const [10],
+      DateTime? deletedAt,
+    }) => scheduleEvent(
+      eventContent(
+        title: id,
+        start: start ?? DateTime(2026, 11, 26, 9),
+        allDay: allDay,
+      ).copyWith(reminders: before),
+      id: id,
+      deletedAt: deletedAt,
+    );
+    List<String> keys(int index) => [
+      for (final r in reminders.plans[index].future) r.key,
+    ];
+
+    setUp(() {
+      reminders = FakeEventReminderScheduler();
+      prefs = FakeSchedulePreferences();
+      useCase = scheduleUseCase(
+        repo,
+        clock: MutableClock(now),
+        prefs: prefs,
+        reminders: reminders,
+      );
+    });
+
+    test('지금 일정 · 설정으로 계획을 세워 건다 — 휴지통은 빼고 숨긴 분류는 넣는다', () async {
+      prefs.allDayReminderMinuteOfDay = 8 * 60;
+      repo
+        ..storedCategories = [defaultCategory.copyWith(visible: false)]
+        ..stored.addAll([
+          event('a'),
+          event(
+            'b',
+            start: DateTime(2026, 11, 27),
+            allDay: true,
+            before: const [1440],
+          ),
+          event('trashed', deletedAt: now),
+          event('now', start: DateTime(2026, 11, 25, 10, 5)),
+        ]);
+      await useCase.syncReminders();
+      expect(keys(0), ['b|2026-11-27|1440', 'a|2026-11-26|10']);
+      expect(reminders.plans.single.future.first.at, DateTime(2026, 11, 26, 8));
+      expect([for (final r in reminders.plans.single.due) r.eventId], ['now']);
+    });
+
+    test('저장 · 지우기 · 되살리기 · 완전히 지우기 뒤 한 번씩, 바뀐 일정으로', () async {
+      await useCase.saveEvent(event('a'));
+      expect(reminders.plans, hasLength(1));
+      expect(keys(0), ['a|2026-11-26|10']);
+      await useCase.trashEvent('a');
+      expect(reminders.plans, hasLength(2));
+      expect(keys(1), isEmpty);
+      await useCase.restoreEvent('a');
+      expect(reminders.plans, hasLength(3));
+      expect(keys(2), ['a|2026-11-26|10']);
+      await useCase.trashEvent('a');
+      await useCase.deletePermanently('a');
+      expect(reminders.plans, hasLength(5));
+    });
+
+    test('저장에 실패하면 맞추지 않는다', () async {
+      repo.writeFailure = Exception('io');
+      await expectLater(useCase.saveEvent(event('a')), throwsException);
+      await expectLater(useCase.trashEvent('a'), throwsException);
+      expect(reminders.plans, isEmpty);
+    });
+
+    test('맞추지 못해도 쓰기는 된다 — 실패를 알리고 다음에 되면 거둔다', () async {
+      final failed = <bool>[];
+      final sub = useCase.remindersFailedChanges.listen(failed.add);
+      addTearDown(sub.cancel);
+      expect(useCase.remindersFailed, isFalse);
+
+      reminders.failure = Exception('not_armed');
+      await useCase.saveEvent(event('a'));
+      await useCase.trashEvent('a');
+      await useCase.restoreEvent('a');
+      expect(repo.stored.single.deletedAt, isNull);
+      expect(useCase.remindersFailed, isTrue);
+      await expectLater(useCase.syncReminders(), throwsException);
+
+      reminders.failure = null;
+      await useCase.syncReminders();
+      expect(useCase.remindersFailed, isFalse);
+      await pumpEventQueue();
+      expect(failed, [true, false]);
+    });
+
+    test('일정을 읽지 못해도 걸지 못한 것이다', () async {
+      repo.failure = Exception('db');
+      await expectLater(useCase.syncReminders(), throwsException);
+      expect(useCase.remindersFailed, isTrue);
+      expect(reminders.plans, isEmpty);
+    });
+
+    test('도는 동안 여러 번 불러도 한 번만 더 돌고, 그때의 일정으로 건다', () async {
+      final gate = reminders.gate = Completer<void>();
+      final first = useCase.syncReminders();
+      await pumpEventQueue();
+      expect(reminders.plans, hasLength(1));
+
+      final done = <int>[];
+      repo.stored.add(event('a'));
+      final second = useCase.syncReminders().then((_) => done.add(2));
+      await pumpEventQueue();
+      repo.stored.add(event('b', start: DateTime(2026, 11, 28, 9)));
+      final third = useCase.syncReminders().then((_) => done.add(3));
+      await pumpEventQueue();
+      expect(reminders.plans, hasLength(1));
+      expect(done, isEmpty);
+
+      gate.complete();
+      await Future.wait([first, second, third]);
+      expect(reminders.plans, hasLength(2));
+      expect(keys(0), isEmpty);
+      expect(keys(1), ['a|2026-11-26|10', 'b|2026-11-28|10']);
+      expect(done, [2, 3]);
+    });
+
+    test('앞의 것이 끝나도 자기 것이 돌 때까지 기다린다', () async {
+      final gate = reminders.gate = Completer<void>();
+      final first = useCase.syncReminders();
+      await pumpEventQueue();
+      var done = false;
+      final second = useCase.syncReminders().then((_) => done = true);
+      final next = reminders.gate = Completer<void>();
+      gate.complete();
+      await first;
+      await pumpEventQueue();
+      expect(reminders.plans, hasLength(2));
+      expect(done, isFalse);
+      next.complete();
+      await second;
+    });
+
+    test('앞의 것이 실패해도 기다리던 것은 돈다', () async {
+      final gate = reminders.gate = Completer<void>();
+      final first = useCase.syncReminders();
+      await pumpEventQueue();
+      final second = useCase.syncReminders();
+      gate.completeError(Exception('not_armed'));
+      reminders.gate = null;
+      await expectLater(first, throwsException);
+      await second;
+      expect(useCase.remindersFailed, isFalse);
+      // 끝나면 다시 새로 돈다.
+      await useCase.syncReminders();
+      expect(reminders.plans, hasLength(3));
+    });
+
+    group('hasUpcomingReminders', () {
+      Future<bool> has(List<ScheduleEvent> events) {
+        repo.stored
+          ..clear()
+          ..addAll(events);
+        return useCase.hasUpcomingReminders();
+      }
+
+      test('알림이 있고 안 끝난 일정이 있으면', () async {
+        expect(await has([]), isFalse);
+        expect(await has([event('a')]), isTrue);
+        expect(await has([event('a', before: const [])]), isFalse);
+        // 30일 계획보다 먼 것도.
+        expect(await has([event('a', start: DateTime(2028))]), isTrue);
+        expect(await has([event('a', deletedAt: now)]), isFalse);
+      });
+
+      test('끝난 홑 일정은 아니다', () async {
+        expect(
+          await has([event('a', start: DateTime(2026, 11, 25, 9))]),
+          isFalse,
+        );
+        expect(
+          await has([event('a', start: DateTime(2026, 11, 25), allDay: true)]),
+          isTrue,
+        );
+      });
+
+      test('반복은 끝나는 날까지', () async {
+        final old = event('a', start: DateTime(2026, 1, 1, 9));
+        const daily = Recurrence(freq: RecurFreq.daily);
+        expect(await has([old.copyWith(rule: daily)]), isTrue);
+        expect(
+          await has([
+            old.copyWith(rule: daily.copyWith(until: DateTime(2026, 11, 24))),
+          ]),
+          isFalse,
+        );
+        expect(
+          await has([
+            old.copyWith(rule: daily.copyWith(until: DateTime(2026, 11, 25))),
+          ]),
+          isTrue,
+        );
+      });
+
+      test('따로 고친 회차의 알림도 본다', () async {
+        final day = DateTime(2026, 11, 26);
+        repo.storedExceptions['a'] = [
+          EventException(
+            eventId: 'a',
+            occurrenceDay: day,
+            cancelled: false,
+            overrideContent: event('x').content,
+            updatedAt: day,
+          ),
+        ];
+        final series = event(
+          'a',
+          before: const [],
+        ).copyWith(rule: const Recurrence(freq: RecurFreq.daily));
+        expect(await has([series]), isTrue);
+        expect(await has([series.copyWith(id: 'other')]), isFalse);
+      });
     });
   });
 

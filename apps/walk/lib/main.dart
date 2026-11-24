@@ -6,9 +6,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/app.dart';
 import 'core/background/background_task.dart';
 import 'core/di/injection.dart';
+import 'data/schedule/database/schedule_database.dart';
 import 'domain/alarm/holiday/holiday_calendar.dart';
 import 'domain/alarm/usecase/alarm_use_case.dart';
 import 'domain/backup/backup_service.dart';
+import 'domain/schedule/usecase/schedule_use_case.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,7 +46,8 @@ Future<void> _initHeadless() async {
 
 /// 앱이 떠 있지 않을 때 네이티브 `BackgroundDispatcher` 가 헤드리스 엔진에서 부른다 — 시간대가
 /// 바뀌었을 때와 하루 한 번 작업(`DailyAlarmSyncWorker`). 공휴일 캐시를 갱신하고(하루 한 번, 엔진에
-/// 붙은 `walk/holidays`), 예약을 지금 시간대의 벽시계로 다시 채우고 `done` 을 보낸다(성공 · 실패 모두).
+/// 붙은 `walk/holidays`), 예약을 지금 시간대의 벽시계로 다시 채우고, 일정 알림을 맞추고
+/// (`walk/event_reminders`) `done` 을 보낸다(성공 · 실패 모두).
 @pragma('vm:entry-point')
 Future<void> alarmResyncMain() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,9 +56,19 @@ Future<void> alarmResyncMain() async {
     task: resyncTask(
       refreshHolidays: () => getIt<HolidayRefresher>().refresh(),
       sync: () => getIt<AlarmUseCase>().sync(),
+      syncSchedule: _syncScheduleHeadless,
     ),
     done: (ok) => backgroundChannel.invokeMethod<void>('done', ok),
   );
+}
+
+/// 일정 DB 를 읽어 알림을 맞추고 닫는다 — 엔진이 내려가도 DB isolate 와 연결이 프로세스에 남지 않게.
+Future<void> _syncScheduleHeadless() async {
+  try {
+    await getIt<ScheduleUseCase>().syncReminders();
+  } finally {
+    await getIt<ScheduleDatabase>().close();
+  }
 }
 
 /// 앱이 떠 있지 않을 때 미리 알림의 [이번만 끄기] · [다음 알람 건너뛰기] 를 누르면 네이티브

@@ -128,6 +128,29 @@ ReminderPlan planReminders({
   );
 }
 
+/// 알림이 붙은 안 끝난 일정이 있는지 — 계획 기간 밖도 본다. 알림 권한 안내가 쓴다.
+bool anyUpcomingReminder({
+  required Iterable<ScheduleEvent> events,
+  required Map<String, List<EventException>> exceptions,
+  required DateTime now,
+}) {
+  bool upcoming(EventContent c) =>
+      c.reminders.isNotEmpty && now.isBefore(_autoCloseAt(c));
+  return events.any((e) {
+    final rule = e.rule;
+    if (rule == null) return upcoming(e.content);
+    final until = rule.until;
+    return e.content.reminders.isNotEmpty &&
+            (until == null || !until.isBefore(dayOf(now))) ||
+        (exceptions[e.id] ?? const []).any(
+          (x) => switch (x.overrideContent) {
+            final c? => upcoming(c),
+            null => false,
+          },
+        );
+  });
+}
+
 /// 음수는 버리고, 종일은 하루 단위로 내림하고, 겹치면 합치고, 앞에서 5개.
 List<int> _offsets(EventContent c) {
   final set = <int>{

@@ -10,6 +10,10 @@ const kMaxReminders = 5;
 /// 알림이 일정보다 앞설 수 있는 최대 분(365일). 저장과 계획이 같이 쓴다.
 const kMaxReminderMinutes = 365 * 1440;
 
+/// 고를 수 있게 보이는 알림 — 시각 있는 일정은 몇 분 전, 종일은 '며칠 전 × 1440'.
+const kTimedReminderPresets = [0, 5, 10, 30, 60, 1440];
+const kAllDayReminderPresets = [0, 1440, 2 * 1440, 7 * 1440];
+
 /// 글자 제한 — 제목 · 장소 · 메모.
 const kEventTitleMax = 60;
 const kEventPlaceMax = 50;

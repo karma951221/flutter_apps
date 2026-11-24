@@ -19,14 +19,23 @@ import 'schedule_state.dart';
 @injectable
 class ScheduleCubit extends Cubit<ScheduleState> {
   ScheduleCubit(this._useCase, this._prefs, this._clock)
-    : super(_initial(_prefs, dayOf(_clock.now()))) {
+    : super(
+        _initial(
+          _prefs,
+          dayOf(_clock.now()),
+        ).copyWith(remindersFailed: _useCase.remindersFailed),
+      ) {
     _changes = _useCase.changes.listen((_) => unawaited(load()));
+    _failures = _useCase.remindersFailedChanges.listen(
+      (failed) => emit(state.copyWith(remindersFailed: failed)),
+    );
   }
 
   final ScheduleUseCase _useCase;
   final SchedulePreferences _prefs;
   final Clock _clock;
   late final StreamSubscription<void> _changes;
+  late final StreamSubscription<bool> _failures;
 
   /// 마지막으로 시작한 읽기의 번호. 그보다 앞선 읽기의 답은 버린다(달을 빠르게 넘길 때).
   int _sequence = 0;
@@ -60,12 +69,14 @@ class ScheduleCubit extends Cubit<ScheduleState> {
       final occurrences = await _expand(from, to);
       final categories = await _useCase.categories();
       final hasEvents = await _useCase.hasAnyEvent();
+      final hasReminders = await _useCase.hasUpcomingReminders();
       if (isClosed || sequence != _sequence) return;
       emit(
         state.copyWith(
           occurrences: occurrences,
           categories: {for (final c in categories) c.id: c},
           hasEvents: hasEvents,
+          hasReminders: hasReminders,
           loading: false,
           loaded: true,
           failure: null,
@@ -200,6 +211,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
   @override
   Future<void> close() async {
     await _changes.cancel();
+    await _failures.cancel();
     return super.close();
   }
 }

@@ -334,4 +334,41 @@ void main() {
       await load;
     });
   });
+
+  group('알림', () {
+    test('알림이 붙은 안 끝난 일정이 있는지 함께 읽는다', () async {
+      await cubit.load();
+      expect(cubit.state.hasReminders, isFalse);
+      await useCase.saveEvent(
+        scheduleEvent(
+          eventContent(start: DateTime(2036)).copyWith(reminders: [10]),
+        ),
+      );
+      await settle();
+      expect(cubit.state.hasReminders, isTrue);
+    });
+
+    test('걸지 못하면 다음에 될 때까지 알린다', () async {
+      expect(cubit.state.remindersFailed, isFalse);
+      useCase.reminders.failure = Exception('not_armed');
+      await useCase.saveCategory(eventCategory('work'));
+      await settle();
+      expect(cubit.state.remindersFailed, isTrue);
+      await cubit.load();
+      expect(cubit.state.remindersFailed, isTrue);
+
+      useCase.reminders.failure = null;
+      await useCase.syncReminders();
+      await settle();
+      expect(cubit.state.remindersFailed, isFalse);
+    });
+
+    test('만들기 전에 실패한 것도 안다', () async {
+      useCase.reminders.failure = Exception('not_armed');
+      await useCase.saveCategory(eventCategory('work'));
+      final other = ScheduleCubit(useCase, prefs, clock);
+      addTearDown(other.close);
+      expect(other.state.remindersFailed, isTrue);
+    });
+  });
 }

@@ -6295,4 +6295,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleTrashPurgeFailed => '지우지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleReminderAdd => '알림 추가';
+
+  @override
+  String walkScheduleReminderMax(int n) {
+    return '$n개까지 넣을 수 있어요';
+  }
+
+  @override
+  String walkScheduleReminderRemove(String label) {
+    return '알림 빼기: $label';
+  }
+
+  @override
+  String get walkScheduleReminderCustom => '직접 입력';
+
+  @override
+  String get walkScheduleReminderAmount => '얼마나 전에';
+
+  @override
+  String get walkScheduleReminderUnitMinute => '분';
+
+  @override
+  String get walkScheduleReminderUnitHour => '시간';
+
+  @override
+  String get walkScheduleReminderUnitDay => '일';
+
+  @override
+  String walkScheduleReminderTooFar(int days) {
+    return '$days일 전까지 넣을 수 있어요';
+  }
+
+  @override
+  String get walkScheduleReminderDuplicate => '이미 있는 알림이에요';
+
+  @override
+  String get walkScheduleReminderAddConfirm => '추가';
+
+  @override
+  String get walkScheduleRemindersFailed => '알림을 걸지 못했어요';
+
+  @override
+  String get walkScheduleNotificationBlocked => '알림이 꺼져 있어 일정을 알려 드릴 수 없어요';
 }

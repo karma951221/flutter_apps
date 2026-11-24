@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../domain/alarm/permission/alarm_permissions.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/entity/wall_clock.dart';
 import '../../../domain/schedule/repository/schedule_preferences.dart';
@@ -16,13 +17,19 @@ import 'event_editor_state.dart';
 /// 일정 작성 · 고치기. [startNew] 나 [startEdit] 로 시작한다.
 @injectable
 class EventEditorCubit extends Cubit<EventEditorState> {
-  EventEditorCubit(this._useCase, this._prefs, this._clock, this._ids)
-    : super(_initial(_prefs, _clock));
+  EventEditorCubit(
+    this._useCase,
+    this._prefs,
+    this._clock,
+    this._ids,
+    this._permissions,
+  ) : super(_initial(_prefs, _clock));
 
   final ScheduleUseCase _useCase;
   final SchedulePreferences _prefs;
   final Clock _clock;
   final IdGenerator _ids;
+  final AlarmPermissions _permissions;
 
   /// 고치는 일정. 새 일정이면 null.
   String? _editingId;
@@ -113,6 +120,24 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   /// 장소 찾기에서 고른 곳.
   void pickPlace(String place, {required double lat, required double lng}) =>
       _edit(state.draft.copyWith(place: place, lat: lat, lng: lng));
+
+  /// 알림을 더한다. 이미 있거나 [kMaxReminders]개가 찼으면 그대로.
+  void addReminder(int minutes) {
+    final now = state.draft.reminders;
+    if (now.length >= kMaxReminders) return;
+    _edit(
+      state.draft.copyWith(reminders: normalizeReminders([...now, minutes])),
+    );
+  }
+
+  void removeReminder(int minutes) => _edit(
+    state.draft.copyWith(
+      reminders: [
+        for (final m in state.draft.reminders)
+          if (m != minutes) m,
+      ],
+    ),
+  );
 
   /// 길이를 지키며 끝도 옮긴다. 끝이 이미 시작보다 앞이면 끝은 그대로 둔다.
   void setStart(DateTime start) {
@@ -226,7 +251,8 @@ class EventEditorCubit extends Cubit<EventEditorState> {
 
   /// 저장했으면 true. 막혔거나(끝 < 시작 · 이미 저장) 실패하면 false — 실패는 [EventEditorState.failure].
   ///
-  /// 빈 제목은 [untitled] 로 저장한다. 반복 규칙은 저장된 것을 그대로 둔다.
+  /// 빈 제목은 [untitled] 로 저장한다. 반복 규칙은 저장된 것을 그대로 둔다. 알림이 있으면 저장한 뒤
+  /// 알림 권한을 묻는다.
   Future<bool> save({required String untitled}) async {
     if (state.saving ||
         state.status != EventEditorStatus.ready ||
@@ -244,11 +270,21 @@ class EventEditorCubit extends Cubit<EventEditorState> {
       final event = await _eventToSave(content);
       if (event == null) return _fail(const Failure.notFound());
       await _useCase.saveEvent(event);
+      if (content.reminders.isNotEmpty) await _ensureNotification();
       // saving 을 풀지 않는다 — 화면이 닫히는 동안 또 눌러도 저장하지 않게.
       return true;
     } on Object catch (e, s) {
       log('save failed', name: 'schedule', error: e, stackTrace: s);
       return _fail(const Failure.unknown());
+    }
+  }
+
+  /// 알림 권한을 묻는다(세션에 한 번). 거부 · 실패해도 저장은 끝난 것이다 — 일정 화면의 띠가 알린다.
+  Future<void> _ensureNotification() async {
+    try {
+      await _permissions.notification.ensure();
+    } on Object catch (e, s) {
+      log('permission failed', name: 'schedule', error: e, stackTrace: s);
     }
   }
 

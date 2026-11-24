@@ -11231,6 +11231,84 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'지우지 못했어요. 다시 시도해 주세요'**
   String get walkScheduleTrashPurgeFailed;
+
+  /// 일정 작성 화면의 알림 더하기 행 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 추가'**
+  String get walkScheduleReminderAdd;
+
+  /// 알림을 더 넣을 수 없을 때 알림 더하기 행의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개까지 넣을 수 있어요'**
+  String walkScheduleReminderMax(int n);
+
+  /// 알림 하나를 빼는 버튼의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 빼기: {label}'**
+  String walkScheduleReminderRemove(String label);
+
+  /// 알림 시트의 직접 입력 행 · 직접 입력 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 입력'**
+  String get walkScheduleReminderCustom;
+
+  /// 직접 입력 시트의 숫자 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'얼마나 전에'**
+  String get walkScheduleReminderAmount;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'분'**
+  String get walkScheduleReminderUnitMinute;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'시간'**
+  String get walkScheduleReminderUnitHour;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkScheduleReminderUnitDay;
+
+  /// 직접 입력이 한도를 넘었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일 전까지 넣을 수 있어요'**
+  String walkScheduleReminderTooFar(int days);
+
+  /// 직접 입력이 있는 알림과 같을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 있는 알림이에요'**
+  String get walkScheduleReminderDuplicate;
+
+  /// 직접 입력 시트의 확정 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'추가'**
+  String get walkScheduleReminderAddConfirm;
+
+  /// 일정은 저장됐지만 알림 예약에 실패했을 때의 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'알림을 걸지 못했어요'**
+  String get walkScheduleRemindersFailed;
+
+  /// 알림 권한이 막혔을 때 일정 화면의 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'알림이 꺼져 있어 일정을 알려 드릴 수 없어요'**
+  String get walkScheduleNotificationBlocked;
 }
 
 class _AppLocalizationsDelegate

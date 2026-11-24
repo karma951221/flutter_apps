@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:permission/permission.dart';
 import 'package:uuid/uuid.dart';
+import 'package:walk/domain/alarm/permission/alarm_permissions.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
@@ -10,7 +12,9 @@ import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/entity/schedule_trash.dart';
 import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/domain/schedule/reminder/event_reminder_scheduler.dart';
 import 'package:walk/domain/schedule/repository/schedule_repository.dart';
+import 'package:walk/domain/schedule/usecase/reminder_plan.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 
 EventContent eventContent({
@@ -283,10 +287,103 @@ class FakeSchedulePreferences implements SchedulePreferences {
       _write(() => allDayReminderMinuteOfDay = v);
 }
 
+/// 건 계획과 눌러 연 회차를 쥔 알림 경계.
+class FakeEventReminderScheduler implements EventReminderScheduler {
+  /// 받은 계획, 오래된 것부터(실패한 것도).
+  final plans = <ReminderPlan>[];
+
+  /// 두면 [replaceAll] 이 던진다.
+  Object? failure;
+
+  /// 두면 [replaceAll] 이 이것을 기다린다.
+  Completer<void>? gate;
+
+  /// [takeOpen] 이 한 번 돌려줄 회차.
+  ({String eventId, DateTime day})? open;
+
+  /// 두면 [takeOpen] 이 던진다.
+  Object? openFailure;
+
+  @override
+  Future<void> replaceAll(ReminderPlan plan) async {
+    plans.add(plan);
+    await gate?.future;
+    if (failure case final f?) throw f;
+  }
+
+  @override
+  Future<({String eventId, DateTime day})?> takeOpen() async {
+    if (openFailure case final f?) throw f;
+    final taken = open;
+    open = null;
+    return taken;
+  }
+}
+
+/// 상태를 바꿔 볼 수 있는 권한 하나.
+class FakePermissionSource implements PermissionSource {
+  FakePermissionSource([this.status = PermissionStatus.granted]);
+
+  PermissionStatus status;
+
+  /// 요청하면 이 상태가 된다.
+  PermissionStatus answer = PermissionStatus.granted;
+  var requests = 0;
+  var settingsOpened = 0;
+
+  /// 두면 요청이 던진다.
+  Object? failure;
+
+  @override
+  Future<PermissionStatus> check() async => status;
+
+  @override
+  Future<PermissionStatus> request() async {
+    requests++;
+    if (failure case final f?) throw f;
+    return status = answer;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+}
+
+/// 알림 권한이 [notification](기본 허용)인 권한 묶음. 나머지는 허용.
+AlarmPermissions fakeAlarmPermissions([FakePermissionSource? notification]) =>
+    AlarmPermissions(
+      notification: PermissionRequester(notification ?? FakePermissionSource()),
+      exactAlarm: PermissionRequester(FakePermissionSource()),
+      fullScreenIntent: PermissionRequester(FakePermissionSource()),
+    );
+
+/// 일정 알림 없이 쓰는 진짜 유스케이스.
+DefaultScheduleUseCase scheduleUseCase(
+  ScheduleRepository repository, {
+  Clock clock = const Clock(),
+  SchedulePreferences? prefs,
+  EventReminderScheduler? reminders,
+}) => DefaultScheduleUseCase(
+  repository,
+  clock,
+  prefs ?? FakeSchedulePreferences(),
+  reminders ?? FakeEventReminderScheduler(),
+);
+
 /// 진짜 유스케이스 위에서 펼친 범위 · 미리 알림을 맞춘 횟수를 적고, [gated] 면 [release] 할 때까지
 /// 답을 미룬다.
 class SpyScheduleUseCase extends DefaultScheduleUseCase {
-  SpyScheduleUseCase(super.repository, [super.clock = const Clock()]);
+  SpyScheduleUseCase(
+    ScheduleRepository repository, [
+    Clock clock = const Clock(),
+  ]) : this._(repository, clock, FakeEventReminderScheduler());
+
+  SpyScheduleUseCase._(
+    ScheduleRepository repository,
+    Clock clock,
+    this.reminders,
+  ) : super(repository, clock, FakeSchedulePreferences(), reminders);
+
+  final FakeEventReminderScheduler reminders;
 
   /// 미리 알림을 맞춘 횟수(실패 포함).
   var syncs = 0;
@@ -298,6 +395,7 @@ class SpyScheduleUseCase extends DefaultScheduleUseCase {
   Future<void> syncReminders() async {
     syncs++;
     if (syncFailure case final f?) throw f;
+    await super.syncReminders();
   }
 
   final ranges = <(DateTime, DateTime)>[];

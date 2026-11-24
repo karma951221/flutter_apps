@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/core/background/background_task.dart';
@@ -91,6 +92,46 @@ void main() {
       );
 
       expect(calls, ['init', 'holidays', 'sync', 'done(false)']);
+    });
+  });
+
+  group('resyncTask 의 일정 알림', () {
+    Future<void> run({
+      bool alarmFails = false,
+      Future<void> Function()? schedule,
+    }) => runBackgroundTask(
+      init: record('init'),
+      task: resyncTask(
+        refreshHolidays: record('holidays'),
+        sync: record('alarms', fail: alarmFails),
+        syncSchedule: schedule ?? record('schedule'),
+      ),
+      done: recordDone(),
+    );
+
+    test('timeZoneChanged resyncs schedule after alarms', () async {
+      await run();
+      expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(true)']);
+    });
+
+    test('일정이 실패해도 알람 결과는 그대로다(done(true))', () async {
+      await run(schedule: record('schedule', fail: true));
+      expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(true)']);
+    });
+
+    test('알람이 실패해도 일정은 맞춘다 — 결과는 알람의 실패', () async {
+      await run(alarmFails: true);
+      expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(false)']);
+    });
+
+    test('일정이 끝나지 않아도 한도 뒤에 done', () {
+      fakeAsync((async) {
+        unawaited(run(schedule: () => Completer<void>().future));
+        async.elapse(scheduleSyncTimeout - const Duration(seconds: 1));
+        expect(calls, isNot(contains('done(true)')));
+        async.elapse(const Duration(seconds: 1));
+        expect(calls.last, 'done(true)');
+      });
     });
   });
 

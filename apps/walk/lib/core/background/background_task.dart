@@ -56,21 +56,44 @@ Future<void> runBackgroundTask({
   }
 }
 
+/// [syncScheduleQuietly] 의 한도. 네이티브가 실행 전체를 기다리는 시간(9초)보다 짧아야 알람의 결과가
+/// 시간 초과로 묻히지 않는다.
+const scheduleSyncTimeout = Duration(seconds: 5);
+
+/// 일정 알림을 맞춘다([sync] — `ScheduleUseCase.syncReminders`). 실패해도 · [scheduleSyncTimeout] 안에
+/// 끝나지 않아도 던지지 않는다 — 앞서 한 알람 일의 결과에 영향이 없고, 다음 시작 · 복귀 · 하루 작업이
+/// 다시 맞춘다.
+Future<void> syncScheduleQuietly(Future<void> Function() sync) async {
+  try {
+    await sync().timeout(scheduleSyncTimeout);
+  } on Object catch (e, s) {
+    debugPrint('schedule reminder sync failed: $e\n$s');
+  }
+}
+
 /// 알람 예약을 다시 맞추는 일(시간대가 바뀌었거나 하루 한 번 작업 · 미리 알림 액션의 건너뛰기).
 ///
 /// [sync] 앞에 [refreshHolidays] 로 공휴일 캐시를 갱신한다 — 앱을 오래 열지 않아도 하루 한 번
 /// 작업이 폰 캘린더를 다시 읽고, 캘린더 권한이 회수됐으면 앱과 같이 내장 표로 판단하게(웨이브 3 스펙 §2).
 /// 갱신이 실패해도 [sync] 는 한다(지난 캐시 · 내장 표).
+///
+/// [syncSchedule] 을 주면 [sync] 다음에(실패했어도) 일정 알림을 맞춘다([syncScheduleQuietly]).
+/// 이 일의 성공 · 실패는 [sync] 의 것이다.
 Future<void> Function() resyncTask({
   required Future<void> Function() refreshHolidays,
   required Future<void> Function() sync,
+  Future<void> Function()? syncSchedule,
 }) => () async {
   try {
     await refreshHolidays();
   } on Object catch (e) {
     debugPrint('holiday refresh failed: $e');
   }
-  await sync();
+  try {
+    await sync();
+  } finally {
+    if (syncSchedule != null) await syncScheduleQuietly(syncSchedule);
+  }
 };
 
 /// 미리 알림 액션 진입점 인자(`["skip", "<packageId>"]`, 네이티브 `ReminderActionReceiver`)의

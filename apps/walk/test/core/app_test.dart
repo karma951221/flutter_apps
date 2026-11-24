@@ -1,3 +1,4 @@
+import '../support/schedule_fakes.dart';
 import '../support/fake_profile_repository.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,8 @@ import 'package:walk/domain/location/repository/location_preferences.dart';
 import 'package:walk/domain/location/repository/location_repository.dart';
 import 'package:walk/domain/lock/device_auth.dart';
 import 'package:walk/domain/lock/lock_repository.dart';
+import 'package:walk/domain/schedule/reminder/event_reminder_scheduler.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/settings/entity/app_settings.dart';
 import 'package:walk/domain/settings/repository/settings_repository.dart';
 import 'package:walk/domain/walk/entity/health_access.dart';
@@ -127,6 +130,10 @@ void main() {
       registerFallbackValue(const AppSettings());
     });
     setUp(() async {
+      final schedule = SpyScheduleUseCase(FakeScheduleRepository());
+      getIt
+        ..registerSingleton<ScheduleUseCase>(schedule)
+        ..registerSingleton<EventReminderScheduler>(schedule.reminders);
       // 네이티브 디스패처 자리: 헤드리스 일이 없어 셸의 awaitIdle 에 바로 답한다.
       final messenger =
           TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
