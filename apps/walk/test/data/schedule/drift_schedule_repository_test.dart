@@ -168,6 +168,49 @@ void main() {
     expect((await repo.events()).single.deletedAt, isNull);
   });
 
+  test('이미 휴지통에 있는 일정을 또 지워도 30일 시계는 처음 지운 때부터다', () async {
+    await repo.save(ev('a'));
+    await repo.trash('a');
+    final before = await settled();
+    clock.value = DateTime(2026, 12, 20, 12);
+    await repo.trash('a');
+    expect((await repo.event('a'))!.deletedAt, DateTime(2026, 11, 25, 12));
+    expect(await settled(), before);
+
+    // 되살렸다 다시 지우면 새로 센다.
+    await repo.restore('a');
+    await repo.trash('a');
+    expect((await repo.event('a'))!.deletedAt, DateTime(2026, 12, 20, 12));
+  });
+
+  test('deletePermanently — 일정과 예외를 함께, 변경은 한 번', () async {
+    for (final id in ['a', 'b']) {
+      await repo.save(ev(id));
+      await repo.putException(id.cancelled(DateTime(2026, 11, 24)));
+      await repo.trash(id);
+    }
+    final before = await settled();
+
+    await repo.deletePermanently('a');
+
+    expect(await repo.event('a'), isNull);
+    expect((await repo.exceptions()).keys, ['b']);
+    expect(await settled(), before + 1);
+  });
+
+  test('deletePermanently 는 휴지통 밖의 일정(되살린 것)을 지우지 않는다', () async {
+    await repo.save(ev('a'));
+    await repo.putException('a'.cancelled(DateTime(2026, 11, 24)));
+    final before = await settled();
+
+    await repo.deletePermanently('a');
+    await repo.deletePermanently('none');
+
+    expect(await repo.event('a'), isNotNull);
+    expect((await repo.exceptions()).keys, ['a']);
+    expect(await settled(), before);
+  });
+
   test('purgeTrash: 29일은 남기고 31일은 예외까지 지운다', () async {
     final now = DateTime(2026, 12, 31, 12);
     await repo.save(ev('keep'));
@@ -229,6 +272,46 @@ void main() {
       throwsStateError,
     );
     expect(await repo.categories(), hasLength(1));
+  });
+
+  test('saveCategory — 기본 표시는 저장된 것을 지키고, 새 분류는 기본이 될 수 없다', () async {
+    final defaults = (await repo.categories()).single;
+    await repo.saveCategory(defaults.copyWith(name: '집', isDefault: false));
+    var saved = (await repo.categories()).single;
+    expect(saved.name, '집');
+    expect(saved.isDefault, isTrue);
+
+    const work = EventCategory(
+      id: 'work',
+      name: '일',
+      color: 3,
+      visible: true,
+      sort: 1,
+      isDefault: true,
+    );
+    await repo.saveCategory(work);
+    await repo.saveCategory(work.copyWith(color: 5));
+    saved = (await repo.categories()).last;
+    expect(saved.color, 5);
+    expect(saved.isDefault, isFalse);
+  });
+
+  test('분류를 지우면 휴지통의 일정도 기본 분류로', () async {
+    await repo.saveCategory(
+      const EventCategory(
+        id: 'work',
+        name: '일',
+        color: 3,
+        visible: true,
+        sort: 1,
+        isDefault: false,
+      ),
+    );
+    await repo.save(ev('a', c: content(categoryId: 'work')));
+    await repo.trash('a');
+    await repo.deleteCategory('work');
+    await repo.restore('a');
+    expect((await repo.event('a'))!.content.categoryId, kDefaultCategoryId);
   });
 
   test('분류를 지우면 일정과 따로 고친 회차가 기본 분류로 옮겨진다', () async {

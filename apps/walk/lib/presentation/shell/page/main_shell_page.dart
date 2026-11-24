@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -24,6 +25,7 @@ import '../../../domain/location/repository/location_preferences.dart';
 import '../../../domain/location/repository/location_repository.dart';
 import '../../../domain/lock/device_auth.dart';
 import '../../../domain/lock/lock_repository.dart';
+import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/settings/repository/settings_repository.dart';
 import '../../../domain/walk/usecase/walk_use_case.dart';
 import '../../alarm/cubit/alarm_list_cubit.dart';
@@ -291,6 +293,18 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     unawaited(getIt<RingArchiver>().archive().catchError((Object _) {}));
     // 보관 기간이 지난 대화 · 13개월 지난 사용량을 지운다. 화면을 막지 않는다.
     unawaited(getIt<ChatHistoryPruner>().prune());
+    unawaited(_purgeScheduleTrash());
+  }
+
+  /// 30일이 지난 휴지통 일정을 지운다. 실패해도 다음 시작 · 복귀에 다시 한다.
+  ///
+  /// 일정 DB 에 쓰는 일이라 헤드리스 엔진에서는 부르지 않는다.
+  Future<void> _purgeScheduleTrash() async {
+    try {
+      await getIt<ScheduleUseCase>().purgeTrash();
+    } on Object catch (e, s) {
+      log('purge trash failed', name: 'schedule', error: e, stackTrace: s);
+    }
   }
 
   Future<void> _reload(Future<void> Function() reschedule) async {

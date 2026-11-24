@@ -20,8 +20,13 @@ import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
+import 'package:walk/presentation/schedule/cubit/categories_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/schedule_trash_cubit.dart';
+import 'package:walk/presentation/schedule/page/categories_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_trash_page.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
 import 'package:walk/presentation/shell/widget/feature_menu.dart';
@@ -67,7 +72,6 @@ void main() {
   late _MockRecord record;
   late _MockView view;
   late _MockWeather weather;
-  late FakeScheduleRepository scheduleRepo;
   late ScheduleCubit schedule;
 
   setUpAll(() {
@@ -144,17 +148,14 @@ void main() {
     );
     await alarms.load();
     getIt.registerSingleton<HolidayCalendar>(_NoHolidays());
-    scheduleRepo = FakeScheduleRepository();
-    schedule = ScheduleCubit(
-      SpyScheduleUseCase(scheduleRepo),
-      FakeSchedulePreferences(),
-      getIt<Clock>(),
-    );
+    schedule = ScheduleCubit(h.schedule, h.schedulePrefs, getIt<Clock>());
+    getIt
+      ..registerFactory(() => CategoriesCubit(h.schedule, SeqIds()))
+      ..registerFactory(() => ScheduleTrashCubit(h.schedule, getIt<Clock>()));
   });
   tearDown(() async {
     await alarms.close();
     await schedule.close();
-    await scheduleRepo.close();
     await h.tearDown();
   });
 
@@ -422,10 +423,55 @@ void main() {
     expect(find.byType(MonthGrid).hitTestable(), findsOneWidget);
   });
 
-  testWidgets('일정은 아직 ⋮ 가 없다', (tester) async {
-    await pump(tester, initial: ToolsSection.schedule);
+  group('일정 ⋮', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await pump(tester, initial: ToolsSection.schedule);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+    }
 
-    expect(find.byIcon(Icons.more_vert), findsNothing);
+    Future<void> tap(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('휴지통 · 분류 관리 · 일정 설정 순서', (tester) async {
+      await openMenu(tester);
+      expect(
+        [
+          for (final item in tester.widgetList<PopupMenuItem<Object?>>(
+            find.byWidgetPredicate((w) => w is PopupMenuItem),
+          ))
+            item.key,
+        ],
+        const [
+          Key('menu-schedule-trash'),
+          Key('menu-schedule-categories'),
+          Key('menu-settings-schedule'),
+        ],
+      );
+      expect(find.text('휴지통'), findsOneWidget);
+      expect(find.text('분류 관리'), findsOneWidget);
+      expect(find.text('일정 설정'), findsOneWidget);
+    });
+
+    testWidgets('휴지통', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-schedule-trash');
+      expect(find.byType(ScheduleTrashPage), findsOneWidget);
+    });
+
+    testWidgets('분류 관리', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-schedule-categories');
+      expect(find.byType(CategoriesPage), findsOneWidget);
+    });
+
+    testWidgets('일정 설정', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-settings-schedule');
+      expect(find.byType(ScheduleSettingsPage), findsOneWidget);
+    });
   });
 
   testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {

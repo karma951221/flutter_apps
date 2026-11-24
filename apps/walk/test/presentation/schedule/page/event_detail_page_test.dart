@@ -23,7 +23,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    final useCase = DefaultScheduleUseCase(repo);
+    final useCase = DefaultScheduleUseCase(repo, const Clock());
     final prefs = FakeSchedulePreferences();
     final clock = MutableClock(DateTime(2026, 11, 25, 10));
     getIt

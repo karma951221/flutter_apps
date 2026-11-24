@@ -1,6 +1,7 @@
 import '../entity/event_category.dart';
 import '../entity/event_exception.dart';
 import '../entity/schedule_event.dart';
+import '../entity/schedule_trash.dart';
 
 /// 일정 저장소. id 와 `updatedAt` 은 호출자가 정한다.
 abstract interface class ScheduleRepository {
@@ -19,13 +20,19 @@ abstract interface class ScheduleRepository {
   Future<void> putException(EventException x);
   Future<void> removeException(String eventId, DateTime occurrenceDay);
 
+  /// 이미 휴지통에 있으면 그대로 둔다(30일은 처음 지운 때부터).
   Future<void> trash(String id);
   Future<void> restore(String id);
 
-  /// `deletedAt` 이 [now] 의 30일 전보다 앞선 일정을 예외까지 영구 삭제한다. 지운 수.
+  /// 휴지통의 일정 [id] 를 예외까지 영구 삭제한다. 휴지통에 없으면 아무것도 하지 않는다.
+  Future<void> deletePermanently(String id);
+
+  /// 휴지통에 든 지 [kScheduleTrashKeep] 이 지난 일정을 예외까지 영구 삭제한다. 지운 수.
   Future<int> purgeTrash(DateTime now);
 
   Future<List<EventCategory>> categories();
+
+  /// 있으면 덮어쓴다. `isDefault` 는 저장된 것을 지킨다 — 새 분류는 기본이 될 수 없다.
   Future<void> saveCategory(EventCategory c);
 
   /// 기본 분류는 [StateError]. 그 분류의 일정(과 따로 고친 회차)은 기본 분류로 옮긴다.

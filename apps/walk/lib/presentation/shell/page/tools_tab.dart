@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../alarm/page/alarm_list_page.dart';
+import '../../schedule/page/categories_page.dart';
 import '../../schedule/page/schedule_page.dart';
+import '../../schedule/page/schedule_trash_page.dart';
 import '../../settings/open_settings.dart';
 import '../../transit/page/transit_page.dart';
 import '../../weather/page/weather_page.dart';
@@ -20,8 +22,8 @@ enum ToolsSection { alarm, schedule, weather, transit }
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
 ///
 /// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 모두 [FeatureMenu] 한 모양으로,
-/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 일정 · 날씨는 (아직) ⋮ 없음,
-/// 길찾기면 길찾기 설정(키). 고른 상단 탭은 셸이 쥐고([section]) 사용자가
+/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 일정이면 휴지통 · 분류 관리 · 일정 설정,
+/// 날씨는 ⋮ 없음, 길찾기면 길찾기 설정(키). 고른 상단 탭은 셸이 쥐고([section]) 사용자가
 /// 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면(홈 화면 위젯으로 열림) 그쪽으로 넘어간다.
 ///
 /// 셸의 `AlarmListCubit` · 설정 cubit 넷([openSettings]) · 날씨 · 일정 cubit 아래에 둔다.
@@ -99,9 +101,26 @@ class _ToolsTabState extends State<ToolsTab>
               ],
             ),
           ],
+          ToolsSection.schedule => [
+            FeatureMenu(
+              settings: SettingsTarget.schedule,
+              entries: [
+                FeatureMenuEntry(
+                  key: const Key('menu-schedule-trash'),
+                  label: l10n.walkScheduleTrash,
+                  icon: Icons.delete_outline,
+                  onTap: () => unawaited(ScheduleTrashPage.open(context)),
+                ),
+                FeatureMenuEntry(
+                  key: const Key('menu-schedule-categories'),
+                  label: l10n.walkScheduleCategories,
+                  icon: Icons.label_outline,
+                  onTap: () => unawaited(CategoriesPage.open(context)),
+                ),
+              ],
+            ),
+          ],
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
-          // 일정의 ⋮(설정 · 휴지통 · 분류)는 그 화면들과 함께 들어온다.
-          ToolsSection.schedule ||
           ToolsSection.weather => const [FeatureMenu()],
           // 길찾기 설정(키)은 설정 탭에 없어 같은 자리에 직접 단다.
           ToolsSection.transit => [

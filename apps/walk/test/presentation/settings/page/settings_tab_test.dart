@@ -10,6 +10,7 @@ import 'package:walk/domain/settings/entity/app_settings.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/lock/widget/lock_secret_input.dart';
 import 'package:walk/presentation/profile/page/profile_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/settings/page/alarm_settings_page.dart';
 import 'package:walk/presentation/settings/page/chat_settings_page.dart';
 import 'package:walk/presentation/settings/page/map_settings_page.dart';
@@ -48,6 +49,7 @@ void main() {
       row('open-map'),
       row('open-diary'),
       row('open-alarm'),
+      row('open-schedule'),
       row('open-walk'),
       row('licenses'),
     ];
@@ -146,6 +148,18 @@ void main() {
     await tester.tap(row('open-alarm'));
     await tester.pumpAndSettle();
     expect(find.byType(AlarmSettingsPage), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsTab), findsOneWidget);
+  });
+
+  testWidgets('일정 설정은 일기가 잠겨 있어도 바로 열리고, 돌아오면 설정 탭', (tester) async {
+    await h.lockWithPin();
+    await pump(tester);
+
+    await tester.tap(row('open-schedule'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScheduleSettingsPage), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsTab), findsOneWidget);

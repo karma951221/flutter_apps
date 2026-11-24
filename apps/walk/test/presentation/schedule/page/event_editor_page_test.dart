@@ -41,7 +41,7 @@ void main() {
     final picker = _MockPicker();
     when(() => picker.state).thenReturn(const PointPickerState());
     when(picker.load).thenAnswer((_) async {});
-    final useCase = DefaultScheduleUseCase(repo);
+    final useCase = DefaultScheduleUseCase(repo, const Clock());
     getIt
       ..registerSingleton<Clock>(clock)
       ..registerFactory(

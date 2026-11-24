@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entity/event_category.dart';
@@ -30,6 +33,21 @@ abstract interface class ScheduleUseCase {
   Future<void> trashEvent(String id);
   Future<void> restoreEvent(String id);
 
+  /// 휴지통의 일정, 최근에 지운 것부터. 반복 일정은 시리즈 하나.
+  Future<List<ScheduleEvent>> trashed();
+
+  /// 휴지통의 일정을 완전히 지운다.
+  Future<void> deletePermanently(String id);
+
+  /// 휴지통에 든 지 30일이 지난 일정을 완전히 지운다. 지운 수. 앱 화면(메인 엔진)에서만 부른다.
+  Future<int> purgeTrash();
+
+  /// 분류를 만들거나 고친다.
+  Future<void> saveCategory(EventCategory c);
+
+  /// 분류를 지우고 그 일정은 기본 분류로 옮긴다. 기본 분류면 [StateError].
+  Future<void> deleteCategory(String id);
+
   /// [c] 와 시간이 겹치는 회차 — 저장 전 안내(막지 않는다). 종일 일정은 겹침으로 치지 않는다.
   /// 숨긴 분류도 본다(보이지 않아도 그 시간은 차 있다). [exceptId] 일정은 뺀다.
   Future<List<Occurrence>> overlapping(EventContent c, {String? exceptId});
@@ -40,9 +58,10 @@ abstract interface class ScheduleUseCase {
 
 @LazySingleton(as: ScheduleUseCase)
 class DefaultScheduleUseCase implements ScheduleUseCase {
-  DefaultScheduleUseCase(this._repository);
+  DefaultScheduleUseCase(this._repository, this._clock);
 
   final ScheduleRepository _repository;
+  final Clock _clock;
 
   @override
   Stream<void> get changes => _repository.changes;
@@ -90,6 +109,39 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
 
   @override
   Future<void> restoreEvent(String id) => _repository.restore(id);
+
+  @override
+  Future<List<ScheduleEvent>> trashed() async =>
+      (await _repository.events(deleted: true))
+        ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
+
+  @override
+  Future<void> deletePermanently(String id) =>
+      _repository.deletePermanently(id);
+
+  @override
+  Future<int> purgeTrash() => _repository.purgeTrash(_clock.now());
+
+  @override
+  Future<void> saveCategory(EventCategory c) async {
+    await _repository.saveCategory(c);
+    await _resync();
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    await _repository.deleteCategory(id);
+    await _resync();
+  }
+
+  /// 저장은 됐으니 맞추지 못해도 던지지 않는다 — 다음 [syncReminders] 가 다시 맞춘다.
+  Future<void> _resync() async {
+    try {
+      await syncReminders();
+    } on Object catch (e, s) {
+      log('sync reminders failed', name: 'schedule', error: e, stackTrace: s);
+    }
+  }
 
   @override
   Future<List<Occurrence>> overlapping(

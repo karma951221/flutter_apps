@@ -35,6 +35,8 @@ import 'package:walk/data/location/background_location_access.dart';
 import 'package:walk/domain/lock/device_auth.dart';
 import 'package:walk/domain/lock/lock_config.dart';
 import 'package:walk/domain/lock/lock_repository.dart';
+import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/settings/entity/app_settings.dart';
 import 'package:walk/domain/settings/repository/settings_repository.dart';
 import 'package:walk/domain/walk/entity/health_access.dart';
@@ -60,6 +62,7 @@ import '../../support/fake_chat_settings.dart';
 import '../../support/fake_device_auth.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/fake_chat_style_settings.dart';
+import '../../support/schedule_fakes.dart';
 
 class MockRequester extends Mock implements PermissionRequester {}
 
@@ -133,6 +136,9 @@ class SettingsHarness {
   late FakeProfileRepository profileRepo;
   late ProfileCubit profile;
   late ConnectionStatusCubit connections;
+  late FakeScheduleRepository scheduleRepo;
+  late FakeSchedulePreferences schedulePrefs;
+  late SpyScheduleUseCase schedule;
 
   static void registerFallbacks() => registerFallbackValue(const AppSettings());
 
@@ -167,7 +173,14 @@ class SettingsHarness {
     chatSettings = FakeChatSettings();
     final chatVerifier = FakeChatKeyVerifier();
     final chatCatalog = FakeChatModelCatalog();
+    scheduleRepo = FakeScheduleRepository();
     getIt
+      ..registerSingleton<SchedulePreferences>(
+        schedulePrefs = FakeSchedulePreferences(),
+      )
+      ..registerSingleton<ScheduleUseCase>(
+        schedule = SpyScheduleUseCase(scheduleRepo, clock),
+      )
       ..registerSingleton<LockRepository>(lockRepo)
       ..registerSingleton<DeviceAuth>(FakeDeviceAuth())
       ..registerSingleton<Clock>(clock)
@@ -237,6 +250,7 @@ class SettingsHarness {
     await mapRecord.close();
     await profile.close();
     await connections.close();
+    await scheduleRepo.close();
     await getIt.reset();
   }
 

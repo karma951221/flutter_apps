@@ -6690,4 +6690,155 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleRepeatTimeLocked =>
       'The date and time of repeating events can\'t be changed yet';
+
+  @override
+  String get walkScheduleSettingsTitle => 'Schedule settings';
+
+  @override
+  String get walkScheduleWeekStart => 'Week starts on';
+
+  @override
+  String get walkScheduleWeekStartHint =>
+      'Applies only to the schedule calendar';
+
+  @override
+  String get walkScheduleDefaultReminders => 'Default reminders';
+
+  @override
+  String get walkScheduleDefaultRemindersHint => 'Added to new events';
+
+  @override
+  String get walkScheduleTimedEvents => 'Timed events';
+
+  @override
+  String get walkScheduleAllDayEvents => 'All-day events';
+
+  @override
+  String get walkScheduleAllDayReminderTime => 'All-day reminder time';
+
+  @override
+  String get walkScheduleReminderNone => 'None';
+
+  @override
+  String get walkScheduleNotificationDescription => 'Shows event reminders';
+
+  @override
+  String get walkScheduleExactAlarmDescription =>
+      'Event reminders arrive on time';
+
+  @override
+  String get walkScheduleSettingsSaveFailed => 'Couldn\'t save the setting';
+
+  @override
+  String get walkScheduleCategories => 'Manage categories';
+
+  @override
+  String get walkScheduleCategoryNew => 'New category';
+
+  @override
+  String get walkScheduleCategoryEdit => 'Edit category';
+
+  @override
+  String get walkScheduleCategoryName => 'Name';
+
+  @override
+  String get walkScheduleCategoryColor => 'Color';
+
+  @override
+  String walkScheduleColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': 'Blue',
+      'red': 'Red',
+      'green': 'Green',
+      'orange': 'Orange',
+      'purple': 'Purple',
+      'cyan': 'Cyan',
+      'pink': 'Pink',
+      'other': 'Olive',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategorySave => 'Save';
+
+  @override
+  String get walkScheduleCategoryHint =>
+      'Events in a hidden category stay out of sight, but their reminders still arrive. Long-press a category to edit or delete it';
+
+  @override
+  String get walkScheduleCategoryDeleteTitle => 'Delete this category?';
+
+  @override
+  String walkScheduleCategoryDeleteContent(String target) {
+    return 'Its events move to “$target”.';
+  }
+
+  @override
+  String get walkScheduleCategoryDeleted => 'Category deleted';
+
+  @override
+  String get walkScheduleCategoryDeleteFailed =>
+      'Couldn\'t delete the category. Please try again';
+
+  @override
+  String get walkScheduleCategorySaveFailed =>
+      'Couldn\'t save the category. Please try again';
+
+  @override
+  String get walkScheduleCategoriesLoadFailed => 'Couldn\'t load categories';
+
+  @override
+  String get walkScheduleTrash => 'Trash';
+
+  @override
+  String get walkScheduleTrashEmpty => 'The trash is empty';
+
+  @override
+  String walkScheduleTrashDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleTrashDueToday => 'Deleted today';
+
+  @override
+  String get walkScheduleTrashHint =>
+      'Tap an event to restore it or delete it forever. Events are deleted after 30 days.';
+
+  @override
+  String get walkScheduleTrashRestore => 'Restore';
+
+  @override
+  String get walkScheduleTrashPurge => 'Delete forever';
+
+  @override
+  String get walkScheduleTrashPurgeTitle => 'Delete forever?';
+
+  @override
+  String get walkScheduleTrashPurgeContent => 'This can\'t be undone.';
+
+  @override
+  String get walkScheduleTrashPurgeSeriesContent =>
+      'The whole repeating series is deleted. This can\'t be undone.';
+
+  @override
+  String get walkScheduleTrashRestored => 'Event restored';
+
+  @override
+  String get walkScheduleTrashPurged => 'Event deleted forever';
+
+  @override
+  String get walkScheduleTrashRestoreFailed =>
+      'Couldn\'t restore. Please try again';
+
+  @override
+  String get walkScheduleTrashPurgeFailed =>
+      'Couldn\'t delete. Please try again';
 }

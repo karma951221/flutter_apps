@@ -29,7 +29,7 @@ void main() {
     prefs = FakeSchedulePreferences();
     clock = MutableClock(now);
     cubit = EventEditorCubit(
-      DefaultScheduleUseCase(repo),
+      DefaultScheduleUseCase(repo, const Clock()),
       prefs,
       clock,
       SeqIds(),
@@ -228,7 +228,7 @@ void main() {
           eventContent(start: at(hour), end: at(hour)),
         ]) {
           final c = EventEditorCubit(
-            DefaultScheduleUseCase(repo),
+            DefaultScheduleUseCase(repo, const Clock()),
             prefs,
             clock,
             SeqIds(),
@@ -413,7 +413,7 @@ void main() {
       expect(saved.rule, rule);
 
       final other = EventEditorCubit(
-        DefaultScheduleUseCase(repo),
+        DefaultScheduleUseCase(repo, const Clock()),
         prefs,
         clock,
         SeqIds(),
@@ -482,7 +482,7 @@ void main() {
         ..setStart(DateTime(2026, 11, 26, 14))
         ..setTitle('새 제목');
       expect(await save(), isTrue);
-      final useCase = DefaultScheduleUseCase(repo);
+      final useCase = DefaultScheduleUseCase(repo, const Clock());
       expect(await useCase.occurrence('e', day(25)), isNull);
       expect(await useCase.occurrences(day(1), DateTime(2026, 12)), isEmpty);
     });

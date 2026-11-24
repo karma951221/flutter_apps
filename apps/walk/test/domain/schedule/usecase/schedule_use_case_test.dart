@@ -1,10 +1,13 @@
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 
+import '../../../support/diary_fixtures.dart';
 import '../../../support/schedule_fakes.dart';
 
 void main() {
@@ -15,7 +18,7 @@ void main() {
 
   setUp(() {
     repo = FakeScheduleRepository();
-    useCase = DefaultScheduleUseCase(repo);
+    useCase = DefaultScheduleUseCase(repo, const Clock());
   });
   tearDown(() => repo.close());
 
@@ -221,6 +224,82 @@ void main() {
       ),
     );
     expect(repo.stored.single.content.reminders, [0, 5, 10, 30, 60]);
+  });
+
+  group('휴지통', () {
+    ScheduleEvent trashed(String id, DateTime? at) => scheduleEvent(
+      eventContent(title: id, start: DateTime(2026, 11, 3, 9)),
+      id: id,
+      deletedAt: at,
+    );
+
+    test('최근에 지운 것부터, 휴지통 밖은 없다', () async {
+      repo.stored.addAll([
+        trashed('old', DateTime(2026, 11, 1)),
+        trashed('live', null),
+        trashed('new', DateTime(2026, 11, 9)),
+      ]);
+      expect([for (final e in await useCase.trashed()) e.id], ['new', 'old']);
+    });
+
+    test('영구 삭제는 휴지통의 그 일정만', () async {
+      repo.stored.addAll([
+        trashed('a', DateTime(2026, 11, 1)),
+        trashed('b', DateTime(2026, 11, 1)),
+      ]);
+      await useCase.deletePermanently('a');
+      expect(repo.stored.single.id, 'b');
+    });
+
+    test('purgeTrash — 지금부터 30일이 지난 것만', () async {
+      final now = DateTime(2026, 12, 31, 12);
+      useCase = DefaultScheduleUseCase(repo, MutableClock(now));
+      repo.stored.addAll([
+        trashed('old', DateTime(2026, 11, 30, 12)),
+        trashed('keep', DateTime(2026, 12, 2, 12)),
+        trashed('live', null),
+      ]);
+      expect(await useCase.purgeTrash(), 1);
+      expect([for (final e in repo.stored) e.id], ['keep', 'live']);
+    });
+  });
+
+  group('분류를 바꾸면 미리 알림을 다시 맞춘다', () {
+    late SpyScheduleUseCase spy;
+    setUp(() => spy = SpyScheduleUseCase(repo));
+
+    test('저장', () async {
+      await spy.saveCategory(eventCategory('work'));
+      expect(
+        [for (final c in repo.storedCategories) c.id],
+        [kDefaultCategoryId, 'work'],
+      );
+      expect(spy.syncs, 1);
+    });
+
+    test('지우기', () async {
+      repo.storedCategories.add(eventCategory('work'));
+      await spy.deleteCategory('work');
+      expect(repo.storedCategories, [defaultCategory]);
+      expect(spy.syncs, 1);
+    });
+
+    test('저장에 실패하면 던지고 맞추지 않는다', () async {
+      repo.writeFailure = Exception('io');
+      await expectLater(
+        spy.saveCategory(eventCategory('work')),
+        throwsException,
+      );
+      await expectLater(spy.deleteCategory('work'), throwsException);
+      expect(spy.syncs, 0);
+    });
+
+    test('맞추기에 실패해도 저장은 된 것이다', () async {
+      spy.syncFailure = Exception('channel');
+      await spy.saveCategory(eventCategory('work'));
+      await spy.deleteCategory('work');
+      expect(spy.syncs, 2);
+    });
   });
 
   group('occurrence', () {

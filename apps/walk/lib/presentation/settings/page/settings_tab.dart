@@ -134,6 +134,11 @@ class _SettingsTabState extends State<SettingsTab> {
             l10n.walkAlarmSettingsTitle,
           ),
           shortcut(
+            SettingsTarget.schedule,
+            Icons.calendar_month_outlined,
+            l10n.walkScheduleSettingsTitle,
+          ),
+          shortcut(
             SettingsTarget.walk,
             Icons.directions_walk_outlined,
             l10n.walkWalkSettingsTitle,

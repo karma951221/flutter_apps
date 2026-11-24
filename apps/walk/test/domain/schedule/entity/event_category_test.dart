@@ -17,6 +17,13 @@ void main() {
     expect({kDefaultCategoryId: defaultCategory}.of('gone'), defaultCategory);
   });
 
+  test('기본 분류만 지울 수 없다', () {
+    expect(defaultCategory.deletable, isFalse);
+    expect(defaultCategory.copyWith(isDefault: false).deletable, isFalse);
+    expect(work.deletable, isTrue);
+    expect(work.copyWith(isDefault: true).deletable, isFalse);
+  });
+
   test('기본 분류도 못 찾으면 이름 없는 기본 분류', () {
     final c = <String, EventCategory>{}.of('gone');
     expect(c.id, kDefaultCategoryId);

@@ -14,6 +14,7 @@ class AppSwitchTile extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.switchKey,
+    this.onLongPress,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class AppSwitchTile extends StatelessWidget {
   /// 안쪽 `Switch` 에 붙는 키 — 테스트가 스위치를 바로 찾을 때 쓴다.
   final Key? switchKey;
 
+  /// 행 단위 동작 시트를 여는 길게 누르기([AppListTile.onLongPress]).
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
@@ -39,6 +43,7 @@ class AppSwitchTile extends StatelessWidget {
         enabled: onChanged != null,
         trailing: Switch(key: switchKey, value: value, onChanged: onChanged),
         onTap: onChanged == null ? null : () => onChanged(!value),
+        onLongPress: onLongPress,
       ),
     );
   }

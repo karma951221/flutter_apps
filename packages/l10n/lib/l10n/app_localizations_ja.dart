@@ -6147,4 +6147,142 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleRepeatTimeLocked => '繰り返し予定の日時はまだ変更できません';
+
+  @override
+  String get walkScheduleSettingsTitle => '予定設定';
+
+  @override
+  String get walkScheduleWeekStart => '週の始まり';
+
+  @override
+  String get walkScheduleWeekStartHint => '予定のカレンダーにだけ適用されます';
+
+  @override
+  String get walkScheduleDefaultReminders => 'デフォルトの通知';
+
+  @override
+  String get walkScheduleDefaultRemindersHint => '新しい予定に付く通知です';
+
+  @override
+  String get walkScheduleTimedEvents => '時刻のある予定';
+
+  @override
+  String get walkScheduleAllDayEvents => '終日の予定';
+
+  @override
+  String get walkScheduleAllDayReminderTime => '終日の予定の通知時刻';
+
+  @override
+  String get walkScheduleReminderNone => 'なし';
+
+  @override
+  String get walkScheduleNotificationDescription => '予定の通知を表示します';
+
+  @override
+  String get walkScheduleExactAlarmDescription => '予定の通知が時刻どおりに届きます';
+
+  @override
+  String get walkScheduleSettingsSaveFailed => '設定を保存できませんでした';
+
+  @override
+  String get walkScheduleCategories => 'カテゴリ管理';
+
+  @override
+  String get walkScheduleCategoryNew => '新しいカテゴリ';
+
+  @override
+  String get walkScheduleCategoryEdit => 'カテゴリを編集';
+
+  @override
+  String get walkScheduleCategoryName => '名前';
+
+  @override
+  String get walkScheduleCategoryColor => '色';
+
+  @override
+  String walkScheduleColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': '青',
+      'red': '赤',
+      'green': '緑',
+      'orange': 'オレンジ',
+      'purple': '紫',
+      'cyan': '青緑',
+      'pink': 'ピンク',
+      'other': 'オリーブ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategorySave => '保存';
+
+  @override
+  String get walkScheduleCategoryHint =>
+      'オフにしたカテゴリの予定は表示されませんが、通知は届きます。カテゴリを長押しすると編集・削除';
+
+  @override
+  String get walkScheduleCategoryDeleteTitle => 'カテゴリを削除しますか?';
+
+  @override
+  String walkScheduleCategoryDeleteContent(String target) {
+    return 'このカテゴリの予定は「$target」に移動します。';
+  }
+
+  @override
+  String get walkScheduleCategoryDeleted => 'カテゴリを削除しました';
+
+  @override
+  String get walkScheduleCategoryDeleteFailed => 'カテゴリを削除できませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleCategorySaveFailed => 'カテゴリを保存できませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleCategoriesLoadFailed => 'カテゴリを読み込めませんでした';
+
+  @override
+  String get walkScheduleTrash => 'ゴミ箱';
+
+  @override
+  String get walkScheduleTrashEmpty => 'ゴミ箱は空です';
+
+  @override
+  String walkScheduleTrashDaysLeft(int days) {
+    return 'あと$days日';
+  }
+
+  @override
+  String get walkScheduleTrashDueToday => '今日削除されます';
+
+  @override
+  String get walkScheduleTrashHint => '予定をタップすると元に戻すか完全に削除できます。30日後に自動で削除されます。';
+
+  @override
+  String get walkScheduleTrashRestore => '元に戻す';
+
+  @override
+  String get walkScheduleTrashPurge => '完全に削除';
+
+  @override
+  String get walkScheduleTrashPurgeTitle => '完全に削除しますか?';
+
+  @override
+  String get walkScheduleTrashPurgeContent => '元に戻せません。';
+
+  @override
+  String get walkScheduleTrashPurgeSeriesContent =>
+      'この予定の繰り返しすべてが削除されます。元に戻せません。';
+
+  @override
+  String get walkScheduleTrashRestored => '予定を元に戻しました';
+
+  @override
+  String get walkScheduleTrashPurged => '予定を完全に削除しました';
+
+  @override
+  String get walkScheduleTrashRestoreFailed => '元に戻せませんでした。もう一度お試しください';
+
+  @override
+  String get walkScheduleTrashPurgeFailed => '削除できませんでした。もう一度お試しください';
 }

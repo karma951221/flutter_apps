@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import '../../domain/schedule/entity/event_category.dart';
 import '../../domain/schedule/entity/event_exception.dart';
 import '../../domain/schedule/entity/schedule_event.dart';
+import '../../domain/schedule/entity/schedule_trash.dart';
 import '../../domain/schedule/entity/wall_clock.dart';
 import '../../domain/schedule/repository/schedule_repository.dart';
 import 'database/schedule_database.dart';
@@ -23,8 +24,6 @@ class DriftScheduleRepository implements ScheduleRepository {
   final ScheduleDatabase _db;
   final Clock _clock;
   final _changes = StreamController<void>.broadcast();
-
-  static const trashKeep = Duration(days: 30);
 
   void dispose() => unawaited(_changes.close());
 
@@ -93,10 +92,13 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   @override
   Future<void> trash(String id) async {
-    await (_db.update(_db.events)..where((e) => e.id.equals(id))).write(
-      EventsCompanion(deletedAt: Value(formatWallClock(_clock.now()))),
-    );
-    _notify();
+    final rows =
+        await (_db.update(
+          _db.events,
+        )..where((e) => e.id.equals(id) & e.deletedAt.isNull())).write(
+          EventsCompanion(deletedAt: Value(formatWallClock(_clock.now()))),
+        );
+    if (rows > 0) _notify();
   }
 
   @override
@@ -108,8 +110,23 @@ class DriftScheduleRepository implements ScheduleRepository {
   }
 
   @override
+  Future<void> deletePermanently(String id) async {
+    final deleted = await _db.transaction(() async {
+      final rows = await (_db.delete(
+        _db.events,
+      )..where((e) => e.id.equals(id) & e.deletedAt.isNotNull())).go();
+      if (rows == 0) return false;
+      await (_db.delete(
+        _db.exceptions,
+      )..where((x) => x.eventId.equals(id))).go();
+      return true;
+    });
+    if (deleted) _notify();
+  }
+
+  @override
   Future<int> purgeTrash(DateTime now) async {
-    final cutoff = formatWallClock(now.subtract(trashKeep));
+    final cutoff = formatWallClock(addWall(now, -kScheduleTrashKeep));
     final count = await _db.transaction(() async {
       final ids =
           await (_db.selectOnly(_db.events)
@@ -144,17 +161,24 @@ class DriftScheduleRepository implements ScheduleRepository {
 
   @override
   Future<void> saveCategory(EventCategory c) async {
-    await _db
-        .into(_db.categories)
-        .insertOnConflictUpdate(categoryToCompanion(c));
+    await _db.transaction(() async {
+      final row = await _categoryRow(c.id);
+      await _db
+          .into(_db.categories)
+          .insertOnConflictUpdate(
+            categoryToCompanion(c.copyWith(isDefault: row?.isDefault ?? false)),
+          );
+    });
     _notify();
   }
 
+  Future<CategoryRow?> _categoryRow(String id) => (_db.select(
+    _db.categories,
+  )..where((c) => c.id.equals(id))).getSingleOrNull();
+
   @override
   Future<void> deleteCategory(String id) async {
-    final row = await (_db.select(
-      _db.categories,
-    )..where((c) => c.id.equals(id))).getSingleOrNull();
+    final row = await _categoryRow(id);
     if (id == kDefaultCategoryId || (row?.isDefault ?? false)) {
       throw StateError('기본 분류는 지울 수 없다');
     }

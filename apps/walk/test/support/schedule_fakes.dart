@@ -7,6 +7,7 @@ import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/occurrence.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/entity/schedule_trash.dart';
 import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
 import 'package:walk/domain/schedule/repository/schedule_repository.dart';
@@ -96,10 +97,16 @@ class FakeScheduleRepository implements ScheduleRepository {
   final List<ScheduleEvent> stored = [];
   final Map<String, List<EventException>> storedExceptions = {};
   List<EventCategory> storedCategories = [defaultCategory];
+
+  /// [trash] 가 적는 시각.
+  DateTime trashedAt = DateTime(2026);
   final _changes = StreamController<void>.broadcast(sync: true);
   Object? failure;
 
-  /// 두면 쓰기(저장 · 휴지통 · 되살리기)가 던진다.
+  /// 두면 분류 읽기가 던진다.
+  Object? categoryFailure;
+
+  /// 두면 쓰기가 던진다.
   Object? writeFailure;
 
   /// 두면 저장이 이것을 기다린다.
@@ -135,7 +142,10 @@ class FakeScheduleRepository implements ScheduleRepository {
       storedExceptions;
 
   @override
-  Future<List<EventCategory>> categories() async => storedCategories;
+  Future<List<EventCategory>> categories() async {
+    if (categoryFailure case final f?) throw f;
+    return storedCategories;
+  }
 
   @override
   Future<void> save(ScheduleEvent e) async {
@@ -156,10 +166,21 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
-  Future<void> trash(String id) async => _setDeleted(id, DateTime(2026));
+  Future<void> trash(String id) async {
+    if (stored.any((e) => e.id == id && e.deletedAt != null)) return;
+    _setDeleted(id, trashedAt);
+  }
 
   @override
   Future<void> restore(String id) async => _setDeleted(id, null);
+
+  @override
+  Future<void> deletePermanently(String id) async {
+    if (writeFailure case final f?) throw f;
+    stored.removeWhere((e) => e.id == id && e.deletedAt != null);
+    storedExceptions.remove(id);
+    notify();
+  }
 
   @override
   Future<void> putException(EventException x) => throw UnimplementedError();
@@ -169,13 +190,44 @@ class FakeScheduleRepository implements ScheduleRepository {
       throw UnimplementedError();
 
   @override
-  Future<int> purgeTrash(DateTime now) => throw UnimplementedError();
+  Future<int> purgeTrash(DateTime now) async {
+    if (writeFailure case final f?) throw f;
+    final before = stored.length;
+    stored.removeWhere(
+      (e) => e.deletedAt?.isBefore(addWall(now, -kScheduleTrashKeep)) ?? false,
+    );
+    if (stored.length != before) notify();
+    return before - stored.length;
+  }
 
   @override
-  Future<void> saveCategory(EventCategory c) => throw UnimplementedError();
+  Future<void> saveCategory(EventCategory c) async {
+    if (writeFailure case final f?) throw f;
+    final i = storedCategories.indexWhere((x) => x.id == c.id);
+    storedCategories = [
+      for (final x in storedCategories)
+        if (x.id == c.id) c.copyWith(isDefault: x.isDefault) else x,
+      if (i < 0) c.copyWith(isDefault: false),
+    ];
+    notify();
+  }
 
   @override
-  Future<void> deleteCategory(String id) => throw UnimplementedError();
+  Future<void> deleteCategory(String id) async {
+    if (writeFailure case final f?) throw f;
+    if (id == kDefaultCategoryId) throw StateError('default');
+    storedCategories = [
+      for (final c in storedCategories)
+        if (c.id != id) c,
+    ];
+    for (final (i, e) in stored.indexed) {
+      if (e.content.categoryId != id) continue;
+      stored[i] = e.copyWith(
+        content: e.content.copyWith(categoryId: kDefaultCategoryId),
+      );
+    }
+    notify();
+  }
 }
 
 /// `id-1`, `id-2`, … 를 준다.
@@ -189,6 +241,14 @@ class SeqIds extends IdGenerator {
 }
 
 class FakeSchedulePreferences implements SchedulePreferences {
+  /// 두면 설정 쓰기가 던진다.
+  Object? writeFailure;
+
+  Future<void> _write(void Function() apply) async {
+    if (writeFailure case final f?) throw f;
+    apply();
+  }
+
   @override
   int weekStart = DateTime.sunday;
 
@@ -205,27 +265,40 @@ class FakeSchedulePreferences implements SchedulePreferences {
   int allDayReminderMinuteOfDay = 540;
 
   @override
-  Future<void> setWeekStart(int v) async => weekStart = v;
+  Future<void> setWeekStart(int v) => _write(() => weekStart = v);
 
   @override
-  Future<void> setLastView(ScheduleView v) async => lastView = v;
+  Future<void> setLastView(ScheduleView v) => _write(() => lastView = v);
 
   @override
-  Future<void> setDefaultTimedReminder(int? minutes) async =>
-      defaultTimedReminder = minutes;
+  Future<void> setDefaultTimedReminder(int? minutes) =>
+      _write(() => defaultTimedReminder = minutes);
 
   @override
-  Future<void> setDefaultAllDayReminder(int? minutes) async =>
-      defaultAllDayReminder = minutes;
+  Future<void> setDefaultAllDayReminder(int? minutes) =>
+      _write(() => defaultAllDayReminder = minutes);
 
   @override
-  Future<void> setAllDayReminderMinuteOfDay(int v) async =>
-      allDayReminderMinuteOfDay = v;
+  Future<void> setAllDayReminderMinuteOfDay(int v) =>
+      _write(() => allDayReminderMinuteOfDay = v);
 }
 
-/// 진짜 유스케이스 위에서 펼친 범위를 적고, [gated] 면 [release] 할 때까지 답을 미룬다.
+/// 진짜 유스케이스 위에서 펼친 범위 · 미리 알림을 맞춘 횟수를 적고, [gated] 면 [release] 할 때까지
+/// 답을 미룬다.
 class SpyScheduleUseCase extends DefaultScheduleUseCase {
-  SpyScheduleUseCase(super.repository);
+  SpyScheduleUseCase(super.repository, [super.clock = const Clock()]);
+
+  /// 미리 알림을 맞춘 횟수(실패 포함).
+  var syncs = 0;
+
+  /// 두면 미리 알림 맞추기가 던진다.
+  Object? syncFailure;
+
+  @override
+  Future<void> syncReminders() async {
+    syncs++;
+    if (syncFailure case final f?) throw f;
+  }
 
   final ranges = <(DateTime, DateTime)>[];
   final _gates = <Completer<void>>[];

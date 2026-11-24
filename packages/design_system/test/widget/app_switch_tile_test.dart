@@ -28,6 +28,26 @@ void main() {
     expect(changes, [true, true]);
   });
 
+  testWidgets('길게 누르면 onLongPress — 값은 그대로', (tester) async {
+    final changes = <bool>[];
+    var pressed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppSwitchTile(
+            title: const Text('진동'),
+            value: true,
+            onChanged: changes.add,
+            onLongPress: () => pressed++,
+          ),
+        ),
+      ),
+    );
+    await tester.longPress(find.text('진동'));
+    expect(pressed, 1);
+    expect(changes, isEmpty);
+  });
+
   testWidgets('onChanged 가 없으면 행 전체가 꺼진다', (tester) async {
     await pump(tester, enabled: false);
     expect(tester.widget<ListTile>(find.byType(ListTile)).enabled, isFalse);

@@ -206,9 +206,11 @@ import '../../presentation/lock/media_pick_guard.dart' as _i488;
 import '../../presentation/map/cubit/map_style_cubit.dart' as _i58;
 import '../../presentation/map/cubit/map_view_cubit.dart' as _i276;
 import '../../presentation/map/map_open_requests.dart' as _i98;
+import '../../presentation/schedule/cubit/categories_cubit.dart' as _i583;
 import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
 import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
 import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
+import '../../presentation/schedule/cubit/schedule_trash_cubit.dart' as _i239;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
 import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
@@ -568,9 +570,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.SharedPreferences>(),
       ),
     );
-    gh.lazySingleton<_i870.ScheduleUseCase>(
-      () => _i870.DefaultScheduleUseCase(gh<_i384.ScheduleRepository>()),
-    );
     gh.lazySingleton<_i870.MediaStore>(
       () => _i928.FileMediaStore(
         gh<_i497.Directory>(instanceName: 'diaryRoot'),
@@ -582,14 +581,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i5.DefaultWalkUseCase(
         gh<_i204.ActivityRepository>(),
         gh<_i494.Clock>(),
-      ),
-    );
-    gh.factory<_i417.EventEditorCubit>(
-      () => _i417.EventEditorCubit(
-        gh<_i870.ScheduleUseCase>(),
-        gh<_i1013.SchedulePreferences>(),
-        gh<_i494.Clock>(),
-        gh<_i494.IdGenerator>(),
       ),
     );
     gh.lazySingleton<_i859.TransitRouteSource>(
@@ -668,6 +659,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i111.ChatSettings>(),
       ),
     );
+    gh.lazySingleton<_i870.ScheduleUseCase>(
+      () => _i870.DefaultScheduleUseCase(
+        gh<_i384.ScheduleRepository>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.factory<_i638.LocationSync>(
       () => _i638.LocationSync(
         gh<_i993.LocationRecorder>(),
@@ -722,6 +719,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i870.ScheduleUseCase>(),
         gh<_i1013.SchedulePreferences>(),
         gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i583.CategoriesCubit>(
+      () => _i583.CategoriesCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i494.IdGenerator>(),
       ),
     );
     gh.lazySingleton<_i873.AlarmUseCase>(
@@ -803,6 +806,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.factory<_i417.EventEditorCubit>(
+      () => _i417.EventEditorCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
+      ),
+    );
     gh.lazySingleton<_i856.DraftWriter>(
       () => _i856.DraftWriter(
         gh<_i1004.ChatModelRegistry>(),
@@ -843,6 +854,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i111.ChatSettings>(),
         gh<_i880.ChatModelCatalog>(),
         gh<_i5.ChatKeyVerifier>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i239.ScheduleTrashCubit>(
+      () => _i239.ScheduleTrashCubit(
+        gh<_i870.ScheduleUseCase>(),
         gh<_i494.Clock>(),
       ),
     );

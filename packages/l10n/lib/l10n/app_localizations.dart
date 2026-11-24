@@ -10991,6 +10991,246 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'반복 일정의 날짜와 시각은 아직 바꿀 수 없어요'**
   String get walkScheduleRepeatTimeLocked;
+
+  /// 일정 설정 화면 제목 · 일정 ⋮ · 설정 탭 바로가기
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 설정'**
+  String get walkScheduleSettingsTitle;
+
+  /// 일정 설정 — 한 주의 시작 묶음 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'한 주의 시작'**
+  String get walkScheduleWeekStart;
+
+  /// 일정 설정 — 한 주의 시작 아래 설명(걷기 주간은 그대로)
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 달력에만 적용돼요'**
+  String get walkScheduleWeekStartHint;
+
+  /// 일정 설정 — 기본 알림 묶음 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 알림'**
+  String get walkScheduleDefaultReminders;
+
+  /// 일정 설정 — 기본 알림 아래 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'새 일정에 붙는 알림이에요'**
+  String get walkScheduleDefaultRemindersHint;
+
+  /// 일정 설정 — 시각 있는 일정의 기본 알림 행 · 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'시각 있는 일정'**
+  String get walkScheduleTimedEvents;
+
+  /// 일정 설정 — 종일 일정의 기본 알림 행 · 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'종일 일정'**
+  String get walkScheduleAllDayEvents;
+
+  /// 일정 설정 — 종일 일정 알림이 울리는 시각 행
+  ///
+  /// In ko, this message translates to:
+  /// **'종일 일정 알림 시각'**
+  String get walkScheduleAllDayReminderTime;
+
+  /// 알림 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get walkScheduleReminderNone;
+
+  /// 일정 설정 — 알림 권한 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림을 보여줘요'**
+  String get walkScheduleNotificationDescription;
+
+  /// 일정 설정 — 정확한 알람 권한 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림이 제시각에 와요'**
+  String get walkScheduleExactAlarmDescription;
+
+  /// 일정 설정 저장 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 저장하지 못했어요'**
+  String get walkScheduleSettingsSaveFailed;
+
+  /// 일정 ⋮ · 분류 관리 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 관리'**
+  String get walkScheduleCategories;
+
+  /// 분류 관리 — 분류 만들기 행 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'새 분류'**
+  String get walkScheduleCategoryNew;
+
+  /// 분류 고치기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 고치기'**
+  String get walkScheduleCategoryEdit;
+
+  /// 분류 시트 — 이름 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get walkScheduleCategoryName;
+
+  /// 분류 시트 — 색 고르기 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'색'**
+  String get walkScheduleCategoryColor;
+
+  /// 분류 색의 화면 낭독 — 8색
+  ///
+  /// In ko, this message translates to:
+  /// **'{color, select, blue{파랑} red{빨강} green{초록} orange{주황} purple{보라} cyan{청록} pink{분홍} other{올리브}}'**
+  String walkScheduleColorName(String color);
+
+  /// 분류 시트 — 저장 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'저장'**
+  String get walkScheduleCategorySave;
+
+  /// 분류 관리 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'끈 분류의 일정은 보이지 않지만 알림은 와요. 분류를 길게 누르면 고치기 · 지우기'**
+  String get walkScheduleCategoryHint;
+
+  /// 분류 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지울까요?'**
+  String get walkScheduleCategoryDeleteTitle;
+
+  /// 분류 지우기 확인 글 — target 은 기본 분류 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'이 분류의 일정은 ‘{target}’ 분류로 옮겨요.'**
+  String walkScheduleCategoryDeleteContent(String target);
+
+  /// 분류를 지운 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지웠어요'**
+  String get walkScheduleCategoryDeleted;
+
+  /// 분류 지우기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지우지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleCategoryDeleteFailed;
+
+  /// 분류 저장 실패 — 시트 이름 칸 아래 · 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 저장하지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleCategorySaveFailed;
+
+  /// 분류 관리 읽기 실패 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 불러오지 못했어요'**
+  String get walkScheduleCategoriesLoadFailed;
+
+  /// 일정 ⋮ · 일정 휴지통 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통'**
+  String get walkScheduleTrash;
+
+  /// 일정 휴지통 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통이 비어 있어요'**
+  String get walkScheduleTrashEmpty;
+
+  /// 일정 휴지통 행 — 완전히 지워지기까지 남은 날
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일 남음'**
+  String walkScheduleTrashDaysLeft(int days);
+
+  /// 일정 휴지통 행 — 30일이 다 됐을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 지워져요'**
+  String get walkScheduleTrashDueToday;
+
+  /// 일정 휴지통 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 누르면 되살리거나 완전히 지울 수 있어요. 30일이 지나면 저절로 지워져요.'**
+  String get walkScheduleTrashHint;
+
+  /// 일정 휴지통 행 동작 — 되살리기
+  ///
+  /// In ko, this message translates to:
+  /// **'되살리기'**
+  String get walkScheduleTrashRestore;
+
+  /// 일정 휴지통 행 동작 · 확인 버튼 — 영구 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'완전히 지우기'**
+  String get walkScheduleTrashPurge;
+
+  /// 일정 영구 삭제 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'완전히 지울까요?'**
+  String get walkScheduleTrashPurgeTitle;
+
+  /// 일정 영구 삭제 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌릴 수 없어요.'**
+  String get walkScheduleTrashPurgeContent;
+
+  /// 반복 일정 영구 삭제 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'이 일정의 반복 전체가 지워져요. 되돌릴 수 없어요.'**
+  String get walkScheduleTrashPurgeSeriesContent;
+
+  /// 일정을 되살린 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 되살렸어요'**
+  String get walkScheduleTrashRestored;
+
+  /// 일정을 영구 삭제한 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 완전히 지웠어요'**
+  String get walkScheduleTrashPurged;
+
+  /// 일정 되살리기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'되살리지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleTrashRestoreFailed;
+
+  /// 일정 영구 삭제 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'지우지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleTrashPurgeFailed;
 }
 
 class _AppLocalizationsDelegate

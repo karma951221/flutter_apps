@@ -72,10 +72,12 @@ import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/schedule_new_event_button.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
@@ -328,6 +330,9 @@ void main() {
         ),
       )
       ..registerSingleton<SchedulePreferences>(schedulePrefs)
+      ..registerSingleton<ScheduleUseCase>(
+        SpyScheduleUseCase(scheduleRepo, clock),
+      )
       ..registerFactory<EventEditorCubit>(
         () => EventEditorCubit(
           SpyScheduleUseCase(scheduleRepo),
@@ -512,6 +517,52 @@ void main() {
     await lockRepo.setSecret(LockMethod.pin, '1234');
     await lockRepo.saveConfig(const LockConfig(enabled: true));
   }
+
+  group('일정 휴지통 정리', () {
+    void trashed(String id, Duration ago) => scheduleRepo.stored.add(
+      scheduleEvent(
+        eventContent(title: id, start: DateTime(2026, 1, 1, 9)),
+        id: id,
+        deletedAt: clock.value.subtract(ago),
+      ),
+    );
+
+    testWidgets('시작할 때 30일이 지난 것만 지운다', (tester) async {
+      clock.value = DateTime(2026, 11, 25, 10);
+      trashed('old', const Duration(days: 31));
+      trashed('keep', const Duration(days: 29));
+      await pump(tester);
+      expect([for (final e in scheduleRepo.stored) e.id], ['keep']);
+    });
+
+    testWidgets('실패해도 알람 예약 · 목록은 그대로 다시 읽는다', (tester) async {
+      scheduleRepo.writeFailure = Exception('db');
+      await pump(tester);
+      verify(alarms.sync).called(1);
+      verify(alarms.list).called(greaterThanOrEqualTo(1));
+      verify(archiver.archive).called(1);
+      expect(tester.takeException(), isNull);
+      expect(onstage(AlarmListPage), isTrue);
+    });
+  });
+
+  testWidgets('일정 설정에서 한 주의 시작을 바꾸고 돌아오면 달력 첫 열이 바뀐다', (tester) async {
+    clock.value = DateTime(2026, 11, 25, 10);
+    await pump(tester);
+    await tapToolsTab(tester, '일정');
+    DateTime first() =>
+        tester.widget<MonthCell>(find.byType(MonthCell).first).day;
+    expect(first(), DateTime(2026, 11)); // 일요일
+
+    await openMenu(tester, 'menu-settings-schedule');
+    await tester.tap(find.text('월요일'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(onstage(SchedulePage), isTrue);
+    expect(first(), DateTime(2026, 10, 26)); // 월요일
+  });
 
   testWidgets('일기는 잠긴 채 시작하고, 풀었다가 백그라운드에 오래 있다 돌아오면 다시 잠긴다', (tester) async {
     await enableDiaryLock();
