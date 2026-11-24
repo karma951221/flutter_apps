@@ -30,6 +30,7 @@ import '../../data/diary/database/diary_database.dart';
 import '../../data/diary/location/current_place_source.dart';
 import '../../data/diary/location/geocoding_place_namer.dart';
 import '../../data/location/database/location_database.dart';
+import '../../data/schedule/database/schedule_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../domain/backup/backup_area_source.dart';
@@ -51,6 +52,8 @@ FutureOr<void> disposeRingArchiveDatabase(RingArchiveDatabase db) => db.close();
 FutureOr<void> disposeChatDatabase(ChatDatabase db) => db.close();
 
 FutureOr<void> disposeLocationDatabase(LocationDatabase db) => db.close();
+
+FutureOr<void> disposeScheduleDatabase(ScheduleDatabase db) => db.close();
 
 /// 직접 소유하지 않는 인스턴스 등록.
 @module
@@ -83,6 +86,11 @@ abstract class RegisterModule {
   @LazySingleton(dispose: disposeLocationDatabase)
   LocationDatabase locationDatabase() =>
       LocationDatabase(driftDatabase(name: 'location'));
+
+  /// 일정(분류 · 일정 · 따로 고친 회차). 다른 DB 와 섞지 않는다 — 백업 · 복원이 DB 단위다.
+  @LazySingleton(dispose: disposeScheduleDatabase)
+  ScheduleDatabase scheduleDatabase() =>
+      ScheduleDatabase(driftDatabase(name: 'schedule'));
 
   /// 일기 미디어가 사는 폴더. DI 준비 중에 경로를 받아 둔다.
   @preResolve

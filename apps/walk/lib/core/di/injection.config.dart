@@ -84,6 +84,9 @@ import '../../data/lock/channel_screen_lock_settings.dart' as _i952;
 import '../../data/lock/local_auth_device_auth.dart' as _i982;
 import '../../data/lock/prefs_lock_repository.dart' as _i691;
 import '../../data/profile/prefs_profile_repository.dart' as _i33;
+import '../../data/schedule/database/schedule_database.dart' as _i444;
+import '../../data/schedule/drift_schedule_repository.dart' as _i777;
+import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
 import '../../data/transit/prefs_recent_points.dart' as _i697;
@@ -175,6 +178,8 @@ import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
+import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
+import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
@@ -247,6 +252,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i121.LocationDatabase>(
       () => registerModule.locationDatabase(),
       dispose: _i291.disposeLocationDatabase,
+    );
+    gh.lazySingleton<_i444.ScheduleDatabase>(
+      () => registerModule.scheduleDatabase(),
+      dispose: _i291.disposeScheduleDatabase,
     );
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
@@ -488,6 +497,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i69.ChatMemorySettings>(
       () => _i708.PrefsChatMemorySettings(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i384.ScheduleRepository>(
+      () => _i777.DriftScheduleRepository(
+        gh<_i444.ScheduleDatabase>(),
+        gh<_i494.Clock>(),
+      ),
+      dispose: _i777.disposeScheduleRepository,
+    );
     gh.lazySingleton<_i227.HolidayCalendarAccess>(
       () => holidayModule.holidayCalendarAccess(
         gh<_i93.CachedHolidayCalendar>(),
@@ -518,6 +534,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i933.ChatDatabase>(),
         gh<_i460.SharedPreferences>(),
       ),
+    );
+    gh.lazySingleton<_i1013.SchedulePreferences>(
+      () => _i868.PrefsSchedulePreferences(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i669.ChatUsageRepository>(
       () => _i1028.DriftChatUsageRepository(gh<_i933.ChatDatabase>()),

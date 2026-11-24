@@ -1,0 +1,173 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../domain/schedule/entity/event_category.dart';
+import '../../domain/schedule/entity/event_exception.dart';
+import '../../domain/schedule/entity/schedule_event.dart';
+import '../../domain/schedule/entity/wall_clock.dart';
+import '../../domain/schedule/repository/schedule_repository.dart';
+import 'database/schedule_database.dart';
+import 'database/schedule_mapper.dart';
+
+/// getIt.reset · 테스트 해제 때 `changes` 를 닫는다.
+void disposeScheduleRepository(ScheduleRepository r) =>
+    (r as DriftScheduleRepository).dispose();
+
+@LazySingleton(as: ScheduleRepository, dispose: disposeScheduleRepository)
+class DriftScheduleRepository implements ScheduleRepository {
+  DriftScheduleRepository(this._db, this._clock);
+
+  final ScheduleDatabase _db;
+  final Clock _clock;
+  final _changes = StreamController<void>.broadcast();
+
+  static const trashKeep = Duration(days: 30);
+
+  void dispose() => unawaited(_changes.close());
+
+  void _notify() {
+    if (!_changes.isClosed) _changes.add(null);
+  }
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  Future<List<ScheduleEvent>> events({bool deleted = false}) async {
+    final q = _db.select(_db.events)
+      ..where((e) => deleted ? e.deletedAt.isNotNull() : e.deletedAt.isNull())
+      ..orderBy([
+        (e) => OrderingTerm.asc(e.startAt),
+        (e) => OrderingTerm.asc(e.id),
+      ]);
+    return [for (final r in await q.get()) eventFromRow(r)];
+  }
+
+  @override
+  Future<ScheduleEvent?> event(String id) async {
+    final r = await (_db.select(
+      _db.events,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return r == null ? null : eventFromRow(r);
+  }
+
+  @override
+  Future<Map<String, List<EventException>>> exceptions() async {
+    final rows = await (_db.select(
+      _db.exceptions,
+    )..orderBy([(x) => OrderingTerm.asc(x.occurrenceDay)])).get();
+    final map = <String, List<EventException>>{};
+    for (final r in rows) {
+      (map[r.eventId] ??= []).add(exceptionFromRow(r));
+    }
+    return map;
+  }
+
+  @override
+  Future<void> save(ScheduleEvent e) async {
+    await _db.into(_db.events).insertOnConflictUpdate(eventToCompanion(e));
+    _notify();
+  }
+
+  @override
+  Future<void> putException(EventException x) async {
+    await _db
+        .into(_db.exceptions)
+        .insertOnConflictUpdate(exceptionToCompanion(x));
+    _notify();
+  }
+
+  @override
+  Future<void> removeException(String eventId, DateTime occurrenceDay) async {
+    await (_db.delete(_db.exceptions)..where(
+          (x) =>
+              x.eventId.equals(eventId) &
+              x.occurrenceDay.equals(formatWallDate(occurrenceDay)),
+        ))
+        .go();
+    _notify();
+  }
+
+  @override
+  Future<void> trash(String id) async {
+    await (_db.update(_db.events)..where((e) => e.id.equals(id))).write(
+      EventsCompanion(deletedAt: Value(formatWallClock(_clock.now()))),
+    );
+    _notify();
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    await (_db.update(_db.events)..where((e) => e.id.equals(id))).write(
+      const EventsCompanion(deletedAt: Value(null)),
+    );
+    _notify();
+  }
+
+  @override
+  Future<int> purgeTrash(DateTime now) async {
+    final cutoff = formatWallClock(now.subtract(trashKeep));
+    final count = await _db.transaction(() async {
+      final ids =
+          await (_db.selectOnly(_db.events)
+                ..addColumns([_db.events.id])
+                ..where(
+                  _db.events.deletedAt.isNotNull() &
+                      _db.events.deletedAt.isSmallerThanValue(cutoff),
+                ))
+              .map((r) => r.read(_db.events.id)!)
+              .get();
+      if (ids.isEmpty) return 0;
+      await (_db.delete(
+        _db.exceptions,
+      )..where((x) => x.eventId.isIn(ids))).go();
+      await (_db.delete(_db.events)..where((e) => e.id.isIn(ids))).go();
+      return ids.length;
+    });
+    if (count > 0) _notify();
+    return count;
+  }
+
+  @override
+  Future<List<EventCategory>> categories() async {
+    final rows =
+        await (_db.select(_db.categories)..orderBy([
+              (c) => OrderingTerm.asc(c.sort),
+              (c) => OrderingTerm.asc(c.id),
+            ]))
+            .get();
+    return [for (final r in rows) categoryFromRow(r)];
+  }
+
+  @override
+  Future<void> saveCategory(EventCategory c) async {
+    await _db
+        .into(_db.categories)
+        .insertOnConflictUpdate(categoryToCompanion(c));
+    _notify();
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    final row = await (_db.select(
+      _db.categories,
+    )..where((c) => c.id.equals(id))).getSingleOrNull();
+    if (id == kDefaultCategoryId || (row?.isDefault ?? false)) {
+      throw StateError('기본 분류는 지울 수 없다');
+    }
+    await _db.transaction(() async {
+      await (_db.update(_db.events)..where((e) => e.categoryId.equals(id)))
+          .write(const EventsCompanion(categoryId: Value(kDefaultCategoryId)));
+      await (_db.update(
+        _db.exceptions,
+      )..where((x) => x.categoryId.equals(id))).write(
+        const ExceptionsCompanion(categoryId: Value(kDefaultCategoryId)),
+      );
+      await (_db.delete(_db.categories)..where((c) => c.id.equals(id))).go();
+    });
+    _notify();
+  }
+}
