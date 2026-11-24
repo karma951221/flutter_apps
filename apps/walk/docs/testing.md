@@ -21,7 +21,7 @@ cd apps/walk && flutter test   # 도메인 · 데이터 · cubit · 위젯 · �
 cd apps/walk/android
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :alarm:testDebugUnitTest   # 포크 — AudioFallbackTest · RingerMuteTest · EngineRegistryTest · SnoozeRuleTest · AutoStopTest · HostAlarmEventTest · RingLogTest · AlarmApiImplTest 등
-./gradlew :app:testDebugUnitTest     # 앱 — VerifiedReplaceTest · BackgroundQueueTest · HeadlessIdleGateTest · ReminderRulesTest · HolidayCalendarRulesTest · CalendarPermissionRulesTest · NextAlarmWidgetRulesTest
+./gradlew :app:testDebugUnitTest     # 앱 — VerifiedReplaceTest · BackgroundQueueTest · HeadlessIdleGateTest · ReminderRulesTest · HolidayCalendarRulesTest · CalendarPermissionRulesTest · NextAlarmWidgetRulesTest · EventReminderRulesTest
 ```
 
 skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 전환이 없으면(KST) 스스로 건너뛴다 —
@@ -124,7 +124,7 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `presentation/settings/page/{app,alarm,walk,diary}_settings_page_test.dart` · `settings/widget/lock_settings_section_test.dart` | 설정 화면 넷 · 잠금 섹션 | 앱 설정(잠금 · 테마 선택 · 기능별 바로가기 → 해당 설정, 일기 · 물어보기는 잠금 게이트) · 알람 설정(공휴일 그룹 · 권한 행 동작 · 확인 중 문구) · 걷기 설정(하루 목표 시트 저장/취소 · Health Connect 권한) · 일기 설정(용량 문구 · 보관 기간 · 열 때마다 다시 읽기 · 잠기면 열리지 않음) · 잠금(재잠금 시간 · 잠금 꺼짐이면 재잠금 행 닫힘 · 패턴 표시). 물어보기 설정 화면은 아래 `open_settings_test` 가 본다 |
 | `presentation/settings/open_settings_test.dart` | `openSettings` · `SettingsTarget` | 기능별 설정 화면 구성: 알람(공휴일 · 알람 권한, 걷기 항목 없음) · 걷기(걸음 목표 · Health Connect, 공휴일 없음) · 일기(풀리면 보관 기간 · 저장 공간, 잠기면 잠금 화면 먼저) · 물어보기(풀리면 키 행, 잠기면 잠금 화면 먼저) · 앱 설정(잠금 · 테마 · 기능별 바로가기 넷) · 앱 설정 › 알람 설정에서 뒤로 가면 앱 설정 · 앱 설정 › 일기 설정은 잠겨 있으면 잠금 화면을 거침 |
 | `presentation/shell/page/tools_tab_test.dart` · `shell/widget/feature_menu_test.dart` | `ToolsTab` · `FeatureMenu` | 도구: 처음 알람 · 걷기 · 길찾기 탭 전환 · 가로로 밀어도 안 넘어감 · 선택별 ⋮ · 걷기 화면 active 전달 / ⋮ 메뉴: 항목 순서(기능 항목 → "○○ 설정" → "앱 설정") · 잠기면 앱 설정만 |
-| `presentation/shell/page/main_shell_page_test.dart` | `MainShellPage` | **탭 구성**: 첫 탭 도구 › 알람 · 시작할 때 sync · 선택 탭 채움 아이콘 · 하단 탭은 도구 · 기록 · 물어보기 셋(통근 · 설정 탭 없음) · 탭 전환(도구는 알람 상단 탭부터) · 도구에서 고른 상단 탭은 다른 탭에 다녀와도 그대로 · 기록 › 일기 스낵바가 ＋ 를 가리지 않음 · **설정 진입**: 물어보기 [설정 열기] → 물어보기 설정 · 일기 ⋮ 는 잠긴 동안 앱 설정만 · 알람 권한 배너 → 알람 설정(돌아오면 권한 다시 읽기) · 알람 설정을 연 채 복귀하면 권한 행 다시 읽기 · 알람 설정의 공휴일 출처 · 캘린더 권한(시스템 설정에서 허용하고 돌아오면 다시 읽기) · **알람 동기화**: 시작 · 복귀 때 울림 기록 옮기기 · 복귀 sync · 울림 화면이 걷히면 sync 뒤 목록 · sync 뒤 목록 · sync 실패해도 목록(시작 때 빈 목록) · 네이티브 `resync` → 재설정 · 목록 · 응답(실패해도) · 사라지면 핸들러 해제 · 시작 · resync 때 공휴일 캐시 갱신 → 예약(갱신 실패해도 예약) · 네이티브 `reminderAction` → 건너뛰고 목록 · true(실패면 false, 알림 남김) · **홈 화면 위젯**: 눌러 열면 도구 › 알람 · 걷기를 보던 앱을 위젯으로 다시 열면 도구 › 알람 · 위젯이 아닌 복귀는 탭 그대로 · **축하**: 앱 설정 › 걷기 설정에서 목표를 낮춰 달성해도 도구 › 걷기를 열 때 한 번 · **도구 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 설정이 덮는 동안 0번, 돌아오면 한 번** · **헤드리스 기다리기**: 시작 · 복귀 sync 는 네이티브 `awaitIdle` 응답 뒤 · 응답이 없으면 10초 뒤 그냥 sync · 네이티브 `resync` 는 `awaitIdle` 을 묻지 않음 · **일기**: 시작 때 고아 청소 한 번(실패해도 화면) · 잠긴 채 시작, 풀었다 백그라운드에 오래 있으면 다시 잠김 · 일기가 잠겨 있어도 알람 울림 화면 |
+| `presentation/shell/page/main_shell_page_test.dart` | `MainShellPage` | **탭 구성**: 첫 탭 도구 › 알람 · 시작할 때 sync · 선택 탭 채움 아이콘 · 하단 탭은 도구 · 기록 · 물어보기 셋(통근 · 설정 탭 없음) · 탭 전환(도구는 알람 상단 탭부터) · 도구에서 고른 상단 탭은 다른 탭에 다녀와도 그대로 · 기록 › 일기 스낵바가 ＋ 를 가리지 않음 · **설정 진입**: 물어보기 [설정 열기] → 물어보기 설정 · 일기 ⋮ 는 잠긴 동안 앱 설정만 · 알람 권한 배너 → 알람 설정(돌아오면 권한 다시 읽기) · 알람 설정을 연 채 복귀하면 권한 행 다시 읽기 · 알람 설정의 공휴일 출처 · 캘린더 권한(시스템 설정에서 허용하고 돌아오면 다시 읽기) · **알람 동기화**: 시작 · 복귀 때 울림 기록 옮기기 · 복귀 sync · 울림 화면이 걷히면 sync 뒤 목록 · sync 뒤 목록 · sync 실패해도 목록(시작 때 빈 목록) · 네이티브 `resync` → 재설정 · 목록 · 응답(실패해도) · 사라지면 핸들러 해제 · 시작 · resync 때 공휴일 캐시 갱신 → 예약(갱신 실패해도 예약) · 네이티브 `reminderAction` → 건너뛰고 목록 · true(실패면 false, 알림 남김) · **홈 화면 위젯**: 눌러 열면 도구 › 알람 · 걷기를 보던 앱을 위젯으로 다시 열면 도구 › 알람 · 위젯이 아닌 복귀는 탭 그대로 · **축하**: 앱 설정 › 걷기 설정에서 목표를 낮춰 달성해도 기록 › 걷기를 열 때 한 번 · **기록 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 설정이 덮는 동안 0번, 돌아오면 한 번** · **헤드리스 기다리기**: 시작 · 복귀 sync 는 네이티브 `awaitIdle` 응답 뒤 · 응답이 없으면 10초 뒤 그냥 sync · 네이티브 `resync` 는 `awaitIdle` 을 묻지 않음 · **일기**: 시작 때 고아 청소 한 번(실패해도 화면) · 잠긴 채 시작, 풀었다 백그라운드에 오래 있으면 다시 잠김 · 일기가 잠겨 있어도 알람 울림 화면 |
 | `core/alarm_ring_listener_test.dart` | `AlarmRingListener` | 한 번만 띄움 · 밖에서 끄면 걷음 · 화면이 먼저 닫힘 · 스누즈 뒤 다시 띄움 · 가려진 화면만 걷음 · 내비게이터 전 값 · 첫 프레임 전 시작→끝이면 안 띄움 · 중복 start · dispose · **앱 복귀 안전망: 플랫폼이 안 울린다는 화면을 걷음 · 아직 울리면 둠 · 걷은 뒤 늦은 같은 울림 값으로 다시 띄우지 않음(끝 값 뒤 다시 울리면 띄움)** |
 | `core/app_test.dart` | `WalkApp` · `themeModeOf` | 테마 매핑 · 저장된 다크로 첫 프레임 · **앱 설정에서 다크를 고르면 바로 어두워짐** |
 | `core/background/background_task_test.dart` | `runBackgroundTask` · `resyncTask` · `reminderActionPackageId` | init → task → done(true) · init 실패면 task 건너뛰고 done(false) · task 실패면 done(false) · done 실패도 삼킴 · done 한 번 · 공휴일 갱신 → sync(갱신 실패해도 sync) · 진입점 인자 `["skip", id]` · **`awaitBackgroundIdle`: `awaitIdle` 을 부르고 응답까지 기다림 · 시간 한도(10초) 뒤 그냥 끝남 · 채널 없음/오류면 바로 끝남** |
@@ -320,7 +320,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/transit/page/point_picker_page_test` | 자주 간 곳 없으면 숨김 · 이름 없으면 대체 문구 · 역 탭 선택 · 주소 검색 · 키보드 검색은 역만 · 집으로 길게 눌러 저장 · 실패 다시 시도 |
 | `presentation/transit/page/transit_path_detail_page_test` · `widget/transit_path_tile_test` | 요약 · 구간 타임라인(도보 · 지하철 · 환승 도보 · 버스) · 영어 복수형 · 요금 없음 생략 · 정시 분 생략 |
 | `presentation/settings/page/transit_settings_page_test` | 마스킹 · 저장하면 연결됨 스낵바 · 거부는 요약 · 콘솔 안내 · 선택 가능한 원인 · 한도 · 저장소 실패 원인 · 입력하면 실패 영역 지움 · 네트워크면 확인 창에 원인을 넣어 묻고 저장 · 키와 무관한 서버 오류(`code -8`)도 같은 확인 창 · 취소하면 원인 칸 남음 · 삭제 확인 · 앱 설정의 길찾기 키 행 |
-| `presentation/shell/page/tools_tab_test` | 상단 탭 알람 · 걷기 · 날씨 · 길찾기 · 길찾기 탭 본문 · 길찾기 ⋮ (키 설정 · 앱 설정) · **360dp · 글자 1.3배에서 상단 탭과 길찾기 본문이 넘치지 않음(탭 디자인 A) · ko/en/ja 탭 라벨이 칸 안에 다 그려짐(잘림 없음)** |
+| `presentation/shell/page/tools_tab_test` | 상단 탭 알람 · 일정 · 날씨 · 길찾기 · 길찾기 탭 본문 · 길찾기 ⋮ (키 설정 · 앱 설정) · **360dp · 글자 1.3배에서 상단 탭과 길찾기 본문이 넘치지 않음(탭 디자인 A) · ko/en/ja 탭 라벨이 칸 안에 다 그려짐(잘림 없음)** |
 
 ### 물어보기 — 채팅 · 기상 기록 보관
 
@@ -436,6 +436,20 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 도구 탭 · 셸 | 상단 탭 [알람 · 걷기 · 날씨] — 지도는 기록 탭 · 날씨 ⋮ 는 앱 설정만 · 날씨를 보던 중 복귀하면 `resumed` · 다른 탭이면 부르지 않음 |
 | `presentation/shell/page/log_tab_test.dart` | 기록 탭 `LogTab` | 제목 기록 · 상단 탭 [일기 · 지도] · 일기면 🔍 · ⋮(모든 스토리 · 휴지통 · 일기 설정 · 앱 설정), 잠기면 🔍 없이 앱 설정만 · 지도면 ⋮ 지도 설정 · 앱 설정(잠기면 앱 설정만) · 보이는 상단 탭만 `active` · 하단 탭이 기록이 아니면 둘 다 아님 · 셸이 지도로 바꾸면 넘어감 · 밀어도 넘어가지 않음 |
 
+### 일정
+
+| 파일 | 대상 | 확인 |
+|---|---|---|
+| `domain/schedule/entity/*` | 벽시계 · 반복 규칙 글 · 일정 · 분류 | 왕복 · 부분집합 밖은 null · DST 로 없는 시각 · 알림 값 정규화(5개 · 365일) |
+| `domain/schedule/usecase/occurrences_test` | 펼치기 | 자정 걸침 · 종일 포함 끝 · 매일/매주/매월/매년 · WKST · 없는 날 · `COUNT` · `UNTIL` · 예외 · **하루씩 세는 계산과 대조** |
+| `domain/schedule/usecase/series_edit_test` | 이 일정만 · 이후 · 모두 | 설계 §5.3 표 · 날짜 옮김 · 지운 날 · 따로 고친 회차 · 되돌리기 · **무작위 시드로 성질 검사** |
+| `domain/schedule/usecase/reminder_plan_test` | 알림 계획 | `future` · `due` · 30일 · 100개 · 큰 값 · 자정 넘어 닫힘 · 반복 |
+| `domain/schedule/usecase/schedule_search_test` · `schedule_use_case_test` · `new_event_start_test` | 검색 · 유스케이스 · 새 일정 시각 | 옛 구현과 무작위 대조 · sync 줄 세우기 · 휴지통 확인 · 범위를 못 쓰게 됨 |
+| `data/schedule/*` · `data/backup/area/schedule_backup_area_test` · `core/di/schedule_di_test` | 저장소 · 연결 · 채널 · 백업 · DI | 벽시계 글 저장 · 두 연결 경합 · 30일 정리 · 깨진 행 건너뛰기 · Entry 계약 · 10초 한도 · 화면 없이 조립 |
+| `presentation/schedule/**` · `presentation/theme/schedule_colors_test` | cubit · 화면 · 위젯 · 표기 · 색 | 네 보기 · 작성 · 범위 고르기 · 되돌리기 · 첫 사용 안내 · 숨긴 분류 · 360dp 1.3배 ko/en/ja · 다크 · 대비 |
+| `presentation/shell/**` · `core/background/background_task_test` | 셸 · 백그라운드 | 걷기 이동 · 축하 · 알림으로 열기(편집 보존 · 울림 중 대기) · 알람 먼저 · 남은 시간 |
+| `android/app/src/test/…/EventReminderRulesTest.kt` | 네이티브 알림 규칙 | 설계 §7 표의 모든 칸 · 동/서 시간대 · 재부팅 · 스누즈 · 띄우기 실패 · 틀린 항목 |
+
 ### 백업 · 복원
 
 | 파일 | 대상 | 확인 |
@@ -512,6 +526,25 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 그 밖에 에뮬레이터에서 본 것: 오늘 · 기록 두 탭(`2244dac`) · 목표 달성 축하(링 둘레 점 · 달성 배지 · 초과 문구).
 실제 폰 대기: ⓪ · ①(헬스 앱 숫자와 비교) · 햅틱 체감.
+
+## 일정 기기 시나리오 — 대기
+
+스펙: [일정](../../../docs/superpowers/specs/2026-11-24-walk-schedule-design.md). 알림 전달은 자동 테스트로 볼 수 없어 실제 폰에서 본다.
+
+| # | 시나리오 | 기대 | 결과 |
+|---|---|---|---|
+| SC-1 | 10분 뒤 일정(알림 5분 전)을 저장하고 앱을 밀어 닫는다 | 제때 헤드업 알림 | 대기 |
+| SC-2 | 알림을 건 뒤 재부팅, 앱을 열지 않는다 | 제때 알림(수신기 `exported=false` 로 받는지) | 대기 |
+| SC-3 | 폰을 끈 사이 알림 시각이 지나고 일정이 끝나기 전에 켠다 | 켠 뒤 바로 알림, 끝났으면 없음 | 대기 |
+| SC-4 | [10분 뒤 다시] · [닫기], 그 사이 앱을 연다 | 스누즈가 지워지지 않고 다시 울림, 닫은 것은 다시 안 뜸 | 대기 |
+| SC-5 | 앱이 꺼진 채 · 다른 탭 · 알람 편집 중 · 알람 울림 중에 알림을 누른다 | 상세가 열림, 편집 값 보존, 울림은 덮지 않고 끝난 뒤 열림 | 대기 |
+| SC-6 | 시간대를 동쪽 · 서쪽으로, 시계를 앞 · 뒤로 바꾼다 | 새 현지 시각에 알림, 이미 뜬 것은 다시 안 뜸. `TIME_SET` resync 가 너무 잦지 않은지 로그 | 대기 |
+| SC-7 | 절전(Doze) · 제조사 배터리 제한에서 밤새 둔다 | 알림이 빠지지 않음 | 대기 |
+| SC-8 | 알람과 일정 알림이 같은 시각 | 둘 다 울림, 서로 지우지 않음 | 대기 |
+| SC-9 | 백업 → 지우기 → 복원 | 일정 · 설정 · 알림이 돌아옴 | 대기 |
+| SC-10 | 잠금 화면 "민감한 내용 숨기기" | "일정 알림"만 보임 | 대기 |
+| SC-11 | 알림 · 정확한 알람 권한 끄기, 12/24시간제 바꾸기 | 띠 + 설정 열기, 알림 글의 시각 형식이 따라감 | 대기 |
+| SC-12 | 네 보기 · 작성 · 반복 · 범위 고르기 · 되돌리기를 라이트/다크 · 큰 글씨 · TalkBack 으로 | 잘림 없음, 밀기 · 길게 누르기가 다투지 않음, 빈 칸 만들기가 낭독됨 | 대기 |
 
 ## 날씨 기기 시나리오 — 대기
 
