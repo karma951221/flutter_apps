@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EventEditorState {
 
- EventEditorStatus get status; bool get isNew; EventContent get opened; EventContent get draft; Recurrence? get openedRule; Recurrence? get draftRule; Map<String, EventCategory> get categories; List<Occurrence> get overlaps; bool get saving; Failure? get failure;
+ EventEditorStatus get status; bool get isNew; EventContent get opened; EventContent get draft; Recurrence? get openedRule; Recurrence? get draftRule; bool get timeLocked; Map<String, EventCategory> get categories; List<Occurrence> get overlaps; bool get saving; Failure? get failure;
 /// Create a copy of EventEditorState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EventEditorStateCopyWith<EventEditorState> get copyWith => _$EventEditorStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.isNew, isNew) || other.isNew == isNew)&&(identical(other.opened, opened) || other.opened == opened)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.openedRule, openedRule) || other.openedRule == openedRule)&&(identical(other.draftRule, draftRule) || other.draftRule == draftRule)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.overlaps, overlaps)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventEditorState&&(identical(other.status, status) || other.status == status)&&(identical(other.isNew, isNew) || other.isNew == isNew)&&(identical(other.opened, opened) || other.opened == opened)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.openedRule, openedRule) || other.openedRule == openedRule)&&(identical(other.draftRule, draftRule) || other.draftRule == draftRule)&&(identical(other.timeLocked, timeLocked) || other.timeLocked == timeLocked)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.overlaps, overlaps)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,isNew,opened,draft,openedRule,draftRule,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(overlaps),saving,failure);
+int get hashCode => Object.hash(runtimeType,status,isNew,opened,draft,openedRule,draftRule,timeLocked,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(overlaps),saving,failure);
 
 @override
 String toString() {
-  return 'EventEditorState(status: $status, isNew: $isNew, opened: $opened, draft: $draft, openedRule: $openedRule, draftRule: $draftRule, categories: $categories, overlaps: $overlaps, saving: $saving, failure: $failure)';
+  return 'EventEditorState(status: $status, isNew: $isNew, opened: $opened, draft: $draft, openedRule: $openedRule, draftRule: $draftRule, timeLocked: $timeLocked, categories: $categories, overlaps: $overlaps, saving: $saving, failure: $failure)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EventEditorStateCopyWith<$Res>  {
   factory $EventEditorStateCopyWith(EventEditorState value, $Res Function(EventEditorState) _then) = _$EventEditorStateCopyWithImpl;
 @useResult
 $Res call({
- EventEditorStatus status, bool isNew, EventContent opened, EventContent draft, Recurrence? openedRule, Recurrence? draftRule, Map<String, EventCategory> categories, List<Occurrence> overlaps, bool saving, Failure? failure
+ EventEditorStatus status, bool isNew, EventContent opened, EventContent draft, Recurrence? openedRule, Recurrence? draftRule, bool timeLocked, Map<String, EventCategory> categories, List<Occurrence> overlaps, bool saving, Failure? failure
 });
 
 
@@ -62,7 +62,7 @@ class _$EventEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of EventEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? isNew = null,Object? opened = null,Object? draft = null,Object? openedRule = freezed,Object? draftRule = freezed,Object? categories = null,Object? overlaps = null,Object? saving = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? isNew = null,Object? opened = null,Object? draft = null,Object? openedRule = freezed,Object? draftRule = freezed,Object? timeLocked = null,Object? categories = null,Object? overlaps = null,Object? saving = null,Object? failure = freezed,}) {
   return _then(EventEditorState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as EventEditorStatus,isNew: null == isNew ? _self.isNew : isNew // ignore: cast_nullable_to_non_nullable
@@ -70,7 +70,8 @@ as bool,opened: null == opened ? _self.opened : opened // ignore: cast_nullable_
 as EventContent,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as EventContent,openedRule: freezed == openedRule ? _self.openedRule : openedRule // ignore: cast_nullable_to_non_nullable
 as Recurrence?,draftRule: freezed == draftRule ? _self.draftRule : draftRule // ignore: cast_nullable_to_non_nullable
-as Recurrence?,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
+as Recurrence?,timeLocked: null == timeLocked ? _self.timeLocked : timeLocked // ignore: cast_nullable_to_non_nullable
+as bool,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as Map<String, EventCategory>,overlaps: null == overlaps ? _self.overlaps : overlaps // ignore: cast_nullable_to_non_nullable
 as List<Occurrence>,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable

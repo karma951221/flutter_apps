@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
+import 'package:walk/domain/schedule/entity/event_exception.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/entity/wall_clock.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_state.dart';
@@ -194,12 +196,54 @@ void main() {
       expect(draft().end, DateTime(2026, 11, 29, 10));
     });
 
-    test('밤늦게 오늘 종일을 꺼도 끝이 시작보다 앞서지 않는다', () async {
+    test('밤 11시가 지나 오늘 종일을 꺼도 오늘에 남는다 — 다시 켜도', () async {
       clock.value = at(23, 30);
-      await cubit.startNew(eventContent(allDay: true, start: day(25)));
+      final content = eventContent(allDay: true, start: day(25));
+      await cubit.startNew(content);
       cubit.setAllDay(false);
-      expect(draft().start, day(26));
-      expect(draft().end, DateTime(2026, 11, 26, 1));
+      expect(draft().start, at(23));
+      expect(draft().end, day(26));
+      cubit.setAllDay(true);
+      expect((draft().start, draft().end), (day(25), day(25)));
+    });
+
+    test('밤 11시가 지나 오늘부터의 며칠짜리 종일도 날짜가 그대로', () async {
+      clock.value = at(23, 30);
+      await cubit.startNew(
+        eventContent(allDay: true, start: day(25), end: day(27)),
+      );
+      cubit.setAllDay(false);
+      expect(draft().start, at(23));
+      expect(draft().end, day(28));
+      cubit.setAllDay(true);
+      expect((draft().start, draft().end), (day(25), day(27)));
+    });
+
+    test('켰다 끄기 · 껐다 켜기는 어느 시각에든 시작 날짜를 지킨다', () async {
+      for (var hour = 0; hour < 24; hour++) {
+        clock.value = at(hour, 59);
+        for (final content in [
+          eventContent(allDay: true, start: day(25)),
+          eventContent(start: at(hour, 30)),
+          eventContent(start: at(hour), end: at(hour)),
+        ]) {
+          final c = EventEditorCubit(
+            DefaultScheduleUseCase(repo),
+            prefs,
+            clock,
+            SeqIds(),
+          );
+          addTearDown(c.close);
+          await c.startNew(content);
+          for (var i = 0; i < 2; i++) {
+            c.setAllDay(!content.allDay);
+            expect(dayOf(c.state.draft.start), day(25), reason: '$hour시');
+            c.setAllDay(content.allDay);
+            expect(c.state.draft.start, content.start, reason: '$hour시');
+            expect(c.state.draft.end, content.end, reason: '$hour시');
+          }
+        }
+      }
     });
   });
 
@@ -381,6 +425,85 @@ void main() {
       final raw = repo.stored.firstWhere((e) => e.id == 'raw');
       expect(raw.content.title, '새 제목');
       expect((raw.rule, raw.rawRule), (null, 'FREQ=HOURLY'));
+    });
+
+    for (final (name, rule, rawRule) in [
+      ('rule', const Recurrence(freq: RecurFreq.weekly), null),
+      ('rawRule', null, 'FREQ=HOURLY'),
+    ]) {
+      test('반복 일정($name)은 날짜 · 시각 · 종일이 바뀌지 않는다', () async {
+        final content = eventContent(start: at(14));
+        repo.stored.add(scheduleEvent(content, rule: rule, rawRule: rawRule));
+        await cubit.startEdit('e');
+        expect(cubit.state.timeLocked, isTrue);
+        cubit
+          ..setStart(DateTime(2026, 12, 1, 9))
+          ..setEnd(DateTime(2026, 12, 1, 10))
+          ..setAllDay(true);
+        expect(draft(), content);
+
+        cubit
+          ..setTitle('새 제목')
+          ..setCategory('work')
+          ..setPlace('회사')
+          ..setNote('자료');
+        expect(await save(), isTrue);
+        final saved = repo.stored.single;
+        expect(
+          saved.content,
+          content.copyWith(
+            title: '새 제목',
+            categoryId: 'work',
+            place: '회사',
+            note: '자료',
+          ),
+        );
+        expect((saved.rule, saved.rawRule), (rule, rawRule));
+      });
+    }
+
+    test('예외가 있는 시리즈 — 고쳐도 지운 회차는 지운 채, 다른 회차는 그대로', () async {
+      final series = scheduleEvent(
+        eventContent(start: at(14)),
+        rule: const Recurrence(freq: RecurFreq.weekly),
+      );
+      repo
+        ..stored.add(series)
+        ..storedExceptions['e'] = [
+          EventException(
+            eventId: 'e',
+            occurrenceDay: day(25),
+            cancelled: true,
+            updatedAt: now,
+          ),
+        ];
+      await cubit.startEdit('e');
+      cubit
+        ..setStart(DateTime(2026, 11, 26, 14))
+        ..setTitle('새 제목');
+      expect(await save(), isTrue);
+      final useCase = DefaultScheduleUseCase(repo);
+      expect(await useCase.occurrence('e', day(25)), isNull);
+      expect(await useCase.occurrences(day(1), DateTime(2026, 12)), isEmpty);
+    });
+
+    test('홑 일정은 잠기지 않는다', () async {
+      await edit(eventContent(start: at(14)));
+      expect(cubit.state.timeLocked, isFalse);
+    });
+
+    test('고치는 사이 반복이 되었으면 시각은 저장된 것을 지킨다', () async {
+      final content = eventContent(start: at(14));
+      await edit(content);
+      cubit
+        ..setTitle('새 제목')
+        ..setStart(DateTime(2026, 12, 1, 9));
+      repo.stored[0] = scheduleEvent(
+        content,
+        rule: const Recurrence(freq: RecurFreq.daily),
+      );
+      expect(await save(), isTrue);
+      expect(repo.stored.single.content, content.copyWith(title: '새 제목'));
     });
 
     test('고치는 사이 휴지통에 갔으면 되살리지 않고 알린다', () async {

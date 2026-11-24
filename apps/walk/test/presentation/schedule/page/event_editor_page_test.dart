@@ -6,6 +6,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
@@ -401,6 +402,77 @@ void main() {
       expect(result, isTrue);
       expect(repo.saves, 1);
     });
+  });
+
+  group('반복 일정', () {
+    const locked = '반복 일정의 날짜와 시각은 아직 바꿀 수 없어요';
+
+    for (final (name, rule, rawRule) in [
+      ('rule', const Recurrence(freq: RecurFreq.weekly), null),
+      ('rawRule', null, 'FREQ=HOURLY'),
+    ]) {
+      testWidgets('날짜 · 시각 · 종일을 잠그고 까닭을 말한다($name)', (tester) async {
+        final content = eventContent(title: '회의', start: at(14));
+        repo.stored.add(scheduleEvent(content, rule: rule, rawRule: rawRule));
+        await open(tester, eventId: 'e');
+        expect(find.widgetWithText(AppFootnote, locked), findsOneWidget);
+
+        for (final k in [
+          'event-start-date',
+          'event-start-time',
+          'event-end-date',
+          'event-end-time',
+        ]) {
+          expect(tester.widget<AppButton>(key(k)).onPressed, isNull, reason: k);
+          await tester.tap(key(k), warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(DatePickerDialog), findsNothing);
+          expect(find.byType(AlarmTimeWheel), findsNothing);
+        }
+        await tester.tap(find.text('종일'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+
+        await tester.enterText(key('event-title'), '새 제목');
+        await tester.enterText(key('event-place'), '회사');
+        await tester.enterText(key('event-note'), '자료');
+        await tester.pump();
+        await save(tester);
+        expect(result, isTrue);
+        expect(
+          repo.stored.single.content,
+          content.copyWith(title: '새 제목', place: '회사', note: '자료'),
+        );
+      });
+    }
+
+    testWidgets('홑 일정 · 새 일정은 잠그지 않는다', (tester) async {
+      repo.stored.add(scheduleEvent(eventContent(start: at(14))));
+      await open(tester, eventId: 'e');
+      expect(find.text(locked), findsNothing);
+      expect(
+        tester.widget<AppButton>(key('event-start-date')).onPressed,
+        isNotNull,
+      );
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      testWidgets('360dp · 글자 1.3배 · 다크에서 넘치지 않는다($locale)', (tester) async {
+        repo.stored.add(
+          scheduleEvent(eventContent(start: at(14)), rawRule: 'FREQ=HOURLY'),
+        );
+        await open(
+          tester,
+          eventId: 'e',
+          locale: locale,
+          dark: true,
+          size: const Size(360, 640),
+          textScale: 1.3,
+        );
+        expect(find.byType(AppFootnote), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('없는 일정을 고치려 하면 안내만', (tester) async {

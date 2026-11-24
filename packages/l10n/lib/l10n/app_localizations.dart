@@ -10985,6 +10985,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'일정을 길게 누르면 고치기 · 복제 · 지우기'**
   String get walkScheduleLongPressHint;
+
+  /// 일정 고치기 — 반복 일정의 날짜 · 시각 · 종일 칸을 잠근 까닭
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 일정의 날짜와 시각은 아직 바꿀 수 없어요'**
+  String get walkScheduleRepeatTimeLocked;
 }
 
 class _AppLocalizationsDelegate

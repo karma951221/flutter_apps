@@ -6302,5 +6302,7 @@
   "walkScheduleEmptyFirstHint": "＋ 를 눌러 첫 일정을 적어 보세요",
   "@walkScheduleEmptyFirstHint": {"description": "첫 사용 빈 상태의 보조 설명"},
   "walkScheduleLongPressHint": "일정을 길게 누르면 고치기 · 복제 · 지우기",
-  "@walkScheduleLongPressHint": {"description": "일정 목록 아래 안내 — 행 길게 누르기"}
+  "@walkScheduleLongPressHint": {"description": "일정 목록 아래 안내 — 행 길게 누르기"},
+  "walkScheduleRepeatTimeLocked": "반복 일정의 날짜와 시각은 아직 바꿀 수 없어요",
+  "@walkScheduleRepeatTimeLocked": {"description": "일정 고치기 — 반복 일정의 날짜 · 시각 · 종일 칸을 잠근 까닭"}
 }

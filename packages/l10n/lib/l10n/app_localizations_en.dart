@@ -6686,4 +6686,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleLongPressHint =>
       'Long-press an event to edit, duplicate or delete it';
+
+  @override
+  String get walkScheduleRepeatTimeLocked =>
+      'The date and time of repeating events can\'t be changed yet';
 }

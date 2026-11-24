@@ -105,7 +105,7 @@ class _EventEditorFormState extends State<EventEditorForm> {
         AppSwitchTile(
           title: Text(l10n.walkScheduleAllDay),
           value: draft.allDay,
-          onChanged: _cubit.setAllDay,
+          onChanged: state.timeLocked ? null : _cubit.setAllDay,
         ),
         EventTimeField(
           label: l10n.walkScheduleStart,
@@ -114,7 +114,7 @@ class _EventEditorFormState extends State<EventEditorForm> {
           value: draft.start,
           allDay: draft.allDay,
           now: now,
-          onChanged: _cubit.setStart,
+          onChanged: state.timeLocked ? null : _cubit.setStart,
         ),
         EventTimeField(
           label: l10n.walkScheduleEnd,
@@ -124,8 +124,9 @@ class _EventEditorFormState extends State<EventEditorForm> {
           allDay: draft.allDay,
           now: now,
           error: state.endBeforeStart ? l10n.walkScheduleEndBeforeStart : null,
-          onChanged: _cubit.setEnd,
+          onChanged: state.timeLocked ? null : _cubit.setEnd,
         ),
+        if (state.timeLocked) AppFootnote(l10n.walkScheduleRepeatTimeLocked),
         if (overlaps.isNotEmpty)
           AppBanner(
             message: l10n.walkScheduleOverlap(

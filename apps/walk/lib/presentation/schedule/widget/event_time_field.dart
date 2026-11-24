@@ -25,7 +25,9 @@ class EventTimeField extends StatelessWidget {
   final DateTime value;
   final bool allDay;
   final DateTime now;
-  final ValueChanged<DateTime> onChanged;
+
+  /// null 이면 누르지 못한다.
+  final ValueChanged<DateTime>? onChanged;
 
   /// 있으면 칸을 error 색으로, 아래에 이 글을 보인다.
   final String? error;
@@ -36,7 +38,10 @@ class EventTimeField extends StatelessWidget {
   static final _firstDate = DateTime(1970);
   static final _lastDate = DateTime(2100, 12, 31);
 
-  Future<void> _pickDate(BuildContext context) async {
+  Future<void> _pickDate(
+    BuildContext context,
+    ValueChanged<DateTime> onChanged,
+  ) async {
     FocusScope.of(context).unfocus();
     final day = DateTime(value.year, value.month, value.day);
     final picked = await showDatePicker(
@@ -51,7 +56,10 @@ class EventTimeField extends StatelessWidget {
     );
   }
 
-  Future<void> _pickTime(BuildContext context) async {
+  Future<void> _pickTime(
+    BuildContext context,
+    ValueChanged<DateTime> onChanged,
+  ) async {
     FocusScope.of(context).unfocus();
     final time = await EntryTimeSheet.show(
       context,
@@ -68,6 +76,7 @@ class EventTimeField extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final error = this.error;
+    final onChanged = this.onChanged;
     final style = error == null
         ? null
         : TextButton.styleFrom(foregroundColor: theme.colorScheme.error);
@@ -88,7 +97,9 @@ class EventTimeField extends StatelessWidget {
                       label: DiaryFormat.dateWithWeekday(l10n, value, now),
                       compact: true,
                       style: style,
-                      onPressed: () => unawaited(_pickDate(context)),
+                      onPressed: onChanged == null
+                          ? null
+                          : () => unawaited(_pickDate(context, onChanged)),
                     ),
                     if (!allDay)
                       AppButton.text(
@@ -96,7 +107,9 @@ class EventTimeField extends StatelessWidget {
                         label: DiaryFormat.time(context, value),
                         compact: true,
                         style: style,
-                        onPressed: () => unawaited(_pickTime(context)),
+                        onPressed: onChanged == null
+                            ? null
+                            : () => unawaited(_pickTime(context, onChanged)),
                       ),
                   ],
                 ),

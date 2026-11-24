@@ -1834,5 +1834,6 @@
   "walkScheduleUndo": "元に戻す",
   "walkScheduleRestoreFailed": "元に戻せませんでした",
   "walkScheduleEmptyFirstHint": "＋ をタップして最初の予定を追加しましょう",
-  "walkScheduleLongPressHint": "予定を長押しすると編集・複製・削除"
+  "walkScheduleLongPressHint": "予定を長押しすると編集・複製・削除",
+  "walkScheduleRepeatTimeLocked": "繰り返し予定の日時はまだ変更できません"
 }

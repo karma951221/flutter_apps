@@ -91,6 +91,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
         draft: event.content,
         openedRule: event.rule,
         draftRule: event.rule,
+        timeLocked: _repeats(event),
       ),
     );
     unawaited(_readOverlaps());
@@ -115,6 +116,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
 
   /// 길이를 지키며 끝도 옮긴다. 끝이 이미 시작보다 앞이면 끝은 그대로 둔다.
   void setStart(DateTime start) {
+    if (state.timeLocked) return;
     final d = state.draft;
     final end = state.endBeforeStart
         ? d.end
@@ -122,13 +124,15 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     _edit(d.copyWith(start: start, end: end), timeChanged: true);
   }
 
-  void setEnd(DateTime end) =>
-      _edit(state.draft.copyWith(end: end), timeChanged: true);
+  void setEnd(DateTime end) {
+    if (state.timeLocked) return;
+    _edit(state.draft.copyWith(end: end), timeChanged: true);
+  }
 
   /// 종일이면 날짜만 남긴다. 끄면 켜기 전의 시각을, 처음부터 종일이었으면 새 일정의 기본 시각을 쓴다.
   void setAllDay(bool allDay) {
     final d = state.draft;
-    if (allDay == d.allDay) return;
+    if (state.timeLocked || allDay == d.allDay) return;
     final DateTime start;
     final DateTime end;
     if (allDay) {
@@ -139,7 +143,11 @@ class EventEditorCubit extends Cubit<EventEditorState> {
       start = addWall(t.start, wallDifference(d.start, t.startDay));
       end = addWall(t.end, wallDifference(d.end, t.endDay));
     } else {
-      start = newEventStart(d.start, _clock.now());
+      final suggested = newEventStart(d.start, _clock.now());
+      // 밤 11시가 지난 오늘은 기본 시작이 내일이다 — 고른 날짜를 지킨다.
+      start = dayOf(suggested) == d.start
+          ? suggested
+          : addWall(d.start, _lastHour);
       final sameDayEnd = newEventContent(start, reminder: null).end;
       end = addWall(sameDayEnd, wallDifference(d.end, d.start));
     }
@@ -175,6 +183,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   }
 
   static const _dayMinutes = 24 * 60;
+  static const _lastHour = Duration(hours: 23);
 
   List<int> _defaultReminders(bool allDay) => [
     ?(allDay ? _prefs.defaultAllDayReminder : _prefs.defaultTimedReminder),
@@ -262,8 +271,18 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     }
     final current = await _useCase.event(id);
     if (current == null || current.deletedAt != null) return null;
-    return current.copyWith(content: content, updatedAt: now);
+    // 반복 일정의 날짜 · 시각은 저장된 것을 지킨다([EventEditorState.timeLocked]).
+    final kept = _repeats(current)
+        ? content.copyWith(
+            allDay: current.content.allDay,
+            start: current.content.start,
+            end: current.content.end,
+          )
+        : content;
+    return current.copyWith(content: kept, updatedAt: now);
   }
+
+  static bool _repeats(ScheduleEvent e) => e.rule != null || e.rawRule != null;
 }
 
 /// 종일을 켜기 전의 시작 · 끝과, 종일로 바뀐 날짜.

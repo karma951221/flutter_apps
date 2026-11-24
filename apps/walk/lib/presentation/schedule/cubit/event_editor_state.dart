@@ -37,6 +37,11 @@ class EventEditorState with _$EventEditorState {
   @override
   final Recurrence? draftRule;
 
+  /// 날짜 · 시각 · 종일을 바꿀 수 없는지 — 반복 일정(읽을 수 없는 규칙 포함)이다. 시리즈의 날짜를
+  /// 옮기면 규칙 · 지운 회차 · 따로 고친 회차와 어긋나는데, 함께 옮기는 것이 아직 없다.
+  @override
+  final bool timeLocked;
+
   /// 분류 id → 분류, 보이는 순서.
   @override
   final Map<String, EventCategory> categories;
@@ -60,6 +65,7 @@ class EventEditorState with _$EventEditorState {
     required this.draft,
     this.openedRule,
     this.draftRule,
+    this.timeLocked = false,
     this.categories = const {},
     this.overlaps = const [],
     this.saving = false,

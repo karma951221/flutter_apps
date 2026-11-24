@@ -6144,4 +6144,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleLongPressHint => '予定を長押しすると編集・複製・削除';
+
+  @override
+  String get walkScheduleRepeatTimeLocked => '繰り返し予定の日時はまだ変更できません';
 }

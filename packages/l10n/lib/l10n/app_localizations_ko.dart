@@ -6153,4 +6153,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleLongPressHint => '일정을 길게 누르면 고치기 · 복제 · 지우기';
+
+  @override
+  String get walkScheduleRepeatTimeLocked => '반복 일정의 날짜와 시각은 아직 바꿀 수 없어요';
 }

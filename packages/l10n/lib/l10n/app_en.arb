@@ -1834,5 +1834,6 @@
   "walkScheduleUndo": "Undo",
   "walkScheduleRestoreFailed": "Couldn't undo",
   "walkScheduleEmptyFirstHint": "Tap ＋ to add your first event",
-  "walkScheduleLongPressHint": "Long-press an event to edit, duplicate or delete it"
+  "walkScheduleLongPressHint": "Long-press an event to edit, duplicate or delete it",
+  "walkScheduleRepeatTimeLocked": "The date and time of repeating events can't be changed yet"
 }
