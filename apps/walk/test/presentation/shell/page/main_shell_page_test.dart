@@ -1344,6 +1344,34 @@ void main() {
         expect(schedule.syncs, 2);
       });
 
+      testWidgets('얹힌 것이 닫힐 때는 맞추지 않는다 — 알람과 권한 띠는 다시 본다', (tester) async {
+        addEvent('a');
+        await pump(tester);
+        expect(schedule.reminders.plans, hasLength(1));
+        clearInteractions(alarms);
+        clearInteractions(notification);
+
+        for (final open in <Future<Object?> Function(BuildContext)>[
+          (c) => Navigator.of(
+            c,
+          ).push<void>(MaterialPageRoute(builder: (_) => const Scaffold())),
+          (c) => showDialog<void>(context: c, builder: (_) => const Text('창')),
+        ]) {
+          final nav = navigator(tester);
+          unawaited(open(nav.context));
+          await tester.pumpAndSettle();
+          nav.pop();
+          await tester.pumpAndSettle();
+        }
+        expect(schedule.syncs, 1);
+        expect(schedule.reminders.plans, hasLength(1));
+        verify(alarms.sync).called(2);
+        verify(notification.check).called(greaterThanOrEqualTo(2));
+
+        await comeBack(tester);
+        expect(schedule.reminders.plans, hasLength(2));
+      });
+
       testWidgets('알람 sync 가 실패해도 일정은 맞춘다', (tester) async {
         when(alarms.sync).thenThrow(Exception('scheduler'));
         await pump(tester);

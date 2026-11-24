@@ -184,7 +184,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     // 앱 시작 청소는 화면을 막지 않는다. 실패해도 다음 시작에 다시 한다.
     unawaited(getIt<DiaryUseCase>().cleanOrphans().catchError((Object _) {}));
     _alarms.load();
-    _refresh();
+    _refresh(syncSchedule: true);
   }
 
   /// 스토리 뷰어의 "지도로 보기". 잠겨 있어도 옮겨 간다 — 지도의 잠금 게이트가 PIN 을 묻고,
@@ -217,7 +217,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
 
   void _onResume() {
     _diaryLock.onResumed();
-    _refresh();
+    _refresh(syncSchedule: true);
     _refreshMap();
     // 시스템 창(권한 · 위치 정확도)이 닫힌 inactive → resumed 는 복귀가 아니다 — 날씨는 다시 읽지 않는다.
     final backgrounded = _wentBackground;
@@ -281,16 +281,18 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   void didPushNext() => setState(() => _covered = true);
 
   /// 편집 · 울림 · 설정 화면이 닫혔다 — 알람이 바뀌었거나 권한을 허용했을 수 있다.
-  /// 알림 버튼으로 울림을 끈 경우에도 여기로 오므로 예약부터 다시 채운다.
+  /// 알림 버튼으로 울림을 끈 경우에도 여기로 오므로 예약부터 다시 채운다. 일정 알림은 채우지 않는다 —
+  /// 일정을 쓰는 길이 모두 스스로 맞추고([ScheduleUseCase]), 메뉴 · 시트가 닫힐 때마다 전부 다시 걸면 느리다.
   @override
   void didPopNext() {
     setState(() => _covered = false);
-    unawaited(_refresh());
+    unawaited(_refresh(syncSchedule: false));
     // 지도 설정(모두 지우기 · 기록 켜기) · 스토리 뷰어에서 돌아왔다 — 지도가 보이면 다시 읽는다.
     _refreshMap();
   }
 
-  /// 시작 · 복귀. 예약을 채운 뒤(지난 1회성이 꺼진 뒤) 목록을 읽는다.
+  /// 시작 · 복귀([syncSchedule] 이 true) · 얹힌 화면이 걷힐 때. 예약을 채운 뒤(지난 1회성이 꺼진 뒤) 목록을
+  /// 읽는다.
   ///
   /// 그 앞에 헤드리스 엔진의 일(미리 알림 [이번만 끄기] 등)이 끝나기를 기다린다 — 알림을 누르고
   /// 바로 앱을 열면, 헤드리스가 `skippedAt` 을 쓰기 직전 상태로 sync 해 건너뛴 회차를 다시 걸 수 있다.
@@ -298,12 +300,14 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ///
   /// 홈 화면 위젯을 눌러 열었으면(시작 · 복귀) 먼저 도구 › 알람으로 바꾼다. 일정 알림을 눌러 열었으면
   /// 그 회차의 상세를 연다 — 뒤의 일을 기다리지 않는다.
-  Future<void> _refresh() async {
+  Future<void> _refresh({required bool syncSchedule}) async {
     await _openFromHomeWidget();
     unawaited(_openFromEventReminder());
     await awaitBackgroundIdle();
     await _reload(_alarmUseCase.sync);
-    unawaited(syncScheduleQuietly(_schedule.syncReminders));
+    if (syncSchedule) {
+      unawaited(syncScheduleQuietly(_schedule.syncReminders));
+    }
     // 네이티브 울림 기록(200줄)을 앱 DB 로 옮긴다. 화면을 막지 않고, 실패해도 다음에 다시 한다.
     unawaited(getIt<RingArchiver>().archive().catchError((Object _) {}));
     // 보관 기간이 지난 대화 · 13개월 지난 사용량을 지운다. 화면을 막지 않는다.
