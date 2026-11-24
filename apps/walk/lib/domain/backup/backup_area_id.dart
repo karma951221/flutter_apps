@@ -5,7 +5,8 @@ enum BackupAreaId {
   wiki,
   alarm,
   settings,
-  location;
+  location,
+  schedule;
 
   /// 백업 화면에서 처음부터 체크돼 있는지. 위치 기록은 민감해서 직접 켜야 한다.
   bool get defaultSelected => this != location;

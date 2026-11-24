@@ -21,6 +21,7 @@ import '../../data/backup/area/alarm_backup_area.dart';
 import '../../data/backup/area/chat_backup_area.dart';
 import '../../data/backup/area/diary_backup_area.dart';
 import '../../data/backup/area/location_backup_area.dart';
+import '../../data/backup/area/schedule_backup_area.dart';
 import '../../data/backup/area/settings_backup_area.dart';
 import '../../data/backup/area/wiki_backup_area.dart';
 import '../../data/backup/default_backup_service.dart';
@@ -168,6 +169,17 @@ abstract class RegisterModule {
     LocationRecorder recorder,
   ) => LocationBackupArea(db, recorder);
 
+  @lazySingleton
+  ScheduleBackupArea scheduleBackupArea(
+    ScheduleDatabase db,
+    SharedPreferences prefs,
+  ) => ScheduleBackupArea(
+    db,
+    prefs,
+    // Task 11 에서 ScheduleUseCase.syncReminders 로 바꾼다 — 그때까지는 걸 예약이 없다.
+    () async {},
+  );
+
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton
   List<BackupAreaSource> backupAreas(
@@ -177,7 +189,8 @@ abstract class RegisterModule {
     AlarmBackupArea alarm,
     SettingsBackupArea settings,
     LocationBackupArea location,
-  ) => [diary, chat, wiki, alarm, settings, location];
+    ScheduleBackupArea schedule,
+  ) => [diary, chat, wiki, alarm, settings, location, schedule];
 
   /// 여유 공간은 백업 채널이 앱 캐시 저장소(문서 폴더와 같은 데이터 파티션)에서 읽는다.
   @lazySingleton

@@ -5223,6 +5223,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkBackupAreaLocation => '위치 기록';
 
   @override
+  String get walkBackupAreaSchedule => '일정';
+
+  @override
   String walkBackupCountDiary(int entries, int media) {
     final intl.NumberFormat entriesNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5283,6 +5286,20 @@ class AppLocalizationsKo extends AppLocalizations {
     final String pointsString = pointsNumberFormat.format(points);
 
     return '점 $pointsString';
+  }
+
+  @override
+  String walkBackupCountSchedule(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $countString개',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5386,6 +5403,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkBackupNoticeAlarmResync => '알람을 다시 걸지 못했어요. 알람 화면을 열면 다시 걸어요.';
+
+  @override
+  String get walkBackupNoticeScheduleResync =>
+      '일정 알림을 다시 걸지 못했어요. 일정 화면을 열면 다시 걸어요.';
 
   @override
   String get walkBackupNoticeAlarmPermission => '알람 권한을 켜 주세요.';

@@ -5674,6 +5674,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkBackupAreaLocation => 'Location history';
 
   @override
+  String get walkBackupAreaSchedule => 'Schedule';
+
+  @override
   String walkBackupCountDiary(int entries, int media) {
     final intl.NumberFormat entriesNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5736,6 +5739,21 @@ class AppLocalizationsEn extends AppLocalizations {
     final String pointsString = pointsNumberFormat.format(points);
 
     return '$pointsString points';
+  }
+
+  @override
+  String walkBackupCountSchedule(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString events',
+      one: '$countString event',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5843,6 +5861,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkBackupNoticeAlarmResync =>
       'Couldn\'t reschedule alarms. Open the alarm screen to try again.';
+
+  @override
+  String get walkBackupNoticeScheduleResync =>
+      'Couldn\'t reschedule event reminders. Open the schedule screen to try again.';
 
   @override
   String get walkBackupNoticeAlarmPermission => 'Turn on alarm permissions.';

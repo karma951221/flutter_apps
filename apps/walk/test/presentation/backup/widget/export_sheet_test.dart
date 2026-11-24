@@ -174,6 +174,7 @@ void main() {
       BackupAreaId.wiki,
       BackupAreaId.alarm,
       BackupAreaId.settings,
+      BackupAreaId.schedule,
     });
     expect(result?.password, 'password1');
   });

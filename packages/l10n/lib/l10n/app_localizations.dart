@@ -9492,6 +9492,12 @@ abstract class AppLocalizations {
   /// **'위치 기록'**
   String get walkBackupAreaLocation;
 
+  /// 백업 영역 이름: 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'일정'**
+  String get walkBackupAreaSchedule;
+
   /// 백업 영역 개수: 일기
   ///
   /// In ko, this message translates to:
@@ -9521,6 +9527,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'점 {points}'**
   String walkBackupCountPoints(int points);
+
+  /// 백업 영역 개수: 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{일정 {count}개}}'**
+  String walkBackupCountSchedule(int count);
 
   /// 백업 영역 개수 뒤에 붙이는 대략의 크기
   ///
@@ -9707,6 +9719,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'알람을 다시 걸지 못했어요. 알람 화면을 열면 다시 걸어요.'**
   String get walkBackupNoticeAlarmResync;
+
+  /// 복원 결과: 일정 미리 알림 다시 예약 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림을 다시 걸지 못했어요. 일정 화면을 열면 다시 걸어요.'**
+  String get walkBackupNoticeScheduleResync;
 
   /// 복원 결과: 알림 · 정확한 알람 권한 꺼짐
   ///

@@ -19,6 +19,7 @@ import 'package:walk/data/backup/area/chat_backup_area.dart';
 import 'package:walk/data/backup/area/diary_backup_area.dart';
 import 'package:walk/data/backup/area/drift_rows.dart';
 import 'package:walk/data/backup/area/location_backup_area.dart';
+import 'package:walk/data/backup/area/schedule_backup_area.dart';
 import 'package:walk/data/backup/area/settings_backup_area.dart';
 import 'package:walk/data/backup/area/wiki_backup_area.dart';
 import 'package:walk/data/backup/crypto/backup_cipher.dart';
@@ -26,6 +27,8 @@ import 'package:walk/data/backup/default_backup_service.dart';
 import 'package:walk/data/backup/prefs_backup_preferences.dart';
 import 'package:walk/data/chat/database/chat_database.dart';
 import 'package:walk/data/location/database/location_database.dart';
+import 'package:walk/data/schedule/database/schedule_database.dart';
+import 'package:walk/data/schedule/prefs_schedule_preferences.dart';
 import 'package:walk/domain/transit/repository/transit_key_store.dart';
 import 'package:walk/domain/transit/usecase/transit_api_key.dart';
 import 'package:walk/domain/alarm/entity/alarm.dart';
@@ -94,6 +97,8 @@ const _areaPrefs = <String, Object>{
   'walk.themeMode': 'dark',
   'walk.stepGoal': 8000,
   'walk.location.retention': 'days90',
+  PrefsSchedulePreferences.weekStartKey: 1,
+  PrefsSchedulePreferences.timedReminderKey: PrefsSchedulePreferences.noneValue,
 };
 
 /// `Failure.validation(field: name)` 인 [Err] 의 [BackupFailure].
@@ -139,6 +144,7 @@ class _Device {
   final chat = ChatDatabase(NativeDatabase.memory());
   final rings = RingArchiveDatabase(NativeDatabase.memory());
   final location = LocationDatabase(NativeDatabase.memory());
+  final schedule = ScheduleDatabase(NativeDatabase.memory());
   final alarms = _MockAlarmUseCase();
   final permissions = _MockAlarmPermissions();
   final chatSettings = _MockChatSettings();
@@ -163,6 +169,7 @@ class _Device {
       TransitApiKey(_NoTransitKey(), fallback: 'env'),
     ),
     LocationBackupArea(location, recorder),
+    ScheduleBackupArea(schedule, prefs, () async {}),
   ];
 
   DefaultBackupService service({
@@ -186,9 +193,10 @@ class _Device {
     await chat.close();
     await rings.close();
     await location.close();
+    await schedule.close();
   }
 
-  /// 여섯 영역 모두에 데이터를 넣는다.
+  /// 일곱 영역 모두에 데이터를 넣는다.
   Future<void> seed() async {
     okValue(
       await diary.repository.createEntry(
@@ -228,7 +236,26 @@ class _Device {
         );
 
     await addPoint(DateTime(2026, 11, 1, 9));
+    await addEvent('e1');
   }
+
+  Future<void> addEvent(String id) => schedule
+      .into(schedule.events)
+      .insert(
+        EventsCompanion.insert(
+          id: id,
+          categoryId: 'default',
+          title: '회의',
+          note: '',
+          place: '',
+          allDay: false,
+          startAt: '2026-11-25T09:00',
+          endAt: '2026-11-25T10:00',
+          reminders: '[10]',
+          createdAt: '2026-11-20T08:00',
+          updatedAt: '2026-11-20T08:00',
+        ),
+      );
 
   Future<void> addPoint(DateTime at) => location
       .into(location.locationPoints)
@@ -252,6 +279,8 @@ class _Device {
       'rings.${t.actualTableName}': await dumpTable(rings, t),
     for (final t in location.allTables)
       'location.${t.actualTableName}': await dumpTable(location, t),
+    for (final t in schedule.allTables)
+      'schedule.${t.actualTableName}': await dumpTable(schedule, t),
     'files': _files(docs),
     'prefs': {
       for (final k in prefs.getKeys())
@@ -501,6 +530,36 @@ void main() {
       verify(() => b.alarms.sync()).called(1);
     });
   }
+
+  test(
+    'a backup without the schedule area restores and leaves events',
+    () async {
+      final d = await device(prefs: _areaPrefs);
+      await d.seed();
+      final service = d.service();
+      // 옛 앱의 백업 — 일정 영역이 없다.
+      final file = _ok(
+        await service.export(
+          BackupAreaId.values.toSet()..remove(BackupAreaId.schedule),
+        ),
+      );
+      final before = await d.snapshot();
+      await d.addEvent('later');
+      final withLater = await d.snapshot();
+
+      final inspected = _ok(await service.inspect(file));
+      expect(
+        inspected.manifest.areas.containsKey(BackupAreaId.schedule),
+        isFalse,
+      );
+      _ok(await service.restore(inspected, inspected.areas.keys.toSet()));
+
+      final after = await d.snapshot();
+      expect(after['schedule.events'], withLater['schedule.events']);
+      expect((after['schedule.events']! as List), hasLength(2));
+      expect(after['diary.entries'], before['diary.entries']);
+    },
+  );
 
   test('restoring subset leaves other areas untouched', () async {
     final d = await device(prefs: _areaPrefs);
@@ -931,7 +990,9 @@ void main() {
       () async {
         final d = await device(prefs: _areaPrefs);
         await d.seed();
-        final location = d.realAreas.last;
+        final location = d.realAreas.firstWhere(
+          (a) => a.id == BackupAreaId.location,
+        );
         final pointsBefore = (await d.snapshot())['location.location_points'];
         // 복원 도중 죽은 모양: 위치는 되돌리기 지점이 온전하고, 일기 폴더는 깨졌다.
         await location.export(undoDir());
@@ -1274,5 +1335,9 @@ void main() {
     expect(preview[BackupAreaId.diary]!.counts, {'entries': 1, 'media': 1});
     expect(preview[BackupAreaId.alarm]!.bytes, 2);
     expect(preview[BackupAreaId.location]!.counts, {'points': 1});
+    expect(preview[BackupAreaId.schedule]!.counts, {
+      'events': 1,
+      'categories': 1,
+    });
   });
 }

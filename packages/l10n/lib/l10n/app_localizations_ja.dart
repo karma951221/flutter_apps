@@ -5215,6 +5215,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkBackupAreaLocation => '位置記録';
 
   @override
+  String get walkBackupAreaSchedule => '予定';
+
+  @override
   String walkBackupCountDiary(int entries, int media) {
     final intl.NumberFormat entriesNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5275,6 +5278,20 @@ class AppLocalizationsJa extends AppLocalizations {
     final String pointsString = pointsNumberFormat.format(points);
 
     return '地点 $pointsString';
+  }
+
+  @override
+  String walkBackupCountSchedule(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '予定 $countString件',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5378,6 +5395,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkBackupNoticeAlarmResync =>
       'アラームを再設定できませんでした。アラーム画面を開くと再設定します。';
+
+  @override
+  String get walkBackupNoticeScheduleResync =>
+      '予定の通知を再設定できませんでした。予定画面を開くと再設定します。';
 
   @override
   String get walkBackupNoticeAlarmPermission => 'アラームの権限をオンにしてください。';

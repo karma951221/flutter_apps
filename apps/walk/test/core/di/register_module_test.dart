@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:core/core.dart' hide RegisterModule;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk/data/schedule/database/schedule_database.dart';
 import 'package:walk/core/di/register_module.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_area_source.dart';
@@ -76,4 +79,22 @@ void main() {
       ),
     );
   });
+
+  // Task 11 전에는 복원 뒤 일정 알림 다시 맞추기가 비어 있다 — 실패 안내 없이 끝난다.
+  test(
+    'schedule backup area is provided with a no-op reminder resync',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final db = ScheduleDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final area = _Module().scheduleBackupArea(
+        db,
+        await SharedPreferences.getInstance(),
+      );
+
+      expect(area.id, BackupAreaId.schedule);
+      expect(await area.afterRestore(), isEmpty);
+    },
+  );
 }

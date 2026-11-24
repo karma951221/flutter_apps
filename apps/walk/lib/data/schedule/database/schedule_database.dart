@@ -15,21 +15,23 @@ class ScheduleDatabase extends _$ScheduleDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    beforeOpen: (details) async {
-      final has = await (select(
-        categories,
-      )..where((c) => c.id.equals(kDefaultCategoryId))).getSingleOrNull();
-      if (has == null) {
-        await into(categories).insert(
-          CategoriesCompanion.insert(
-            id: kDefaultCategoryId,
-            name: '',
-            color: 0,
-            sort: 0,
-            isDefault: const Value(true),
-          ),
-        );
-      }
-    },
+    beforeOpen: (details) => ensureDefaultCategory(),
   );
+
+  /// 기본 분류가 없으면 만든다. 열 때와 백업 복원 뒤에 부른다.
+  Future<void> ensureDefaultCategory() async {
+    final has = await (select(
+      categories,
+    )..where((c) => c.id.equals(kDefaultCategoryId))).getSingleOrNull();
+    if (has != null) return;
+    await into(categories).insert(
+      CategoriesCompanion.insert(
+        id: kDefaultCategoryId,
+        name: '',
+        color: 0,
+        sort: 0,
+        isDefault: const Value(true),
+      ),
+    );
+  }
 }
