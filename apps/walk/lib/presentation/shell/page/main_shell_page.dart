@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../core/background/background_task.dart';
+import '../../../core/ring_screen.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
@@ -90,6 +91,10 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   final _homeWidget = getIt<NextAlarmWidget>();
   final _schedule = getIt<ScheduleUseCase>();
   final _eventReminders = getIt<EventReminderScheduler>();
+  final _ringScreen = getIt<RingScreen>();
+
+  /// 눌렀지만 아직 열지 않은 일정 알림의 회차.
+  ({String eventId, DateTime day})? _heldReminder;
   late final _alarms = AlarmListCubit(
     _alarmUseCase,
     getIt<AlarmPermissions>(),
@@ -173,6 +178,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       onResume: _onResume,
     );
     backgroundChannel.setMethodCallHandler(_onBackgroundCall);
+    _ringScreen.addListener(_onRingScreen);
     _diaryLock.start();
     _mapRequests = getIt<MapOpenRequests>().requests.listen(_openMapForStory);
     // 앱 시작 청소는 화면을 막지 않는다. 실패해도 다음 시작에 다시 한다.
@@ -257,6 +263,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   @override
   void dispose() {
     backgroundChannel.setMethodCallHandler(null);
+    _ringScreen.removeListener(_onRingScreen);
     unawaited(_mapRequests?.cancel());
     appRouteObserver.unsubscribe(this);
     _lifecycle.dispose();
@@ -340,15 +347,19 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ///
   /// - `resync`: 시간대가 바뀌었거나 하루 한 번 작업이다 — 지금 시간대의 벽시계로 예약을 다시 걸고
   ///   ([AlarmUseCase.timeZoneChanged] 는 시간대가 그대로면 같은 예약을 다시 걸 뿐이다) 목록을
-  ///   읽고, 일정 알림을 맞춘 뒤 응답한다(일정의 실패는 응답에 영향이 없다).
+  ///   읽고, 남은 시간 안에서 일정 알림을 맞춘 뒤 응답한다(일정의 실패는 응답에 영향이 없다).
   /// - `reminderAction`(`{action: 'skip', packageId}`): 미리 알림의 [이번만 끄기] · [다음 알람
   ///   건너뛰기] — 그 회차를 건너뛰고 목록을 읽은 뒤 성공 여부로 응답한다. `false` 면 네이티브가
   ///   알림을 남겨 다시 누를 수 있게 한다.
   Future<Object?> _onBackgroundCall(MethodCall call) async {
     switch (call.method) {
       case 'resync':
+        final run = Stopwatch()..start();
         await _reload(_alarmUseCase.timeZoneChanged);
-        await syncScheduleQuietly(_schedule.syncReminders);
+        await syncScheduleInBudget(
+          _schedule.syncReminders,
+          elapsed: () => run.elapsed,
+        );
         return null;
       case 'reminderAction':
         final packageId = switch (call.arguments) {
@@ -384,11 +395,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     }
   }
 
-  /// 일정 알림을 눌러 열었으면 도구 › 일정으로 바꾸고 그 회차의 상세를 연다. 지워진 일정이면 일정 화면에서
-  /// 알린다. 네이티브가 한 번만 주므로([EventReminderScheduler.takeOpen]) 두 번 열리지 않는다.
-  ///
-  /// 셸 위에 얹힌 화면은 걷어 낸다 — 뒤로가기를 막는 화면(쓰던 글 · 알람 울림)이 나오면 거기서 멈추고
-  /// 그 위에 연다.
+  /// 일정 알림을 눌러 열었으면 그 회차를 연다([_openHeldReminder]). 네이티브는 한 번만 준다
+  /// ([EventReminderScheduler.takeOpen]) — 더 새로 누른 것이 들고 있던 것을 대신한다.
   Future<void> _openFromEventReminder() async {
     final ({String eventId, DateTime day})? open;
     try {
@@ -397,6 +405,17 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       return;
     }
     if (open == null) return;
+    _heldReminder = open;
+    await _openHeldReminder();
+  }
+
+  /// 들고 있는 회차([_heldReminder])를 연다 — 탭을 도구 › 일정으로 바꾸고 지금 보이는 화면 위에 상세를 얹는다.
+  /// 얹힌 화면은 걷지 않는다(저장하지 않은 값이 있을 수 있다). 지워진 일정이면 알리기만 한다.
+  ///
+  /// 알람 울림 화면이 떠 있으면 덮지 않고 들고 있다가, 걷히면([RingScreen]) 한 번 연다.
+  Future<void> _openHeldReminder() async {
+    final open = _heldReminder;
+    if (open == null || _ringScreen.value) return;
     final (:eventId, :day) = open;
     var gone = false;
     try {
@@ -405,14 +424,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       // 상세가 다시 읽어 보고 오류를 알린다.
       log('event failed', name: 'schedule', error: e, stackTrace: s);
     }
-    if (!mounted) return;
-    final shell = _route;
-    Navigator.of(context).popUntil(
-      (route) =>
-          route == shell ||
-          route.isFirst ||
-          route.popDisposition == RoutePopDisposition.doNotPop,
-    );
+    // 읽는 사이 울리기 시작했거나, 더 새로 눌렀거나, 이미 열었다.
+    if (!mounted || _ringScreen.value || _heldReminder != open) return;
+    _heldReminder = null;
     setState(() {
       _tab = ShellTab.tools;
       _toolsSection = ToolsSection.schedule;
@@ -428,6 +442,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       EventDetailPage.open(context, eventId: eventId, occurrenceDay: day),
     );
   }
+
+  void _onRingScreen() => unawaited(_openHeldReminder());
 
   void _select(ShellTab tab) => setState(() => _tab = tab);
 

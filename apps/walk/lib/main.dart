@@ -50,6 +50,8 @@ Future<void> _initHeadless() async {
 /// (`walk/event_reminders`) `done` 을 보낸다(성공 · 실패 모두).
 @pragma('vm:entry-point')
 Future<void> alarmResyncMain() async {
+  // 시계를 바꿔서(TIME_SET) 불렸을 수 있어 벽시계가 아니라 단조 시계로 잰다.
+  final run = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   await runBackgroundTask(
     init: _initHeadless,
@@ -57,6 +59,7 @@ Future<void> alarmResyncMain() async {
       refreshHolidays: () => getIt<HolidayRefresher>().refresh(),
       sync: () => getIt<AlarmUseCase>().sync(),
       syncSchedule: _syncScheduleHeadless,
+      elapsed: () => run.elapsed,
     ),
     done: (ok) => backgroundChannel.invokeMethod<void>('done', ok),
   );

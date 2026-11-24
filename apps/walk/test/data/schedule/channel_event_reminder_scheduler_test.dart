@@ -1,14 +1,33 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/data/schedule/channel_event_reminder_scheduler.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/reminder/event_reminder_texts.dart';
 import 'package:walk/domain/schedule/usecase/reminder_plan.dart';
 
 import '../../support/diary_fixtures.dart';
 import '../../support/schedule_fakes.dart';
 
-/// 날짜 기호를 아무도 올리지 않은 채 시작한다(헤드리스 엔진 — `MaterialApp` 이 없다).
+/// 부른 순서를 적는 글.
+class _FakeTexts implements EventReminderTexts {
+  final log = <String>[];
+
+  @override
+  Future<void> prepare() async => log.add('prepare');
+
+  @override
+  String title(PlannedReminder r) {
+    log.add('title');
+    return '제목 ${r.content.title}';
+  }
+
+  @override
+  String body(PlannedReminder r, DateTime now) {
+    log.add('body $now');
+    return '본문 ${r.content.place}';
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel(ChannelEventReminderScheduler.channelName);
@@ -17,7 +36,8 @@ void main() {
   late List<MethodCall> calls;
 
   final clock = MutableClock(DateTime(2026, 11, 25, 10));
-  final scheduler = ChannelEventReminderScheduler(clock);
+  late _FakeTexts texts;
+  late ChannelEventReminderScheduler scheduler;
 
   void answer(Object? Function(MethodCall call) reply) {
     calls = [];
@@ -29,14 +49,9 @@ void main() {
 
   setUp(() {
     clock.value = DateTime(2026, 11, 25, 10);
-    TestWidgetsFlutterBinding.instance.platformDispatcher.localesTestValue =
-        const [Locale('ko', 'KR')];
+    scheduler = ChannelEventReminderScheduler(clock, texts = _FakeTexts());
   });
-  tearDown(() {
-    messenger.setMockMethodCallHandler(channel, null);
-    TestWidgetsFlutterBinding.instance.platformDispatcher
-        .clearLocalesTestValue();
-  });
+  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   /// [content] 하나를 계획한 것.
   ReminderPlan planOf(EventContent content, List<int> reminders) =>
@@ -95,8 +110,8 @@ void main() {
         'end': ms(at(26, 21)),
         'atWall': '2026-11-26T18:50',
         'startWall': '2026-11-26T19:00',
-        'title': '저녁',
-        'body': '오늘 오후 7:00–오후 9:00 · 강남역',
+        'title': '제목 저녁',
+        'body': '본문 강남역',
       },
     );
   });
@@ -113,41 +128,13 @@ void main() {
         containsPair('atWall', '2026-11-25T09:00'),
         containsPair('startWall', '2026-11-26T00:00'),
         containsPair('end', ms(at(27, 0))),
-        containsPair('body', '내일 종일'),
       ),
     );
   });
 
-  test('제목이 비면 (제목 없음), 장소가 비면 시각만', () async {
-    final e = await entry(
-      eventContent(title: '', place: ' ', start: at(26, 19), end: at(26, 19)),
-    );
-    expect(e['title'], '(제목 없음)');
-    expect(e['body'], '오늘 오후 7:00');
-  });
-
-  test('오늘 · 내일은 알림이 뜨는 날 기준', () async {
-    final e = await entry(
-      eventContent(start: at(30, 19)),
-      reminders: const [1440],
-    );
-    expect(e['body'], startsWith('내일 '));
-  });
-
-  test('이미 지난 알림은 지금 기준 — 어제 놓친 하루 전 알림을 오늘 띄워도 오늘', () async {
-    final e = await entry(
-      eventContent(start: at(25, 19)),
-      reminders: const [1440],
-    );
-    expect(e['body'], startsWith('오늘 '));
-  });
-
-  test('기기 언어로 만든다', () async {
-    TestWidgetsFlutterBinding.instance.platformDispatcher.localesTestValue =
-        const [Locale('en', 'US')];
-    final e = await entry(eventContent(title: '', start: at(26, 19)));
-    expect(e['title'], '(No title)');
-    expect(e['body'], matches(r'^Today 7:00.PM'));
+  test('글을 만들기 전에 준비를 기다리고, 지금 시각을 넘긴다', () async {
+    await send(planOf(eventContent(start: at(26, 19)), const [10]));
+    expect(texts.log, ['prepare', 'title', 'body 2026-11-25 10:00:00.000']);
   });
 
   test('future 와 due 를 나눠 보낸다', () async {

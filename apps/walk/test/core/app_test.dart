@@ -7,6 +7,7 @@ import 'package:l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission/permission.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk/core/ring_screen.dart';
 import 'package:walk/domain/profile/profile_repository.dart';
 import 'package:walk/core/app.dart';
 import 'package:walk/core/background/background_task.dart';
@@ -133,7 +134,8 @@ void main() {
       final schedule = SpyScheduleUseCase(FakeScheduleRepository());
       getIt
         ..registerSingleton<ScheduleUseCase>(schedule)
-        ..registerSingleton<EventReminderScheduler>(schedule.reminders);
+        ..registerSingleton<EventReminderScheduler>(schedule.reminders)
+        ..registerSingleton<RingScreen>(RingScreen());
       // 네이티브 디스패처 자리: 헤드리스 일이 없어 셸의 awaitIdle 에 바로 답한다.
       final messenger =
           TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;

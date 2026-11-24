@@ -181,6 +181,7 @@ import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
 import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
+import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
@@ -213,10 +214,13 @@ import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
 import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
 import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
 import '../../presentation/schedule/cubit/schedule_trash_cubit.dart' as _i239;
+import '../../presentation/schedule/format/l10n_event_reminder_texts.dart'
+    as _i154;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
 import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
 import '../config/commute_api_keys.dart' as _i546;
+import '../ring_screen.dart' as _i715;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -266,6 +270,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.scheduleDatabase(),
       dispose: _i291.disposeScheduleDatabase,
     );
+    gh.lazySingleton<_i715.RingScreen>(() => _i715.RingScreen());
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
@@ -374,6 +379,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i204.ActivityRepository>(
       () => _i1016.HealthConnectActivityRepository(gh<_i332.HealthGateway>()),
+    );
+    gh.lazySingleton<_i658.EventReminderTexts>(
+      () => const _i154.L10nEventReminderTexts(),
     );
     gh.lazySingleton<_i920.NextAlarmWidget>(
       () => const _i132.ChannelNextAlarmWidget(),
@@ -519,9 +527,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i91.SettingsRepository>(),
       ),
     );
-    gh.lazySingleton<_i714.EventReminderScheduler>(
-      () => _i591.ChannelEventReminderScheduler(gh<_i494.Clock>()),
-    );
     gh.lazySingleton<_i31.ChatHistorySettings>(
       () => _i433.PrefsChatHistorySettings(gh<_i460.SharedPreferences>()),
     );
@@ -537,6 +542,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i130.RoutePreferenceRepository>(
       () => _i644.PrefsRoutePreferenceRepository(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i714.EventReminderScheduler>(
+      () => _i591.ChannelEventReminderScheduler(
+        gh<_i494.Clock>(),
+        gh<_i658.EventReminderTexts>(),
+      ),
     );
     gh.lazySingleton<_i279.LocationPreferences>(
       () => _i630.PrefsLocationPreferences(gh<_i460.SharedPreferences>()),

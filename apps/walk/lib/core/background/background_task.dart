@@ -56,16 +56,43 @@ Future<void> runBackgroundTask({
   }
 }
 
-/// [syncScheduleQuietly] 의 한도. 네이티브가 실행 전체를 기다리는 시간(9초)보다 짧아야 알람의 결과가
-/// 시간 초과로 묻히지 않는다.
-const scheduleSyncTimeout = Duration(seconds: 5);
+/// 네이티브가 실행 하나를 기다리는 시간 가운데 짧은 것(수신기 · 액션, `BackgroundDispatcher`). 엔진을
+/// 띄우는 시간부터 잰다.
+const nativeRunLimit = Duration(seconds: 9);
 
-/// 일정 알림을 맞춘다([sync] — `ScheduleUseCase.syncReminders`). 실패해도 · [scheduleSyncTimeout] 안에
-/// 끝나지 않아도 던지지 않는다 — 앞서 한 알람 일의 결과에 영향이 없고, 다음 시작 · 복귀 · 하루 작업이
-/// 다시 맞춘다.
+/// 진입점이 시작된 뒤 일정까지 끝낼 시간. [nativeRunLimit] 과의 차이는 그 앞의 엔진 기동과 뒤의 `done` 몫이다.
+const backgroundRunBudget = Duration(seconds: 6);
+
+/// 일정 알림 맞추기 하나의 한도 — 멈추면 줄 선 다음 일([이번만 끄기])과 앱 시작의 알람 sync 가 그만큼 밀린다.
+const scheduleSyncLimit = Duration(seconds: 2);
+
+/// 이보다 적게 남았으면 일정을 시작하지 않는다.
+const scheduleSyncMinimum = Duration(seconds: 1);
+
+/// 알람 일 다음에 일정 알림을 맞춘다([sync] — `ScheduleUseCase.syncReminders`). [elapsed] 는 이 실행이
+/// 시작된 뒤 지난 시간(단조 시계)이다.
+///
+/// [backgroundRunBudget] 에서 남은 시간과 [scheduleSyncLimit] 중 짧은 쪽까지만 하고, 남은 시간이
+/// [scheduleSyncMinimum] 보다 적으면 건너뛴다 — 다음 실행이나 앱 열기가 다시 맞춘다. 실패해도 던지지 않아
+/// 알람 일의 결과에 영향이 없다.
+Future<void> syncScheduleInBudget(
+  Future<void> Function() sync, {
+  required Duration Function() elapsed,
+}) async {
+  final left = backgroundRunBudget - elapsed();
+  if (left < scheduleSyncMinimum) {
+    debugPrint('schedule reminder sync skipped: ${left.inMilliseconds}ms left');
+    return;
+  }
+  await syncScheduleQuietly(
+    () => sync().timeout(left < scheduleSyncLimit ? left : scheduleSyncLimit),
+  );
+}
+
+/// [sync] 를 하고 실패하면 로그만 남긴다.
 Future<void> syncScheduleQuietly(Future<void> Function() sync) async {
   try {
-    await sync().timeout(scheduleSyncTimeout);
+    await sync();
   } on Object catch (e, s) {
     debugPrint('schedule reminder sync failed: $e\n$s');
   }
@@ -77,12 +104,14 @@ Future<void> syncScheduleQuietly(Future<void> Function() sync) async {
 /// 작업이 폰 캘린더를 다시 읽고, 캘린더 권한이 회수됐으면 앱과 같이 내장 표로 판단하게(웨이브 3 스펙 §2).
 /// 갱신이 실패해도 [sync] 는 한다(지난 캐시 · 내장 표).
 ///
-/// [syncSchedule] 을 주면 [sync] 다음에(실패했어도) 일정 알림을 맞춘다([syncScheduleQuietly]).
-/// 이 일의 성공 · 실패는 [sync] 의 것이다.
+/// [syncSchedule] 을 주면 [sync] 다음에(실패했어도) 남은 시간 안에서 일정 알림을 맞춘다
+/// ([syncScheduleInBudget] — [elapsed] 는 진입점이 시작된 뒤 지난 시간, 함께 준다). 이 일의 성공 · 실패는
+/// [sync] 의 것이다.
 Future<void> Function() resyncTask({
   required Future<void> Function() refreshHolidays,
   required Future<void> Function() sync,
   Future<void> Function()? syncSchedule,
+  Duration Function()? elapsed,
 }) => () async {
   try {
     await refreshHolidays();
@@ -92,7 +121,9 @@ Future<void> Function() resyncTask({
   try {
     await sync();
   } finally {
-    if (syncSchedule != null) await syncScheduleQuietly(syncSchedule);
+    if (syncSchedule != null) {
+      await syncScheduleInBudget(syncSchedule, elapsed: elapsed!);
+    }
   }
 };
 

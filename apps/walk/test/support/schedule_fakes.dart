@@ -116,6 +116,9 @@ class FakeScheduleRepository implements ScheduleRepository {
   /// 두면 저장이 이것을 기다린다.
   Completer<void>? saveGate;
 
+  /// 두면 한 건 읽기가 이것을 기다린다.
+  Completer<void>? eventGate;
+
   /// 저장한 횟수(실패 포함).
   var saves = 0;
 
@@ -137,6 +140,7 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<ScheduleEvent?> event(String id) async {
+    await eventGate?.future;
     if (failure case final f?) throw f;
     return stored.where((e) => e.id == id).firstOrNull;
   }

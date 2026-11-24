@@ -27,10 +27,13 @@ import 'package:l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission/permission.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk/core/alarm_ring_listener.dart';
 import 'package:walk/core/background/background_task.dart';
+import 'package:walk/core/ring_screen.dart';
 import 'package:walk/data/location/background_location_access.dart';
 import 'package:walk/data/diary/prefs_diary_preferences.dart';
 import 'package:walk/data/lock/prefs_lock_repository.dart';
+import 'package:walk/domain/alarm/entity/alarm.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar_access.dart';
 import 'package:walk/domain/alarm/permission/alarm_permissions.dart';
@@ -59,6 +62,7 @@ import 'package:walk/domain/walk/entity/daily_activity.dart';
 import 'package:walk/domain/walk/entity/health_access.dart';
 import 'package:walk/domain/walk/entity/period_kind.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
+import 'package:walk/presentation/alarm/page/alarm_edit_page.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
@@ -223,6 +227,8 @@ void main() {
   late FakeScheduleRepository scheduleRepo;
   late FakeSchedulePreferences schedulePrefs;
   late SpyScheduleUseCase schedule;
+  late RingScreen ringScreen;
+  GlobalKey<NavigatorState>? navigatorKey;
 
   setUpAll(() {
     registerFallbackValue(PeriodKind.week);
@@ -270,6 +276,8 @@ void main() {
     scheduleRepo = FakeScheduleRepository();
     schedulePrefs = FakeSchedulePreferences();
     schedule = SpyScheduleUseCase(scheduleRepo, clock);
+    ringScreen = RingScreen();
+    navigatorKey = null;
     diary = _MockDiaryUseCase();
     weather = _MockWeather();
     whenListen(
@@ -333,6 +341,7 @@ void main() {
       ..registerSingleton<SchedulePreferences>(schedulePrefs)
       ..registerSingleton<ScheduleUseCase>(schedule)
       ..registerSingleton<EventReminderScheduler>(schedule.reminders)
+      ..registerSingleton<RingScreen>(ringScreen)
       ..registerFactory<EventDetailCubit>(() => EventDetailCubit(schedule))
       ..registerFactory<EventEditorCubit>(
         () => EventEditorCubit(
@@ -394,6 +403,7 @@ void main() {
           locale: const Locale('ko'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          navigatorKey: navigatorKey,
           navigatorObservers: [appRouteObserver],
           home: const MainShellPage(),
         ),
@@ -1429,38 +1439,22 @@ void main() {
         expect(find.byType(EventDetailPage), findsNothing);
       });
 
-      testWidgets('얹힌 화면은 걷고 상세 — 다른 일정의 상세가 쌓이지 않는다', (tester) async {
-        addEvent('회의');
-        addEvent('저녁');
-        tapNotification('회의');
-        await pump(tester);
-        tapNotification('저녁');
-        await comeBack(tester);
-        expect(detail('저녁'), findsOneWidget);
-        expect(
-          find.byType(EventDetailPage, skipOffstage: false),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('쓰던 글이 있는 화면은 버리지 않고 그 위에 연다', (tester) async {
+      testWidgets('얹힌 화면은 걷지 않고 그 위에 상세 — 탭은 아래에서 바뀐다', (tester) async {
         addEvent('회의');
         await pump(tester);
+        await tapTab(tester, '기록');
         unawaited(
           navigator(tester).push(
             MaterialPageRoute<void>(
-              builder: (_) => const PopScope(
-                canPop: false,
-                child: Scaffold(body: Text('쓰던 글')),
-              ),
+              builder: (_) => const Scaffold(body: Text('얹힌 화면')),
             ),
           ),
         );
         await tester.pumpAndSettle();
-        // 그 위에 시트가 열려 있으면 시트만 걷는다.
+        // 시트가 열려 있어도 그대로 둔다.
         unawaited(
           showAppSheet<void>(
-            context: tester.element(find.text('쓰던 글')),
+            context: tester.element(find.text('얹힌 화면')),
             builder: (_) => const AppSheetScaffold(title: '시트', children: []),
           ),
         );
@@ -1468,14 +1462,47 @@ void main() {
         tapNotification('회의');
         await comeBack(tester);
         expect(detail('회의'), findsOneWidget);
-        expect(find.text('시트', skipOffstage: false), findsNothing);
 
         navigator(tester).pop();
         await tester.pumpAndSettle();
-        expect(find.text('쓰던 글'), findsOneWidget);
+        expect(find.text('시트'), findsOneWidget);
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(find.text('얹힌 화면'), findsOneWidget);
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(onstage(SchedulePage), isTrue);
       });
 
-      testWidgets('지워진 일정이면 일정 화면에서 알린다', (tester) async {
+      testWidgets('저장하지 않은 알람 편집이 살아 있다', (tester) async {
+        addEvent('회의');
+        await pump(tester);
+        unawaited(
+          navigator(tester).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AlarmEditPage(
+                initial: Alarm.draft().copyWith(repeat: const {Weekday.mon}),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('화'));
+        await tester.enterText(find.byType(TextField).first, '아직 안 적은 알람');
+        await tester.pumpAndSettle();
+        final before = tester.state(find.byType(AlarmEditPage));
+
+        tapNotification('회의');
+        await comeBack(tester);
+        expect(detail('회의'), findsOneWidget);
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+
+        expect(tester.state(find.byType(AlarmEditPage)), same(before));
+        expect(find.text('아직 안 적은 알람'), findsOneWidget);
+      });
+
+      testWidgets('지워진 일정이면 탭만 바꾸고 알린다 — 얹힌 화면은 그대로', (tester) async {
         await pump(tester);
         await tapTab(tester, '기록');
         unawaited(
@@ -1488,10 +1515,13 @@ void main() {
         await tester.pumpAndSettle();
         tapNotification('없음');
         await comeBack(tester);
-        expect(onstage(SchedulePage), isTrue);
         expect(find.text('지워진 일정이에요'), findsOneWidget);
         expect(find.byType(EventDetailPage), findsNothing);
-        expect(find.text('얹힌 화면'), findsNothing);
+        expect(find.text('얹힌 화면'), findsOneWidget);
+
+        navigator(tester).pop();
+        await tester.pumpAndSettle();
+        expect(onstage(SchedulePage), isTrue);
       });
 
       testWidgets('꺼져 있던 앱에서 지워진 일정이어도 안내가 보인다', (tester) async {
@@ -1532,6 +1562,179 @@ void main() {
         expect(detail('회의'), findsOneWidget);
         gate.complete();
         await tester.pumpAndSettle();
+      });
+
+      group('알람이 울리는 동안', () {
+        late StreamController<Set<int>> ringing;
+        late AlarmRingListener listener;
+
+        /// 앱(`WalkApp`)처럼 울림 화면을 띄우고 걷는다.
+        void listen(WidgetTester tester) {
+          ringing = StreamController<Set<int>>();
+          final key = GlobalKey<NavigatorState>();
+          navigatorKey = key;
+          listener = AlarmRingListener(
+            navigatorKey: key,
+            ringing: ringing.stream,
+            screen: ringScreen,
+            routeFor: (id) => MaterialPageRoute<void>(
+              builder: (_) => PopScope(
+                canPop: false,
+                child: Scaffold(body: Text('울림 $id')),
+              ),
+            ),
+          )..start();
+          addTearDown(listener.dispose);
+          addTearDown(ringing.close);
+        }
+
+        Future<void> ring(WidgetTester tester, Set<int> ids) async {
+          ringing.add(ids);
+          await tester.pumpAndSettle();
+        }
+
+        Finder ringPage(int id) => find.text('울림 $id').hitTestable();
+        Finder details() => find.byType(EventDetailPage, skipOffstage: false);
+
+        testWidgets('누르면 들고 있다가 끝나면 한 번 연다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          await pump(tester);
+          await ring(tester, {1});
+          tapNotification('회의');
+          await comeBack(tester);
+          await comeBack(tester);
+          expect(ringPage(1), findsOneWidget);
+          expect(details(), findsNothing);
+
+          await ring(tester, {});
+          expect(detail('회의'), findsOneWidget);
+          navigator(tester).pop();
+          await tester.pumpAndSettle();
+          expect(onstage(SchedulePage), isTrue);
+          await comeBack(tester);
+          expect(details(), findsNothing);
+        });
+
+        testWidgets('울림 화면이 스스로 닫혀도(끄기 · 미루기) 연다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          await pump(tester);
+          await ring(tester, {1});
+          tapNotification('회의');
+          await comeBack(tester);
+
+          navigator(tester).pop();
+          await tester.pumpAndSettle();
+          expect(detail('회의'), findsOneWidget);
+          await ring(tester, {});
+          expect(details(), findsOneWidget);
+        });
+
+        testWidgets('꺼진 앱에서 누른 뒤 시작하며 울려도 덮지 않는다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          // 첫 프레임 전에 울림이 온다.
+          ringing.add({1});
+          tapNotification('회의');
+          await pump(tester);
+          expect(ringPage(1), findsOneWidget);
+          expect(details(), findsNothing);
+          await ring(tester, {});
+          expect(detail('회의'), findsOneWidget);
+        });
+
+        testWidgets('누른 일정을 읽는 사이 울리기 시작하면 들고 있다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          await pump(tester);
+          final gate = scheduleRepo.eventGate = Completer<void>();
+          tapNotification('회의');
+          resume(tester);
+          await tester.pump();
+          await ring(tester, {1});
+          gate.complete();
+          await tester.pumpAndSettle();
+          expect(ringPage(1), findsOneWidget);
+          expect(details(), findsNothing);
+          await ring(tester, {});
+          expect(details(), findsOneWidget);
+        });
+
+        testWidgets('이미 연 상세 위에 울리면 울림이 위다 — 끝나도 다시 열지 않는다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          tapNotification('회의');
+          await pump(tester);
+          expect(detail('회의'), findsOneWidget);
+          await ring(tester, {1});
+          expect(ringPage(1), findsOneWidget);
+          await ring(tester, {});
+          expect(details(), findsOneWidget);
+        });
+
+        testWidgets('더 새로 누른 것이 이긴다', (tester) async {
+          addEvent('회의');
+          addEvent('저녁');
+          listen(tester);
+          await pump(tester);
+          await ring(tester, {1});
+          tapNotification('회의');
+          await comeBack(tester);
+          tapNotification('저녁');
+          await comeBack(tester);
+          await ring(tester, {});
+          expect(detail('저녁'), findsOneWidget);
+          expect(details(), findsOneWidget);
+        });
+
+        testWidgets('여러 알람이면 모두 끝난 뒤', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          await pump(tester);
+          await ring(tester, {1});
+          await ring(tester, {1, 2});
+          tapNotification('회의');
+          await comeBack(tester);
+          await ring(tester, {1});
+          expect(details(), findsNothing);
+          await ring(tester, {});
+          expect(details(), findsOneWidget);
+        });
+
+        testWidgets('사이에 다른 화면이 얹혀 있어도 울림이 끝나면 연다', (tester) async {
+          addEvent('회의');
+          listen(tester);
+          await pump(tester);
+          unawaited(
+            navigator(tester).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const Scaffold(body: Text('얹힌 화면')),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await ring(tester, {1});
+          tapNotification('회의');
+          await comeBack(tester);
+          expect(details(), findsNothing);
+          await ring(tester, {});
+          expect(detail('회의'), findsOneWidget);
+          navigator(tester).pop();
+          await tester.pumpAndSettle();
+          expect(find.text('얹힌 화면'), findsOneWidget);
+        });
+
+        testWidgets('울리는 동안 지워진 일정이면 끝난 뒤 알린다', (tester) async {
+          listen(tester);
+          await pump(tester);
+          await ring(tester, {1});
+          tapNotification('없음');
+          await comeBack(tester);
+          expect(find.text('지워진 일정이에요'), findsNothing);
+          await ring(tester, {});
+          expect(find.text('지워진 일정이에요'), findsOneWidget);
+        });
       });
 
       testWidgets('읽기에 실패해도 시작은 그대로다', (tester) async {

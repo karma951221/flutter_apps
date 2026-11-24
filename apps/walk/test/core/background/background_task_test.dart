@@ -98,16 +98,37 @@ void main() {
   group('resyncTask 의 일정 알림', () {
     Future<void> run({
       bool alarmFails = false,
+      Future<void> Function()? init,
+      Future<void> Function()? alarms,
       Future<void> Function()? schedule,
+      Duration Function()? elapsed,
     }) => runBackgroundTask(
-      init: record('init'),
+      init: init ?? record('init'),
       task: resyncTask(
         refreshHolidays: record('holidays'),
-        sync: record('alarms', fail: alarmFails),
+        sync: alarms ?? record('alarms', fail: alarmFails),
         syncSchedule: schedule ?? record('schedule'),
+        elapsed: elapsed ?? () => Duration.zero,
       ),
       done: recordDone(),
     );
+
+    Future<void> Function() slow(String name, Duration by) => () async {
+      await Future<void>.delayed(by);
+      calls.add(name);
+    };
+
+    /// 가짜 시계로 [run] 을 돌리고 `done` 이 온 때(진입점부터).
+    Duration doneAt(
+      Future<void> Function(Duration Function() elapsed) run,
+    ) => fakeAsync((async) {
+      unawaited(run(() => async.elapsed));
+      while (!calls.any((c) => c.startsWith('done'))) {
+        async.elapse(const Duration(milliseconds: 100));
+        if (async.elapsed > const Duration(minutes: 1)) fail('done 이 없다');
+      }
+      return async.elapsed;
+    });
 
     test('timeZoneChanged resyncs schedule after alarms', () async {
       await run();
@@ -124,14 +145,65 @@ void main() {
       expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(false)']);
     });
 
-    test('일정이 끝나지 않아도 한도 뒤에 done', () {
-      fakeAsync((async) {
-        unawaited(run(schedule: () => Completer<void>().future));
-        async.elapse(scheduleSyncTimeout - const Duration(seconds: 1));
-        expect(calls, isNot(contains('done(true)')));
-        async.elapse(const Duration(seconds: 1));
+    test('알람이 빨리 끝나면 일정을 맞춘다', () {
+      final at = doneAt(
+        (elapsed) => run(
+          alarms: slow('alarms', const Duration(seconds: 1)),
+          schedule: slow('schedule', const Duration(milliseconds: 500)),
+          elapsed: elapsed,
+        ),
+      );
+      expect(calls, ['init', 'holidays', 'alarms', 'schedule', 'done(true)']);
+      expect(at, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('준비와 알람에 시간을 다 썼으면 일정은 건너뛰고 바로 done', () {
+      final at = doneAt(
+        (elapsed) => run(
+          init: slow('init', const Duration(seconds: 3)),
+          alarms: slow('alarms', const Duration(milliseconds: 2500)),
+          elapsed: elapsed,
+        ),
+      );
+      expect(calls, ['init', 'holidays', 'alarms', 'done(true)']);
+      expect(at, lessThanOrEqualTo(const Duration(milliseconds: 5600)));
+    });
+
+    test('알람이 실패하고 시간도 없으면 건너뛰고 알람의 실패로 끝난다', () {
+      doneAt(
+        (elapsed) => run(
+          alarms: () async {
+            await Future<void>.delayed(const Duration(seconds: 7));
+            throw StateError('scheduler');
+          },
+          elapsed: elapsed,
+        ),
+      );
+      expect(calls, ['init', 'holidays', 'done(false)']);
+    });
+
+    test('일정이 멈춰도 남은 시간까지만 — 네이티브 한도보다 먼저 done', () {
+      for (final alarmTime in [
+        Duration.zero,
+        const Duration(seconds: 2),
+        const Duration(milliseconds: 4900),
+      ]) {
+        calls = [];
+        final at = doneAt(
+          (elapsed) => run(
+            alarms: slow('alarms', alarmTime),
+            schedule: () => Completer<void>().future,
+            elapsed: elapsed,
+          ),
+        );
         expect(calls.last, 'done(true)');
-      });
+        expect(at - alarmTime, lessThanOrEqualTo(scheduleSyncLimit));
+        expect(at, lessThanOrEqualTo(backgroundRunBudget));
+      }
+      expect(
+        backgroundRunBudget,
+        lessThan(nativeRunLimit - const Duration(seconds: 2)),
+      );
     });
   });
 

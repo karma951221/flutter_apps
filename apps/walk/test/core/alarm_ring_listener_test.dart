@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/core/alarm_ring_listener.dart';
+import 'package:walk/core/ring_screen.dart';
 
 void main() {
   late StreamController<Set<int>> ringing;
@@ -219,6 +220,87 @@ void main() {
         ..add({312});
       await tester.pumpAndSettle();
       expect(find.text('ring 312'), findsOneWidget);
+    });
+  });
+
+  group('RingScreen', () {
+    late RingScreen screen;
+    late List<bool> changes;
+
+    setUp(() async {
+      await listener.dispose();
+      await ringing.close();
+      ringing = StreamController<Set<int>>();
+      screen = RingScreen();
+      changes = [];
+      screen.addListener(() => changes.add(screen.value));
+      listener = AlarmRingListener(
+        navigatorKey: key,
+        ringing: ringing.stream,
+        screen: screen,
+        routeFor: (id) => MaterialPageRoute<void>(
+          builder: (_) => Scaffold(body: Text('ring $id')),
+        ),
+      )..start();
+    });
+
+    testWidgets('띄우면 켜고, 밖에서 끄면 끈다', (tester) async {
+      await pumpApp(tester);
+      ringing.add({1});
+      await tester.pumpAndSettle();
+      expect(changes, [true]);
+      ringing.add({});
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+    });
+
+    testWidgets('화면에서 닫아도 끈다 — 늦은 값이 다시 켜지 않는다', (tester) async {
+      await pumpApp(tester);
+      ringing.add({1});
+      await tester.pumpAndSettle();
+      key.currentState!.pop();
+      await tester.pumpAndSettle();
+      ringing.add({1});
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+    });
+
+    testWidgets('다른 화면 아래에 깔려 있다 걷혀도 끈다', (tester) async {
+      await pumpApp(tester);
+      ringing.add({1});
+      await tester.pumpAndSettle();
+      unawaited(
+        key.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => const Text('위')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      ringing.add({});
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+      expect(find.text('위'), findsOneWidget);
+    });
+
+    testWidgets('둘 중 하나만 끝나면 켜진 채다', (tester) async {
+      await pumpApp(tester);
+      ringing.add({1, 2});
+      await tester.pumpAndSettle();
+      ringing.add({2});
+      await tester.pumpAndSettle();
+      expect(changes, [true]);
+      ringing.add({});
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+    });
+
+    testWidgets('내비게이터가 생기기 전에 온 울림도 켠다', (tester) async {
+      ringing.add({1});
+      await tester.pump();
+      expect(screen.value, isTrue);
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('ring 1'), findsOneWidget);
+      expect(changes, [true]);
     });
   });
 }
