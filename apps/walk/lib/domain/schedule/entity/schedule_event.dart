@@ -7,6 +7,9 @@ part 'schedule_event.freezed.dart';
 /// 일정마다 걸 수 있는 알림 수.
 const kMaxReminders = 5;
 
+/// 알림이 일정보다 앞설 수 있는 최대 분(365일). 저장과 계획이 같이 쓴다.
+const kMaxReminderMinutes = 365 * 1440;
+
 /// 글자 제한 — 제목 · 장소 · 메모.
 const kEventTitleMax = 60;
 const kEventPlaceMax = 50;
@@ -15,7 +18,8 @@ const kEventNoteMax = 1000;
 /// [EventContent.reminders] 의 약속(오름차순 · 중복 없음 · 최대 [kMaxReminders]개)에 맞춘다.
 /// 넘치면 시작에 가까운 것을 남긴다. 저장할 때 유스케이스가 부른다.
 List<int> normalizeReminders(Iterable<int> minutes) =>
-    (minutes.where((m) => m >= 0).toSet().toList()..sort())
+    (minutes.where((m) => m >= 0 && m <= kMaxReminderMinutes).toSet().toList()
+          ..sort())
         .take(kMaxReminders)
         .toList();
 

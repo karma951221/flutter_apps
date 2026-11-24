@@ -59,8 +59,9 @@ ReminderPlan planReminders({
   int horizonDays = 30,
   int max = 100,
 }) {
-  @override
   final today = dayOf(now);
+  // 어제부터: 어제 밤에 시작해 자정 뒤에 닫히는 일정도 due 에 든다.
+  final from = DateTime(today.year, today.month, today.day - 1);
   final limit = DateTime(
     now.year,
     now.month,
@@ -73,7 +74,7 @@ ReminderPlan planReminders({
   var maxMinutes = 0;
   void scan(EventContent c) {
     for (final m in c.reminders) {
-      if (m > maxMinutes) maxMinutes = m;
+      if (m > maxMinutes && m <= kMaxReminderMinutes) maxMinutes = m;
     }
   }
 
@@ -84,24 +85,19 @@ ReminderPlan planReminders({
       if (o != null) scan(o);
     }
   }
-  @override
   final offsetDays = (maxMinutes + 1439) ~/ 1440;
   var to = DateTime(
     today.year,
     today.month,
     today.day + horizonDays + offsetDays + 2,
   );
-  @override
-  final cap = DateTime(today.year, today.month, today.day + maxExpandDays);
+  final cap = DateTime(from.year, from.month, from.day + maxExpandDays);
   if (to.isAfter(cap)) to = cap;
 
-  // 오늘부터 보면 이미 시작했지만 안 끝난 여러 날 일정도 겹침으로 들어온다.
-  @override
-  final occurrences = occurrencesIn(events, exceptions, today, to);
+  // 어제부터 보면 이미 시작했지만 안 끝난 여러 날 일정도 겹침으로 들어온다.
+  final occurrences = occurrencesIn(events, exceptions, from, to);
 
-  @override
   final future = <PlannedReminder>[];
-  @override
   final due = <PlannedReminder>[];
   for (final o in occurrences) {
     final c = o.content;
@@ -136,7 +132,7 @@ ReminderPlan planReminders({
 List<int> _offsets(EventContent c) {
   final set = <int>{
     for (final m in c.reminders)
-      if (m >= 0) c.allDay ? m ~/ 1440 * 1440 : m,
+      if (m >= 0 && m <= kMaxReminderMinutes) c.allDay ? m ~/ 1440 * 1440 : m,
   };
   return (set.toList()..sort()).take(kMaxReminders).toList();
 }
@@ -152,7 +148,6 @@ DateTime _reminderAt(EventContent c, int minutes, int allDayMinuteOfDay) {
       allDayMinuteOfDay,
     );
   }
-  @override
   final s = c.start;
   return DateTime(s.year, s.month, s.day, s.hour, s.minute - minutes);
 }
@@ -170,10 +165,8 @@ DateTime _autoCloseAt(EventContent c) {
 }
 
 int _byAt(PlannedReminder a, PlannedReminder b) {
-  @override
   final t = a.at.compareTo(b.at);
   if (t != 0) return t;
-  @override
   final s = a.start.compareTo(b.start);
   if (s != 0) return s;
   return a.key.compareTo(b.key);

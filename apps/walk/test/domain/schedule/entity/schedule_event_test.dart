@@ -120,5 +120,14 @@ void main() {
     expect(normalizeReminders([60, 5, 1440, 30, 10, 0]), [0, 5, 10, 30, 60]);
     expect(normalizeReminders([-5, 10]), [10]);
     expect(normalizeReminders([]), isEmpty);
+    expect(
+      normalizeReminders([
+        10,
+        kMaxReminderMinutes,
+        kMaxReminderMinutes + 1,
+        9223372036854775807,
+      ]),
+      [10, kMaxReminderMinutes],
+    );
   });
 }

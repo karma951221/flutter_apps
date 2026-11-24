@@ -28,9 +28,6 @@ List<int> decodeReminders(String? text) {
   }
 }
 
-List<int> normalizeReminders(List<int> minutes) =>
-    (minutes.toSet().toList()..sort()).take(5).toList(growable: false);
-
 String _wall(DateTime t, bool allDay) =>
     allDay ? formatWallDate(t) : formatWallClock(t);
 

@@ -280,4 +280,44 @@ void main() {
     final p = plan([a, b, c, d], now);
     expect(p.future.map((r) => r.eventId), ['z', 'a2', 'b', 'a']);
   });
+
+  for (final huge in [
+    525601,
+    144000000000,
+    200000000000,
+    1000000000000000,
+    9223372036854775807,
+  ]) {
+    test('huge offset $huge is dropped and normal events still planned', () {
+      final bad = event(
+        content(start: DateTime(2026, 11, 26, 19), reminders: [huge]),
+        id: 'bad',
+      );
+      final ok = event(
+        content(start: DateTime(2026, 11, 26, 19), reminders: [10]),
+        id: 'ok',
+      );
+      final p = plan([bad, ok], now);
+      expect(p.future.map((r) => r.eventId), ['ok']);
+    });
+  }
+
+  test('offset of exactly 365 days is kept', () {
+    final e = event(
+      content(start: DateTime(2026, 11, 26, 19), reminders: [525600]),
+    );
+    expect(plan([e], now).due.single.key, 'e|2026-11-26|525600');
+  });
+
+  test('zero-length event late yesterday is due just after midnight', () {
+    final e = event(
+      content(
+        start: DateTime(2026, 11, 24, 23, 30),
+        end: DateTime(2026, 11, 24, 23, 30),
+        reminders: [10],
+      ),
+    );
+    final p = plan([e], DateTime(2026, 11, 25, 0, 10));
+    expect(p.due.single.end, DateTime(2026, 11, 25, 0, 30));
+  });
 }
