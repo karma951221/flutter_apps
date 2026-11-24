@@ -280,11 +280,18 @@ class _TimeGridPage extends StatelessWidget {
       holiday: holidays.any((h) => h != null),
     );
     final stripHeight = metrics.stripHeight(rows);
+    final firstUse = !_state.hasEvents;
     return LayoutBuilder(
       builder: (context, constraints) {
+        final hintHeight = firstUse
+            ? _FirstUseHint.heightOf(context, constraints.maxWidth)
+            : 0.0;
         final pinned =
             constraints.maxHeight >=
-            headerHeight + stripHeight + metrics.hourHeight * _minGridHours;
+            headerHeight +
+                stripHeight +
+                hintHeight +
+                metrics.hourHeight * _minGridHours;
         final top = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -300,6 +307,8 @@ class _TimeGridPage extends StatelessWidget {
               onLongPress: grid.onLongPress,
               onCreate: grid.onCreateAllDay,
             ),
+            // 첫 사용 안내는 눈금 아래가 아니라 스크롤 없이 보이는 머리 쪽에 둔다.
+            if (firstUse) const _FirstUseHint(),
           ],
         );
         return Column(
@@ -314,11 +323,6 @@ class _TimeGridPage extends StatelessWidget {
                 slivers: [
                   if (!pinned) SliverToBoxAdapter(child: top),
                   SliverToBoxAdapter(key: _gridKey, child: _hours(context)),
-                  SliverToBoxAdapter(
-                    child: AppFootnote(
-                      AppLocalizations.of(context).walkScheduleGridHint,
-                    ),
-                  ),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: ScheduleNewEventButton.clearance),
                   ),
@@ -464,4 +468,40 @@ class _GridLines extends CustomPainter {
       old.metrics.hourHeight != metrics.hourHeight ||
       old.days != days ||
       old.color != color;
+}
+
+/// 일정이 하나도 없을 때(첫 사용) 눈금 위에 두는 안내 — 월 · 목록 보기와 같은 말에 길게 누르기를 더한다.
+/// 일정이 생기면 그리지 않는다.
+class _FirstUseHint extends StatelessWidget {
+  const _FirstUseHint();
+
+  static String _first(AppLocalizations l10n) =>
+      '${l10n.walkScheduleEmptyFirst}\n${l10n.walkScheduleEmptyFirstHint}';
+
+  /// 그릴 때의 높이 — 머리를 고정할지 가늠하는 데 쓴다.
+  static double heightOf(BuildContext context, double width) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+    final textWidth = width - 2 * AppSpacing.md;
+    double text(String s) => (TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: textWidth)).height;
+    return text(_first(l10n)) +
+        text(l10n.walkScheduleGridHint) +
+        2 * (AppSpacing.xs + AppSpacing.md);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppFootnote(_first(l10n)),
+        AppFootnote(l10n.walkScheduleGridHint),
+      ],
+    );
+  }
 }

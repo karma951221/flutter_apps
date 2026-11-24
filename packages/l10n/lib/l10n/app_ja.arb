@@ -1933,5 +1933,9 @@
   "walkScheduleReminderDuplicate": "すでに設定されている通知です",
   "walkScheduleReminderAddConfirm": "追加",
   "walkScheduleRemindersFailed": "通知を設定できませんでした",
-  "walkScheduleNotificationBlocked": "通知がオフのため、予定をお知らせできません"
+  "walkScheduleNotificationBlocked": "通知がオフのため、予定をお知らせできません",
+  "walkScheduleSearch": "予定を検索",
+  "walkScheduleSearchHint": "タイトル・メモ・場所で探す",
+  "walkScheduleSearchPrompt": "探す言葉を入力してください",
+  "walkScheduleSearchNoResults": "見つかる予定がありません"
 }

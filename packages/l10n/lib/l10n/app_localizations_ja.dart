@@ -6485,4 +6485,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleNotificationBlocked => '通知がオフのため、予定をお知らせできません';
+
+  @override
+  String get walkScheduleSearch => '予定を検索';
+
+  @override
+  String get walkScheduleSearchHint => 'タイトル・メモ・場所で探す';
+
+  @override
+  String get walkScheduleSearchPrompt => '探す言葉を入力してください';
+
+  @override
+  String get walkScheduleSearchNoResults => '見つかる予定がありません';
 }

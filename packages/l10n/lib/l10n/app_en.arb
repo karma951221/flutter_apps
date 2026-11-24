@@ -1933,5 +1933,9 @@
   "walkScheduleReminderDuplicate": "This reminder is already set",
   "walkScheduleReminderAddConfirm": "Add",
   "walkScheduleRemindersFailed": "Couldn't set reminders",
-  "walkScheduleNotificationBlocked": "Notifications are off, so event reminders can't be shown"
+  "walkScheduleNotificationBlocked": "Notifications are off, so event reminders can't be shown",
+  "walkScheduleSearch": "Search events",
+  "walkScheduleSearchHint": "Search title, note or place",
+  "walkScheduleSearchPrompt": "Type something to search for",
+  "walkScheduleSearchNoResults": "No matching events"
 }

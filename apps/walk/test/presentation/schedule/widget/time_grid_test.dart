@@ -65,6 +65,7 @@ void main() {
     bool is24Hour = true,
     Size size = const Size(360, 640),
     double textScale = 1,
+    bool hasEvents = true,
   }) async {
     state = ValueNotifier(
       at(
@@ -76,6 +77,7 @@ void main() {
           weekStart: weekStart,
           listFrom: today,
           occurrences: occurrences(events),
+          hasEvents: hasEvents,
           categories: categories ?? {kDefaultCategoryId: defaultCategory},
         ),
         day ?? today,
@@ -796,14 +798,77 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('길게 누르기를 안내한다', (tester) async {
-    await pump(tester);
-    await tester.fling(vertical(), const Offset(0, -3000), 5000);
-    await tester.pumpAndSettle();
-    expect(
-      find.text('빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기'),
-      findsOneWidget,
-    );
+  group('첫 사용 안내', () {
+    const first = '일정을 적어 두면 제때 알려 줘요\n＋ 를 눌러 첫 일정을 적어 보세요';
+    const longPress = '빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기';
+
+    for (final view in [ScheduleView.week, ScheduleView.day]) {
+      testWidgets('일정이 하나도 없으면 머리 아래 눈금 위에 스크롤 없이 보인다(${view.name})', (
+        tester,
+      ) async {
+        await pump(tester, view: view, hasEvents: false);
+        final grid = tester.getRect(vertical()).top;
+        final headerBottom = tester.getRect(header(today)).bottom;
+        for (final t in [first, longPress]) {
+          expect(find.text(t), findsOneWidget);
+          final r = tester.getRect(find.text(t));
+          expect(r.top, greaterThanOrEqualTo(headerBottom));
+          expect(r.bottom, lessThanOrEqualTo(grid));
+          expect(r.bottom, lessThanOrEqualTo(640));
+        }
+      });
+
+      testWidgets('눈금을 스크롤해도 안내는 그 자리에 있다(${view.name})', (tester) async {
+        await pump(tester, view: view, hasEvents: false);
+        final before = tester.getTopLeft(find.text(longPress));
+        await tester.fling(vertical(), const Offset(0, -3000), 5000);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(find.text(longPress)), before);
+      });
+
+      testWidgets('일정이 있으면 안내가 없다 — 눈금 아래에도(${view.name})', (tester) async {
+        await pump(tester, view: view);
+        expect(find.text(longPress), findsNothing);
+        await tester.fling(vertical(), const Offset(0, -3000), 5000);
+        await tester.pumpAndSettle();
+        expect(find.text(longPress), findsNothing);
+        expect(find.textContaining('첫 일정'), findsNothing);
+      });
+
+      for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+        testWidgets(
+          '360dp · 1.3배에서 안내가 넘치지 않고 눈금도 남는다(${view.name}, $locale)',
+          (tester) async {
+            await pump(
+              tester,
+              view: view,
+              hasEvents: false,
+              locale: locale,
+              textScale: 1.3,
+            );
+            expect(tester.takeException(), isNull);
+            expect(tester.getSize(vertical()).height, greaterThan(100));
+          },
+        );
+      }
+
+      testWidgets('낮은 화면에서는 머리와 함께 스크롤하고 넘치지 않는다(${view.name})', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          view: view,
+          hasEvents: false,
+          size: const Size(640, 300),
+          textScale: 1.3,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.fling(vertical(), const Offset(0, 5000), 8000);
+        await tester.pumpAndSettle();
+        expect(find.text(longPress), findsOneWidget);
+        expect(find.text(first), findsOneWidget);
+      });
+    }
   });
 
   for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {

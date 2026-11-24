@@ -6500,5 +6500,13 @@
   "walkScheduleRemindersFailed": "알림을 걸지 못했어요",
   "@walkScheduleRemindersFailed": {"description": "일정은 저장됐지만 알림 예약에 실패했을 때의 띠"},
   "walkScheduleNotificationBlocked": "알림이 꺼져 있어 일정을 알려 드릴 수 없어요",
-  "@walkScheduleNotificationBlocked": {"description": "알림 권한이 막혔을 때 일정 화면의 띠"}
+  "@walkScheduleNotificationBlocked": {"description": "알림 권한이 막혔을 때 일정 화면의 띠"},
+  "walkScheduleSearch": "일정 검색",
+  "@walkScheduleSearch": {"description": "도구 › 일정 앱바 🔍 의 툴팁"},
+  "walkScheduleSearchHint": "제목 · 메모 · 장소로 찾기",
+  "@walkScheduleSearchHint": {"description": "일정 검색 입력칸의 힌트"},
+  "walkScheduleSearchPrompt": "찾을 말을 입력해 보세요",
+  "@walkScheduleSearchPrompt": {"description": "일정 검색에서 아직 아무것도 입력하지 않았을 때 안내"},
+  "walkScheduleSearchNoResults": "찾는 일정이 없어요",
+  "@walkScheduleSearchNoResults": {"description": "일정 검색 결과가 없을 때 안내"}
 }

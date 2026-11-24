@@ -7061,4 +7061,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleNotificationBlocked =>
       'Notifications are off, so event reminders can\'t be shown';
+
+  @override
+  String get walkScheduleSearch => 'Search events';
+
+  @override
+  String get walkScheduleSearchHint => 'Search title, note or place';
+
+  @override
+  String get walkScheduleSearchPrompt => 'Type something to search for';
+
+  @override
+  String get walkScheduleSearchNoResults => 'No matching events';
 }

@@ -120,6 +120,12 @@ class FakeScheduleRepository implements ScheduleRepository {
   /// 두면 한 건 읽기가 이것을 기다린다.
   Completer<void>? eventGate;
 
+  /// 두면 목록 읽기가 이것을 기다린다(기다린 뒤의 일정을 돌려준다).
+  Completer<void>? eventsGate;
+
+  /// 목록을 읽을 때마다 부른다.
+  void Function()? onRead;
+
   /// 저장한 횟수(실패 포함).
   var saves = 0;
 
@@ -132,6 +138,8 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<List<ScheduleEvent>> events({bool deleted = false}) async {
+    onRead?.call();
+    await eventsGate?.future;
     if (failure case final f?) throw f;
     return [
       for (final e in stored)

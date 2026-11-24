@@ -6496,4 +6496,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleNotificationBlocked => '알림이 꺼져 있어 일정을 알려 드릴 수 없어요';
+
+  @override
+  String get walkScheduleSearch => '일정 검색';
+
+  @override
+  String get walkScheduleSearchHint => '제목 · 메모 · 장소로 찾기';
+
+  @override
+  String get walkScheduleSearchPrompt => '찾을 말을 입력해 보세요';
+
+  @override
+  String get walkScheduleSearchNoResults => '찾는 일정이 없어요';
 }

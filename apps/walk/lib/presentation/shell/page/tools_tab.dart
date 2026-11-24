@@ -6,6 +6,7 @@ import 'package:l10n/l10n.dart';
 import '../../alarm/page/alarm_list_page.dart';
 import '../../schedule/page/categories_page.dart';
 import '../../schedule/page/schedule_page.dart';
+import '../../schedule/page/schedule_search_page.dart';
 import '../../schedule/page/schedule_trash_page.dart';
 import '../../settings/open_settings.dart';
 import '../../transit/page/transit_page.dart';
@@ -22,7 +23,7 @@ enum ToolsSection { alarm, schedule, weather, transit }
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
 ///
 /// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 모두 [FeatureMenu] 한 모양으로,
-/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 일정이면 휴지통 · 분류 관리 · 일정 설정,
+/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 일정이면 🔍 검색과 휴지통 · 분류 관리 · 일정 설정,
 /// 날씨는 ⋮ 없음, 길찾기면 길찾기 설정(키). 고른 상단 탭은 셸이 쥐고([section]) 사용자가
 /// 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면(홈 화면 위젯으로 열림) 그쪽으로 넘어간다.
 ///
@@ -102,6 +103,11 @@ class _ToolsTabState extends State<ToolsTab>
             ),
           ],
           ToolsSection.schedule => [
+            IconButton(
+              icon: const Icon(Icons.search),
+              tooltip: l10n.walkScheduleSearch,
+              onPressed: () => unawaited(ScheduleSearchPage.open(context)),
+            ),
             FeatureMenu(
               settings: SettingsTarget.schedule,
               entries: [

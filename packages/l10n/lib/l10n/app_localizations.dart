@@ -11579,6 +11579,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'알림이 꺼져 있어 일정을 알려 드릴 수 없어요'**
   String get walkScheduleNotificationBlocked;
+
+  /// 도구 › 일정 앱바 🔍 의 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 검색'**
+  String get walkScheduleSearch;
+
+  /// 일정 검색 입력칸의 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'제목 · 메모 · 장소로 찾기'**
+  String get walkScheduleSearchHint;
+
+  /// 일정 검색에서 아직 아무것도 입력하지 않았을 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'찾을 말을 입력해 보세요'**
+  String get walkScheduleSearchPrompt;
+
+  /// 일정 검색 결과가 없을 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 일정이 없어요'**
+  String get walkScheduleSearchNoResults;
 }
 
 class _AppLocalizationsDelegate

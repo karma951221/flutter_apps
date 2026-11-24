@@ -14,6 +14,7 @@ import '../repository/schedule_preferences.dart';
 import '../repository/schedule_repository.dart';
 import 'occurrences.dart';
 import 'reminder_plan.dart';
+import 'schedule_search.dart';
 import 'series_edit.dart';
 
 /// 일정 화면 · 작성 화면이 쓰는 일. 저장소의 예외는 그대로 올린다.
@@ -28,6 +29,10 @@ abstract interface class ScheduleUseCase {
 
   /// 휴지통 밖의 일정이 하나라도 있는지(숨긴 분류 포함). 첫 사용 안내가 쓴다.
   Future<bool> hasAnyEvent();
+
+  /// 제목 · 메모 · 장소에 [query] 가 있는 일정, 일정마다 한 회차([searchOccurrences]). 숨긴 분류도
+  /// 찾고 휴지통은 뺀다. 빈 검색어는 빈 결과.
+  Future<List<Occurrence>> search(String query);
 
   Future<List<EventCategory>> categories();
   Future<ScheduleEvent?> event(String id);
@@ -143,6 +148,17 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
       for (final o in all)
         if (categories.of(o.content.categoryId).visible) o,
     ];
+  }
+
+  @override
+  Future<List<Occurrence>> search(String query) async {
+    if (query.trim().isEmpty) return const [];
+    return searchOccurrences(
+      await _repository.events(),
+      await _repository.exceptions(),
+      query,
+      _clock.now(),
+    );
   }
 
   @override

@@ -25,6 +25,7 @@ import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_trash_cubit.dart';
 import 'package:walk/presentation/schedule/page/categories_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_search_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_trash_page.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
@@ -421,6 +422,73 @@ void main() {
 
     expect(shell.changes, isEmpty);
     expect(find.byType(MonthGrid).hitTestable(), findsOneWidget);
+  });
+
+  group('일정 🔍', () {
+    Finder search() => find.byTooltip('일정 검색');
+
+    testWidgets('일정 상단 탭에만 있고 ⋮ 왼쪽에 놓인다', (tester) async {
+      await pump(tester);
+      expect(search(), findsNothing);
+
+      await pump(tester, initial: ToolsSection.schedule);
+      expect(search(), findsOneWidget);
+      expect(
+        tester.getCenter(search()).dx,
+        lessThan(tester.getCenter(find.byIcon(Icons.more_vert)).dx),
+      );
+    });
+
+    testWidgets('다른 상단 탭에는 없다', (tester) async {
+      final shell = await pump(tester, initial: ToolsSection.schedule);
+      shell.section.value = ToolsSection.weather;
+      await tester.pumpAndSettle();
+      expect(search(), findsNothing);
+    });
+
+    testWidgets('누르면 일정 검색이 열린다', (tester) async {
+      await pump(tester, initial: ToolsSection.schedule);
+      await tester.tap(search());
+      await tester.pumpAndSettle();
+      expect(find.byType(ScheduleSearchPage), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      testWidgets('360dp · 글자 1.3배에서 앱바 동작 둘이 들어간다($locale)', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, initial: ToolsSection.schedule, locale: locale);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final bar = tester.getRect(find.byType(AppBar));
+        for (final f in [
+          find.byIcon(Icons.search),
+          find.byIcon(Icons.more_vert),
+        ]) {
+          expect(tester.getRect(f).right, lessThanOrEqualTo(bar.right));
+        }
+        // 제목 · 두 동작이 겹치지 않는다.
+        expect(
+          tester.getRect(find.byIcon(Icons.search)).right,
+          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
+        );
+        expect(
+          tester
+              .getRect(
+                find.text(switch (locale.languageCode) {
+                  'ko' => '도구',
+                  'en' => 'Tools',
+                  _ => 'ツール',
+                }).first,
+              )
+              .right,
+          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.search)).left),
+        );
+      });
+    }
   });
 
   group('일정 ⋮', () {

@@ -1102,4 +1102,29 @@ void main() {
       });
     });
   });
+
+  group('search', () {
+    test('숨긴 분류도 찾고 휴지통은 뺀다', () async {
+      final at = DateTime(2030, 1, 3, 9);
+      repo
+        ..storedCategories = [
+          defaultCategory,
+          eventCategory('work', visible: false),
+        ]
+        ..stored.addAll([
+          scheduleEvent(
+            eventContent(title: '치과', categoryId: 'work', start: at),
+            id: 'hidden',
+          ),
+          scheduleEvent(
+            eventContent(title: '치과', start: at),
+            id: 'trashed',
+            deletedAt: DateTime(2026, 11, 1),
+          ),
+        ]);
+      final r = await useCase.search(' 치과 ');
+      expect([for (final o in r) o.eventId], ['hidden']);
+      expect(await useCase.search(''), isEmpty);
+    });
+  });
 }
