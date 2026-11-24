@@ -15,14 +15,17 @@ DateTime parseWallClock(String s) {
   final d = int.parse(m[3]!);
   final h = int.parse(m[4] ?? '0');
   final mi = int.parse(m[5] ?? '0');
-  final t = DateTime(y, mo, d, h, mi);
-  if (t.year != y ||
-      t.month != mo ||
-      t.day != d ||
-      t.hour != h ||
-      t.minute != mi) {
+  // 값 검증은 현지 시간대와 무관하게 UTC 로 한다(DST 로 없는 시각도 받는다).
+  final u = DateTime.utc(y, mo, d, h, mi);
+  if (u.year != y ||
+      u.month != mo ||
+      u.day != d ||
+      u.hour != h ||
+      u.minute != mi) {
     throw FormatException('wall clock', s);
   }
+  // 현지에 없는 시각(DST 간극)은 Dart 가 다음 시각으로 옮긴다(스펙 §6.2).
+  final t = DateTime(y, mo, d, h, mi);
   return t;
 }
 

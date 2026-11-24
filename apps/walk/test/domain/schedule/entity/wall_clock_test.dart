@@ -24,6 +24,21 @@ void main() {
     expect(() => parseWallClock('hello'), throwsFormatException);
   });
 
+  test('틀린 시각 · 분', () {
+    expect(() => parseWallClock('2026-11-24T10:60'), throwsFormatException);
+  });
+
+  test('DST 로 없는 시각은 던지지 않고 다음 시각으로 본다', () {
+    // TZ=America/New_York 에서 2026-03-08 02:30 은 없다. 다른 시간대에선 그대로.
+    final t = parseWallClock('2026-03-08T02:30');
+    expect(t.year, 2026);
+    expect(t.month, 3);
+    expect(t.day, 8);
+    expect(t.isUtc, isFalse);
+    expect(t, DateTime(2026, 3, 8, 2, 30));
+    if (DateTime(2026, 3, 8, 2, 30).hour != 2) expect(t.hour, 3);
+  });
+
   test('dayOf 는 시각을 버린다', () {
     expect(dayOf(DateTime(2026, 11, 24, 19, 5)), DateTime(2026, 11, 24));
   });
