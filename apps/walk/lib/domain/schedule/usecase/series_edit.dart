@@ -480,7 +480,10 @@ class _Edit {
 
   /// [rows] 를 새 시리즈 [to] 의 회차로 옮긴다. 옮길 곳이 없는 것은 빼고 센다. 옮기면 [to] 에
   /// 보이는 회차가 없을 때는 지운 회차를 모두 빼고 센다 — 고친 것이 통째로 사라지지 않게.
-  /// 고른 회차는 지운 회차가 아니고 모두 같은 날수만큼 옮기므로 지운 날이 고친 날을 덮지 않는다.
+  ///
+  /// 고른 회차 + 움직인 날수는 지운 날이 덮지 않는다 — 고른 회차는 지운 회차가 아니고 모두 같은
+  /// 날수만큼 옮긴다. 그러나 새 규칙에 안 맞아 [_fit] 이 시작을 더 미루면 지운 날에 닿을 수 있다.
+  /// 고른 회차가 그 시작이 되는 때([_startsAtChosen])는 시작 날의 지운 표시를 빼고 센다.
   SeriesEditResult _moveExceptions(
     Iterable<(int, EventException)> rows, {
     required ScheduleEvent to,
@@ -489,6 +492,8 @@ class _Edit {
       for (final (day, x) in rows)
         if (x.cancelled && isSeriesDay(series, day)) day + days,
     };
+    final start = dayNumber(to.content.start);
+    if (_startsAtChosen(to)) movedCancelled.remove(start);
     final keepCancelled = _hasVisible(to, movedCancelled);
     final upserts = <EventException>[];
     final removes = <(String, DateTime)>[];
@@ -500,7 +505,9 @@ class _Edit {
         // 어느 회차도 아니던 예외(복원 자료)는 새 시리즈에서 되살아나지 않게 치운다.
       } else if (x.cancelled) {
         final moved = day + days;
-        if (keepCancelled && isSeriesDay(to, moved)) {
+        if (keepCancelled &&
+            movedCancelled.contains(moved) &&
+            isSeriesDay(to, moved)) {
           kept = x.copyWith(
             eventId: to.id,
             occurrenceDay: dayFromNumber(moved),
@@ -531,6 +538,10 @@ class _Edit {
       droppedCancelled: cancelled,
     );
   }
+
+  /// 고른 회차가 시리즈 [to] 의 첫 회차가 되는지 — 이후 모두이거나 첫 회차에서 연 모두.
+  bool _startsAtChosen(ScheduleEvent to) =>
+      to.id != series.id || target.day == target.start;
 
   Recurrence? _rule() => switch (series.rule) {
     _ when ruleChanged => editedRule,
@@ -568,7 +579,8 @@ class _Edit {
   }
 
   /// 날짜를 옮긴 [rule] 의 시작 — (옛 시작 + 움직인 날수)가 든 달 · 주에서 맞는 날(매년은 옮긴 날과의
-  /// 햇수를 지킨 날). 간격의 주기는 옮긴 회차의 새 날을 따르므로 그 달이 쉬는 때면 다음 주기다. 날짜가 달라져 앞 회차가 늘었으면 옮긴 회차가 `COUNT` 안에 남게 늦춘다.
+  /// 햇수를 지킨 날). 간격의 주기는 옮긴 회차의 새 날을 따르므로 그 달이 쉬는 때면 다음 주기다.
+  /// 날짜가 달라져 앞 회차가 늘었으면 옮긴 회차가 `COUNT` 안에 남게 늦춘다.
   int _movedStart(Recurrence rule) {
     final moved = target.day + days;
     final shifted = target.start + days;

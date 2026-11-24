@@ -1447,6 +1447,84 @@ void main() {
       ]);
     });
 
+    group('새 시작이 지운 날로 밀리면 그 표시를 버리고 센다', () {
+      const onWed = Recurrence(freq: RecurFreq.weekly, weekdays: {_wed});
+      const onThu = Recurrence(freq: RecurFreq.weekly, weekdays: {_thu});
+      for (final (name, start, scope, edit, rule, cancelled, others, first) in [
+        ('이후 모두 — 매주 수', 20, EditScope.following, _retitle, onWed, 25, 2, 25),
+        (
+          '이후 모두 — 하루 옮기고 매주 목',
+          20,
+          EditScope.following,
+          _move(1),
+          onThu,
+          // 옮긴 날수만큼 함께 가므로 11-25 의 표시가 11-26 에 온다.
+          25,
+          2,
+          26,
+        ),
+        (
+          '첫 회차의 모두 — 매월 25일',
+          24,
+          EditScope.all,
+          _retitle,
+          _monthly(const MonthlyBy.day(25)),
+          25,
+          25,
+          25,
+        ),
+        (
+          '이후 모두 — 한 번뿐',
+          20,
+          EditScope.following,
+          _retitle,
+          onWed.copyWith(count: 1),
+          25,
+          null,
+          25,
+        ),
+      ]) {
+        test(name, () {
+          final s = _series(_daily, _d(11, start));
+          final xs = [
+            _cancel(_d(11, cancelled)),
+            // 새 규칙에도 있는 다른 지운 날은 그대로 지운 날이다.
+            if (others != null) _cancel(_d(12, others)),
+          ];
+          final r = _edit(
+            s,
+            _d(11, 24),
+            scope,
+            edit,
+            rule: (_) => rule,
+            exceptions: xs,
+          );
+          final after = _State([s], xs).apply(r);
+          expect(r.droppedCancelled, 1);
+          expect(after.days(_d(11, 24), 60).first, _d(11, first));
+          expect(
+            after.rows.where((x) => x.cancelled),
+            hasLength(others == null ? 0 : 1),
+          );
+        });
+      }
+
+      test('뒤 회차의 모두는 시작의 지운 날을 지킨다', () {
+        final s = _series(_daily, _d(11, 20));
+        final xs = [_cancel(_d(11, 25))];
+        final r = _edit(
+          s,
+          _d(11, 24),
+          EditScope.all,
+          _retitle,
+          rule: (_) => onWed,
+          exceptions: xs,
+        );
+        expect(r.droppedCancelled, 0);
+        expect(_State([s], xs).apply(r).days(_d(11, 20)).first, _d(12, 2));
+      });
+    });
+
     test('이후 모두 — 앞부분이 모두 지운 날이면 원래 시리즈를 예외까지 치운다', () {
       final s = _series(_weeklyTue, _d(11, 3));
       final xs = [
@@ -1721,13 +1799,13 @@ void main() {
 
   test('무작위 — 고른 범위 밖은 바뀌지 않는다', () {
     final seen = <String, int>{};
-    for (var seed = 0; seed < 4000; seed++) {
+    for (var seed = 0; seed < 6000; seed++) {
       final c = _Case(Random(seed));
       final kind = c.check(reason: 'seed $seed');
       seen[kind] = (seen[kind] ?? 0) + 1;
     }
     // 모든 갈래를 밟았다.
-    expect(seen, hasLength(29), reason: '$seen');
+    expect(seen, hasLength(33), reason: '$seen');
     expect(seen.values.every((n) => n > 2), isTrue, reason: '$seen');
   });
 }
@@ -1786,7 +1864,7 @@ class _Case {
       rows.clear();
       open.add(days.first);
     }
-    day = open[_int(open.length)];
+    day = open[_int(4) == 0 ? 0 : _int(open.length)];
   }
 
   final Random random;
@@ -1798,7 +1876,7 @@ class _Case {
   int _int(int max) => random.nextInt(max);
 
   Recurrence _rule(DateTime start) {
-    final freq = RecurFreq.values[_int(4)];
+    final freq = _int(3) == 0 ? RecurFreq.daily : RecurFreq.values[_int(4)];
     final (until, count) = switch (_int(3)) {
       0 => (
         DateTime(start.year, start.month, start.day + 30 + _int(700)),
@@ -1876,12 +1954,16 @@ class _Case {
 
   /// 고치고 확인한다. 밟은 갈래의 이름.
   String check({required String reason}) {
-    final before = _State([series], rows);
+    var before = _State([series], rows);
     final o = occurrenceOn(series, rows, dayFromNumber(day))!;
     final opened = o.content;
 
-    final kind = _int(7);
-    final move = kind == 2 ? _int(81) - 40 : 0;
+    final kind = const [0, 1, 2, 3, 4, 4, 4, 4, 5, 6][_int(10)];
+    final move = switch (kind) {
+      2 => _int(81) - 40,
+      4 when _int(2) == 0 => _int(21) - 10,
+      _ => 0,
+    };
     var edited = opened;
     Recurrence? rule = series.rule;
     switch (kind) {
@@ -1913,6 +1995,19 @@ class _Case {
       case 4: // 반복
         while (rule == series.rule) {
           rule = _rule(dayFromNumber(day));
+        }
+        edited = shiftDays(edited, move);
+        // 새 시작이 될 날을 지운 날로 만든다.
+        if (_int(2) == 0) {
+          for (final base in {day, first}) {
+            final start = rule!.normalizeStart(dayFromNumber(base + move));
+            final d = dayNumber(start) - move;
+            if (d == day || !isSeriesDay(series, d)) continue;
+            rows
+              ..removeWhere((x) => dayNumber(x.occurrenceDay) == d)
+              ..add(_cancel(dayFromNumber(d)));
+          }
+          before = _State([series], rows);
         }
       case 5: // 반복 안 함
         rule = null;
@@ -2143,19 +2238,25 @@ class _Case {
         dayOf(event.content.start),
         dayOf(
           rule.normalizeStart(
-            scope == EditScope.following ? edited.start : series.content.start,
+            scope == EditScope.following
+                ? edited.start
+                : shiftDays(series.content, move).start,
           ),
         ),
         reason: why,
       );
       expect(event.rule!.copyWith(count: null), rule.copyWith(count: null));
-      // 지운 날은 새 규칙에도 있는 날만 — 보이는 것이 남지 않으면 모두 버린다.
+      // 지운 날은 새 규칙에도 있는 날만. 고른 회차가 된 새 시작의 것과, 보이는 것이 남지 않으면
+      // 모두 버린다.
+      final at = dayNumber(event.content.start);
+      final chosen = scope == EditScope.following || day == first;
       final stay = {
         for (final d in cancelledDays)
-          if (d >= from && isSeriesDay(event, d)) d,
+          if (d >= from && isSeriesDay(event, d + move)) d + move,
       };
-      final at = dayNumber(event.content.start);
+      final hidden = chosen && stay.remove(at);
       final gone = seriesDays(event, at, at + 365 * 1500).every(stay.contains);
+      if (chosen) expect(now[at], isNotNull, reason: why);
       expect(
         {
           for (final x in after.rows)
@@ -2164,6 +2265,7 @@ class _Case {
         gone ? <int>{} : stay,
         reason: why,
       );
+      if (hidden) return '$scope $kind 새 시작${move == 0 ? '' : ' 옮김'}';
       if (gone) return '$scope $kind 지운 날 버림';
     }
     return '$scope $kind${emptied ? ' 앞 치움' : ''}';
