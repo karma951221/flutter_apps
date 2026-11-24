@@ -20,6 +20,7 @@ import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
+import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
 import 'package:walk/presentation/shell/widget/feature_menu.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
@@ -189,11 +190,6 @@ void main() {
     return (section: section, changes: changes);
   }
 
-  /// 상단 탭을 넘겨도 살려 두므로 화면 밖(offstage)까지 찾는다.
-  bool walkActive(WidgetTester tester) => tester
-      .widget<WalkHomePage>(find.byType(WalkHomePage, skipOffstage: false))
-      .active;
-
   testWidgets('처음엔 알람 목록과 쉬기 아이콘', (tester) async {
     await pump(tester);
 
@@ -203,18 +199,20 @@ void main() {
     expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
   });
 
-  testWidgets('걷기 상단 탭을 누르면 알리고, 쉬기 아이콘이 사라진다', (tester) async {
+  testWidgets('일정 상단 탭을 누르면 알리고 SchedulePage 가 보이며, 쉬기 아이콘이 사라진다', (
+    tester,
+  ) async {
     final shell = await pump(tester);
 
-    await tester.tap(find.text('걷기'));
+    await tester.tap(find.text('일정'));
     await tester.pumpAndSettle();
 
-    expect(shell.changes, [ToolsSection.walk]);
-    expect(find.byType(WalkHomePage), findsOneWidget);
+    expect(shell.changes, [ToolsSection.schedule]);
+    expect(find.byType(SchedulePage), findsOneWidget);
     expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
   });
 
-  testWidgets('알람 화면을 가로로 밀어도 걷기로 넘어가지 않는다', (tester) async {
+  testWidgets('알람 화면을 가로로 밀어도 일정으로 넘어가지 않는다', (tester) async {
     final shell = await pump(tester);
 
     await tester.fling(find.text('알람이 없어요'), const Offset(-600, 0), 2000);
@@ -226,7 +224,7 @@ void main() {
   });
 
   testWidgets('셸이 알람으로 다시 그리면 알람 상단 탭으로 돌아간다', (tester) async {
-    final shell = await pump(tester, initial: ToolsSection.walk);
+    final shell = await pump(tester, initial: ToolsSection.schedule);
     expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
 
     shell.section.value = ToolsSection.alarm;
@@ -237,45 +235,42 @@ void main() {
     expect(shell.changes, isEmpty);
   });
 
-  testWidgets('알람 ⋮ 는 알람 기록 · 알람 설정, 걷기 ⋮ 는 걷기 설정(앱 설정은 설정 탭)', (tester) async {
+  bool scheduleActive(WidgetTester tester) => tester
+      .widget<SchedulePage>(find.byType(SchedulePage, skipOffstage: false))
+      .active;
+
+  testWidgets('도구 탭이 보이고 일정 상단 탭일 때만 SchedulePage.active', (tester) async {
+    await pump(tester, initial: ToolsSection.schedule);
+    expect(scheduleActive(tester), isTrue);
+
+    await tester.tap(find.text('알람'));
+    await tester.pumpAndSettle();
+    expect(scheduleActive(tester), isFalse);
+  });
+
+  testWidgets('도구 탭이 가려져 있으면 일정 상단 탭이어도 active 가 아니다', (tester) async {
+    await pump(tester, active: false, initial: ToolsSection.schedule);
+    expect(scheduleActive(tester), isFalse);
+  });
+
+  testWidgets('알람 ⋮ 는 알람 기록 · 알람 설정(앱 설정은 설정 탭)', (tester) async {
     await pump(tester);
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('울림 기록'), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-alarm')), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-app')), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('걷기'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    expect(find.text('울림 기록'), findsNothing);
-    expect(find.byKey(const Key('menu-settings-walk')), findsOneWidget);
-    expect(find.byKey(const Key('menu-settings-app')), findsNothing);
+    expect(find.byKey(const Key('menu-settings-walk')), findsNothing);
   });
 
-  testWidgets('도구 탭이 보이고 걷기 상단 탭일 때만 WalkHomePage.active', (tester) async {
-    await pump(tester, initial: ToolsSection.walk);
-    expect(walkActive(tester), isTrue);
+  testWidgets('걷기는 도구에 없다 — 기록 탭으로 옮겼다', (tester) async {
+    await pump(tester);
+
+    expect(find.text('걷기'), findsNothing);
+    expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 탭이 가려져 있으면 걷기 상단 탭이어도 active 가 아니다', (tester) async {
-    await pump(tester, active: false, initial: ToolsSection.walk);
-    expect(walkActive(tester), isFalse);
-  });
-
-  testWidgets('걷기에서 알람으로 돌아가면 WalkHomePage.active 는 거짓', (tester) async {
-    await pump(tester, initial: ToolsSection.walk);
-
-    await tester.tap(find.text('알람'));
-    await tester.pumpAndSettle();
-
-    expect(walkActive(tester), isFalse);
-  });
-
-  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 걷기 · 날씨 · 길찾기 — 지도는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 일정 · 날씨 · 길찾기 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
@@ -291,7 +286,7 @@ void main() {
             )
             .data,
     ];
-    expect(labels, ['알람', '걷기', '날씨', '길찾기']);
+    expect(labels, ['알람', '일정', '날씨', '길찾기']);
     expect(tabs.every((t) => t.icon != null), isTrue);
     // 넷 모두 테두리형, 크기는 탭 테마가 정한다.
     final icons = [for (final t in tabs) t.icon! as Icon];
@@ -299,7 +294,7 @@ void main() {
       [for (final i in icons) i.icon],
       [
         Icons.alarm_outlined,
-        Icons.directions_walk_outlined,
+        Icons.calendar_month_outlined,
         Icons.wb_sunny_outlined,
         Icons.directions_transit_outlined,
       ],

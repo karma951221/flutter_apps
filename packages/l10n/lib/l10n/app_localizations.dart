@@ -6890,11 +6890,17 @@ abstract class AppLocalizations {
   /// **'알람'**
   String get walkToolsTabAlarm;
 
-  /// 도구 탭 상단 탭 — 걷기
+  /// 도구 탭 상단 탭 — 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'일정'**
+  String get walkToolsTabSchedule;
+
+  /// 기록 탭 상단 탭 — 걷기
   ///
   /// In ko, this message translates to:
   /// **'걷기'**
-  String get walkToolsTabWalk;
+  String get walkLogTabWalk;
 
   /// 물어보기 벤더 — Anthropic 의 제품 이름(번역하지 않음)
   ///
@@ -10529,6 +10535,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'복사했어요'**
   String get walkChatCopied;
+
+  /// 도구 › 일정 칸 임시 안내 — 일정 화면이 들어오기 전 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 화면을 준비하고 있어요'**
+  String get walkScheduleComingSoon;
 }
 
 class _AppLocalizationsDelegate

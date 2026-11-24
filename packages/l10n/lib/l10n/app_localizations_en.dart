@@ -4085,7 +4085,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkToolsTabAlarm => 'Alarm';
 
   @override
-  String get walkToolsTabWalk => 'Walking';
+  String get walkToolsTabSchedule => 'Schedule';
+
+  @override
+  String get walkLogTabWalk => 'Walking';
 
   @override
   String get walkChatVendorClaude => 'Claude';
@@ -6327,4 +6330,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatCopied => 'Copied';
+
+  @override
+  String get walkScheduleComingSoon => 'Schedule is on its way';
 }

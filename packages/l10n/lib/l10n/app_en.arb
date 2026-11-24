@@ -1151,7 +1151,8 @@
   "walkShellTabLog": "Log",
   "walkShellTabTools": "Tools",
   "walkToolsTabAlarm": "Alarm",
-  "walkToolsTabWalk": "Walking",
+  "walkToolsTabSchedule": "Schedule",
+  "walkLogTabWalk": "Walking",
   "walkChatVendorClaude": "Claude",
   "walkChatVendorAnthropic": "Anthropic",
   "walkChatVendorGpt": "GPT",
@@ -1758,5 +1759,6 @@
   "walkChatAnswerSection": "Answers",
   "walkChatImageMissing": "Picture not found",
   "walkChatCopyText": "Copy text",
-  "walkChatCopied": "Copied"
+  "walkChatCopied": "Copied",
+  "walkScheduleComingSoon": "Schedule is on its way"
 }

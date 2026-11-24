@@ -4,21 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../alarm/page/alarm_list_page.dart';
+import '../../schedule/page/schedule_page.dart';
 import '../../settings/open_settings.dart';
 import '../../transit/page/transit_page.dart';
-import '../../walk/page/walk_home_page.dart';
 import '../../weather/page/weather_page.dart';
 import '../widget/feature_menu.dart';
 
 /// 도구 탭의 상단 탭. 순서가 `TabBar` 순서다.
-enum ToolsSection { alarm, walk, weather, transit }
+enum ToolsSection { alarm, schedule, weather, transit }
 
-/// 도구 탭 — 알람 · 걷기 · 날씨 · 길찾기를 앱바 아래 상단 탭으로 묶는다. 지도는 기록 탭(`LogTab`)에 있다.
+/// 도구 탭 — 알람 · 일정 · 날씨 · 길찾기를 앱바 아래 상단 탭으로 묶는다. 앞으로 할 일에 쓰는 것이고,
+/// 지나온 하루(일기 · 지도 · 걷기)는 기록 탭(`LogTab`)에 있다.
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
 ///
 /// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 모두 [FeatureMenu] 한 모양으로,
-/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 걷기면 걷기 설정, 날씨는 ⋮ 없음,
+/// 알람이면 [AlarmPauseAction] 과 알람 기록 · 알람 설정, 일정 · 날씨는 (아직) ⋮ 없음,
 /// 길찾기면 길찾기 설정(키). 고른 상단 탭은 셸이 쥐고([section]) 사용자가
 /// 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면(홈 화면 위젯으로 열림) 그쪽으로 넘어간다.
 ///
@@ -97,10 +98,9 @@ class _ToolsTabState extends State<ToolsTab>
               ],
             ),
           ],
-          ToolsSection.walk => [
-            const FeatureMenu(settings: SettingsTarget.walk),
-          ],
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
+          // 일정은 아직 빈 자리다.
+          ToolsSection.schedule ||
           ToolsSection.weather => const [FeatureMenu()],
           // 길찾기 설정(키)은 설정 탭에 없어 같은 자리에 직접 단다.
           ToolsSection.transit => [
@@ -117,7 +117,7 @@ class _ToolsTabState extends State<ToolsTab>
           controller: _controller,
           tabs: [
             _topTab(Icons.alarm_outlined, l10n.walkToolsTabAlarm),
-            _topTab(Icons.directions_walk_outlined, l10n.walkToolsTabWalk),
+            _topTab(Icons.calendar_month_outlined, l10n.walkToolsTabSchedule),
             _topTab(Icons.wb_sunny_outlined, l10n.walkToolsTabWeather),
             _topTab(
               Icons.directions_transit_outlined,
@@ -126,7 +126,7 @@ class _ToolsTabState extends State<ToolsTab>
           ],
         ),
       ),
-      // 밀기로는 넘기지 않는다 — 걷기 화면 안 오늘 | 기록 · 지도 끌기처럼 가로 동작이 겹친다.
+      // 밀기로는 넘기지 않는다 — 일정 달력 넘기기 · 길찾기처럼 화면 안 가로 동작이 겹친다.
       body: TabBarView(
         controller: _controller,
         physics: const NeverScrollableScrollPhysics(),
@@ -135,8 +135,8 @@ class _ToolsTabState extends State<ToolsTab>
             child: AlarmListPage(onOpenSettings: widget.onOpenAlarmSettings),
           ),
           TabKeepAlive(
-            child: WalkHomePage(
-              active: widget.active && widget.section == ToolsSection.walk,
+            child: SchedulePage(
+              active: widget.active && widget.section == ToolsSection.schedule,
             ),
           ),
           TabKeepAlive(

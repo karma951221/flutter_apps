@@ -1151,7 +1151,8 @@
   "walkShellTabLog": "記録",
   "walkShellTabTools": "ツール",
   "walkToolsTabAlarm": "アラーム",
-  "walkToolsTabWalk": "ウォーキング",
+  "walkToolsTabSchedule": "予定",
+  "walkLogTabWalk": "ウォーキング",
   "walkChatVendorClaude": "Claude",
   "walkChatVendorAnthropic": "Anthropic",
   "walkChatVendorGpt": "GPT",
@@ -1758,5 +1759,6 @@
   "walkChatAnswerSection": "回答",
   "walkChatImageMissing": "画像が見つかりません",
   "walkChatCopyText": "テキストをコピー",
-  "walkChatCopied": "コピーしました"
+  "walkChatCopied": "コピーしました",
+  "walkScheduleComingSoon": "予定画面を準備しています"
 }

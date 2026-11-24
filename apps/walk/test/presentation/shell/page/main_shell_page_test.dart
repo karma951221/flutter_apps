@@ -62,6 +62,7 @@ import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
+import 'package:walk/presentation/diary/page/diary_tab.dart';
 import 'package:walk/presentation/commute/page/commute_tab.dart';
 import 'package:walk/presentation/lock/media_pick_guard.dart';
 import 'package:walk/presentation/lock/widget/pin_pad.dart';
@@ -69,6 +70,7 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
+import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
 import 'package:walk/domain/diary/entity/story.dart';
@@ -407,6 +409,7 @@ void main() {
     expect(onstage(AlarmListPage), isTrue);
     expect(onstage(LogTab), isFalse);
     expect(onstage(WalkHomePage), isFalse);
+    expect(toolsSection(tester), ToolsSection.alarm);
     verify(alarms.sync).called(1);
   });
 
@@ -853,11 +856,11 @@ void main() {
     expect(toolsSection(tester), ToolsSection.alarm);
   });
 
-  testWidgets('걷기 상단 탭을 보던 앱을 위젯으로 다시 열면(복귀) 도구 › 알람으로 바꾼다', (tester) async {
+  testWidgets('일정 상단 탭을 보던 앱을 위젯으로 다시 열면(복귀) 도구 › 알람으로 바꾼다', (tester) async {
     await pump(tester);
     await tapTab(tester, '도구');
-    await tapToolsTab(tester, '걷기');
-    expect(toolsSection(tester), ToolsSection.walk);
+    await tapToolsTab(tester, '일정');
+    expect(toolsSection(tester), ToolsSection.schedule);
     await tapTab(tester, '기록');
 
     homeWidget.launches = 1;
@@ -881,12 +884,68 @@ void main() {
   testWidgets('도구에서 고른 상단 탭은 다른 탭에 다녀와도 그대로다', (tester) async {
     await pump(tester);
     await tapTab(tester, '도구');
-    await tapToolsTab(tester, '걷기');
+    await tapToolsTab(tester, '일정');
     await tapTab(tester, '기록');
     await tapTab(tester, '도구');
 
-    expect(toolsSection(tester), ToolsSection.walk);
+    expect(toolsSection(tester), ToolsSection.schedule);
+    expect(onstage(SchedulePage), isTrue);
+  });
+
+  bool walkActive(WidgetTester tester) => tester
+      .widget<WalkHomePage>(find.byType(WalkHomePage, skipOffstage: false))
+      .active;
+
+  testWidgets('걷기는 기록 › 걷기 — 기록 탭 · 걷기 상단 탭 · 덮인 라우트 없음일 때만 active', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tapTab(tester, '기록');
+    await tapToolsTab(tester, '걷기');
     expect(onstage(WalkHomePage), isTrue);
+    expect(walkActive(tester), isTrue);
+
+    // 위에 얹힌 라우트(걷기 설정)가 가린다.
+    await openMenu(tester, 'menu-settings-walk');
+    expect(walkActive(tester), isFalse);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(walkActive(tester), isTrue);
+
+    // 하단 탭이 기록이 아니다.
+    await tapTab(tester, '도구');
+    expect(walkActive(tester), isFalse);
+    await tapTab(tester, '기록');
+    expect(walkActive(tester), isTrue);
+
+    // 상단 탭이 걷기가 아니다.
+    await tapToolsTab(tester, '일기');
+    expect(walkActive(tester), isFalse);
+  });
+
+  testWidgets('일기가 잠겨 있어도 기록 › 걷기는 PIN 없이 보인다', (tester) async {
+    await enableDiaryLock();
+    await pump(tester);
+    await tapTab(tester, '기록');
+    await tapToolsTab(tester, '걷기');
+
+    expect(onstage(WalkHomePage), isTrue);
+    expect(walkActive(tester), isTrue);
+    expect(find.byType(PinPad).hitTestable(), findsNothing);
+  });
+
+  testWidgets('일기 ＋ 는 기록 › 일기에서만 — 기록 › 걷기 · 도구에는 없다', (tester) async {
+    await pump(tester);
+    expect(find.byType(DiaryNewEntryButton), findsNothing);
+
+    await tapTab(tester, '기록');
+    expect(find.byType(DiaryNewEntryButton), findsOneWidget);
+
+    await tapToolsTab(tester, '걷기');
+    expect(find.byType(DiaryNewEntryButton), findsNothing);
+
+    await tapToolsTab(tester, '일기');
+    expect(find.byType(DiaryNewEntryButton), findsOneWidget);
   });
 
   testWidgets('알람 권한 배너 → 알람 설정 화면의 거부된 권한 행이 glow, 돌아오면 권한을 다시 읽는다', (
@@ -1164,7 +1223,7 @@ void main() {
     navigator.pop();
     await tester.pumpAndSettle();
     expect(celebrations, 0);
-    await tapTab(tester, '도구');
+    await tapTab(tester, '기록');
     await tapToolsTab(tester, '걷기');
 
     expect(celebrations, 1);
@@ -1172,7 +1231,7 @@ void main() {
     expect(settings.value.stepGoal, 6000);
   });
 
-  testWidgets('도구 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 돌아왔을 때 한 번 축하한다', (
+  testWidgets('기록 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 돌아왔을 때 한 번 축하한다', (
     tester,
   ) async {
     final settings = memorySettings;
@@ -1202,7 +1261,7 @@ void main() {
     );
     final goal = await pump(tester, settings: settings);
     // 걷기 화면을 보고 있다 — 아직 목표에 못 미친다.
-    await tapTab(tester, '도구');
+    await tapTab(tester, '기록');
     await tapToolsTab(tester, '걷기');
     expect(celebrations, 0);
 
@@ -1518,7 +1577,7 @@ void main() {
   });
 
   group('날씨 상단 탭', () {
-    testWidgets('도구 상단 탭은 알람 · 걷기 · 날씨 · 길찾기', (tester) async {
+    testWidgets('도구 상단 탭은 알람 · 일정 · 날씨 · 길찾기', (tester) async {
       await pump(tester);
       final labels = tester
           .widgetList<Text>(
@@ -1526,7 +1585,7 @@ void main() {
           )
           .map((t) => t.data)
           .toList();
-      expect(labels, ['알람', '걷기', '날씨', '길찾기']);
+      expect(labels, ['알람', '일정', '날씨', '길찾기']);
     });
 
     testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {

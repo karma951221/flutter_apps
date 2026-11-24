@@ -4937,8 +4937,10 @@
   "@walkShellTabTools": { "description": "하단 탭 — 도구(알람 · 걷기를 묶는다). 도구 탭 앱바 제목" },
   "walkToolsTabAlarm": "알람",
   "@walkToolsTabAlarm": { "description": "도구 탭 상단 탭 — 알람" },
-  "walkToolsTabWalk": "걷기",
-  "@walkToolsTabWalk": { "description": "도구 탭 상단 탭 — 걷기" },
+  "walkToolsTabSchedule": "일정",
+  "@walkToolsTabSchedule": { "description": "도구 탭 상단 탭 — 일정" },
+  "walkLogTabWalk": "걷기",
+  "@walkLogTabWalk": { "description": "기록 탭 상단 탭 — 걷기" },
   "walkChatVendorClaude": "Claude",
   "@walkChatVendorClaude": { "description": "물어보기 벤더 — Anthropic 의 제품 이름(번역하지 않음)" },
   "walkChatVendorAnthropic": "Anthropic",
@@ -6150,5 +6152,7 @@
   "walkChatCopyText": "글 복사",
   "@walkChatCopyText": {"description": "말풍선 길게 누르기 시트: 원문 그대로(마크다운 기호 포함) 복사"},
   "walkChatCopied": "복사했어요",
-  "@walkChatCopied": {"description": "말풍선 글을 복사한 뒤 스낵바"}
+  "@walkChatCopied": {"description": "말풍선 글을 복사한 뒤 스낵바"},
+  "walkScheduleComingSoon": "일정 화면을 준비하고 있어요",
+  "@walkScheduleComingSoon": {"description": "도구 › 일정 칸 임시 안내 — 일정 화면이 들어오기 전 빈 상태"}
 }

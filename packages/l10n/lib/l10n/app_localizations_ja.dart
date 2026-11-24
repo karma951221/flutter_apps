@@ -3732,7 +3732,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkToolsTabAlarm => 'アラーム';
 
   @override
-  String get walkToolsTabWalk => 'ウォーキング';
+  String get walkToolsTabSchedule => '予定';
+
+  @override
+  String get walkLogTabWalk => 'ウォーキング';
 
   @override
   String get walkChatVendorClaude => 'Claude';
@@ -5829,4 +5832,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkChatCopied => 'コピーしました';
+
+  @override
+  String get walkScheduleComingSoon => '予定画面を準備しています';
 }

@@ -3736,7 +3736,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkToolsTabAlarm => '알람';
 
   @override
-  String get walkToolsTabWalk => '걷기';
+  String get walkToolsTabSchedule => '일정';
+
+  @override
+  String get walkLogTabWalk => '걷기';
 
   @override
   String get walkChatVendorClaude => 'Claude';
@@ -5838,4 +5841,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkChatCopied => '복사했어요';
+
+  @override
+  String get walkScheduleComingSoon => '일정 화면을 준비하고 있어요';
 }
