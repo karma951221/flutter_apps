@@ -13,7 +13,7 @@ class ScheduleState with _$ScheduleState {
   @override
   final ScheduleView view;
 
-  /// 보이는 기간의 기준일 — 월은 그 달 1일, 주 · 일은 고른 날.
+  /// 보이는 기간의 기준일 — 월은 그 달 1일, 주는 그 주 첫날, 일은 고른 날.
   @override
   final DateTime anchor;
   @override

@@ -43,17 +43,19 @@ class ScheduleCubit extends Cubit<ScheduleState> {
   static ScheduleState _initial(SchedulePreferences prefs, DateTime today) =>
       ScheduleState(
         view: prefs.lastView,
-        anchor: _anchorFor(prefs.lastView, today),
+        anchor: _anchorFor(prefs.lastView, today, prefs.weekStart),
         selectedDay: today,
         today: today,
         weekStart: prefs.weekStart,
         listFrom: today,
       );
 
-  static DateTime _anchorFor(ScheduleView view, DateTime day) => switch (view) {
-    ScheduleView.month => _firstOfMonth(day),
-    ScheduleView.week || ScheduleView.day || ScheduleView.list => day,
-  };
+  static DateTime _anchorFor(ScheduleView view, DateTime day, int weekStart) =>
+      switch (view) {
+        ScheduleView.month => _firstOfMonth(day),
+        ScheduleView.week => startOfWeek(day, weekStart),
+        ScheduleView.day || ScheduleView.list => day,
+      };
 
   static DateTime _firstOfMonth(DateTime d) => DateTime(d.year, d.month);
 
@@ -106,7 +108,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
         today: today,
         weekStart: _prefs.weekStart,
         selectedDay: selected,
-        anchor: _anchorFor(state.view, selected),
+        anchor: _anchorFor(state.view, selected, _prefs.weekStart),
         listFrom: state.listFrom == old ? today : state.listFrom,
       ),
     );
@@ -118,7 +120,10 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     // 기억하지 못해도 화면은 바뀐다.
     unawaited(_prefs.setLastView(view).catchError((Object _) {}));
     emit(
-      state.copyWith(view: view, anchor: _anchorFor(view, state.selectedDay)),
+      state.copyWith(
+        view: view,
+        anchor: _anchorFor(view, state.selectedDay, state.weekStart),
+      ),
     );
     return load();
   }
@@ -132,9 +137,9 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     return switch (state.view) {
       ScheduleView.month => showMonth(DateTime(a.year, a.month + direction)),
       ScheduleView.week => _goTo(
-        DateTime(a.year, a.month, a.day + 7 * direction),
+        addDays(state.selectedDay, DateTime.daysPerWeek * direction),
       ),
-      ScheduleView.day => _goTo(DateTime(a.year, a.month, a.day + direction)),
+      ScheduleView.day => _goTo(addDays(state.selectedDay, direction)),
       ScheduleView.list => Future.value(),
     };
   }
@@ -153,7 +158,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     emit(
       state.copyWith(
         selectedDay: state.today,
-        anchor: _anchorFor(state.view, state.today),
+        anchor: _anchorFor(state.view, state.today, state.weekStart),
       ),
     );
     return load();
@@ -164,7 +169,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
 
   /// [day] 를 고르고, 보이는 기간이 바뀌면 다시 읽는다.
   Future<void> _goTo(DateTime day) {
-    final anchor = _anchorFor(state.view, day);
+    final anchor = _anchorFor(state.view, day, state.weekStart);
     final moved = anchor != state.anchor;
     emit(state.copyWith(selectedDay: day, anchor: anchor));
     return moved ? load() : Future.value();
@@ -183,10 +188,21 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     listFrom.day > 1 ? listFrom.month : listFrom.month - 1,
   );
 
+  /// 보이는 기간과 그 앞뒤 하나씩(넘기는 동안 보이게). 목록은 보이는 만큼.
   (DateTime, DateTime) _range() {
-    if (state.view == ScheduleView.list) return (state.listFrom, state.listTo);
     final a = state.anchor;
-    return (DateTime(a.year, a.month - 1), DateTime(a.year, a.month + 2));
+    return switch (state.view) {
+      ScheduleView.month => (
+        DateTime(a.year, a.month - 1),
+        DateTime(a.year, a.month + 2),
+      ),
+      ScheduleView.week => (
+        addDays(a, -DateTime.daysPerWeek),
+        addDays(a, 2 * DateTime.daysPerWeek),
+      ),
+      ScheduleView.day => (addDays(a, -1), addDays(a, 2)),
+      ScheduleView.list => (state.listFrom, state.listTo),
+    };
   }
 
   /// [maxExpandDays] 보다 긴 범위는 나눠 펼친다. 나눈 자리에 걸친 회차는 한 번만 담는다.

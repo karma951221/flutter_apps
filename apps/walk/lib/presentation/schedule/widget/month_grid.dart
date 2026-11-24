@@ -6,12 +6,13 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/schedule/entity/event_category.dart';
 import '../../../domain/schedule/entity/occurrence.dart';
 import 'month_cell.dart';
+import 'period_pager.dart';
 
-/// 월 달력 — 요일 줄과 달마다 한 쪽인 [PageView]. 좌우로 밀면 달을 넘긴다.
+/// 월 달력 — 요일 줄과 달마다 한 쪽인 [PeriodPager]. 좌우로 밀면 달을 넘긴다.
 ///
 /// 보이는 달은 밖에서 쥔다([month]). 밀어서 바뀌면 [onMonthChanged] 로 알리고, 밖에서 바뀌면
 /// 그 쪽으로 넘어간다(이때는 알리지 않는다).
-class MonthGrid extends StatefulWidget {
+class MonthGrid extends StatelessWidget {
   const MonthGrid({
     required this.month,
     required this.today,
@@ -36,99 +37,28 @@ class MonthGrid extends StatefulWidget {
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<DateTime> onMonthChanged;
 
-  @override
-  State<MonthGrid> createState() => _MonthGridState();
-}
-
-class _MonthGridState extends State<MonthGrid> {
-  // 쪽은 [MonthGrid.month] 가 정한다 — 스크롤 저장소가 지난 쪽을 되살리지 않게 한다.
-  late final _controller = PageController(
-    initialPage: _pageOf(widget.month),
-    keepPage: false,
-  );
-
-  /// 밖에서 바뀐 달로 넘어가는 중이면 그 이동의 번호. 이동 중에 지나치는 쪽은 알리지 않는다.
-  int? _moving;
-  int _moveCount = 0;
-
   static int _pageOf(DateTime month) => month.year * 12 + month.month - 1;
 
   static DateTime _monthOf(int page) => DateTime(page ~/ 12, page % 12 + 1);
 
   @override
-  void didUpdateWidget(MonthGrid oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.month != widget.month) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// [MonthGrid.month] 의 쪽으로 간다. 밀어서 바뀐 것이면 이미 그 쪽이다.
-  Future<void> _follow() async {
-    if (!mounted || !_controller.hasClients) return;
-    final target = _pageOf(widget.month);
-    final page = _controller.page ?? target.toDouble();
-    if (_moving == null && page.round() == target) return;
-    final move = ++_moveCount;
-    _moving = move;
-    if ((page - target).abs() <= 1 && AppMotion.enabled(context)) {
-      await _controller.animateToPage(
-        target,
-        duration: AppMotion.medium,
-        curve: AppMotion.standard,
-      );
-    } else {
-      _controller.jumpToPage(target);
-    }
-    // 더 새로운 이동이 이어받았으면 그 이동이 끝낸다.
-    if (_moving == move) _moving = null;
-  }
-
-  void _report(int page) {
-    if (_moving != null) return;
-    final month = _monthOf(page);
-    if (month != widget.month) widget.onMonthChanged(month);
-  }
-
-  /// 이동 중에 손으로 되돌려 놓으면 쪽이 바뀌었다는 알림이 없다 — 멈춘 자리로 맞춘다.
-  bool _onScrollEnd(ScrollEndNotification n) {
-    final page = _controller.page;
-    if (page != null && page == page.roundToDouble()) _report(page.round());
-    return false;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final metrics = MonthCellMetrics.of(context);
-    final height = _MonthLayout(
-      widget.month,
-      widget.weekStart,
-    ).heightOf(metrics);
+    final height = _MonthLayout(month, weekStart).heightOf(metrics);
     return Column(
       children: [
-        _WeekdayRow(weekStart: widget.weekStart),
+        _WeekdayRow(weekStart: weekStart),
         AnimatedContainer(
           duration: AppMotion.enabled(context)
               ? AppMotion.short
               : Duration.zero,
           curve: AppMotion.standard,
           height: height,
-          child: NotificationListener<ScrollEndNotification>(
-            onNotification: _onScrollEnd,
-            child: PageView.builder(
-              controller: _controller,
-              onPageChanged: _report,
-              itemBuilder: (context, page) => _page(
-                _MonthLayout(_monthOf(page), widget.weekStart),
-                metrics,
-              ),
-            ),
+          child: PeriodPager(
+            page: _pageOf(month),
+            onPageChanged: (page) => onMonthChanged(_monthOf(page)),
+            itemBuilder: (context, page) =>
+                _page(_MonthLayout(_monthOf(page), weekStart), metrics),
           ),
         ),
       ],
@@ -166,13 +96,13 @@ class _MonthGridState extends State<MonthGrid> {
     return MonthCell(
       day: day,
       inMonth: day.month == layout.month.month,
-      today: widget.today,
-      selected: day == widget.selectedDay,
-      holiday: widget.holidayOf(day),
-      occurrences: widget.byDay[day] ?? const [],
-      categories: widget.categories,
+      today: today,
+      selected: day == selectedDay,
+      holiday: holidayOf(day),
+      occurrences: byDay[day] ?? const [],
+      categories: categories,
       metrics: metrics,
-      onTap: () => widget.onSelectDay(day),
+      onTap: () => onSelectDay(day),
     );
   }
 }

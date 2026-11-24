@@ -5993,9 +5993,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkScheduleViewList => '목록';
 
   @override
-  String get walkScheduleViewPending => '이 보기는 준비하고 있어요';
-
-  @override
   String get walkScheduleToday => '오늘';
 
   @override
@@ -6048,6 +6045,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleNewEvent => '새 일정';
+
+  @override
+  String get walkScheduleNewAllDayEvent => '새 종일 일정';
 
   @override
   String get walkScheduleEditEvent => '일정 고치기';
@@ -6153,6 +6153,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleLongPressHint => '일정을 길게 누르면 고치기 · 복제 · 지우기';
+
+  @override
+  String get walkScheduleGridHint =>
+      '빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기';
 
   @override
   String get walkScheduleRepeatNone => '안 함';

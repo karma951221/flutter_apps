@@ -487,4 +487,14 @@ void main() {
     // flutter_localizations 가 심는 en 날짜 데이터는 AM/PM 앞이 일반 공백이다.
     expect(line12.replaceAll('\u202f', ' '), 'Today 7:00 PM–9:00 PM');
   });
+
+  test('hourFor — 시간 눈금의 시각', () {
+    expect(ScheduleFormat.hourFor(ko, 9, is24Hour: true), '09:00');
+    expect(ScheduleFormat.hourFor(ko, 14, is24Hour: false), '오후 2시');
+    expect(
+      ScheduleFormat.hourFor(en, 14, is24Hour: false).replaceAll('\u202f', ' '),
+      '2 PM',
+    );
+    expect(ScheduleFormat.hourFor(ja, 14, is24Hour: true), '14:00');
+  });
 }

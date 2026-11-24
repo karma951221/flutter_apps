@@ -9,14 +9,17 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/schedule/entity/occurrence.dart';
 import '../../../domain/schedule/repository/schedule_preferences.dart';
+import '../../../domain/schedule/usecase/new_event_start.dart';
 import '../cubit/schedule_cubit.dart';
 import '../cubit/schedule_state.dart';
 import '../widget/schedule_header.dart';
 import '../widget/schedule_list_view.dart';
 import '../widget/schedule_month_view.dart';
 import '../widget/schedule_reminder_banners.dart';
+import '../widget/time_grid.dart';
 import 'event_actions.dart';
 import 'event_detail_page.dart';
+import 'event_editor_page.dart';
 
 /// 도구 › 일정 — 보기 넷(월 · 주 · 일 · 목록)으로 일정을 본다. 앱바는 도구 탭이 그린다.
 ///
@@ -41,6 +44,12 @@ class _SchedulePageState extends State<SchedulePage> {
 
   /// 목록 보기의 스크롤. 0 이 오늘이다.
   final _listScroll = ScrollController(keepScrollOffset: false);
+
+  /// 주 · 일 보기의 눈금 — 보기를 바꾸면 새로 열린다.
+  final _gridKeys = {
+    for (final view in [ScheduleView.week, ScheduleView.day])
+      view: GlobalKey<TimeGridState>(),
+  };
 
   ScheduleCubit get _cubit => context.read<ScheduleCubit>();
 
@@ -69,6 +78,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   void _goToday() {
+    _gridKeys[_cubit.state.view]?.currentState?.scrollToNow();
     unawaited(_cubit.today());
     if (!_listScroll.hasClients) return;
     if (AppMotion.enabled(context)) {
@@ -141,12 +151,18 @@ class _SchedulePageState extends State<SchedulePage> {
         onOpen: _open,
         onLongPress: _showActions,
       ),
-      // 주 · 일 시간표가 들어오기 전 임시.
-      ScheduleView.week || ScheduleView.day => _notice(
-        AppPlaceholder(
-          icon: Icons.calendar_view_week_outlined,
-          message: l10n.walkScheduleViewPending,
-        ),
+      ScheduleView.week || ScheduleView.day => TimeGrid(
+        key: _gridKeys[state.view],
+        state: state,
+        clock: getIt<Clock>(),
+        active: widget.active,
+        holidayOf: _holidays.nameOf,
+        onSelectDay: (day) => unawaited(_cubit.selectDay(day)),
+        onOpen: _open,
+        onLongPress: _showActions,
+        onCreate: _create,
+        onCreateAllDay: _createAllDay,
+        onDayChanged: () => unawaited(_cubit.shown()),
       ),
     };
   }
@@ -156,6 +172,26 @@ class _SchedulePageState extends State<SchedulePage> {
       context,
       eventId: o.eventId,
       occurrenceDay: o.occurrenceDay,
+    ),
+  );
+
+  void _create(DateTime start) => unawaited(
+    EventEditorPage.open(
+      context,
+      initial: newEventContent(
+        start,
+        reminder: getIt<SchedulePreferences>().defaultTimedReminder,
+      ),
+    ),
+  );
+
+  void _createAllDay(DateTime day) => unawaited(
+    EventEditorPage.open(
+      context,
+      initial: newAllDayContent(
+        day,
+        reminder: getIt<SchedulePreferences>().defaultAllDayReminder,
+      ),
     ),
   );
 

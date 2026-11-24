@@ -85,7 +85,8 @@ class ScheduleHeader extends StatelessWidget {
       ),
       Flexible(
         child: Text(
-          ScheduleFormat.monthTitle(l10n, state.anchor),
+          // 두 달에 걸친 주는 고른 날의 달.
+          ScheduleFormat.monthTitle(l10n, state.selectedDay),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleMedium,

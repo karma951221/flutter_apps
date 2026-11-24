@@ -189,6 +189,14 @@ abstract final class ScheduleFormat {
   static String monthTitle(AppLocalizations l, DateTime month) =>
       DateFormat.yMMMM(l.localeName).format(month);
 
+  /// 시간 눈금의 시각 — `09:00` · `오후 2시` · `2 PM`.
+  static String hourFor(
+    AppLocalizations l,
+    int hour, {
+    required bool is24Hour,
+  }) => (is24Hour ? DateFormat.Hm(l.localeName) : DateFormat.j(l.localeName))
+      .format(DateTime(2024, 1, 1, hour));
+
   static String _time(AppLocalizations l, DateTime t, bool is24Hour) =>
       (is24Hour ? DateFormat.Hm(l.localeName) : DateFormat.jm(l.localeName))
           .format(t);

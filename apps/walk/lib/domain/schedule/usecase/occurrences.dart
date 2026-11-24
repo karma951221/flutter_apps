@@ -9,8 +9,6 @@ import '../entity/wall_clock.dart';
 /// 한 번에 펼칠 수 있는 최대 일수(스펙 §6.1).
 const maxExpandDays = 400;
 
-DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
-
 /// [from, to) 날짜 범위와 겹치는 회차, 시작 순. to - from ≤ 400일(넘으면 ArgumentError).
 ///
 /// 날짜 계산은 모두 달력 산술이라 DST 날에도 날짜가 밀리지 않는다. 범위 앞에서 시작해 걸친
@@ -23,7 +21,7 @@ List<Occurrence> occurrencesOf(
 ) {
   final f = dayOf(from);
   final t = dayOf(to);
-  if (t.isAfter(_addDays(f, maxExpandDays))) {
+  if (t.isAfter(addDays(f, maxExpandDays))) {
     throw ArgumentError('범위는 최대 $maxExpandDays일: $from ~ $to');
   }
   if (e.deletedAt != null) return const [];
@@ -247,22 +245,23 @@ List<Occurrence> occurrencesIn(
 /// 회차가 걸치는 날들(달력 칸 배치용). 시각 있는 일정에서 end 가 자정 정각이면
 /// 그날은 빼고, end == start 면 그날 하나.
 List<DateTime> daysCovered(EventContent c) {
-  final (first, last) = _coveredRange(c);
-  return [for (var d = first; !d.isAfter(last); d = _addDays(d, 1)) d];
+  final (first, last) = coveredRange(c);
+  return [for (var d = first; !d.isAfter(last); d = addDays(d, 1)) d];
 }
 
-(DateTime first, DateTime last) _coveredRange(EventContent c) {
+/// 회차가 걸치는 첫날과 마지막 날([daysCovered]).
+(DateTime first, DateTime last) coveredRange(EventContent c) {
   final first = dayOf(c.start);
   var last = dayOf(c.end);
   if (!c.allDay && c.end.isAfter(c.start) && c.end == last) {
-    last = _addDays(last, -1);
+    last = addDays(last, -1);
   }
   return (first, last.isBefore(first) ? first : last);
 }
 
 /// 첫날에서 마지막 날까지의 날수(하루짜리는 0).
 int _spanDays(EventContent c) {
-  final (first, last) = _coveredRange(c);
+  final (first, last) = coveredRange(c);
   return dayNumber(last) - dayNumber(first);
 }
 
@@ -275,11 +274,11 @@ Map<DateTime, List<Occurrence>> occurrencesByDay(
 }) {
   final byDay = <DateTime, List<Occurrence>>{};
   for (final o in all) {
-    final (first, last) = _coveredRange(o.content);
+    final (first, last) = coveredRange(o.content);
     for (
       var day = from != null && first.isBefore(from) ? dayOf(from) : first;
       !day.isAfter(last) && (to == null || day.isBefore(to));
-      day = _addDays(day, 1)
+      day = addDays(day, 1)
     ) {
       (byDay[day] ??= []).add(o);
     }
@@ -289,7 +288,7 @@ Map<DateTime, List<Occurrence>> occurrencesByDay(
 }
 
 bool _overlaps(EventContent c, DateTime from, DateTime to) {
-  final (first, last) = _coveredRange(c);
+  final (first, last) = coveredRange(c);
   return first.isBefore(to) && !last.isBefore(from);
 }
 

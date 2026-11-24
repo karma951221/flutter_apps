@@ -69,4 +69,26 @@ void main() {
       expect(dayFromNumber(dayNumber(d)), d);
     }
   });
+
+  test('startOfWeek — 주 시작 요일부터, 달 · 해를 넘는다', () {
+    final wed = DateTime(2026, 11, 25, 18);
+    expect(startOfWeek(wed, DateTime.sunday), DateTime(2026, 11, 22));
+    expect(startOfWeek(wed, DateTime.monday), DateTime(2026, 11, 23));
+    final sun = DateTime(2026, 11, 22);
+    expect(startOfWeek(sun, DateTime.sunday), sun);
+    expect(startOfWeek(sun, DateTime.monday), DateTime(2026, 11, 16));
+    expect(
+      startOfWeek(DateTime(2027, 1, 2), DateTime.sunday),
+      DateTime(2026, 12, 27),
+    );
+    // 뉴욕의 DST 주(3월 8일 · 11월 1일)도 자정.
+    expect(
+      startOfWeek(DateTime(2026, 3, 11), DateTime.sunday),
+      DateTime(2026, 3, 8),
+    );
+    expect(
+      startOfWeek(DateTime(2026, 11, 5), DateTime.monday),
+      DateTime(2026, 11, 2),
+    );
+  });
 }

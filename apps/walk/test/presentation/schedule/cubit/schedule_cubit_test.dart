@@ -193,16 +193,120 @@ void main() {
       expect(useCase.ranges.last, (DateTime(2026, 11), DateTime(2027, 2)));
     });
 
-    test('주 · 일은 고른 날이 기준이고 7일 · 하루씩 넘긴다', () async {
-      await cubit.setView(ScheduleView.week);
-      expect(cubit.state.anchor, DateTime(2026, 11, 25));
-      await cubit.next();
-      expect(cubit.state.anchor, DateTime(2026, 12, 2));
-      expect(cubit.state.selectedDay, DateTime(2026, 12, 2));
+    group('주', () {
+      setUp(() => prefs.lastView = ScheduleView.week);
+      ScheduleCubit week() {
+        final c = ScheduleCubit(useCase, prefs, clock);
+        addTearDown(c.close);
+        return c;
+      }
 
+      test('고른 날이 든 주와 앞뒤 한 주를 펼친다', () async {
+        final c = week();
+        expect(c.state.anchor, DateTime(2026, 11, 22));
+        await c.load();
+        expect(useCase.ranges, [
+          (DateTime(2026, 11, 15), DateTime(2026, 12, 6)),
+        ]);
+      });
+
+      test('7일씩 넘기고 요일을 지킨다', () async {
+        final c = week();
+        await c.next();
+        expect(c.state.selectedDay, DateTime(2026, 12, 2));
+        expect(c.state.anchor, DateTime(2026, 11, 29));
+        expect(useCase.ranges.last, (
+          DateTime(2026, 11, 22),
+          DateTime(2026, 12, 13),
+        ));
+        await c.previous();
+        expect(c.state.selectedDay, DateTime(2026, 11, 25));
+        expect(c.state.anchor, DateTime(2026, 11, 22));
+      });
+
+      test('같은 주의 다른 날을 고르면 다시 읽지 않는다', () async {
+        final c = week();
+        await c.load();
+        await c.selectDay(DateTime(2026, 11, 28));
+        expect(c.state.selectedDay, DateTime(2026, 11, 28));
+        expect(c.state.anchor, DateTime(2026, 11, 22));
+        expect(useCase.ranges, hasLength(1));
+        await c.selectDay(DateTime(2026, 11, 29));
+        expect(c.state.anchor, DateTime(2026, 11, 29));
+        expect(useCase.ranges, hasLength(2));
+      });
+
+      test('주 시작 설정을 따르고, 바뀌면 다시 볼 때 따라간다', () async {
+        prefs.weekStart = DateTime.monday;
+        final c = week();
+        expect(c.state.anchor, DateTime(2026, 11, 23));
+        await c.selectDay(DateTime(2026, 11, 22)); // 일요일은 앞 주
+        expect(c.state.anchor, DateTime(2026, 11, 16));
+
+        prefs.weekStart = DateTime.sunday;
+        await c.shown();
+        expect(c.state.selectedDay, DateTime(2026, 11, 22));
+        expect(c.state.anchor, DateTime(2026, 11, 22));
+        expect(useCase.ranges.last, (
+          DateTime(2026, 11, 15),
+          DateTime(2026, 12, 6),
+        ));
+      });
+
+      test('빠르게 넘기면 늦게 온 앞 주의 답은 버린다', () async {
+        addEvent('앞', DateTime(2026, 11, 30, 9));
+        addEvent('뒤', DateTime(2026, 12, 20, 9));
+        useCase.gated = true;
+        final c = week();
+        final first = c.next(); // 11/29 주
+        final second = c.next(); // 12/6 주 → [11/29, 12/20)
+        useCase.release(1);
+        await second;
+        useCase.release(0);
+        await first;
+        expect([for (final o in c.state.occurrences) o.content.title], ['앞']);
+        expect(c.state.anchor, DateTime(2026, 12, 6));
+      });
+
+      test('오늘로 돌아온다', () async {
+        final c = week();
+        await c.next();
+        await c.next();
+        await c.today();
+        expect(c.state.selectedDay, DateTime(2026, 11, 25));
+        expect(c.state.anchor, DateTime(2026, 11, 22));
+      });
+    });
+
+    test('일 — 하루씩 넘기고 앞뒤 하루를 펼친다', () async {
       await cubit.setView(ScheduleView.day);
-      await cubit.previous();
+      expect(cubit.state.anchor, DateTime(2026, 11, 25));
+      expect(useCase.ranges.last, (
+        DateTime(2026, 11, 24),
+        DateTime(2026, 11, 27),
+      ));
+      for (var i = 0; i < 6; i++) {
+        await cubit.next();
+      }
       expect(cubit.state.anchor, DateTime(2026, 12));
+      await cubit.previous();
+      expect(cubit.state.anchor, DateTime(2026, 11, 30));
+      expect(cubit.state.selectedDay, DateTime(2026, 11, 30));
+    });
+
+    test('보기를 바꿔도 고른 날을 지킨다', () async {
+      await cubit.selectDay(DateTime(2026, 12, 2));
+      for (final (view, anchor) in [
+        (ScheduleView.week, DateTime(2026, 11, 29)),
+        (ScheduleView.day, DateTime(2026, 12, 2)),
+        (ScheduleView.list, DateTime(2026, 12, 2)),
+        (ScheduleView.week, DateTime(2026, 11, 29)),
+        (ScheduleView.month, DateTime(2026, 12)),
+      ]) {
+        await cubit.setView(view);
+        expect(cubit.state.selectedDay, DateTime(2026, 12, 2));
+        expect(cubit.state.anchor, anchor, reason: view.name);
+      }
     });
   });
 

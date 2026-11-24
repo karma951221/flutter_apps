@@ -44,6 +44,16 @@ DateTime _utcOf(DateTime t) =>
 
 DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
+/// [d] 에서 달력으로 [n] 일 뒤(자정).
+DateTime addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
+
+/// [t] 가 든 주의 첫날. [weekStart] 는 한 주의 시작 요일(1~7).
+DateTime startOfWeek(DateTime t, int weekStart) => DateTime(
+  t.year,
+  t.month,
+  t.day - (t.weekday - weekStart) % DateTime.daysPerWeek,
+);
+
 /// 1970-01-01 부터의 날수. 시각 · DST 와 상관없는 날짜 계산에 쓴다.
 int dayNumber(DateTime t) =>
     DateTime.utc(t.year, t.month, t.day).millisecondsSinceEpoch ~/

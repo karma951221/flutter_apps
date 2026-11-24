@@ -6,6 +6,7 @@ import '../../../domain/schedule/entity/event_category.dart';
 import '../../../domain/schedule/entity/occurrence.dart';
 import '../../diary/format/diary_format.dart';
 import 'category_dot.dart';
+import 'day_number.dart';
 
 /// 월 달력 칸의 글자 · 줄 높이. 글자 배율을 따라 커져 칸마다 같은 높이가 된다.
 class MonthCellMetrics {
@@ -137,34 +138,17 @@ class MonthCell extends StatelessWidget {
   }
 
   Widget _dateLine(AppLocalizations l10n, ColorScheme scheme) {
-    final isToday = day == today;
-    final isHoliday = holiday != null;
-    final color = switch (null) {
-      _ when isToday => isHoliday ? scheme.onError : scheme.onPrimary,
-      _ when isHoliday => scheme.error,
-      _ when !inMonth => scheme.outline,
-      _ => scheme.onSurface,
-    };
     final hidden = occurrences.length - MonthCellMetrics.maxBars;
     return SizedBox(
       height: metrics.dateHeight,
       child: Row(
         children: [
-          Container(
-            height: metrics.dateHeight,
-            constraints: BoxConstraints(minWidth: metrics.dateHeight),
-            alignment: Alignment.center,
-            decoration: isToday
-                ? BoxDecoration(
-                    color: isHoliday ? scheme.error : scheme.primary,
-                    shape: BoxShape.circle,
-                  )
-                : null,
-            child: Text(
-              '${day.day}',
-              maxLines: 1,
-              style: metrics.dateStyle.copyWith(color: color),
-            ),
+          DayNumber(
+            day: day,
+            isToday: day == today,
+            isHoliday: holiday != null,
+            inMonth: inMonth,
+            metrics: metrics,
           ),
           Expanded(
             child: hidden > 0

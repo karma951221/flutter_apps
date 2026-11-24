@@ -5984,9 +5984,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkScheduleViewList => 'リスト';
 
   @override
-  String get walkScheduleViewPending => 'この表示は準備中です';
-
-  @override
   String get walkScheduleToday => '今日';
 
   @override
@@ -6039,6 +6036,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleNewEvent => '新しい予定';
+
+  @override
+  String get walkScheduleNewAllDayEvent => '新しい終日の予定';
 
   @override
   String get walkScheduleEditEvent => '予定を編集';
@@ -6144,6 +6144,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleLongPressHint => '予定を長押しすると編集・複製・削除';
+
+  @override
+  String get walkScheduleGridHint => '空いた時間を長押しすると新しい予定、予定を長押しすると編集・複製・削除';
 
   @override
   String get walkScheduleRepeatNone => 'なし';

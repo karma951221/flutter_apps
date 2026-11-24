@@ -7,16 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission/permission.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/repository/schedule_preferences.dart';
 import 'package:walk/domain/walk/entity/health_access.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_detail_page.dart';
+import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/widget/all_day_strip.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
+import 'package:walk/presentation/schedule/widget/schedule_block.dart';
 import 'package:walk/presentation/schedule/widget/schedule_header.dart';
+import 'package:walk/presentation/schedule/widget/time_grid.dart';
+import 'package:walk/presentation/schedule/widget/time_grid_column.dart';
 import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -46,9 +53,11 @@ void main() {
     useCase = SpyScheduleUseCase(repo);
     prefs = FakeSchedulePreferences();
     clock = MutableClock(DateTime(2026, 11, 25, 10));
-    getIt.registerSingleton<HolidayCalendar>(
-      FakeHolidayCalendar({DateTime(2026, 12, 25): '성탄절'}),
-    );
+    getIt
+      ..registerSingleton<Clock>(clock)
+      ..registerSingleton<HolidayCalendar>(
+        FakeHolidayCalendar({DateTime(2026, 12, 25): '성탄절'}),
+      );
   });
   tearDown(() async {
     await cubit.close();
@@ -98,6 +107,19 @@ void main() {
       textScale: textScale,
     );
     return shown;
+  }
+
+  Finder column(DateTime day) =>
+      find.byWidgetPredicate((w) => w is TimeGridColumn && w.day == day);
+
+  Future<void> tapView(WidgetTester tester, String label) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SegmentedButton<ScheduleView>),
+        matching: find.text(label),
+      ),
+    );
+    await tester.pumpAndSettle();
   }
 
   Finder cell(DateTime day) => find.byWidgetPredicate(
@@ -224,18 +246,199 @@ void main() {
       expect(find.text('회의'), findsOneWidget);
     });
 
-    testWidgets('주 · 일은 임시 안내', (tester) async {
+    testWidgets('주 · 일은 시간 눈금 — 고른 날을 지킨다', (tester) async {
       await pump(tester);
-      for (final label in ['주', '일']) {
-        await tester.tap(
-          find.descendant(
-            of: find.byType(SegmentedButton<ScheduleView>),
-            matching: find.text(label),
-          ),
+      await tester.tap(cell(DateTime(2026, 11, 27)));
+      await tester.pumpAndSettle();
+      await tapView(tester, '주');
+      expect(column(DateTime(2026, 11, 22)), findsOneWidget);
+      expect(column(DateTime(2026, 11, 28)), findsOneWidget);
+      await tapView(tester, '일');
+      expect(find.byType(TimeGridColumn), findsOneWidget);
+      expect(column(DateTime(2026, 11, 27)), findsOneWidget);
+      await tapView(tester, '월');
+      expect(cubit.state.selectedDay, DateTime(2026, 11, 27));
+    });
+  });
+
+  group('주 · 일', () {
+    testWidgets('‹ › · 밀기 · [오늘]이 주 · 하루씩', (tester) async {
+      prefs.lastView = ScheduleView.week;
+      await pump(tester);
+      expect(find.text('2026년 11월'), findsOneWidget);
+      await tester.tap(find.byTooltip('다음'));
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 11, 29)), findsOneWidget);
+      // 고른 날(12월 2일)의 달.
+      expect(find.text('2026년 12월'), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 12, 6)), findsOneWidget);
+      expect(cubit.state.selectedDay, DateTime(2026, 12, 9));
+      await tester.tap(find.text('오늘'));
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 11, 25)), findsOneWidget);
+
+      await tapView(tester, '일');
+      await tester.tap(find.byTooltip('이전'));
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 11, 24)), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 11, 25)), findsOneWidget);
+    });
+
+    testWidgets('빠르게 넘겨도 눈금과 고른 날이 맞는다', (tester) async {
+      prefs.lastView = ScheduleView.day;
+      await pump(tester);
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byTooltip('다음'));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await tester.pumpAndSettle();
+      expect(cubit.state.selectedDay, DateTime(2026, 11, 30));
+      expect(column(DateTime(2026, 11, 30)), findsOneWidget);
+    });
+
+    testWidgets('[오늘]은 지금 시각으로도 돌아온다', (tester) async {
+      prefs.lastView = ScheduleView.day;
+      await pump(tester, size: const Size(400, 500));
+      final line = find.byType(NowLine);
+      final y = tester.getRect(line).center.dy;
+      await tester.drag(find.byKey(TimeGrid.scrollKey), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(line).center.dy, isNot(moreOrLessEquals(y)));
+      await tester.tap(find.text('오늘'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(line).center.dy, moreOrLessEquals(y, epsilon: 1));
+
+      // 다른 날을 보다 돌아와도.
+      await tester.tap(find.byTooltip('다음'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byKey(TimeGrid.scrollKey), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('오늘'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(line).center.dy, moreOrLessEquals(y, epsilon: 1));
+    });
+
+    testWidgets('주 시작 설정을 따르고, 다시 보이면 새로 읽는다', (tester) async {
+      prefs
+        ..lastView = ScheduleView.week
+        ..weekStart = DateTime.monday;
+      final shown = await pump(tester);
+      expect(column(DateTime(2026, 11, 22)), findsNothing);
+      expect(column(DateTime(2026, 11, 29)), findsOneWidget);
+
+      shown.value = false;
+      await tester.pump();
+      prefs.weekStart = DateTime.sunday;
+      shown.value = true;
+      await tester.pumpAndSettle();
+      expect(column(DateTime(2026, 11, 22)), findsOneWidget);
+      expect(column(DateTime(2026, 11, 29)), findsNothing);
+    });
+
+    testWidgets('보는 동안 자정을 넘기면 오늘을 다시 본다', (tester) async {
+      prefs.lastView = ScheduleView.day;
+      clock.value = DateTime(2026, 11, 25, 23, 59);
+      await pump(tester);
+      clock.value = DateTime(2026, 11, 26);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(cubit.state.today, DateTime(2026, 11, 26));
+      expect(column(DateTime(2026, 11, 26)), findsOneWidget);
+    });
+
+    group('길게 누르면', () {
+      late EventContent? initial;
+
+      setUp(() {
+        initial = null;
+        getIt
+          ..registerSingleton<SchedulePreferences>(prefs)
+          ..registerFactory(() => EventDetailCubit(useCase))
+          ..registerFactory(
+            () => EventEditorCubit(
+              useCase,
+              prefs,
+              clock,
+              SeqIds(),
+              fakeAlarmPermissions(),
+            ),
+          );
+      });
+
+      void readEditor(WidgetTester tester) => initial = tester
+          .widget<EventEditorPage>(find.byType(EventEditorPage))
+          .initial;
+
+      testWidgets('빈 시간이면 그 시각 1시간, 기본 알림으로 작성', (tester) async {
+        prefs
+          ..lastView = ScheduleView.day
+          ..defaultTimedReminder = 30;
+        await pump(tester, size: const Size(400, 1600));
+        final rect = tester.getRect(column(DateTime(2026, 11, 25)));
+        await tester.longPressAt(
+          Offset(rect.center.dx, rect.top + rect.height / 24 * (14 + 40 / 60)),
         );
         await tester.pumpAndSettle();
-        expect(find.text('이 보기는 준비하고 있어요'), findsOneWidget);
-      }
+        readEditor(tester);
+        expect(initial!.start, DateTime(2026, 11, 25, 14, 30));
+        expect(initial!.end, DateTime(2026, 11, 25, 15, 30));
+        expect(initial!.reminders, [30]);
+        expect(initial!.allDay, isFalse);
+      });
+
+      testWidgets('23:40 이면 23:30 부터 다음 날 0:30 까지', (tester) async {
+        prefs.lastView = ScheduleView.day;
+        await pump(tester, size: const Size(400, 1600));
+        final rect = tester.getRect(column(DateTime(2026, 11, 25)));
+        await tester.longPressAt(
+          Offset(rect.center.dx, rect.top + rect.height / 24 * (23 + 40 / 60)),
+        );
+        await tester.pumpAndSettle();
+        readEditor(tester);
+        expect(initial!.start, DateTime(2026, 11, 25, 23, 30));
+        expect(initial!.end, DateTime(2026, 11, 26, 0, 30));
+      });
+
+      testWidgets('종일 칸이면 그날 종일, 종일 기본 알림으로 작성', (tester) async {
+        prefs
+          ..lastView = ScheduleView.week
+          ..defaultAllDayReminder = 1440;
+        await pump(tester);
+        final thu = tester.getRect(column(DateTime(2026, 11, 26)));
+        final strip = tester.getRect(find.byType(AllDayStrip));
+        await tester.longPressAt(Offset(thu.center.dx, strip.center.dy));
+        await tester.pumpAndSettle();
+        readEditor(tester);
+        expect(initial!.allDay, isTrue);
+        expect(initial!.start, DateTime(2026, 11, 26));
+        expect(initial!.end, DateTime(2026, 11, 26));
+        expect(initial!.reminders, [1440]);
+      });
+
+      testWidgets('일정이면 동작 시트, 누르기는 상세', (tester) async {
+        prefs.lastView = ScheduleView.week;
+        add('회의', DateTime(2026, 11, 25, 10));
+        await pump(tester);
+        await tester.longPress(find.byType(ScheduleBlock));
+        await tester.pumpAndSettle();
+        for (final action in ['고치기', '복제', '지우기']) {
+          expect(find.text(action), findsOneWidget);
+        }
+        await tester.tapAt(const Offset(200, 20));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(ScheduleBlock));
+        await tester.pumpAndSettle();
+        final page = tester.widget<EventDetailPage>(
+          find.byType(EventDetailPage),
+        );
+        expect(page.eventId, '회의');
+        expect(page.occurrenceDay, DateTime(2026, 11, 25));
+      });
     });
   });
 
@@ -338,9 +541,7 @@ void main() {
     group('행(${view.name})', () {
       setUp(() {
         prefs.lastView = view;
-        getIt
-          ..registerSingleton<Clock>(clock)
-          ..registerFactory(() => EventDetailCubit(useCase));
+        getIt.registerFactory(() => EventDetailCubit(useCase));
       });
 
       // 월 보기는 달력 칸의 막대에도 같은 제목이 있다.

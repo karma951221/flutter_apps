@@ -6519,9 +6519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkScheduleViewList => 'List';
 
   @override
-  String get walkScheduleViewPending => 'This view is on its way';
-
-  @override
   String get walkScheduleToday => 'Today';
 
   @override
@@ -6576,6 +6573,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkScheduleNewEvent => 'New event';
+
+  @override
+  String get walkScheduleNewAllDayEvent => 'New all-day event';
 
   @override
   String get walkScheduleEditEvent => 'Edit event';
@@ -6686,6 +6686,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleLongPressHint =>
       'Long-press an event to edit, duplicate or delete it';
+
+  @override
+  String get walkScheduleGridHint =>
+      'Long-press an empty time to add an event, or an event to edit, duplicate or delete it';
 
   @override
   String get walkScheduleRepeatNone => 'Never';

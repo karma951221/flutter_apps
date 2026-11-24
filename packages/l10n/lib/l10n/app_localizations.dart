@@ -10704,12 +10704,6 @@ abstract class AppLocalizations {
   /// **'목록'**
   String get walkScheduleViewList;
 
-  /// 일정 주 · 일 보기 임시 안내 — 시간표가 들어오기 전 빈 상태
-  ///
-  /// In ko, this message translates to:
-  /// **'이 보기는 준비하고 있어요'**
-  String get walkScheduleViewPending;
-
   /// 일정 머리 — 오늘로 가는 버튼
   ///
   /// In ko, this message translates to:
@@ -10764,7 +10758,7 @@ abstract class AppLocalizations {
   /// **'일정을 불러오지 못했어요'**
   String get walkScheduleLoadFailed;
 
-  /// 월 달력 칸의 화면 낭독 — date 는 '11월 25일 (수)'(공휴일이면 이름까지)
+  /// 월 달력 칸 · 주 · 일 보기 날짜 머리의 화면 낭독 — date 는 '11월 25일 (수)'(공휴일이면 이름까지)
   ///
   /// In ko, this message translates to:
   /// **'{count, plural, =0{{date}, 일정 없음} other{{date}, 일정 {count}개}}'**
@@ -10793,6 +10787,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'새 일정'**
   String get walkScheduleNewEvent;
+
+  /// 주 · 일 보기 날짜 머리의 화면 낭독 동작 — 그날 종일 일정 작성
+  ///
+  /// In ko, this message translates to:
+  /// **'새 종일 일정'**
+  String get walkScheduleNewAllDayEvent;
 
   /// 일정 고치기 화면 제목
   ///
@@ -10985,6 +10985,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'일정을 길게 누르면 고치기 · 복제 · 지우기'**
   String get walkScheduleLongPressHint;
+
+  /// 주 · 일 보기 시간 눈금 아래의 안내 — 길게 누르기
+  ///
+  /// In ko, this message translates to:
+  /// **'빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기'**
+  String get walkScheduleGridHint;
 
   /// 반복 고르기 — 반복하지 않음 · 작성 화면 반복 칸의 값
   ///
