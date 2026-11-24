@@ -9,6 +9,7 @@ import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_actions.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
+import 'package:walk/presentation/schedule/widget/edit_scope_dialog.dart';
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/schedule_fakes.dart';
@@ -200,6 +201,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('지워진 일정이에요'), findsOneWidget);
       expect(repo.storedExceptions['e'] ?? const [], isEmpty);
+    });
+
+    testWidgets('연달아 눌러도 대화상자는 하나', (tester) async {
+      repo.stored.add(series);
+      final o = occurrence(content, repeats: true);
+      await pumpScheduleApp(
+        tester,
+        Builder(
+          builder: (context) => AppButton.primary(
+            label: '행',
+            onPressed: () => unawaited(deleteEvent(context, o)),
+          ),
+        ),
+      );
+      final gate = repo.eventGate = Completer<void>();
+      await tester.tap(find.text('행'));
+      await tester.pump();
+      await tester.tap(find.text('행'));
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScopeDialog), findsOneWidget);
+      // 닫으면 다시 열 수 있다.
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScopeDialog), findsNothing);
+      await tester.tap(find.text('행'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScopeDialog), findsOneWidget);
     });
 
     testWidgets('쓰지 못하면 알린다', (tester) async {

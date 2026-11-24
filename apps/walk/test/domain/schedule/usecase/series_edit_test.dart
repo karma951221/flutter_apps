@@ -1766,6 +1766,54 @@ void main() {
     });
   });
 
+  group('seriesOutlook', () {
+    /// 11월 24일 회차를 25일로 옮기며 규칙을 [to] 로 바꾼 모두의 모습.
+    SeriesOutlook outlook(Recurrence from, Recurrence? to, List<DateTime> off) {
+      final s = _series(from, _d(11, 3));
+      final xs = off.map(_cancel).toList();
+      final r = planSeriesEdit(
+        series: s,
+        exceptions: xs,
+        occurrenceDay: _d(11, 24),
+        opened: _content(_d(11, 24)),
+        edited: _content(_d(11, 25)),
+        openedRule: from,
+        editedRule: to,
+        scope: EditScope.all,
+        newId: 'new',
+        now: _now,
+      );
+      return seriesOutlook(
+        r,
+        event: r.upsertEvents.single,
+        exceptions: xs,
+        viewedDay: _d(11, 25),
+      );
+    }
+
+    test('함께 옮긴 지운 날을 뺀 첫 날', () {
+      final wednesdays = _weeklyTue.copyWith(weekdays: {_wed}, count: 9);
+      final o = outlook(_weeklyTue, wednesdays, [_d(11, 3)]);
+      expect(dayOf(o.ruleStart), _d(11, 4));
+      expect(o.firstDay, _d(11, 11));
+      expect(
+        (o.rule, o.viewedDay, o.viewedStays),
+        (wednesdays, _d(11, 25), true),
+      );
+    });
+
+    test('옮기기 전의 지운 날은 남지 않는다', () {
+      // 4일의 지운 표시는 5일로 간다.
+      final o = outlook(_daily, _daily.copyWith(count: 99), [_d(11, 4)]);
+      expect(o.firstDay, _d(11, 4));
+    });
+
+    test('보던 날이 없어지면 알린다 — 홑 일정', () {
+      final o = outlook(_weeklyTue, null, const []);
+      expect((o.firstDay, o.rule, o.viewedStays), (_d(11, 4), null, false));
+    });
+  });
+
   group('canUndoSeriesEdit', () {
     final day = _d(11, 24);
     final s = _series(_weeklyTue, _d(11, 3));

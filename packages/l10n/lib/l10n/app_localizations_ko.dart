@@ -6214,6 +6214,31 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkScheduleRepeatMovedFollowing(String date) {
+    return '‘이후 모두’로 고치면 $date부터예요';
+  }
+
+  @override
+  String walkScheduleAllBecomes(String date, String rule) {
+    return '반복 전체가 바뀌어요. $date부터 $rule.';
+  }
+
+  @override
+  String walkScheduleAllSingle(String date) {
+    return '$date 하루만 남아요.';
+  }
+
+  @override
+  String walkScheduleViewedGone(String date) {
+    return '보고 있던 $date에는 더 이상 없어요.';
+  }
+
+  @override
+  String walkScheduleViewedStays(String date) {
+    return '보고 있던 $date에는 그대로 있어요.';
+  }
+
+  @override
   String get walkScheduleRepeatShifted =>
       '옮긴 날짜에 맞춘 반복이에요. 이 일정만 고치면 반복은 그대로예요';
 

@@ -6748,6 +6748,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkScheduleRepeatMovedFollowing(String date) {
+    return 'With “This and following events”, it starts on $date';
+  }
+
+  @override
+  String walkScheduleAllBecomes(String date, String rule) {
+    return 'The whole series changes: $rule, starting $date.';
+  }
+
+  @override
+  String walkScheduleAllSingle(String date) {
+    return 'Only $date remains.';
+  }
+
+  @override
+  String walkScheduleViewedGone(String date) {
+    return 'It no longer takes place on $date, the day you were viewing.';
+  }
+
+  @override
+  String walkScheduleViewedStays(String date) {
+    return 'It still takes place on $date, the day you were viewing.';
+  }
+
+  @override
   String get walkScheduleRepeatShifted =>
       'The repeat follows the new date. It stays the same if you change only this event';
 

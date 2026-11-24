@@ -82,14 +82,12 @@ void main() {
     String title() =>
         (cubit.state as EventDetailLoaded).occurrence.content.title;
 
-    test('새 시리즈를 보이고, 없어지면(되돌리기) 원래 것', () async {
+    test('고친 회차를 보이고, 되돌리면 원래 것을 다시 보인다', () async {
       repo.stored.addAll([event, other]);
       await cubit.start('e', day);
       await cubit.follow((eventId: 'new', day: day));
       expect(title(), '새 시리즈');
-      repo.stored.removeLast();
-      repo.notify();
-      await settle();
+      await cubit.follow((eventId: 'e', day: day));
       expect(title(), '회의');
     });
 

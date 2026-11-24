@@ -46,6 +46,13 @@ abstract interface class ScheduleUseCase {
   /// 쓸 수 없으면 [SeriesEditResult.scopeUnavailable].
   Future<SeriesEditResult?> previewEdit(OccurrenceEdit edit);
 
+  /// [previewEdit] 이 쓰고 난 시리즈("이후 모두"면 새 시리즈)의 모습 — 보던 날은 고친 값의 날. 쓸 것이
+  /// 없거나 쓸 수 없으면 null.
+  Future<SeriesOutlook?> previewSeries(OccurrenceEdit edit);
+
+  /// [day] 에서 가까운 보이는 회차의 날([nearestSeriesDay]). 일정이 없거나 휴지통에 있으면 null.
+  Future<DateTime?> nearestOccurrenceDay(String eventId, DateTime day);
+
   /// 반복 일정의 회차를 범위만큼 고친다([planSeriesEdit]). 바꾼 것이 없으면 쓰지 않는다.
   /// null 과 `applied.scopeUnavailable` 은 [previewEdit] 과 같다 — 쓰는 트랜잭션 안에서 본다.
   /// [confirmed] 보다 많이 버리면 쓰지 않는다([SeriesEditResult.unconfirmed]).
@@ -188,6 +195,35 @@ class DefaultScheduleUseCase implements ScheduleUseCase {
     if (series == null) return null;
     final exceptions = (await _repository.exceptions())[edit.eventId];
     return _planEdit(edit, series, exceptions ?? const []);
+  }
+
+  @override
+  Future<SeriesOutlook?> previewSeries(OccurrenceEdit edit) async {
+    final series = await _repository.event(edit.eventId);
+    if (series == null) return null;
+    final exceptions =
+        (await _repository.exceptions())[edit.eventId] ?? const [];
+    final r = _planEdit(edit, series, exceptions);
+    final id = edit.scope == EditScope.following ? edit.newId : series.id;
+    final event = r?.upsertEvents.where((e) => e.id == id).firstOrNull;
+    if (r == null || event == null) return null;
+    return seriesOutlook(
+      r,
+      event: event,
+      exceptions: exceptions,
+      viewedDay: edit.edited.start,
+    );
+  }
+
+  @override
+  Future<DateTime?> nearestOccurrenceDay(String eventId, DateTime day) async {
+    final e = await _repository.event(eventId);
+    if (e == null || e.deletedAt != null) return null;
+    return nearestSeriesDay(
+      e,
+      (await _repository.exceptions())[eventId] ?? const [],
+      day,
+    );
   }
 
   @override

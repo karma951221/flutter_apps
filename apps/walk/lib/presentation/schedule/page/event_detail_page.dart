@@ -69,6 +69,7 @@ class _DetailViewState extends State<_DetailView> {
       case _MenuAction.duplicate:
         await duplicateEvent(context, o);
       case _MenuAction.trash:
+        if (_frozen) return;
         _frozen = true;
         final deleted = await deleteEvent(context, o);
         if (!mounted) return;
@@ -82,10 +83,32 @@ class _DetailViewState extends State<_DetailView> {
 
   Future<void> _edit(Occurrence o) async {
     _frozen = true;
-    final saved = await editEvent(context, o);
+    final saved = await editEvent(
+      context,
+      o,
+      wrapUndo: (undo) => _undoEdit(o, undo),
+    );
     if (!mounted) return;
     if (saved != null) await context.read<EventDetailCubit>().follow(saved);
     if (mounted) setState(() => _frozen = false);
+  }
+
+  /// 고친 것을 되돌리고 보던 회차 [o] 로 돌아간다.
+  Future<bool> _undoEdit(Occurrence o, Future<bool> Function() undo) async {
+    if (!mounted) return undo();
+    _frozen = true;
+    try {
+      final undone = await undo();
+      if (undone && mounted) {
+        await context.read<EventDetailCubit>().follow((
+          eventId: o.eventId,
+          day: o.occurrenceDay,
+        ));
+      }
+      return undone;
+    } finally {
+      if (mounted) setState(() => _frozen = false);
+    }
   }
 
   @override

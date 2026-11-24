@@ -111,6 +111,40 @@ class SeriesEditResult with _$SeriesEditResult {
       removeEvents.isEmpty;
 }
 
+/// 고치고 난 시리즈의 모습 — 보이는 첫 날, 규칙(과 그 시작), 보던 날의 회차가 남는지.
+typedef SeriesOutlook = ({
+  DateTime firstDay,
+  Recurrence? rule,
+  DateTime ruleStart,
+  DateTime viewedDay,
+  bool viewedStays,
+});
+
+/// [r] 을 쓰고 난 [event]([r] 이 넣는 것)의 모습. [exceptions] 는 쓰기 전의 것.
+SeriesOutlook seriesOutlook(
+  SeriesEditResult r, {
+  required ScheduleEvent event,
+  required List<EventException> exceptions,
+  required DateTime viewedDay,
+}) {
+  final removed = {
+    for (final (id, day) in r.removeExceptions) (id, dayNumber(day)),
+  };
+  final after = [
+    for (final x in exceptions)
+      if (!removed.contains((x.eventId, dayNumber(x.occurrenceDay)))) x,
+    ...r.upsertExceptions,
+  ];
+  final day = dayOf(viewedDay);
+  return (
+    firstDay: nearestSeriesDay(event, after, event.content.start),
+    rule: event.rule,
+    ruleStart: event.content.start,
+    viewedDay: day,
+    viewedStays: nearestSeriesDay(event, after, day) == day,
+  );
+}
+
 /// [dropped] 가 [confirmed] 안에 드는지.
 bool droppedWithin(DroppedCounts dropped, DroppedCounts confirmed) =>
     dropped.overrides <= confirmed.overrides &&

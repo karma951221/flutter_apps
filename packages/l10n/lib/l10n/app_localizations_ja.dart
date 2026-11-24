@@ -6205,6 +6205,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkScheduleRepeatMovedFollowing(String date) {
+    return '「これ以降すべて」で変更すると$dateからになります';
+  }
+
+  @override
+  String walkScheduleAllBecomes(String date, String rule) {
+    return '繰り返し全体が変わります。$dateから$rule。';
+  }
+
+  @override
+  String walkScheduleAllSingle(String date) {
+    return '$dateだけが残ります。';
+  }
+
+  @override
+  String walkScheduleViewedGone(String date) {
+    return '表示していた$dateにはなくなります。';
+  }
+
+  @override
+  String walkScheduleViewedStays(String date) {
+    return '表示していた$dateにはそのまま残ります。';
+  }
+
+  @override
   String get walkScheduleRepeatShifted =>
       '移した日付に合わせた繰り返しです。この予定だけ変更する場合、繰り返しはそのままです';
 

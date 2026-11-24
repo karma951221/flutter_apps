@@ -48,7 +48,7 @@ void main() {
   Future<void> settle() => Future<void>.delayed(Duration.zero);
   Future<EventSaveOutcome> saveAs([
     EditScope? scope,
-    DroppedCounts confirmed = (overrides: 0, cancelled: 0),
+    SaveConsequence? confirmed,
   ]) => cubit.save(untitled: '(제목 없음)', scope: scope, confirmed: confirmed);
   Future<bool> save([EditScope? scope]) async =>
       await saveAs(scope) is EventSaved;
@@ -691,6 +691,85 @@ void main() {
       expect(repo.stored.last.rule, until);
     });
 
+    test('반복을 바꿨다 되돌린 뒤 날짜를 옮기면 날짜만 바꾼 것이다', () async {
+      await open();
+      cubit
+        ..setRule(const Recurrence(freq: RecurFreq.daily))
+        ..setRule(weekly)
+        ..setStart(DateTime(2026, 11, 26, 14));
+      expect(cubit.state.ruleChanged, isFalse);
+      expect(cubit.state.movedStart, isNull);
+      expect(scopes(), EditScope.values.toSet());
+      expect(cubit.state.rule!.weekdays, {DateTime.thursday});
+    });
+
+    test('그사이 홑 일정이 되었으면 그 날짜 · 손대지 않은 칸을 덮지 않는다', () async {
+      await open();
+      cubit.setTitle('쓴 것');
+      final single = series.copyWith(
+        content: series.content.copyWith(note: '그사이', place: '강남'),
+        rule: null,
+      );
+      repo.stored[0] = single.copyWith(
+        content: single.content.copyWith(start: at(9), end: at(10)),
+      );
+      expect(await saveAs(EditScope.thisOne), const EventSaveOutcome.changed());
+      expect(repo.saves, 0);
+      expect((draft().title, draft().note), ('쓴 것', '그사이'));
+      expect((draft().start, draft().end), (at(9), at(10)));
+      expect(await save(), isTrue);
+      expect(
+        repo.stored.single.content,
+        single.content.copyWith(title: '쓴 것', start: at(9), end: at(10)),
+      );
+      expect(repo.stored.single.rule, isNull);
+    });
+
+    test('그사이 홑 일정이 되었으면 — 바꾼 날짜만 그 일정에서 옮긴다', () async {
+      await open();
+      cubit.setStart(DateTime(2026, 11, 26, 14));
+      repo.stored[0] = series.copyWith(
+        content: eventContent(title: '회의', start: at(9)),
+        rule: null,
+      );
+      expect(await saveAs(EditScope.thisOne), const EventSaveOutcome.changed());
+      // 시각은 손대지 않았다.
+      expect(draft().start, DateTime(2026, 11, 26, 9));
+      expect(draft().end, DateTime(2026, 11, 26, 10));
+      expect(scopes(), isEmpty);
+    });
+
+    test('모두 고친 뒤 가장 가까운 날이 지운 날이면 그다음 회차를 돌려준다', () async {
+      // 수요일 시리즈를 금요일로 — 11월 20일 · 27일은 지운 날이 된다.
+      repo.storedExceptions['e'] = [
+        for (final d in [13, 20]) exception(day(d)),
+      ];
+      await open(
+        day(25),
+        series.copyWith(
+          rule: const Recurrence(
+            freq: RecurFreq.weekly,
+            weekdays: {DateTime.wednesday, DateTime.friday},
+          ),
+        ),
+      );
+      repo.storedExceptions['e']!.add(exception(day(27)));
+      cubit.setRule(
+        const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
+      );
+      var outcome = await saveAs(EditScope.all);
+      if (outcome case EventSaveNeedsConfirm()) {
+        outcome = await cubit.save(
+          untitled: '',
+          scope: EditScope.all,
+          confirmed: outcome.consequence,
+        );
+      }
+      expect((outcome as EventSaved).saved.day, DateTime(2026, 12, 4));
+      expect(outcome.undo, isNotNull);
+      expect(await useCase.last.occurrence('e', outcome.saved.day), isNotNull);
+    });
+
     test('따로 고친 회차 — 반복을 바꿀 수 없고, 옮긴 날짜가 규칙을 건드리지 않는다', () async {
       repo.storedExceptions['e'] = [
         exception(day(25), eventContent(title: '따로', start: at(9))),
@@ -721,10 +800,17 @@ void main() {
       cubit.setRule(
         const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
       );
-      const dropped = (overrides: 1, cancelled: 1);
+      final outlook = (
+        firstDay: day(6),
+        rule: cubit.state.rule,
+        ruleStart: DateTime(2026, 11, 6, 14),
+        viewedDay: day(25),
+        viewedStays: false,
+      );
+      final dropped = (dropped: (overrides: 1, cancelled: 1), outlook: outlook);
       expect(
         await saveAs(EditScope.all),
-        const EventSaveOutcome.confirmDropped(dropped),
+        EventSaveOutcome.needsConfirm(dropped),
       );
       expect(cubit.state.saving, isFalse);
       expect(repo.stored, [series]);
@@ -738,16 +824,12 @@ void main() {
       cubit.setRule(
         const Recurrence(freq: RecurFreq.weekly, weekdays: {DateTime.friday}),
       );
-      const first = (overrides: 0, cancelled: 1);
-      expect(
-        await saveAs(EditScope.all),
-        const EventSaveOutcome.confirmDropped(first),
-      );
+      final first =
+          (await saveAs(EditScope.all) as EventSaveNeedsConfirm).consequence;
+      expect(first.dropped, (overrides: 0, cancelled: 1));
       repo.storedExceptions['e']!.add(exception(day(18)));
-      expect(
-        await saveAs(EditScope.all, first),
-        const EventSaveOutcome.confirmDropped((overrides: 0, cancelled: 2)),
-      );
+      final again = await saveAs(EditScope.all, first) as EventSaveNeedsConfirm;
+      expect(again.consequence.dropped, (overrides: 0, cancelled: 2));
       expect(repo.stored, [series]);
     });
 

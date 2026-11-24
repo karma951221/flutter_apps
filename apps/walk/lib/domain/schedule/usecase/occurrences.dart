@@ -99,13 +99,21 @@ Occurrence? _occurrence(ScheduleEvent e, int day, EventException? x) {
 bool isSeriesDay(ScheduleEvent e, int day) =>
     seriesDays(e, day, day + 1).isNotEmpty;
 
-/// [day] 와 같거나 뒤의 첫 회차의 원래 시작 날짜, 없으면 앞의 마지막. 지운 회차도 센다.
-DateTime nearestSeriesDay(ScheduleEvent e, DateTime day) {
+/// [day] 와 같거나 뒤의 첫 회차의 원래 시작 날짜, 없으면 앞의 마지막. 지운 회차는 뺀다 — 보이는 것이
+/// 없으면 시작 날.
+DateTime nearestSeriesDay(
+  ScheduleEvent e,
+  List<EventException> exceptions,
+  DateTime day,
+) {
+  final byDay = _exceptionsByDay(e, exceptions);
+  bool visible(int d) => !(byDay[d]?.cancelled ?? false);
   final start = dayNumber(e.content.start);
   final d = max(dayNumber(day), start);
   return dayFromNumber(
-    seriesDays(e, d, endOfWallClock).firstOrNull ??
-        seriesDays(e, start, d).last,
+    seriesDays(e, d, endOfWallClock).where(visible).firstOrNull ??
+        seriesDays(e, start, d).where(visible).lastOrNull ??
+        start,
   );
 }
 

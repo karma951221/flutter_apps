@@ -4,8 +4,10 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
+import 'package:walk/domain/schedule/usecase/occurrences.dart';
 import 'package:walk/presentation/schedule/widget/recurrence_sheet.dart';
 
+import '../../../support/schedule_fakes.dart';
 import '../schedule_test_app.dart';
 
 void main() {
@@ -361,11 +363,58 @@ void main() {
         expect(await done(tester), old.copyWith(count: 10));
       });
 
-      testWidgets('요일이나 간격을 바꾸면 설정의 것', (tester) async {
+      testWidgets('이미 매주면 간격 · 요일을 바꿔도 지킨다', (tester) async {
         await open(tester, current: old, opened: old);
         await tap(tester, '직접');
         await type(tester, 'repeat-interval', '3');
-        expect((await done(tester))!.weekStart, DateTime.sunday);
+        await tap(tester, '금');
+        expect(
+          await done(tester),
+          old.copyWith(
+            interval: 3,
+            weekdays: {DateTime.wednesday, DateTime.friday},
+          ),
+        );
+      });
+
+      testWidgets('매주가 아니던 것이 매주가 되면 설정의 것', (tester) async {
+        const daily = Recurrence(
+          freq: RecurFreq.daily,
+          weekStart: DateTime.thursday,
+        );
+        await open(tester, current: daily, opened: daily);
+        await tap(tester, '매주 수');
+        expect(picked!.rule!.weekStart, DateTime.sunday);
+      });
+
+      testWidgets('요일을 더하고 빼도 손대지 않은 회차는 그대로', (tester) async {
+        // 11월 6일(금) 시작, 2주마다 화 · 금.
+        final start = DateTime(2026, 11, 6, 14);
+        const rule = Recurrence(
+          freq: RecurFreq.weekly,
+          interval: 2,
+          weekdays: {DateTime.tuesday, DateTime.friday},
+          weekStart: DateTime.thursday,
+        );
+        List<int> days(Recurrence r) => [
+          for (final o in occurrencesOf(
+            scheduleEvent(eventContent(start: start), rule: r),
+            const [],
+            DateTime(2026, 11),
+            DateTime(2026, 12),
+          ))
+            o.content.start.day,
+        ];
+        expect(days(rule), [6, 10, 20, 24]);
+        await open(tester, start: start, current: rule, opened: rule);
+        await tap(tester, '직접');
+        await tap(tester, '토');
+        expect(days((await done(tester))!), [6, 7, 10, 20, 21, 24]);
+
+        await open(tester, start: start, current: rule, opened: rule);
+        await tap(tester, '직접');
+        await tap(tester, '화');
+        expect(days((await done(tester))!), [6, 20]);
       });
 
       testWidgets('바꿨다가 처음 것으로 되돌리면 처음 기준 주', (tester) async {

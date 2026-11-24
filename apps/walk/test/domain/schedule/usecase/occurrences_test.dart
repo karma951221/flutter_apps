@@ -66,12 +66,16 @@ void main() {
 
     test('그날이나 그 뒤의 첫 회차', () {
       final e = series(weekly);
-      expect(nearestSeriesDay(e, DateTime(2026, 11, 24)), d24);
-      expect(nearestSeriesDay(e, DateTime(2026, 11, 18, 23)), d24);
-      expect(nearestSeriesDay(e, DateTime(2020)), DateTime(2026, 11, 3));
+      expect(nearestSeriesDay(e, const [], DateTime(2026, 11, 24)), d24);
+      expect(nearestSeriesDay(e, const [], DateTime(2026, 11, 18, 23)), d24);
+      expect(
+        nearestSeriesDay(e, const [], DateTime(2020)),
+        DateTime(2026, 11, 3),
+      );
       expect(
         nearestSeriesDay(
           series(const Recurrence(freq: RecurFreq.yearly, interval: 50)),
+          const [],
           d24,
         ),
         DateTime(2076, 11, 3),
@@ -80,10 +84,44 @@ void main() {
 
     test('뒤에 없으면 마지막 회차', () {
       expect(
-        nearestSeriesDay(series(weekly.copyWith(count: 2)), d24),
+        nearestSeriesDay(series(weekly.copyWith(count: 2)), const [], d24),
         DateTime(2026, 11, 10),
       );
-      expect(nearestSeriesDay(series(null), d24), DateTime(2026, 11, 3));
+      expect(
+        nearestSeriesDay(series(null), const [], d24),
+        DateTime(2026, 11, 3),
+      );
+    });
+
+    test('지운 회차는 건너뛴다 — 다른 일정의 예외 · 고친 회차는 아니다', () {
+      EventException x(
+        DateTime day, {
+        String id = 'e',
+        bool cancelled = true,
+      }) => EventException(
+        eventId: id,
+        occurrenceDay: day,
+        cancelled: cancelled,
+        overrideContent: cancelled ? null : content(start: day, end: day),
+        updatedAt: day,
+      );
+      final e = series(weekly.copyWith(count: 5)); // 3 · 10 · 17 · 24 · 12-01
+      final last = DateTime(2026, 12);
+      expect(nearestSeriesDay(e, [x(d24)], d24), last);
+      expect(
+        nearestSeriesDay(e, [x(d24), x(last)], d24),
+        DateTime(2026, 11, 17),
+      );
+      expect(nearestSeriesDay(e, [x(d24, id: 'z')], d24), d24);
+      expect(nearestSeriesDay(e, [x(d24, cancelled: false)], d24), d24);
+      // 모두 지웠으면 시작.
+      expect(
+        nearestSeriesDay(e, [
+          for (final d in [3, 10, 17, 24]) x(DateTime(2026, 11, d)),
+          x(last),
+        ], d24),
+        DateTime(2026, 11, 3),
+      );
     });
   });
 

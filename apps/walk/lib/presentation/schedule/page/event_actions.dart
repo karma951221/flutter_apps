@@ -56,20 +56,39 @@ Future<void> showEventActions(BuildContext context, Occurrence o) async {
 }
 
 /// 저장했으면 그 회차 — "이후 모두"로 고치면 새 시리즈의 것이다.
-Future<SavedEvent?> editEvent(BuildContext context, Occurrence o) =>
-    EventEditorPage.open(
-      context,
-      eventId: o.eventId,
-      occurrenceDay: o.occurrenceDay,
-    );
+/// 되돌리기는 [wrapUndo] 로 감싼다.
+Future<SavedEvent?> editEvent(
+  BuildContext context,
+  Occurrence o, {
+  UndoWrapper? wrapUndo,
+}) => EventEditorPage.open(
+  context,
+  eventId: o.eventId,
+  occurrenceDay: o.occurrenceDay,
+  wrapUndo: wrapUndo,
+);
 
 /// 같은 내용으로 새 일정을 쓴다. 반복은 따라가지 않는다.
 Future<void> duplicateEvent(BuildContext context, Occurrence o) =>
     EventEditorPage.open(context, initial: o.content);
 
 /// 반복 일정이면 범위를 고르게 하고, 전부면 확인을 받아 휴지통으로 보낸다. 지웠으면 되돌리기 스낵바를
-/// 띄우고 true. 취소 · 실패면 false(실패는 스낵바).
+/// 띄우고 true. 취소 · 실패면 false(실패는 스낵바). 지우기가 도는 동안 또 부르면 아무것도 하지 않는다.
 Future<bool> deleteEvent(BuildContext context, Occurrence o) async {
+  final navigator = Navigator.of(context);
+  if (_deleting[navigator] ?? false) return false;
+  _deleting[navigator] = true;
+  try {
+    return await _delete(context, o);
+  } finally {
+    _deleting[navigator] = false;
+  }
+}
+
+/// 지우기가 도는 내비게이터 — 연달아 눌러 대화상자가 둘 뜨지 않게.
+final _deleting = Expando<bool>();
+
+Future<bool> _delete(BuildContext context, Occurrence o) async {
   final l10n = AppLocalizations.of(context);
   // 스낵바는 연 화면(상세)이 닫힌 뒤에도 남는다 — 앱과 함께 사는 내비게이터의 context 로 띄운다.
   final host = Navigator.of(context).context;

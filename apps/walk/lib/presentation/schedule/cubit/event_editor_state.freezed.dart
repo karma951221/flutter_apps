@@ -55,12 +55,12 @@ extension EventSaveOutcomePatterns on EventSaveOutcome {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( EventSaved value)?  saved,TResult Function( EventSaveNeedsConfirm value)?  confirmDropped,TResult Function( EventSaveGone value)?  gone,TResult Function( EventSaveChanged value)?  changed,TResult Function( EventSaveFailed value)?  failed,TResult Function( EventSaveBlocked value)?  blocked,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( EventSaved value)?  saved,TResult Function( EventSaveNeedsConfirm value)?  needsConfirm,TResult Function( EventSaveGone value)?  gone,TResult Function( EventSaveChanged value)?  changed,TResult Function( EventSaveFailed value)?  failed,TResult Function( EventSaveBlocked value)?  blocked,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case EventSaved() when saved != null:
-return saved(_that);case EventSaveNeedsConfirm() when confirmDropped != null:
-return confirmDropped(_that);case EventSaveGone() when gone != null:
+return saved(_that);case EventSaveNeedsConfirm() when needsConfirm != null:
+return needsConfirm(_that);case EventSaveGone() when gone != null:
 return gone(_that);case EventSaveChanged() when changed != null:
 return changed(_that);case EventSaveFailed() when failed != null:
 return failed(_that);case EventSaveBlocked() when blocked != null:
@@ -82,12 +82,12 @@ return blocked(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( EventSaved value)  saved,required TResult Function( EventSaveNeedsConfirm value)  confirmDropped,required TResult Function( EventSaveGone value)  gone,required TResult Function( EventSaveChanged value)  changed,required TResult Function( EventSaveFailed value)  failed,required TResult Function( EventSaveBlocked value)  blocked,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( EventSaved value)  saved,required TResult Function( EventSaveNeedsConfirm value)  needsConfirm,required TResult Function( EventSaveGone value)  gone,required TResult Function( EventSaveChanged value)  changed,required TResult Function( EventSaveFailed value)  failed,required TResult Function( EventSaveBlocked value)  blocked,}){
 final _that = this;
 switch (_that) {
 case EventSaved():
 return saved(_that);case EventSaveNeedsConfirm():
-return confirmDropped(_that);case EventSaveGone():
+return needsConfirm(_that);case EventSaveGone():
 return gone(_that);case EventSaveChanged():
 return changed(_that);case EventSaveFailed():
 return failed(_that);case EventSaveBlocked():
@@ -105,12 +105,12 @@ return blocked(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( EventSaved value)?  saved,TResult? Function( EventSaveNeedsConfirm value)?  confirmDropped,TResult? Function( EventSaveGone value)?  gone,TResult? Function( EventSaveChanged value)?  changed,TResult? Function( EventSaveFailed value)?  failed,TResult? Function( EventSaveBlocked value)?  blocked,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( EventSaved value)?  saved,TResult? Function( EventSaveNeedsConfirm value)?  needsConfirm,TResult? Function( EventSaveGone value)?  gone,TResult? Function( EventSaveChanged value)?  changed,TResult? Function( EventSaveFailed value)?  failed,TResult? Function( EventSaveBlocked value)?  blocked,}){
 final _that = this;
 switch (_that) {
 case EventSaved() when saved != null:
-return saved(_that);case EventSaveNeedsConfirm() when confirmDropped != null:
-return confirmDropped(_that);case EventSaveGone() when gone != null:
+return saved(_that);case EventSaveNeedsConfirm() when needsConfirm != null:
+return needsConfirm(_that);case EventSaveGone() when gone != null:
 return gone(_that);case EventSaveChanged() when changed != null:
 return changed(_that);case EventSaveFailed() when failed != null:
 return failed(_that);case EventSaveBlocked() when blocked != null:
@@ -131,11 +131,11 @@ return blocked(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SavedEvent saved,  AppliedSeriesEdit? undo)?  saved,TResult Function( DroppedCounts dropped)?  confirmDropped,TResult Function()?  gone,TResult Function()?  changed,TResult Function()?  failed,TResult Function()?  blocked,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( SavedEvent saved,  AppliedSeriesEdit? undo)?  saved,TResult Function( SaveConsequence consequence)?  needsConfirm,TResult Function()?  gone,TResult Function()?  changed,TResult Function()?  failed,TResult Function()?  blocked,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case EventSaved() when saved != null:
-return saved(_that.saved,_that.undo);case EventSaveNeedsConfirm() when confirmDropped != null:
-return confirmDropped(_that.dropped);case EventSaveGone() when gone != null:
+return saved(_that.saved,_that.undo);case EventSaveNeedsConfirm() when needsConfirm != null:
+return needsConfirm(_that.consequence);case EventSaveGone() when gone != null:
 return gone();case EventSaveChanged() when changed != null:
 return changed();case EventSaveFailed() when failed != null:
 return failed();case EventSaveBlocked() when blocked != null:
@@ -157,11 +157,11 @@ return blocked();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SavedEvent saved,  AppliedSeriesEdit? undo)  saved,required TResult Function( DroppedCounts dropped)  confirmDropped,required TResult Function()  gone,required TResult Function()  changed,required TResult Function()  failed,required TResult Function()  blocked,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( SavedEvent saved,  AppliedSeriesEdit? undo)  saved,required TResult Function( SaveConsequence consequence)  needsConfirm,required TResult Function()  gone,required TResult Function()  changed,required TResult Function()  failed,required TResult Function()  blocked,}) {final _that = this;
 switch (_that) {
 case EventSaved():
 return saved(_that.saved,_that.undo);case EventSaveNeedsConfirm():
-return confirmDropped(_that.dropped);case EventSaveGone():
+return needsConfirm(_that.consequence);case EventSaveGone():
 return gone();case EventSaveChanged():
 return changed();case EventSaveFailed():
 return failed();case EventSaveBlocked():
@@ -179,11 +179,11 @@ return blocked();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SavedEvent saved,  AppliedSeriesEdit? undo)?  saved,TResult? Function( DroppedCounts dropped)?  confirmDropped,TResult? Function()?  gone,TResult? Function()?  changed,TResult? Function()?  failed,TResult? Function()?  blocked,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( SavedEvent saved,  AppliedSeriesEdit? undo)?  saved,TResult? Function( SaveConsequence consequence)?  needsConfirm,TResult? Function()?  gone,TResult? Function()?  changed,TResult? Function()?  failed,TResult? Function()?  blocked,}) {final _that = this;
 switch (_that) {
 case EventSaved() when saved != null:
-return saved(_that.saved,_that.undo);case EventSaveNeedsConfirm() when confirmDropped != null:
-return confirmDropped(_that.dropped);case EventSaveGone() when gone != null:
+return saved(_that.saved,_that.undo);case EventSaveNeedsConfirm() when needsConfirm != null:
+return needsConfirm(_that.consequence);case EventSaveGone() when gone != null:
 return gone();case EventSaveChanged() when changed != null:
 return changed();case EventSaveFailed() when failed != null:
 return failed();case EventSaveBlocked() when blocked != null:
@@ -267,10 +267,10 @@ as AppliedSeriesEdit?,
 
 
 class EventSaveNeedsConfirm implements EventSaveOutcome {
-  const EventSaveNeedsConfirm(this.dropped);
+  const EventSaveNeedsConfirm(this.consequence);
   
 
- final  DroppedCounts dropped;
+ final  SaveConsequence consequence;
 
 /// Create a copy of EventSaveOutcome
 /// with the given fields replaced by the non-null parameter values.
@@ -282,16 +282,16 @@ $EventSaveNeedsConfirmCopyWith<EventSaveNeedsConfirm> get copyWith => _$EventSav
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventSaveNeedsConfirm&&(identical(other.dropped, dropped) || other.dropped == dropped));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventSaveNeedsConfirm&&(identical(other.consequence, consequence) || other.consequence == consequence));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,dropped);
+int get hashCode => Object.hash(runtimeType,consequence);
 
 @override
 String toString() {
-  return 'EventSaveOutcome.confirmDropped(dropped: $dropped)';
+  return 'EventSaveOutcome.needsConfirm(consequence: $consequence)';
 }
 
 
@@ -302,7 +302,7 @@ abstract mixin class $EventSaveNeedsConfirmCopyWith<$Res> implements $EventSaveO
   factory $EventSaveNeedsConfirmCopyWith(EventSaveNeedsConfirm value, $Res Function(EventSaveNeedsConfirm) _then) = _$EventSaveNeedsConfirmCopyWithImpl;
 @useResult
 $Res call({
- DroppedCounts dropped
+ SaveConsequence consequence
 });
 
 
@@ -319,10 +319,10 @@ class _$EventSaveNeedsConfirmCopyWithImpl<$Res>
 
 /// Create a copy of EventSaveOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? dropped = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? consequence = null,}) {
   return _then(EventSaveNeedsConfirm(
-null == dropped ? _self.dropped : dropped // ignore: cast_nullable_to_non_nullable
-as DroppedCounts,
+null == consequence ? _self.consequence : consequence // ignore: cast_nullable_to_non_nullable
+as SaveConsequence,
   ));
 }
 

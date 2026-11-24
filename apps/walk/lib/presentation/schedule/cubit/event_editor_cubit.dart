@@ -131,7 +131,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   /// 반복을 고른다. null 은 안 함. 보이던 것을 다시 고르면 바꾼 것이 아니다.
   void setRule(Recurrence? rule) {
     if (state.ruleLocked || rule == state.rule) return;
-    emit(state.copyWith(draftRule: rule, ruleEdited: true));
+    emit(state.copyWith(draftRule: rule, ruleEdited: rule != state.movedRule));
     unawaited(_readOverlaps());
   }
 
@@ -251,7 +251,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     final sequence = ++_overlapSequence;
     var overlaps = state.overlaps;
     try {
-      overlaps = state.endBeforeStart
+      overlaps = state.endBeforeStart || state.laterRuleChange
           ? const []
           : await _useCase.overlapping(
               state.normalizedDraft,
@@ -267,12 +267,12 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   }
 
   /// 빈 제목은 [untitled] 로 저장한다. 반복 일정은 바꾼 칸만 [scope]([EventEditorState.scopes] 가운데
-  /// 하나)에 쓰고, [confirmed] 보다 많은 회차가 사라지면 쓰지 않는다. 알림이 있으면 저장한 뒤 알림
-  /// 권한을 묻는다.
+  /// 하나)에 쓰고, 확인받은 것([confirmed])과 다른 일이 벌어지면 쓰지 않는다. 알림이 있으면 저장한 뒤
+  /// 알림 권한을 묻는다.
   Future<EventSaveOutcome> save({
     required String untitled,
     EditScope? scope,
-    DroppedCounts confirmed = (overrides: 0, cancelled: 0),
+    SaveConsequence? confirmed,
   }) async {
     if (state.saving ||
         state.status != EventEditorStatus.ready ||
@@ -345,7 +345,7 @@ class EventEditorCubit extends Cubit<EventEditorState> {
   Future<EventSaveOutcome> _saveOccurrence(
     EventContent content,
     EditScope? scope,
-    DroppedCounts confirmed,
+    SaveConsequence? confirmed,
   ) async {
     final id = state.series!.id;
     final day = state.occurrenceDay!;
@@ -368,39 +368,68 @@ class EventEditorCubit extends Cubit<EventEditorState> {
     final preview = await _useCase.previewEdit(edit);
     if (preview == null) return const EventSaveOutcome.gone();
     if (preview.scopeUnavailable) return const EventSaveOutcome.changed();
-    if (!droppedWithin(preview.dropped, confirmed)) {
-      return EventSaveOutcome.confirmDropped(preview.dropped);
+    // 시리즈의 시작부터 새 규칙을 세면 보이던 날짜와 다르다 — 실제 결과를 말하고 확인받는다.
+    final rewrites = scope == EditScope.all && state.laterRuleChange;
+    final outlook = rewrites ? await _useCase.previewSeries(edit) : null;
+    if (rewrites && outlook == null) return const EventSaveOutcome.changed();
+    final accepted = confirmed?.dropped ?? (overrides: 0, cancelled: 0);
+    if (outlook != confirmed?.outlook ||
+        !droppedWithin(preview.dropped, accepted)) {
+      return EventSaveOutcome.needsConfirm((
+        dropped: preview.dropped,
+        outlook: outlook,
+      ));
     }
-    final r = await _useCase.editOccurrence(edit, confirmed: confirmed);
+    final r = await _useCase.editOccurrence(edit, confirmed: accepted);
     if (r == null) return const EventSaveOutcome.gone();
     final applied = r.applied;
     if (applied.scopeUnavailable) return const EventSaveOutcome.changed();
     if (applied.unconfirmed) {
-      return EventSaveOutcome.confirmDropped(applied.dropped);
+      return EventSaveOutcome.needsConfirm((
+        dropped: applied.dropped,
+        outlook: outlook,
+      ));
     }
     return EventSaveOutcome.saved(
-      _occurrenceAfter(edit, applied),
-      undo: scope == EditScope.all || applied.isEmpty ? null : r,
+      await _occurrenceAfter(edit, applied),
+      undo: scope == EditScope.all && !rewrites || applied.isEmpty ? null : r,
     );
   }
 
-  /// [edit] 를 쓴 뒤의 그 회차.
-  static SavedEvent _occurrenceAfter(
+  /// [edit] 를 쓴 뒤의 그 회차. 새 규칙에 그날이 없으면 가까운 회차.
+  Future<SavedEvent> _occurrenceAfter(
     OccurrenceEdit edit,
     SeriesEditResult applied,
-  ) {
+  ) async {
     final id = edit.scope == EditScope.following ? edit.newId : edit.eventId;
-    final event = applied.upsertEvents.where((e) => e.id == id).firstOrNull;
+    if (edit.scope == EditScope.thisOne || applied.isEmpty) {
+      return (eventId: id, day: edit.occurrenceDay);
+    }
     final moved = dayNumber(edit.edited.start) - dayNumber(edit.opened.start);
-    return (
-      eventId: id,
-      day: event == null
-          ? edit.occurrenceDay
-          : nearestSeriesDay(
-              event,
-              dayFromNumber(dayNumber(edit.occurrenceDay) + moved),
-            ),
+    final day = dayFromNumber(dayNumber(edit.occurrenceDay) + moved);
+    try {
+      final near = await _useCase.nearestOccurrenceDay(id, day);
+      return (eventId: id, day: near ?? day);
+    } on Object catch (e, s) {
+      // 저장은 됐다.
+      log('saved day failed', name: 'schedule', error: e, stackTrace: s);
+      return (eventId: id, day: day);
+    }
+  }
+
+  /// 작성 화면에서 바꾼 칸만 홑 일정 [event] 의 지금 내용에 쓴 것.
+  EventContent _rebase(ScheduleEvent event) {
+    final r = planSeriesEdit(
+      series: event,
+      exceptions: const [],
+      occurrenceDay: event.content.start,
+      opened: state.opened,
+      edited: state.draft,
+      scope: EditScope.all,
+      newId: _newId,
+      now: _clock.now(),
     );
+    return r.upsertEvents.firstOrNull?.content ?? event.content;
   }
 
   /// 그사이 달라진 일정을 다시 읽는다 — 다시 저장할 때의 범위가 지금 것에 맞게. 쓴 것은 남기되 이제
@@ -416,6 +445,12 @@ class EventEditorCubit extends Cubit<EventEditorState> {
       overridden: occurrence.repeats && occurrence.overridden,
       openedRule: event.rule,
     );
+    if (!next.repeats) {
+      // 홑 일정이 되었다 — 바꾼 칸만 지금 내용 위에 옮긴다.
+      final content = _rebase(event);
+      emit(next.copyWith(opened: event.content, draft: content));
+      return;
+    }
     emit(
       next.copyWith(
         ruleEdited: next.ruleEdited && !next.ruleLocked,

@@ -784,6 +784,62 @@ void main() {
       expect(changes, 1);
     });
 
+    test('고친 뒤의 모습 — 보이는 첫 날과 보던 날, 쓰지 않는다', () async {
+      final twice = weekly.copyWith(interval: 2);
+      final all = edit(EditScope.all, rule: twice);
+      expect(await useCase.previewSeries(all), (
+        firstDay: DateTime(2026, 11, 3),
+        rule: twice,
+        ruleStart: DateTime(2026, 11, 3, 9),
+        viewedDay: day,
+        viewedStays: false,
+      ));
+      // 12월 1일은 지운 날이었고, 첫 날도 지우면 다음 것이 첫 날이다.
+      repo.storedExceptions['e']!.add(exception(DateTime(2026, 11, 3)));
+      expect(
+        (await useCase.previewSeries(all))!.firstDay,
+        DateTime(2026, 11, 17),
+      );
+      final one = await useCase.previewSeries(edit(EditScope.all, rule: null));
+      expect(
+        (one!.firstDay, one.rule, one.viewedStays),
+        (DateTime(2026, 11, 10), null, false),
+      );
+      expect(
+        (await useCase.previewSeries(
+          edit(
+            EditScope.all,
+            rule: weekly.copyWith(
+              weekdays: {DateTime.monday, DateTime.tuesday},
+            ),
+          ),
+        ))!.viewedStays,
+        isTrue,
+      );
+      expect(
+        (await useCase.previewSeries(
+          edit(EditScope.following, rule: twice),
+        ))!.firstDay,
+        day,
+      );
+      expect(changes, 0);
+      expect(repo.stored, [series]);
+
+      await repo.trash('e');
+      expect(await useCase.previewSeries(all), isNull);
+    });
+
+    test('가까운 보이는 회차의 날', () async {
+      final on = DateTime(2026, 12);
+      expect(
+        await useCase.nearestOccurrenceDay('e', on),
+        DateTime(2026, 12, 8),
+      );
+      expect(await useCase.nearestOccurrenceDay('none', on), isNull);
+      await repo.trash('e');
+      expect(await useCase.nearestOccurrenceDay('e', on), isNull);
+    });
+
     test('되돌리지 못하면 던진다', () async {
       final r = await useCase.editOccurrence(edit(EditScope.thisOne));
       repo.writeFailure = StateError('disk');

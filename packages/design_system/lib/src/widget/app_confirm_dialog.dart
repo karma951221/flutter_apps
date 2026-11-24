@@ -25,6 +25,8 @@ abstract final class AppConfirmDialog {
   /// [isDestructive] 가 `false` 면 확인 버튼을 기본 색으로 그린다. 로그아웃처럼
   /// 다시 로그인하면 그만인 동작까지 빨갛게 칠하면, 정말 되돌릴 수 없는 삭제와
   /// 구분이 사라진다.
+  ///
+  /// [scrollable] 은 글이 여러 줄이라 작은 화면 · 큰 글씨에서 잘릴 수 있을 때 켠다.
   static Future<bool> show(
     BuildContext context, {
     required String title,
@@ -32,6 +34,7 @@ abstract final class AppConfirmDialog {
     required String confirmLabel,
     String? cancelLabel,
     bool isDestructive = true,
+    bool scrollable = false,
   }) async {
     final resolvedCancelLabel =
         cancelLabel ?? AppLocalizations.of(context).commonCancel;
@@ -39,6 +42,7 @@ abstract final class AppConfirmDialog {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
+        scrollable: scrollable,
         content: Text(content),
         actions: [
           // 다이얼로그 줄에서는 compact 로 — 테마 기본(폭 꽉 채움)이면 두 버튼이

@@ -9,8 +9,10 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/schedule/usecase/series_edit.dart';
+import '../../diary/format/diary_format.dart';
 import '../cubit/event_editor_cubit.dart';
 import '../cubit/event_editor_state.dart';
+import '../format/schedule_format.dart';
 import '../widget/edit_scope_dialog.dart';
 import '../widget/event_editor_form.dart';
 import 'schedule_undo.dart';
@@ -21,6 +23,7 @@ class EventEditorPage extends StatelessWidget {
     this.eventId,
     this.occurrenceDay,
     this.initial,
+    this.wrapUndo,
     super.key,
   });
 
@@ -33,17 +36,22 @@ class EventEditorPage extends StatelessWidget {
   /// 새 일정이 시작하는 내용(＋ · 복제).
   final EventContent? initial;
 
+  /// 저장한 뒤의 되돌리기를 감싼다.
+  final UndoWrapper? wrapUndo;
+
   static Future<SavedEvent?> open(
     BuildContext context, {
     String? eventId,
     DateTime? occurrenceDay,
     EventContent? initial,
+    UndoWrapper? wrapUndo,
   }) => Navigator.of(context).push<SavedEvent>(
     MaterialPageRoute(
       builder: (_) => EventEditorPage(
         eventId: eventId,
         occurrenceDay: occurrenceDay,
         initial: initial,
+        wrapUndo: wrapUndo,
       ),
     ),
   );
@@ -60,15 +68,24 @@ class EventEditorPage extends StatelessWidget {
       );
       return cubit;
     },
-    child: _EditorView(eventId: eventId, occurrenceDay: occurrenceDay),
+    child: _EditorView(
+      eventId: eventId,
+      occurrenceDay: occurrenceDay,
+      wrapUndo: wrapUndo,
+    ),
   );
 }
 
 class _EditorView extends StatefulWidget {
-  const _EditorView({required this.eventId, required this.occurrenceDay});
+  const _EditorView({
+    required this.eventId,
+    required this.occurrenceDay,
+    required this.wrapUndo,
+  });
 
   final String? eventId;
   final DateTime? occurrenceDay;
+  final UndoWrapper? wrapUndo;
 
   @override
   State<_EditorView> createState() => _EditorViewState();
@@ -90,7 +107,8 @@ class _EditorViewState extends State<_EditorView> {
     }
   }
 
-  /// 반복 일정이면 범위를 고르게 하고(하나뿐이면 묻지 않는다), 사라질 회차가 있으면 확인받고 쓴다.
+  /// 반복 일정이면 범위를 고르게 하고(하나뿐이면 묻지 않는다), 사라질 회차가 있거나 보이던 날짜와 다르게 바뀌면
+  /// 확인받고 쓴다.
   Future<void> _askAndSave() async {
     FocusScope.of(context).unfocus();
     final l10n = AppLocalizations.of(context);
@@ -106,7 +124,7 @@ class _EditorViewState extends State<_EditorView> {
       );
       if (scope == null || !mounted) return;
     }
-    DroppedCounts confirmed = (overrides: 0, cancelled: 0);
+    SaveConsequence? confirmed;
     while (true) {
       final outcome = await _cubit.save(
         untitled: untitled,
@@ -117,9 +135,9 @@ class _EditorViewState extends State<_EditorView> {
       switch (outcome) {
         case EventSaved(:final saved, :final undo):
           _leave(saved, undo, toAll: scope == EditScope.all && !asked);
-        case EventSaveNeedsConfirm(:final dropped):
-          if (!await _confirmDropped(dropped) || !mounted) return;
-          confirmed = dropped;
+        case EventSaveNeedsConfirm(:final consequence):
+          if (!await _confirm(consequence) || !mounted) return;
+          confirmed = consequence;
           continue;
         case EventSaveGone():
           AppSnackBar.error(context, message: l10n.walkScheduleGone);
@@ -151,27 +169,57 @@ class _EditorViewState extends State<_EditorView> {
         message: l10n.walkScheduleEdited,
         useCase: getIt<ScheduleUseCase>(),
         edit: undo,
+        wrap: widget.wrapUndo,
       );
     } else if (toAll) {
       AppSnackBar.success(host, message: l10n.walkScheduleEditedAll);
     }
   }
 
-  Future<bool> _confirmDropped(DroppedCounts dropped) {
+  Future<bool> _confirm(SaveConsequence consequence) {
     final l10n = AppLocalizations.of(context);
+    final (:dropped, :outlook) = consequence;
     return AppConfirmDialog.show(
       context,
       title: l10n.walkScheduleDropTitle,
-      content: l10n.walkScheduleDropContent(
-        [
-          if (dropped.overrides > 0)
-            l10n.walkScheduleDropOverrides(dropped.overrides),
-          if (dropped.cancelled > 0)
-            l10n.walkScheduleDropCancelled(dropped.cancelled),
-        ].join(' · '),
-      ),
+      content: [
+        if (outlook != null) ..._outlookLines(l10n, outlook),
+        if (dropped.overrides > 0 || dropped.cancelled > 0)
+          l10n.walkScheduleDropContent(
+            [
+              if (dropped.overrides > 0)
+                l10n.walkScheduleDropOverrides(dropped.overrides),
+              if (dropped.cancelled > 0)
+                l10n.walkScheduleDropCancelled(dropped.cancelled),
+            ].join(' · '),
+          ),
+      ].join('\n'),
+      scrollable: true,
       confirmLabel: l10n.commonSave,
     );
+  }
+
+  List<String> _outlookLines(AppLocalizations l10n, SeriesOutlook outlook) {
+    final now = getIt<Clock>().now();
+    final first = DiaryFormat.dateWithWeekday(l10n, outlook.firstDay, now);
+    final viewed = DiaryFormat.date(l10n, outlook.viewedDay, now);
+    return [
+      switch (outlook.rule) {
+        null => l10n.walkScheduleAllSingle(first),
+        final rule => l10n.walkScheduleAllBecomes(
+          first,
+          ScheduleFormat.recurrence(
+            l10n,
+            rule,
+            start: outlook.ruleStart,
+            weekStart: _cubit.state.weekStart,
+          ),
+        ),
+      },
+      outlook.viewedStays
+          ? l10n.walkScheduleViewedStays(viewed)
+          : l10n.walkScheduleViewedGone(viewed),
+    ];
   }
 
   /// 뒤로가기 · 닫기가 막혔다 — 바꾼 것을 버릴지 묻는다. 저장하는 중이면 끝날 때까지 머문다.
@@ -241,7 +289,8 @@ class _EditorViewState extends State<_EditorView> {
             // 저장하는 동안 시트 · 화면이 위에 얹히면 닫을 때 그것이 대신 닫힌다.
             EventEditorStatus.ready => AbsorbPointer(
               absorbing: state.saving,
-              child: EventEditorForm(state: state),
+              // 다른 내용 위에서 다시 시작하면 글자 칸도 새로 채운다.
+              child: EventEditorForm(key: ValueKey(state.opened), state: state),
             ),
           },
         ),

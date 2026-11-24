@@ -14,6 +14,7 @@ import 'package:walk/presentation/schedule/cubit/event_detail_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_detail_page.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
+import 'package:walk/presentation/schedule/widget/edit_scope_dialog.dart';
 import 'package:walk/presentation/schedule/widget/event_editor_form.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -325,6 +326,61 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('팀 회의'), findsOneWidget);
         expect(repo.stored, [series]);
+      });
+    }
+
+    testWidgets('지우기를 연달아 눌러도 대화상자는 하나, 보던 것이 그대로', (tester) async {
+      repo.stored.add(series);
+      await open(tester);
+      final gate = repo.eventGate = Completer<void>();
+      await menu(tester, '지우기');
+      await menu(tester, '지우기');
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScopeDialog), findsOneWidget);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScopeDialog), findsNothing);
+      expect(find.text('팀 회의'), findsOneWidget);
+    });
+
+    for (final (name, rule) in [
+      ('2주마다', const Recurrence(freq: RecurFreq.daily, interval: 2)),
+      ('안 함', null),
+    ]) {
+      testWidgets('뒤 회차에서 모두 $name — 되돌리면 보던 회차로', (tester) async {
+        repo.stored.add(series);
+        await open(tester);
+        await tester.tap(find.text('고치기'));
+        await tester.pumpAndSettle();
+        tester
+            .element(find.byType(EventEditorForm))
+            .read<EventEditorCubit>()
+            .setRule(rule);
+        await tester.pump();
+        await tester.tap(find.text('저장'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('모두'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('저장'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(EventEditorPage), findsNothing);
+        expect(find.text('오늘 14:00–15:00'), findsNothing);
+        expect(find.text('팀 회의'), findsOneWidget);
+        await tester.tap(find.text('되돌리기'));
+        await tester.pump();
+        for (var i = 0; i < 5; i++) {
+          expect(find.text('지워진 일정이에요'), findsNothing);
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('오늘 14:00–15:00'), findsOneWidget);
+        expect(find.text('매일'), findsOneWidget);
       });
     }
 

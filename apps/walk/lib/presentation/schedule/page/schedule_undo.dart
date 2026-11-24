@@ -11,6 +11,9 @@ import '../../../domain/schedule/usecase/series_edit.dart';
 /// 되돌리기 스낵바가 보이는 시간.
 const _undoDuration = Duration(seconds: 5);
 
+/// 되돌리기를 감싸는 것 — 연 화면이 되돌린 뒤의 회차로 돌아갈 때 쓴다. 감싼 것의 결과를 준다.
+typedef UndoWrapper = Future<bool> Function(Future<bool> Function() undo);
+
 /// 쓴 것을 알리고 5초 동안 되돌릴 수 있게 한다. [undo] 가 false 면 그사이 바뀌어 되돌리지 않은 것이다.
 ///
 /// 스낵바는 연 화면이 닫힌 뒤에도 남는다 — [host] 는 앱과 함께 사는 내비게이터의 context.
@@ -37,7 +40,13 @@ void showSeriesUndo(
   required String message,
   required ScheduleUseCase useCase,
   required AppliedSeriesEdit edit,
-}) => showScheduleUndo(host, message: message, undo: () => useCase.undo(edit));
+  UndoWrapper? wrap,
+}) => showScheduleUndo(
+  host,
+  message: message,
+  undo: () =>
+      wrap == null ? useCase.undo(edit) : wrap(() => useCase.undo(edit)),
+);
 
 Future<void> _undo(BuildContext host, Future<bool> Function() undo) async {
   bool undone;

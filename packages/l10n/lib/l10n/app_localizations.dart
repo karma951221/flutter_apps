@@ -11100,6 +11100,36 @@ abstract class AppLocalizations {
   /// **'반복에 맞춰 {date}로 옮겨 저장해요'**
   String walkScheduleRepeatMovedStart(String date);
 
+  /// 반복 일정의 뒤 회차에서 반복을 바꿔 시작이 옮겨질 때 — 이후 모두의 첫 날
+  ///
+  /// In ko, this message translates to:
+  /// **'‘이후 모두’로 고치면 {date}부터예요'**
+  String walkScheduleRepeatMovedFollowing(String date);
+
+  /// 뒤 회차에서 반복을 바꿔 모두에 저장할 때 확인 — 실제 첫 날과 반복 말
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 전체가 바뀌어요. {date}부터 {rule}.'**
+  String walkScheduleAllBecomes(String date, String rule);
+
+  /// 뒤 회차에서 반복을 안 함으로 바꿔 모두에 저장할 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 하루만 남아요.'**
+  String walkScheduleAllSingle(String date);
+
+  /// 모두에 저장하면 보던 날의 회차가 없어질 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'보고 있던 {date}에는 더 이상 없어요.'**
+  String walkScheduleViewedGone(String date);
+
+  /// 모두에 저장해도 보던 날의 회차가 남을 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'보고 있던 {date}에는 그대로 있어요.'**
+  String walkScheduleViewedStays(String date);
+
   /// 반복 일정의 날짜를 옮겨 반복 칸이 옮긴 규칙을 보일 때
   ///
   /// In ko, this message translates to:

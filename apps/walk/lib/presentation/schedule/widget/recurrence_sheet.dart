@@ -23,8 +23,8 @@ class RecurrenceSheet extends StatelessWidget {
 
   final _Rules _rules;
 
-  /// [current] 는 지금 고른 규칙, [opened] 는 손대기 전의 규칙. 새 매주 규칙의 기준 주는 [weekStart]
-  /// (설정)이고, 두 규칙과 매주 부분이 같으면 그 기준 주를 지킨다. 닫으면 null.
+  /// [current] 는 지금 고른 규칙, [opened] 는 손대기 전의 규칙. 새로 매주가 되는 규칙의 기준 주는
+  /// [weekStart](설정)이고, 이미 매주면 그 기준 주를 지킨다. 닫으면 null.
   static Future<RecurrenceChoice?> show(
     BuildContext context, {
     required DateTime start,
@@ -133,21 +133,15 @@ class _Rules {
     _ => r,
   };
 
-  /// 돌려줄 규칙 — 있던 규칙과 같은 뜻이면 그 규칙 그대로(바꾼 것이 아니다), 매주 부분이 같으면 그
-  /// 기준 주, 아니면 설정의 기준 주.
+  /// 돌려줄 규칙 — 있던 규칙과 같은 뜻이면 그 규칙 그대로(바꾼 것이 아니다). 이미 매주인 규칙의 기준
+  /// 주는 간격 · 요일을 바꿔도 지킨다(손대지 않은 회차가 다른 주로 가지 않게). 새로 매주가 되면 설정의 것.
   Recurrence settle(Recurrence built) {
     final kept = [?opened, ?current];
     for (final r in kept) {
       if (_sameRule(r, built)) return r;
     }
-    for (final r in kept) {
-      final e = explicit(r);
-      if (e.copyWith(until: null, count: null, weekStart: built.weekStart) ==
-          built.copyWith(until: null, count: null)) {
-        return built.copyWith(weekStart: r.weekStart);
-      }
-    }
-    return built.copyWith(weekStart: weekStart);
+    final same = kept.where((r) => r.freq == built.freq).firstOrNull;
+    return built.copyWith(weekStart: same?.weekStart ?? weekStart);
   }
 
   /// 기준 주 말고는 같은지. [built] 의 요일 · 날은 적혀 있다.

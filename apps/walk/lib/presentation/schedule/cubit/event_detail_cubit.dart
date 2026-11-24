@@ -15,9 +15,7 @@ class EventDetailCubit extends Cubit<EventDetailState> {
   EventDetailCubit(this._useCase) : super(const EventDetailState.loading());
 
   final ScheduleUseCase _useCase;
-
-  /// 보여 줄 회차. 앞의 것이 없으면 다음 것 — "이후 모두"를 되돌리면 새 시리즈가 사라진다.
-  List<SavedEvent> _targets = const [];
+  late SavedEvent _target;
   StreamSubscription<void>? _changes;
 
   /// 마지막으로 시작한 읽기의 번호. 그보다 앞선 답은 버린다.
@@ -25,17 +23,14 @@ class EventDetailCubit extends Cubit<EventDetailState> {
 
   /// 한 번만 부른다.
   Future<void> start(String eventId, DateTime occurrenceDay) {
-    _targets = [(eventId: eventId, day: occurrenceDay)];
+    _target = (eventId: eventId, day: occurrenceDay);
     _changes = _useCase.changes.listen((_) => unawaited(load()));
     return load();
   }
 
-  /// 고쳐서 [saved] 회차가 된 것을 보인다.
+  /// 고치거나 되돌려서 [saved] 가 된 것을 보인다.
   Future<void> follow(SavedEvent saved) {
-    _targets = [
-      saved,
-      if (saved.eventId != _targets.first.eventId) ..._targets,
-    ];
+    _target = saved;
     return load();
   }
 
@@ -53,18 +48,18 @@ class EventDetailCubit extends Cubit<EventDetailState> {
   }
 
   Future<EventDetailState> _read() async {
-    for (final (:eventId, :day) in _targets) {
-      final event = await _useCase.event(eventId);
-      final occurrence = await _useCase.occurrence(eventId, day);
-      if (event == null || occurrence == null) continue;
-      final categories = {for (final c in await _useCase.categories()) c.id: c};
-      return EventDetailState.loaded(
-        event: event,
-        occurrence: occurrence,
-        category: categories.of(occurrence.content.categoryId),
-      );
+    final (:eventId, :day) = _target;
+    final event = await _useCase.event(eventId);
+    final occurrence = await _useCase.occurrence(eventId, day);
+    if (event == null || occurrence == null) {
+      return const EventDetailState.gone();
     }
-    return const EventDetailState.gone();
+    final categories = {for (final c in await _useCase.categories()) c.id: c};
+    return EventDetailState.loaded(
+      event: event,
+      occurrence: occurrence,
+      category: categories.of(occurrence.content.categoryId),
+    );
   }
 
   @override

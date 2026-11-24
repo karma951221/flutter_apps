@@ -23,17 +23,20 @@ enum EventEditorStatus {
 /// 저장한 회차 — 반복 일정이면 고친 뒤의 그 회차. 날은 원래 시작 날짜다.
 typedef SavedEvent = ({String eventId, DateTime day});
 
+/// 쓰면 벌어질 일 — 사라지는 회차의 수와, 말해야 하면 고치고 난 시리즈의 모습.
+typedef SaveConsequence = ({DroppedCounts dropped, SeriesOutlook? outlook});
+
 /// 저장하기의 결과.
 @freezed
 sealed class EventSaveOutcome with _$EventSaveOutcome {
-  /// 저장했다. [undo] 는 되돌릴 수 있는 것(이 일정만 · 이후 모두).
+  /// 저장했다. [undo] 는 되돌릴 수 있는 것(이 일정만 · 이후 모두 · 뒤 회차에서 반복을 바꾼 모두).
   const factory EventSaveOutcome.saved(
     SavedEvent saved, {
     AppliedSeriesEdit? undo,
   }) = EventSaved;
 
-  /// 쓰면 사라지는 회차가 있다 — 쓰지 않았다. 확인받고 이 수로 다시 저장한다.
-  const factory EventSaveOutcome.confirmDropped(DroppedCounts dropped) =
+  /// 확인받을 것이 있다 — 쓰지 않았다. 확인받고 이것으로 다시 저장한다.
+  const factory EventSaveOutcome.needsConfirm(SaveConsequence consequence) =
       EventSaveNeedsConfirm;
 
   /// 고치는 사이 지워졌다.
@@ -137,13 +140,20 @@ class EventEditorState with _$EventEditorState {
 
   bool get ruleChanged => ruleEdited && draftRule != movedRule;
 
+  /// 뒤 회차에서 반복을 바꿨는지. "모두"는 시리즈의 시작부터 새 규칙을 세므로 여기 보이는 날짜와
+  /// 다를 수 있다 — 범위를 고르기 전에는 날짜를 말하지 않는다.
+  bool get laterRuleChange =>
+      repeats &&
+      ruleChanged &&
+      dayNumber(occurrenceDay!) != dayNumber(series!.content.start);
+
   /// 저장할 규칙 — 반복 칸이 보이는 것.
   Recurrence? get rule => ruleChanged ? draftRule : movedRule;
 
   /// 요일 · 날을 적지 않은 규칙이 따르는 날.
   DateTime get ruleStart => overridden ? series!.content.start : draft.start;
 
-  /// 새 규칙에 맞춰 옮겨 저장할 시작. 이미 맞으면 null.
+  /// 새 규칙에 맞춰 옮겨 저장할 시작([laterRuleChange] 면 "이후 모두"의 것). 이미 맞으면 null.
   DateTime? get movedStart {
     if (!ruleChanged) return null;
     final start = draftRule?.normalizeStart(draft.start);

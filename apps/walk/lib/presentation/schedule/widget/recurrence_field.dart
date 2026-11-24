@@ -88,7 +88,9 @@ class RecurrenceField extends StatelessWidget {
       if (!state.ruleChanged && state.rule != state.openedRule)
         l10n.walkScheduleRepeatShifted,
       if (state.movedStart case final start?)
-        l10n.walkScheduleRepeatMovedStart(
+        (state.laterRuleChange
+            ? l10n.walkScheduleRepeatMovedFollowing
+            : l10n.walkScheduleRepeatMovedStart)(
           DiaryFormat.dateWithWeekday(l10n, start, now),
         ),
       // 읽을 수 없는 규칙은 위의 띠가 말한다.
