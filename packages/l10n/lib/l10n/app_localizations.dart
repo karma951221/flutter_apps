@@ -10559,6 +10559,132 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'일정 화면을 준비하고 있어요'**
   String get walkScheduleComingSoon;
+
+  /// 일정 시각 칸 — 종일 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'종일'**
+  String get walkScheduleAllDay;
+
+  /// 일정 알림 · 상세의 날짜 머리 — 내일
+  ///
+  /// In ko, this message translates to:
+  /// **'내일'**
+  String get walkScheduleTomorrow;
+
+  /// 며칠에 걸친 일정의 꼬리 — total 일 중 index 번째 날
+  ///
+  /// In ko, this message translates to:
+  /// **'({index}/{total}일)'**
+  String walkScheduleDayOf(int index, int total);
+
+  /// 반복 말 — 매일 · n일마다
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매일} other{{n}일마다}}'**
+  String walkScheduleEveryDay(int n);
+
+  /// 반복 말 — 매주 · n주마다(요일은 뒤에 붙는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매주} other{{n}주마다}}'**
+  String walkScheduleEveryWeek(int n);
+
+  /// 반복 말 — 매월 · n개월마다(날은 뒤에 붙는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매월} other{{n}개월마다}}'**
+  String walkScheduleEveryMonth(int n);
+
+  /// 반복 말 — 매년 · n년마다
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매년} other{{n}년마다}}'**
+  String walkScheduleEveryYear(int n);
+
+  /// 반복 요일 여러 개를 잇는 구분자
+  ///
+  /// In ko, this message translates to:
+  /// **', '**
+  String get walkScheduleWeekdaySeparator;
+
+  /// 매주 반복의 요일 덩어리 — days 는 '화, 목'
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}'**
+  String walkScheduleOnWeekdays(String days);
+
+  /// 매월 반복의 n일
+  ///
+  /// In ko, this message translates to:
+  /// **'{day}일'**
+  String walkScheduleOnMonthDay(int day);
+
+  /// 매월 반복의 n번째 요일 — nth 는 '1'~'4', weekday 는 '화'
+  ///
+  /// In ko, this message translates to:
+  /// **'{nth}번째 {weekday}'**
+  String walkScheduleOnNthWeekday(String nth, String weekday);
+
+  /// 매월 반복의 마지막 요일
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 {weekday}'**
+  String walkScheduleOnLastWeekday(String weekday);
+
+  /// 매월 반복의 마지막 날
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 날'**
+  String get walkScheduleOnLastDay;
+
+  /// 반복 끝 — 날짜까지
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}까지'**
+  String walkScheduleUntil(String date);
+
+  /// 반복 끝 — n회
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}회'**
+  String walkScheduleCount(int n);
+
+  /// 알림 — 시각 있는 일정의 정각
+  ///
+  /// In ko, this message translates to:
+  /// **'정각'**
+  String get walkScheduleReminderAtStart;
+
+  /// 알림 — 종일 일정의 당일
+  ///
+  /// In ko, this message translates to:
+  /// **'당일'**
+  String get walkScheduleReminderSameDay;
+
+  /// 알림 — 분 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}분 전'**
+  String walkScheduleReminderMinutesBefore(int n);
+
+  /// 알림 — 시간 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}시간 전'**
+  String walkScheduleReminderHoursBefore(int n);
+
+  /// 알림 — 일 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}일 전'**
+  String walkScheduleReminderDaysBefore(int n);
+
+  /// 알림 — 주 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}주 전'**
+  String walkScheduleReminderWeeksBefore(int n);
 }
 
 class _AppLocalizationsDelegate

@@ -6355,4 +6355,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkScheduleComingSoon => 'Schedule is on its way';
+
+  @override
+  String get walkScheduleAllDay => 'All day';
+
+  @override
+  String get walkScheduleTomorrow => 'Tomorrow';
+
+  @override
+  String walkScheduleDayOf(int index, int total) {
+    return '(day $index/$total)';
+  }
+
+  @override
+  String walkScheduleEveryDay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryYear(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n years',
+      one: 'Every year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleWeekdaySeparator => ', ';
+
+  @override
+  String walkScheduleOnWeekdays(String days) {
+    return 'on $days';
+  }
+
+  @override
+  String walkScheduleOnMonthDay(int day) {
+    return 'on day $day';
+  }
+
+  @override
+  String walkScheduleOnNthWeekday(String nth, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      '1': '1st',
+      '2': '2nd',
+      '3': '3rd',
+      'other': '${nth}th',
+    });
+    return 'on the $_temp0 $weekday';
+  }
+
+  @override
+  String walkScheduleOnLastWeekday(String weekday) {
+    return 'on the last $weekday';
+  }
+
+  @override
+  String get walkScheduleOnLastDay => 'on the last day';
+
+  @override
+  String walkScheduleUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String walkScheduleCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleReminderAtStart => 'At start time';
+
+  @override
+  String get walkScheduleReminderSameDay => 'On the day';
+
+  @override
+  String walkScheduleReminderMinutesBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n minutes before',
+      one: '1 minute before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderHoursBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours before',
+      one: '1 hour before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderDaysBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderWeeksBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks before',
+      one: '1 week before',
+    );
+    return '$_temp0';
+  }
 }

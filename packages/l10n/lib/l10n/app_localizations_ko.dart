@@ -5865,4 +5865,121 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkScheduleComingSoon => '일정 화면을 준비하고 있어요';
+
+  @override
+  String get walkScheduleAllDay => '종일';
+
+  @override
+  String get walkScheduleTomorrow => '내일';
+
+  @override
+  String walkScheduleDayOf(int index, int total) {
+    return '($index/$total일)';
+  }
+
+  @override
+  String walkScheduleEveryDay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n일마다',
+      one: '매일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n주마다',
+      one: '매주',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n개월마다',
+      one: '매월',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryYear(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n년마다',
+      one: '매년',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleWeekdaySeparator => ', ';
+
+  @override
+  String walkScheduleOnWeekdays(String days) {
+    return '$days';
+  }
+
+  @override
+  String walkScheduleOnMonthDay(int day) {
+    return '$day일';
+  }
+
+  @override
+  String walkScheduleOnNthWeekday(String nth, String weekday) {
+    return '$nth번째 $weekday';
+  }
+
+  @override
+  String walkScheduleOnLastWeekday(String weekday) {
+    return '마지막 $weekday';
+  }
+
+  @override
+  String get walkScheduleOnLastDay => '마지막 날';
+
+  @override
+  String walkScheduleUntil(String date) {
+    return '$date까지';
+  }
+
+  @override
+  String walkScheduleCount(int n) {
+    return '$n회';
+  }
+
+  @override
+  String get walkScheduleReminderAtStart => '정각';
+
+  @override
+  String get walkScheduleReminderSameDay => '당일';
+
+  @override
+  String walkScheduleReminderMinutesBefore(int n) {
+    return '$n분 전';
+  }
+
+  @override
+  String walkScheduleReminderHoursBefore(int n) {
+    return '$n시간 전';
+  }
+
+  @override
+  String walkScheduleReminderDaysBefore(int n) {
+    return '$n일 전';
+  }
+
+  @override
+  String walkScheduleReminderWeeksBefore(int n) {
+    return '$n주 전';
+  }
 }

@@ -5856,4 +5856,121 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkScheduleComingSoon => '予定画面を準備しています';
+
+  @override
+  String get walkScheduleAllDay => '終日';
+
+  @override
+  String get walkScheduleTomorrow => '明日';
+
+  @override
+  String walkScheduleDayOf(int index, int total) {
+    return '($index/$total日目)';
+  }
+
+  @override
+  String walkScheduleEveryDay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n日ごと',
+      one: '毎日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n週間ごと',
+      one: '毎週',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$nか月ごと',
+      one: '毎月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryYear(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n年ごと',
+      one: '毎年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleWeekdaySeparator => '、';
+
+  @override
+  String walkScheduleOnWeekdays(String days) {
+    return '$days';
+  }
+
+  @override
+  String walkScheduleOnMonthDay(int day) {
+    return '$day日';
+  }
+
+  @override
+  String walkScheduleOnNthWeekday(String nth, String weekday) {
+    return '第$nth$weekday';
+  }
+
+  @override
+  String walkScheduleOnLastWeekday(String weekday) {
+    return '最終$weekday';
+  }
+
+  @override
+  String get walkScheduleOnLastDay => '月末';
+
+  @override
+  String walkScheduleUntil(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String walkScheduleCount(int n) {
+    return '$n回';
+  }
+
+  @override
+  String get walkScheduleReminderAtStart => '開始時刻';
+
+  @override
+  String get walkScheduleReminderSameDay => '当日';
+
+  @override
+  String walkScheduleReminderMinutesBefore(int n) {
+    return '$n分前';
+  }
+
+  @override
+  String walkScheduleReminderHoursBefore(int n) {
+    return '$n時間前';
+  }
+
+  @override
+  String walkScheduleReminderDaysBefore(int n) {
+    return '$n日前';
+  }
+
+  @override
+  String walkScheduleReminderWeeksBefore(int n) {
+    return '$n週間前';
+  }
 }
