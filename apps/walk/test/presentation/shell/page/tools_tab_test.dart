@@ -20,7 +20,9 @@ import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
+import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
 import 'package:walk/presentation/shell/widget/feature_menu.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
@@ -34,6 +36,7 @@ import 'package:walk/presentation/weather/cubit/weather_state.dart';
 import 'package:walk/presentation/weather/page/weather_page.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
+import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
 
@@ -64,6 +67,8 @@ void main() {
   late _MockRecord record;
   late _MockView view;
   late _MockWeather weather;
+  late FakeScheduleRepository scheduleRepo;
+  late ScheduleCubit schedule;
 
   setUpAll(() {
     SettingsHarness.registerFallbacks();
@@ -138,9 +143,18 @@ void main() {
       _NoHolidays(),
     );
     await alarms.load();
+    getIt.registerSingleton<HolidayCalendar>(_NoHolidays());
+    scheduleRepo = FakeScheduleRepository();
+    schedule = ScheduleCubit(
+      SpyScheduleUseCase(scheduleRepo),
+      FakeSchedulePreferences(),
+      getIt<Clock>(),
+    );
   });
   tearDown(() async {
     await alarms.close();
+    await schedule.close();
+    await scheduleRepo.close();
     await h.tearDown();
   });
 
@@ -163,6 +177,7 @@ void main() {
           BlocProvider<MapRecordCubit>.value(value: record),
           BlocProvider<MapViewCubit>.value(value: view),
           BlocProvider<WeatherCubit>.value(value: weather),
+          BlocProvider.value(value: schedule),
         ],
         child: ValueListenableBuilder(
           valueListenable: section,
@@ -209,6 +224,7 @@ void main() {
 
     expect(shell.changes, [ToolsSection.schedule]);
     expect(find.byType(SchedulePage), findsOneWidget);
+    expect(find.byType(MonthGrid), findsOneWidget);
     expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
   });
 
@@ -382,6 +398,34 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(TransitPage), findsOneWidget);
     expect(find.byType(TransitView), findsOneWidget);
+  });
+
+  testWidgets('360dp · 글자 1.3배에서 일정 본문이 넘치지 않는다', (tester) async {
+    await pump(tester, initial: ToolsSection.schedule);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MonthGrid), findsOneWidget);
+  });
+
+  testWidgets('일정 달력을 밀어도 상단 탭은 그대로다', (tester) async {
+    final shell = await pump(tester, initial: ToolsSection.schedule);
+
+    await tester.fling(find.byType(MonthGrid), const Offset(-600, 0), 2000);
+    await tester.pumpAndSettle();
+
+    expect(shell.changes, isEmpty);
+    expect(find.byType(MonthGrid).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('일정은 아직 ⋮ 가 없다', (tester) async {
+    await pump(tester, initial: ToolsSection.schedule);
+
+    expect(find.byIcon(Icons.more_vert), findsNothing);
   });
 
   testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {

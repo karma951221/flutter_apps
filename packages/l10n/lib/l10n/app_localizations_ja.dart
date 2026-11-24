@@ -5855,9 +5855,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatCopied => 'コピーしました';
 
   @override
-  String get walkScheduleComingSoon => '予定画面を準備しています';
-
-  @override
   String get walkScheduleAllDay => '終日';
 
   @override
@@ -5973,4 +5970,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkScheduleReminderWeeksBefore(int n) {
     return '$n週間前';
   }
+
+  @override
+  String get walkScheduleViewMonth => '月';
+
+  @override
+  String get walkScheduleViewWeek => '週';
+
+  @override
+  String get walkScheduleViewDay => '日';
+
+  @override
+  String get walkScheduleViewList => 'リスト';
+
+  @override
+  String get walkScheduleViewPending => 'この表示は準備中です';
+
+  @override
+  String get walkScheduleToday => '今日';
+
+  @override
+  String get walkSchedulePrevious => '前へ';
+
+  @override
+  String get walkScheduleNext => '次へ';
+
+  @override
+  String get walkScheduleEmptyFirst => '予定を書いておくと時間どおりにお知らせします';
+
+  @override
+  String get walkScheduleEmptyDay => 'この日の予定はありません';
+
+  @override
+  String get walkScheduleEmptyUpcoming => 'これからの予定はありません';
+
+  @override
+  String walkScheduleShowEarlier(String month) {
+    return '$monthの予定を見る';
+  }
+
+  @override
+  String get walkScheduleListRange => '1年先までの予定です';
+
+  @override
+  String get walkScheduleLoadFailed => '予定を読み込めませんでした';
+
+  @override
+  String walkScheduleDayCell(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date、予定$count件',
+      zero: '$date、予定なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get walkScheduleRepeats => '繰り返し';
+
+  @override
+  String get walkScheduleDefaultCategory => 'マイ予定';
 }

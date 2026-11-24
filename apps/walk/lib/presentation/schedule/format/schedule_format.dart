@@ -79,7 +79,7 @@ abstract final class ScheduleFormat {
   }) {
     final span = _Span.of(o);
     final content = o.content;
-    String label(DateTime d) => _dayLabel(l, d, now);
+    String label(DateTime d) => dayLabel(l, d, now);
     if (span.days > 1) {
       if (content.allDay) {
         return '${label(span.first)} $_range ${label(span.last)}';
@@ -188,7 +188,8 @@ abstract final class ScheduleFormat {
       (is24Hour ? DateFormat.Hm(l.localeName) : DateFormat.jm(l.localeName))
           .format(t);
 
-  static String _dayLabel(AppLocalizations l, DateTime d, DateTime now) {
+  /// 날짜 머리 — `오늘` · `내일` · `어제` · `11월 27일 (금)`, 다른 해면 연도까지.
+  static String dayLabel(AppLocalizations l, DateTime d, DateTime now) {
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     if (DiaryFormat.sameDay(d, tomorrow)) return l.walkScheduleTomorrow;
     return DiaryFormat.dayHeader(l, d, now);

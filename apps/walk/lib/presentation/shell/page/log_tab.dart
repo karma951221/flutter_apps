@@ -10,6 +10,7 @@ import '../../map/widget/map_menu.dart';
 import '../../settings/open_settings.dart';
 import '../../walk/page/walk_home_page.dart';
 import '../widget/feature_menu.dart';
+import '../widget/top_tab_label.dart';
 import 'tools_tab.dart';
 
 /// 기록 탭의 상단 탭. 순서가 `TabBar` 순서다.
@@ -100,9 +101,9 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
         bottom: TabBar(
           controller: _controller,
           tabs: [
-            Tab(text: l10n.walkShellTabDiary),
-            Tab(text: l10n.walkLogTabMap),
-            Tab(text: l10n.walkLogTabWalk),
+            Tab(child: TopTabLabel(l10n.walkShellTabDiary)),
+            Tab(child: TopTabLabel(l10n.walkLogTabMap)),
+            Tab(child: TopTabLabel(l10n.walkLogTabWalk)),
           ],
         ),
       ),

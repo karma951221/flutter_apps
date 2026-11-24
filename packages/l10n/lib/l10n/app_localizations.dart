@@ -6872,13 +6872,13 @@ abstract class AppLocalizations {
   /// **'버리기'**
   String get walkProfileDiscard;
 
-  /// 하단 탭 — 기록(일기 · 지도를 묶는다). 기록 탭 앱바 제목
+  /// 하단 탭 — 기록(일기 · 지도 · 걷기를 묶는다). 기록 탭 앱바 제목
   ///
   /// In ko, this message translates to:
   /// **'기록'**
   String get walkShellTabLog;
 
-  /// 하단 탭 — 도구(알람 · 걷기를 묶는다). 도구 탭 앱바 제목
+  /// 하단 탭 — 도구(알람 · 일정 · 날씨 · 길찾기를 묶는다). 도구 탭 앱바 제목
   ///
   /// In ko, this message translates to:
   /// **'도구'**
@@ -10554,12 +10554,6 @@ abstract class AppLocalizations {
   /// **'복사했어요'**
   String get walkChatCopied;
 
-  /// 도구 › 일정 칸 임시 안내 — 일정 화면이 들어오기 전 빈 상태
-  ///
-  /// In ko, this message translates to:
-  /// **'일정 화면을 준비하고 있어요'**
-  String get walkScheduleComingSoon;
-
   /// 일정 시각 칸 — 종일 일정
   ///
   /// In ko, this message translates to:
@@ -10685,6 +10679,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{n}주 전'**
   String walkScheduleReminderWeeksBefore(int n);
+
+  /// 일정 보기 전환 — 월
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get walkScheduleViewMonth;
+
+  /// 일정 보기 전환 — 주
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get walkScheduleViewWeek;
+
+  /// 일정 보기 전환 — 일
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkScheduleViewDay;
+
+  /// 일정 보기 전환 — 목록
+  ///
+  /// In ko, this message translates to:
+  /// **'목록'**
+  String get walkScheduleViewList;
+
+  /// 일정 주 · 일 보기 임시 안내 — 시간표가 들어오기 전 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'이 보기는 준비하고 있어요'**
+  String get walkScheduleViewPending;
+
+  /// 일정 머리 — 오늘로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkScheduleToday;
+
+  /// 일정 머리 — 앞 달(주 · 일)로 가는 아이콘 버튼의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'이전'**
+  String get walkSchedulePrevious;
+
+  /// 일정 머리 — 다음 달(주 · 일)로 가는 아이콘 버튼의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get walkScheduleNext;
+
+  /// 일정이 하나도 없을 때(첫 사용)의 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 적어 두면 제때 알려 줘요'**
+  String get walkScheduleEmptyFirst;
+
+  /// 월 보기에서 고른 날에 일정이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날은 일정이 없어요'**
+  String get walkScheduleEmptyDay;
+
+  /// 목록 보기에 오늘부터의 일정이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'다가오는 일정이 없어요'**
+  String get walkScheduleEmptyUpcoming;
+
+  /// 목록 보기 맨 위 — 지난 일정을 한 달 더 읽는 버튼. month 는 '2026년 10월'
+  ///
+  /// In ko, this message translates to:
+  /// **'{month} 일정 보기'**
+  String walkScheduleShowEarlier(String month);
+
+  /// 목록 보기 맨 아래 — 어디까지 보이는지
+  ///
+  /// In ko, this message translates to:
+  /// **'1년 뒤까지의 일정이에요'**
+  String get walkScheduleListRange;
+
+  /// 일정 화면 읽기 실패 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 불러오지 못했어요'**
+  String get walkScheduleLoadFailed;
+
+  /// 월 달력 칸의 화면 낭독 — date 는 '11월 25일 (수)'(공휴일이면 이름까지)
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, =0{{date}, 일정 없음} other{{date}, 일정 {count}개}}'**
+  String walkScheduleDayCell(String date, int count);
+
+  /// 월 달력 칸에서 막대 두 줄에 못 담은 일정 수
+  ///
+  /// In ko, this message translates to:
+  /// **'+{count}'**
+  String walkScheduleMore(int count);
+
+  /// 일정 행의 반복 아이콘 화면 낭독
+  ///
+  /// In ko, this message translates to:
+  /// **'반복'**
+  String get walkScheduleRepeats;
+
+  /// 기본 분류의 이름(DB 에는 비어 있다)
+  ///
+  /// In ko, this message translates to:
+  /// **'내 일정'**
+  String get walkScheduleDefaultCategory;
 }
 
 class _AppLocalizationsDelegate

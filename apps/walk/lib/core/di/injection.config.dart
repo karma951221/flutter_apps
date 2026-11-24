@@ -181,6 +181,7 @@ import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
+import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
@@ -205,6 +206,7 @@ import '../../presentation/lock/media_pick_guard.dart' as _i488;
 import '../../presentation/map/cubit/map_style_cubit.dart' as _i58;
 import '../../presentation/map/cubit/map_view_cubit.dart' as _i276;
 import '../../presentation/map/map_open_requests.dart' as _i98;
+import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
 import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
@@ -564,6 +566,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.SharedPreferences>(),
       ),
     );
+    gh.lazySingleton<_i870.ScheduleUseCase>(
+      () => _i870.DefaultScheduleUseCase(gh<_i384.ScheduleRepository>()),
+    );
     gh.lazySingleton<_i870.MediaStore>(
       () => _i928.FileMediaStore(
         gh<_i497.Directory>(instanceName: 'diaryRoot'),
@@ -699,6 +704,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i669.ChatUsageRepository>(),
         gh<_i31.ChatHistorySettings>(),
         gh<_i306.OpenConversation>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i916.ScheduleCubit>(
+      () => _i916.ScheduleCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
         gh<_i494.Clock>(),
       ),
     );

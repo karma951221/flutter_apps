@@ -5864,9 +5864,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatCopied => '복사했어요';
 
   @override
-  String get walkScheduleComingSoon => '일정 화면을 준비하고 있어요';
-
-  @override
   String get walkScheduleAllDay => '종일';
 
   @override
@@ -5982,4 +5979,70 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkScheduleReminderWeeksBefore(int n) {
     return '$n주 전';
   }
+
+  @override
+  String get walkScheduleViewMonth => '월';
+
+  @override
+  String get walkScheduleViewWeek => '주';
+
+  @override
+  String get walkScheduleViewDay => '일';
+
+  @override
+  String get walkScheduleViewList => '목록';
+
+  @override
+  String get walkScheduleViewPending => '이 보기는 준비하고 있어요';
+
+  @override
+  String get walkScheduleToday => '오늘';
+
+  @override
+  String get walkSchedulePrevious => '이전';
+
+  @override
+  String get walkScheduleNext => '다음';
+
+  @override
+  String get walkScheduleEmptyFirst => '일정을 적어 두면 제때 알려 줘요';
+
+  @override
+  String get walkScheduleEmptyDay => '이 날은 일정이 없어요';
+
+  @override
+  String get walkScheduleEmptyUpcoming => '다가오는 일정이 없어요';
+
+  @override
+  String walkScheduleShowEarlier(String month) {
+    return '$month 일정 보기';
+  }
+
+  @override
+  String get walkScheduleListRange => '1년 뒤까지의 일정이에요';
+
+  @override
+  String get walkScheduleLoadFailed => '일정을 불러오지 못했어요';
+
+  @override
+  String walkScheduleDayCell(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date, 일정 $count개',
+      zero: '$date, 일정 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get walkScheduleRepeats => '반복';
+
+  @override
+  String get walkScheduleDefaultCategory => '내 일정';
 }

@@ -9,6 +9,7 @@ import '../../settings/open_settings.dart';
 import '../../transit/page/transit_page.dart';
 import '../../weather/page/weather_page.dart';
 import '../widget/feature_menu.dart';
+import '../widget/top_tab_label.dart';
 
 /// 도구 탭의 상단 탭. 순서가 `TabBar` 순서다.
 enum ToolsSection { alarm, schedule, weather, transit }
@@ -23,7 +24,7 @@ enum ToolsSection { alarm, schedule, weather, transit }
 /// 길찾기면 길찾기 설정(키). 고른 상단 탭은 셸이 쥐고([section]) 사용자가
 /// 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면(홈 화면 위젯으로 열림) 그쪽으로 넘어간다.
 ///
-/// 셸의 `AlarmListCubit` · 설정 cubit 넷([openSettings]) · 날씨 cubit 아래에 둔다.
+/// 셸의 `AlarmListCubit` · 설정 cubit 넷([openSettings]) · 날씨 · 일정 cubit 아래에 둔다.
 class ToolsTab extends StatefulWidget {
   const ToolsTab({
     required this.active,
@@ -99,7 +100,7 @@ class _ToolsTabState extends State<ToolsTab>
             ),
           ],
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
-          // 일정은 아직 빈 자리다.
+          // 일정의 ⋮(설정 · 휴지통 · 분류)는 그 화면들과 함께 들어온다.
           ToolsSection.schedule ||
           ToolsSection.weather => const [FeatureMenu()],
           // 길찾기 설정(키)은 설정 탭에 없어 같은 자리에 직접 단다.
@@ -151,14 +152,8 @@ class _ToolsTabState extends State<ToolsTab>
   }
 
   /// 아이콘 위, 라벨 아래의 상단 탭 하나.
-  /// 탭 넷이 360dp · 큰 글씨에서도 잘리지 않게, 넘칠 때만 라벨을 줄인다.
-  Tab _topTab(IconData icon, String label) => Tab(
-    icon: Icon(icon),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(label, maxLines: 1, softWrap: false),
-    ),
-  );
+  Tab _topTab(IconData icon, String label) =>
+      Tab(icon: Icon(icon), child: TopTabLabel(label));
 }
 
 /// 상단 탭을 넘겨도 화면 상태(걷기 cubit · 스크롤 · 지도)를 버리지 않는다 — `TabBarView` 는

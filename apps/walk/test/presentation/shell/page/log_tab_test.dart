@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,7 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/shell/page/log_tab.dart';
+import 'package:walk/presentation/shell/widget/top_tab_label.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
 import '../../../support/stub_tile_provider.dart';
@@ -85,6 +87,7 @@ void main() {
     bool selected = true,
     bool covered = false,
     LogSection initial = LogSection.diary,
+    Locale? locale,
   }) async {
     final section = ValueNotifier(initial);
     addTearDown(section.dispose);
@@ -98,15 +101,24 @@ void main() {
         ],
         child: ValueListenableBuilder(
           valueListenable: section,
-          builder: (context, value, _) => LogTab(
-            selected: selected,
-            covered: covered,
-            section: value,
-            onSectionChanged: (next) {
-              changes.add(next);
-              section.value = next;
-            },
-          ),
+          builder: (context, value, _) {
+            final tab = LogTab(
+              selected: selected,
+              covered: covered,
+              section: value,
+              onSectionChanged: (next) {
+                changes.add(next);
+                section.value = next;
+              },
+            );
+            return locale == null
+                ? tab
+                : Localizations.override(
+                    context: context,
+                    locale: locale,
+                    child: tab,
+                  );
+          },
         ),
       ),
     );
@@ -126,7 +138,7 @@ void main() {
       findsOneWidget,
     );
     final labels = tester
-        .widgetList<Tab>(find.byType(Tab))
+        .widgetList<TopTabLabel>(find.byType(TopTabLabel))
         .map((t) => t.text)
         .toList();
     expect(labels, ['일기', '지도', '걷기']);
@@ -271,4 +283,37 @@ void main() {
     await pump(tester, covered: true);
     expect(tester.widget<DiaryTab>(find.byType(DiaryTab)).active, isTrue);
   });
+
+  for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+    testWidgets('360dp · 글자 1.3배에서 상단 탭 라벨이 잘리지 않는다($locale)', (tester) async {
+      await pump(tester, initial: LogSection.walk, locale: locale);
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final tabs = find.byType(Tab);
+      expect(tabs, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        final tab = tabs.at(i);
+        final label = find.descendant(of: tab, matching: find.byType(Text));
+        // 그려진(배율 적용된) 라벨이 탭 칸 안에 들어와야 한다.
+        expect(
+          tester.getRect(label).width,
+          lessThanOrEqualTo(tester.getRect(tab).width + 0.5),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+          ),
+          reason: 'label ${i + 1} is clipped',
+        );
+      }
+    });
+  }
 }

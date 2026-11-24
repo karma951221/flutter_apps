@@ -1,0 +1,110 @@
+import 'package:injectable/injectable.dart';
+
+import '../entity/event_category.dart';
+import '../entity/occurrence.dart';
+import '../entity/schedule_event.dart';
+import '../entity/wall_clock.dart';
+import '../repository/schedule_repository.dart';
+import 'occurrences.dart';
+
+/// 일정 화면 · 작성 화면이 쓰는 일. 저장소의 예외는 그대로 올린다.
+abstract interface class ScheduleUseCase {
+  /// 일정 · 분류가 바뀔 때마다 알린다.
+  Stream<void> get changes;
+
+  /// [from, to) 날짜 범위와 겹치는 회차, 시작 순. 숨긴 분류는 뺀다. 최대 [maxExpandDays]일.
+  Future<List<Occurrence>> occurrences(DateTime from, DateTime to);
+
+  /// 휴지통 밖의 일정이 하나라도 있는지(숨긴 분류 포함). 첫 사용 안내가 쓴다.
+  Future<bool> hasAnyEvent();
+
+  Future<List<EventCategory>> categories();
+  Future<ScheduleEvent?> event(String id);
+
+  /// 새 일정 · 홑 일정을 저장한다(있으면 덮어쓴다).
+  Future<void> saveEvent(ScheduleEvent e);
+  Future<void> trashEvent(String id);
+  Future<void> restoreEvent(String id);
+
+  /// [c] 와 시간이 겹치는 회차 — 저장 전 안내(막지 않는다). 종일 일정은 겹침으로 치지 않는다.
+  /// 숨긴 분류도 본다(보이지 않아도 그 시간은 차 있다). [exceptId] 일정은 뺀다.
+  Future<List<Occurrence>> overlapping(EventContent c, {String? exceptId});
+
+  /// 미리 알림 예약을 다시 맞춘다. 아직 하는 일이 없다.
+  Future<void> syncReminders();
+}
+
+@LazySingleton(as: ScheduleUseCase)
+class DefaultScheduleUseCase implements ScheduleUseCase {
+  DefaultScheduleUseCase(this._repository);
+
+  final ScheduleRepository _repository;
+
+  @override
+  Stream<void> get changes => _repository.changes;
+
+  @override
+  Future<List<Occurrence>> occurrences(DateTime from, DateTime to) async {
+    final all = await _expand(from, to);
+    final categories = {
+      for (final c in await _repository.categories()) c.id: c,
+    };
+    return [
+      for (final o in all)
+        if (categories.of(o.content.categoryId).visible) o,
+    ];
+  }
+
+  @override
+  Future<bool> hasAnyEvent() async => (await _repository.events()).isNotEmpty;
+
+  @override
+  Future<List<EventCategory>> categories() => _repository.categories();
+
+  @override
+  Future<ScheduleEvent?> event(String id) => _repository.event(id);
+
+  @override
+  Future<void> saveEvent(ScheduleEvent e) => _repository.save(e);
+
+  @override
+  Future<void> trashEvent(String id) => _repository.trash(id);
+
+  @override
+  Future<void> restoreEvent(String id) => _repository.restore(id);
+
+  @override
+  Future<List<Occurrence>> overlapping(
+    EventContent c, {
+    String? exceptId,
+  }) async {
+    if (c.allDay) return const [];
+    final from = dayOf(c.start);
+    final last = dayOf(c.end);
+    final limit = DateTime(from.year, from.month, from.day + maxExpandDays);
+    final to = DateTime(last.year, last.month, last.day + 1);
+    return [
+      for (final o in await _expand(from, to.isAfter(limit) ? limit : to))
+        if (o.eventId != exceptId && _sameTime(c, o.content)) o,
+    ];
+  }
+
+  @override
+  Future<void> syncReminders() async {}
+
+  Future<List<Occurrence>> _expand(DateTime from, DateTime to) async =>
+      occurrencesIn(
+        await _repository.events(),
+        await _repository.exceptions(),
+        from,
+        to,
+      );
+}
+
+/// 시각 있는 두 일정이 같은 시간을 쓰는지. 맞닿기만 한 것은 아니고, 시작 = 끝인 일정은 그 시각
+/// 하나를 쓰는 것으로 본다.
+bool _sameTime(EventContent a, EventContent b) {
+  if (a.allDay || b.allDay) return false;
+  if (a.start == b.start) return true;
+  return a.start.isBefore(b.end) && b.start.isBefore(a.end);
+}

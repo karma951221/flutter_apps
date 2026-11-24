@@ -30,3 +30,19 @@ class EventCategory with _$EventCategory {
     required this.isDefault,
   });
 }
+
+/// 분류를 id 로 찾는다.
+extension EventCategoryLookup on Map<String, EventCategory> {
+  /// 없어진 분류의 일정은 기본 분류로 본다(스펙 §11).
+  EventCategory of(String id) =>
+      this[id] ?? this[kDefaultCategoryId] ?? _fallback;
+}
+
+const _fallback = EventCategory(
+  id: kDefaultCategoryId,
+  name: '',
+  color: 0,
+  visible: true,
+  sort: 0,
+  isDefault: true,
+);

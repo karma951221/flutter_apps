@@ -90,6 +90,25 @@ List<DateTime> daysCovered(EventContent c) {
   return days;
 }
 
+/// 날짜별로 나눈 회차 — 며칠짜리는 걸친 날마다 든다. 날짜 순이고 하루 안의 순서는 [all] 그대로.
+/// [from] 앞 · [to] 부터의 날은 뺀다.
+Map<DateTime, List<Occurrence>> occurrencesByDay(
+  Iterable<Occurrence> all, {
+  DateTime? from,
+  DateTime? to,
+}) {
+  final byDay = <DateTime, List<Occurrence>>{};
+  for (final o in all) {
+    for (final day in daysCovered(o.content)) {
+      if (from != null && day.isBefore(from)) continue;
+      if (to != null && !day.isBefore(to)) break;
+      (byDay[day] ??= []).add(o);
+    }
+  }
+  final days = byDay.keys.toList()..sort();
+  return {for (final d in days) d: byDay[d]!};
+}
+
 bool _overlaps(EventContent c, DateTime from, DateTime to) {
   final days = daysCovered(c);
   return days.first.isBefore(to) && !days.last.isBefore(from);

@@ -6354,9 +6354,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatCopied => 'Copied';
 
   @override
-  String get walkScheduleComingSoon => 'Schedule is on its way';
-
-  @override
   String get walkScheduleAllDay => 'All day';
 
   @override
@@ -6508,4 +6505,72 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get walkScheduleViewMonth => 'Month';
+
+  @override
+  String get walkScheduleViewWeek => 'Week';
+
+  @override
+  String get walkScheduleViewDay => 'Day';
+
+  @override
+  String get walkScheduleViewList => 'List';
+
+  @override
+  String get walkScheduleViewPending => 'This view is on its way';
+
+  @override
+  String get walkScheduleToday => 'Today';
+
+  @override
+  String get walkSchedulePrevious => 'Previous';
+
+  @override
+  String get walkScheduleNext => 'Next';
+
+  @override
+  String get walkScheduleEmptyFirst =>
+      'Add your plans and get reminded on time';
+
+  @override
+  String get walkScheduleEmptyDay => 'Nothing planned for this day';
+
+  @override
+  String get walkScheduleEmptyUpcoming => 'Nothing coming up';
+
+  @override
+  String walkScheduleShowEarlier(String month) {
+    return 'Show $month';
+  }
+
+  @override
+  String get walkScheduleListRange => 'Showing the next 12 months';
+
+  @override
+  String get walkScheduleLoadFailed => 'Couldn\'t load your schedule';
+
+  @override
+  String walkScheduleDayCell(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date, $count events',
+      one: '$date, 1 event',
+      zero: '$date, no events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get walkScheduleRepeats => 'Repeats';
+
+  @override
+  String get walkScheduleDefaultCategory => 'My events';
 }

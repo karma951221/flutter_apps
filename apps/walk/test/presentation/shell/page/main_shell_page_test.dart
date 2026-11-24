@@ -70,6 +70,7 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/map/widget/story_picker_sheet.dart';
+import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
@@ -90,6 +91,7 @@ import 'package:walk/presentation/walk/page/walk_home_page.dart';
 import '../../../support/diary_fixtures.dart';
 import '../../../support/fake_device_auth.dart';
 import '../../../support/fake_map_style_preferences.dart';
+import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import 'package:walk/domain/chat/chat_history_settings.dart';
 import 'package:walk/domain/chat/chat_model.dart';
@@ -308,7 +310,14 @@ void main() {
       ..registerSingleton<OpenConversation>(OpenConversation())
       ..registerSingleton<ChatTrace>(const NoopChatTrace())
       ..registerSingleton<PlaceSource>(_MockPlaceSource())
-      ..registerFactory<WeatherCubit>(() => weather);
+      ..registerFactory<WeatherCubit>(() => weather)
+      ..registerFactory<ScheduleCubit>(
+        () => ScheduleCubit(
+          SpyScheduleUseCase(FakeScheduleRepository()),
+          FakeSchedulePreferences(),
+          clock,
+        ),
+      );
     getIt
       ..registerSingleton<AlarmUseCase>(alarms)
       ..registerSingleton<RingArchiver>(archiver)

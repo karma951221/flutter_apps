@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
+import 'package:walk/domain/schedule/entity/occurrence.dart';
 import 'package:walk/domain/schedule/entity/recurrence.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/usecase/occurrences.dart';
@@ -184,5 +185,52 @@ void main() {
     );
     final r = occurrencesIn([a, b, c], const {}, d24, d25);
     expect(r.map((o) => o.eventId), ['b', 'c', 'a']);
+  });
+
+  group('occurrencesByDay', () {
+    List<String> titles(List<Occurrence>? l) => [
+      for (final o in l ?? const <Occurrence>[]) o.content.title,
+    ];
+    List<Occurrence> expand(List<EventContent> list) => occurrencesIn(
+      [for (var i = 0; i < list.length; i++) event(list[i], id: 'e$i')],
+      const {},
+      DateTime(2026, 11),
+      DateTime(2026, 12),
+    );
+
+    test('며칠짜리는 걸친 날마다, 순서는 그대로', () {
+      final byDay = occurrencesByDay(
+        expand([
+          content(
+            title: '회의',
+            start: DateTime(2026, 11, 25, 9),
+            end: DateTime(2026, 11, 25, 10),
+          ),
+          content(title: '워크숍', allDay: true, start: d24, end: d26),
+        ]),
+      );
+      expect(byDay.keys, [d24, d25, d26]);
+      expect(titles(byDay[d24]), ['워크숍']);
+      expect(titles(byDay[d25]), ['워크숍', '회의']);
+    });
+
+    test('from · to 밖의 날은 뺀다', () {
+      final byDay = occurrencesByDay(
+        expand([content(title: '워크숍', allDay: true, start: d24, end: d26)]),
+        from: d25,
+        to: d26,
+      );
+      expect(byDay.keys, [d25]);
+    });
+
+    test('날짜 키는 날짜 순', () {
+      final byDay = occurrencesByDay(
+        expand([
+          content(title: '긴 것', allDay: true, start: d24, end: d26),
+          content(title: '짧은 것', allDay: true, start: d25, end: d25),
+        ]),
+      );
+      expect(byDay.keys, [d24, d25, d26]);
+    });
   });
 }

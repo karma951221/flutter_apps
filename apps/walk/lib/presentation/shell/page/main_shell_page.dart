@@ -45,6 +45,7 @@ import '../../settings/open_settings.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
+import '../../schedule/cubit/schedule_cubit.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../weather/cubit/weather_cubit.dart';
@@ -428,6 +429,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
           ),
           BlocProvider(create: (_) => _mapView = getIt<MapViewCubit>()),
           BlocProvider(create: (_) => _weather = getIt<WeatherCubit>()),
+          BlocProvider(create: (_) => getIt<ScheduleCubit>()),
         ],
         child: Scaffold(
           // 설정 화면은 셸 cubit 을 읽어 다시 건다 — 그 cubit 아래 context 가 필요하다.
