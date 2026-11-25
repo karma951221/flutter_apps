@@ -11,7 +11,7 @@
 |---|---|---|
 | trader (daylog) | 0~3.6단계 · 5단계(F10 모의투자) 완료, 4단계(v1.1) 대기 | [트레이더 진행 현황](../apps/trader/docs/status.md) |
 | commute (통근) | v1(패키지 경계 시험) 완료 | [통근 진행 현황](../apps/commute/docs/status.md) |
-| walk (걷기) | v1 코드 완료 · 에뮬레이터 확인(2026-10-21), 실제 폰 대기 | [걷기 진행 현황](../apps/walk/docs/status.md) |
+| walk (Life Log) | 알람 · 일기 · 물어보기 · 지도 · 날씨 · 길찾기 · 백업에 이어 일정 1단계 코드 완료(2026-11-25). 실제 폰 · 실제 API 키 확인 대기 | [걷기 진행 현황](../apps/walk/docs/status.md) |
 | pawlog (강아지 산책) | v1 구현 완료(W1~W4), W6 stats · W7 session · W8 export · W9 backup · W10 favorites 완료(2026-10-16 ~ 17), W5 social(v2 첫 조각 — 산책 공유 · 모두의 산책 · 좋아요) 완료(2026-10-18) | [pawlog 진행 현황](../apps/pawlog/docs/status.md) |
 | modak (모닥) | 기획 · 브랜드 완료(2026-11-22), 1단계 기능 바닥(백엔드 · 도메인 · 데이터, 화면 없음) 완료(2026-11-22), 2단계 화면 완성(2026-11-22), 3단계 완성 — 사진 업로드 · 아이콘 · 스플래시 · QA 네트워크(2026-11-22, 실기기 확인 전) | [모닥 진행 현황](../apps/modak/docs/status.md) |
 

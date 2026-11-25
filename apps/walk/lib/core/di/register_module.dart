@@ -21,6 +21,7 @@ import '../../data/backup/area/alarm_backup_area.dart';
 import '../../data/backup/area/chat_backup_area.dart';
 import '../../data/backup/area/diary_backup_area.dart';
 import '../../data/backup/area/location_backup_area.dart';
+import '../../data/backup/area/schedule_backup_area.dart';
 import '../../data/backup/area/settings_backup_area.dart';
 import '../../data/backup/area/wiki_backup_area.dart';
 import '../../data/backup/default_backup_service.dart';
@@ -30,6 +31,8 @@ import '../../data/diary/database/diary_database.dart';
 import '../../data/diary/location/current_place_source.dart';
 import '../../data/diary/location/geocoding_place_namer.dart';
 import '../../data/location/database/location_database.dart';
+import '../../data/schedule/database/schedule_connection.dart';
+import '../../data/schedule/database/schedule_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../domain/backup/backup_area_source.dart';
@@ -40,6 +43,7 @@ import '../../domain/chat/chat_settings.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/diary/location/place_source.dart';
 import '../../domain/profile/profile_repository.dart';
+import '../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../domain/transit/repository/transit_key_store.dart';
 import '../../domain/transit/usecase/transit_api_key.dart';
 
@@ -51,6 +55,8 @@ FutureOr<void> disposeRingArchiveDatabase(RingArchiveDatabase db) => db.close();
 FutureOr<void> disposeChatDatabase(ChatDatabase db) => db.close();
 
 FutureOr<void> disposeLocationDatabase(LocationDatabase db) => db.close();
+
+FutureOr<void> disposeScheduleDatabase(ScheduleDatabase db) => db.close();
 
 /// 직접 소유하지 않는 인스턴스 등록.
 @module
@@ -83,6 +89,11 @@ abstract class RegisterModule {
   @LazySingleton(dispose: disposeLocationDatabase)
   LocationDatabase locationDatabase() =>
       LocationDatabase(driftDatabase(name: 'location'));
+
+  /// 일정(분류 · 일정 · 따로 고친 회차). 다른 DB 와 섞지 않는다 — 백업 · 복원이 DB 단위다.
+  @LazySingleton(dispose: disposeScheduleDatabase)
+  ScheduleDatabase scheduleDatabase() =>
+      ScheduleDatabase(openScheduleDatabase());
 
   /// 일기 미디어가 사는 폴더. DI 준비 중에 경로를 받아 둔다.
   @preResolve
@@ -160,6 +171,13 @@ abstract class RegisterModule {
     LocationRecorder recorder,
   ) => LocationBackupArea(db, recorder);
 
+  @lazySingleton
+  ScheduleBackupArea scheduleBackupArea(
+    ScheduleDatabase db,
+    SharedPreferences prefs,
+    ScheduleUseCase schedule,
+  ) => ScheduleBackupArea(db, prefs, schedule.syncReminders);
+
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton
   List<BackupAreaSource> backupAreas(
@@ -169,7 +187,8 @@ abstract class RegisterModule {
     AlarmBackupArea alarm,
     SettingsBackupArea settings,
     LocationBackupArea location,
-  ) => [diary, chat, wiki, alarm, settings, location];
+    ScheduleBackupArea schedule,
+  ) => [diary, chat, wiki, alarm, settings, location, schedule];
 
   /// 여유 공간은 백업 채널이 앱 캐시 저장소(문서 폴더와 같은 데이터 파티션)에서 읽는다.
   @lazySingleton

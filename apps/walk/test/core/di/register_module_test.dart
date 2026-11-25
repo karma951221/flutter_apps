@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:core/core.dart' hide RegisterModule;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:walk/data/schedule/database/schedule_database.dart';
 import 'package:walk/core/di/register_module.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_area_source.dart';
@@ -10,6 +13,7 @@ import 'package:walk/domain/backup/backup_files.dart';
 import 'package:walk/domain/backup/restore_notice.dart';
 
 import '../../support/diary_fixtures.dart';
+import '../../support/schedule_fakes.dart';
 
 class _Module extends RegisterModule {}
 
@@ -75,5 +79,36 @@ void main() {
         BackupFailure.noSpace.toFailure(),
       ),
     );
+  });
+
+  group('schedule backup area', () {
+    late SpyScheduleUseCase schedule;
+
+    Future<Set<RestoreNotice>> afterRestore() async {
+      SharedPreferences.setMockInitialValues({});
+      final db = ScheduleDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final area = _Module().scheduleBackupArea(
+        db,
+        await SharedPreferences.getInstance(),
+        schedule,
+      );
+      expect(area.id, BackupAreaId.schedule);
+      return area.afterRestore();
+    }
+
+    setUp(() => schedule = SpyScheduleUseCase(FakeScheduleRepository()));
+
+    test('복원 뒤 일정 알림을 다시 맞춘다', () async {
+      expect(await afterRestore(), isEmpty);
+      expect(schedule.syncs, 1);
+    });
+
+    test('맞추지 못하면 안내한다', () async {
+      schedule.syncFailure = Exception('not_armed');
+      expect(await afterRestore(), {
+        RestoreNotice.scheduleReminderResyncFailed,
+      });
+    });
   });
 }

@@ -6872,13 +6872,13 @@ abstract class AppLocalizations {
   /// **'버리기'**
   String get walkProfileDiscard;
 
-  /// 하단 탭 — 기록(일기 · 지도를 묶는다). 기록 탭 앱바 제목
+  /// 하단 탭 — 기록(일기 · 지도 · 걷기를 묶는다). 기록 탭 앱바 제목
   ///
   /// In ko, this message translates to:
   /// **'기록'**
   String get walkShellTabLog;
 
-  /// 하단 탭 — 도구(알람 · 걷기를 묶는다). 도구 탭 앱바 제목
+  /// 하단 탭 — 도구(알람 · 일정 · 날씨 · 길찾기를 묶는다). 도구 탭 앱바 제목
   ///
   /// In ko, this message translates to:
   /// **'도구'**
@@ -6890,11 +6890,17 @@ abstract class AppLocalizations {
   /// **'알람'**
   String get walkToolsTabAlarm;
 
-  /// 도구 탭 상단 탭 — 걷기
+  /// 도구 탭 상단 탭 — 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'일정'**
+  String get walkToolsTabSchedule;
+
+  /// 기록 탭 상단 탭 — 걷기
   ///
   /// In ko, this message translates to:
   /// **'걷기'**
-  String get walkToolsTabWalk;
+  String get walkLogTabWalk;
 
   /// 물어보기 벤더 — Anthropic 의 제품 이름(번역하지 않음)
   ///
@@ -9486,6 +9492,12 @@ abstract class AppLocalizations {
   /// **'위치 기록'**
   String get walkBackupAreaLocation;
 
+  /// 백업 영역 이름: 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'일정'**
+  String get walkBackupAreaSchedule;
+
   /// 백업 영역 개수: 일기
   ///
   /// In ko, this message translates to:
@@ -9515,6 +9527,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'점 {points}'**
   String walkBackupCountPoints(int points);
+
+  /// 백업 영역 개수: 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{일정 {count}개}}'**
+  String walkBackupCountSchedule(int count);
 
   /// 백업 영역 개수 뒤에 붙이는 대략의 크기
   ///
@@ -9701,6 +9719,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'알람을 다시 걸지 못했어요. 알람 화면을 열면 다시 걸어요.'**
   String get walkBackupNoticeAlarmResync;
+
+  /// 복원 결과: 일정 미리 알림 다시 예약 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림을 다시 걸지 못했어요. 일정 화면을 열면 다시 걸어요.'**
+  String get walkBackupNoticeScheduleResync;
 
   /// 복원 결과: 알림 · 정확한 알람 권한 꺼짐
   ///
@@ -10529,6 +10553,1086 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'복사했어요'**
   String get walkChatCopied;
+
+  /// 일정 시각 칸 — 종일 일정
+  ///
+  /// In ko, this message translates to:
+  /// **'종일'**
+  String get walkScheduleAllDay;
+
+  /// 일정 알림 · 상세의 날짜 머리 — 내일
+  ///
+  /// In ko, this message translates to:
+  /// **'내일'**
+  String get walkScheduleTomorrow;
+
+  /// 며칠에 걸친 일정의 꼬리 — total 일 중 index 번째 날
+  ///
+  /// In ko, this message translates to:
+  /// **'({index}/{total}일)'**
+  String walkScheduleDayOf(int index, int total);
+
+  /// 반복 말 — 매일 · n일마다
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매일} other{{n}일마다}}'**
+  String walkScheduleEveryDay(int n);
+
+  /// 반복 말 — 매주 · n주마다(요일은 뒤에 붙는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매주} other{{n}주마다}}'**
+  String walkScheduleEveryWeek(int n);
+
+  /// 반복 말 — 매월 · n개월마다(날은 뒤에 붙는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매월} other{{n}개월마다}}'**
+  String walkScheduleEveryMonth(int n);
+
+  /// 반복 말 — 매년 · n년마다
+  ///
+  /// In ko, this message translates to:
+  /// **'{n, plural, =1{매년} other{{n}년마다}}'**
+  String walkScheduleEveryYear(int n);
+
+  /// 반복 요일 여러 개를 잇는 구분자
+  ///
+  /// In ko, this message translates to:
+  /// **', '**
+  String get walkScheduleWeekdaySeparator;
+
+  /// 매주 반복의 요일 덩어리 — days 는 '화, 목'
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}'**
+  String walkScheduleOnWeekdays(String days);
+
+  /// 매월 반복의 n일
+  ///
+  /// In ko, this message translates to:
+  /// **'{day}일'**
+  String walkScheduleOnMonthDay(int day);
+
+  /// 매월 반복의 n번째 요일 — nth 는 '1'~'4', weekday 는 '화'
+  ///
+  /// In ko, this message translates to:
+  /// **'{nth}번째 {weekday}'**
+  String walkScheduleOnNthWeekday(String nth, String weekday);
+
+  /// 매월 반복의 마지막 요일
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 {weekday}'**
+  String walkScheduleOnLastWeekday(String weekday);
+
+  /// 매월 반복의 마지막 날
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 날'**
+  String get walkScheduleOnLastDay;
+
+  /// 반복 끝 — 날짜까지
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}까지'**
+  String walkScheduleUntil(String date);
+
+  /// 반복 끝 — n회
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}회'**
+  String walkScheduleCount(int n);
+
+  /// 알림 — 시각 있는 일정의 정각
+  ///
+  /// In ko, this message translates to:
+  /// **'정각'**
+  String get walkScheduleReminderAtStart;
+
+  /// 알림 — 종일 일정의 당일
+  ///
+  /// In ko, this message translates to:
+  /// **'당일'**
+  String get walkScheduleReminderSameDay;
+
+  /// 알림 — 분 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}분 전'**
+  String walkScheduleReminderMinutesBefore(int n);
+
+  /// 알림 — 시간 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}시간 전'**
+  String walkScheduleReminderHoursBefore(int n);
+
+  /// 알림 — 일 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}일 전'**
+  String walkScheduleReminderDaysBefore(int n);
+
+  /// 알림 — 주 전
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}주 전'**
+  String walkScheduleReminderWeeksBefore(int n);
+
+  /// 일정 보기 전환 — 월
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get walkScheduleViewMonth;
+
+  /// 일정 보기 전환 — 주
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get walkScheduleViewWeek;
+
+  /// 일정 보기 전환 — 일
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkScheduleViewDay;
+
+  /// 일정 보기 전환 — 목록
+  ///
+  /// In ko, this message translates to:
+  /// **'목록'**
+  String get walkScheduleViewList;
+
+  /// 일정 머리 — 오늘로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkScheduleToday;
+
+  /// 일정 머리 — 앞 달(주 · 일)로 가는 아이콘 버튼의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'이전'**
+  String get walkSchedulePrevious;
+
+  /// 일정 머리 — 다음 달(주 · 일)로 가는 아이콘 버튼의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get walkScheduleNext;
+
+  /// 일정이 하나도 없을 때(첫 사용)의 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 적어 두면 제때 알려 줘요'**
+  String get walkScheduleEmptyFirst;
+
+  /// 월 보기에서 고른 날에 일정이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날은 일정이 없어요'**
+  String get walkScheduleEmptyDay;
+
+  /// 목록 보기에 오늘부터의 일정이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'다가오는 일정이 없어요'**
+  String get walkScheduleEmptyUpcoming;
+
+  /// 목록 보기 맨 위 — 지난 일정을 한 달 더 읽는 버튼. month 는 '2026년 10월'
+  ///
+  /// In ko, this message translates to:
+  /// **'{month} 일정 보기'**
+  String walkScheduleShowEarlier(String month);
+
+  /// 목록 보기 맨 아래 — 어디까지 보이는지
+  ///
+  /// In ko, this message translates to:
+  /// **'1년 뒤까지의 일정이에요'**
+  String get walkScheduleListRange;
+
+  /// 일정 화면 읽기 실패 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 불러오지 못했어요'**
+  String get walkScheduleLoadFailed;
+
+  /// 월 달력 칸 · 주 · 일 보기 날짜 머리의 화면 낭독 — date 는 '11월 25일 (수)'(공휴일이면 이름까지)
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, =0{{date}, 일정 없음} other{{date}, 일정 {count}개}}'**
+  String walkScheduleDayCell(String date, int count);
+
+  /// 월 달력 칸에서 막대 두 줄에 못 담은 일정 수
+  ///
+  /// In ko, this message translates to:
+  /// **'+{count}'**
+  String walkScheduleMore(int count);
+
+  /// 일정 행의 반복 아이콘 화면 낭독
+  ///
+  /// In ko, this message translates to:
+  /// **'반복'**
+  String get walkScheduleRepeats;
+
+  /// 기본 분류의 이름(DB 에는 비어 있다)
+  ///
+  /// In ko, this message translates to:
+  /// **'내 일정'**
+  String get walkScheduleDefaultCategory;
+
+  /// 일정 ＋ 버튼의 설명 · 새 일정 작성 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'새 일정'**
+  String get walkScheduleNewEvent;
+
+  /// 주 · 일 보기 날짜 머리의 화면 낭독 동작 — 그날 종일 일정 작성
+  ///
+  /// In ko, this message translates to:
+  /// **'새 종일 일정'**
+  String get walkScheduleNewAllDayEvent;
+
+  /// 일정 고치기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 고치기'**
+  String get walkScheduleEditEvent;
+
+  /// 일정 상세 앱바 · 행 동작 — 고치기
+  ///
+  /// In ko, this message translates to:
+  /// **'고치기'**
+  String get walkScheduleEdit;
+
+  /// 일정 상세 ⋮ · 행 동작 — 같은 내용으로 새 일정 작성
+  ///
+  /// In ko, this message translates to:
+  /// **'복제'**
+  String get walkScheduleDuplicate;
+
+  /// 일정 상세 ⋮ · 행 동작 — 휴지통으로
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkScheduleDelete;
+
+  /// 일정 작성 화면 닫기 아이콘 버튼의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkScheduleClose;
+
+  /// 일정 작성 — 제목 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get walkScheduleTitle;
+
+  /// 제목을 비우고 저장한 일정의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'(제목 없음)'**
+  String get walkScheduleUntitled;
+
+  /// 일정 작성 — 시작 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'시작'**
+  String get walkScheduleStart;
+
+  /// 일정 작성 — 끝 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'끝'**
+  String get walkScheduleEnd;
+
+  /// 일정 작성 — 끝 칸 아래 오류(저장을 막는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'끝이 시작보다 앞이에요'**
+  String get walkScheduleEndBeforeStart;
+
+  /// 일정 작성 — 겹치는 일정 안내 띠. others 는 title 말고 더 겹치는 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{others, plural, =0{같은 시간에 다른 일정이 있어요: {title}} other{같은 시간에 다른 일정이 있어요: {title} 외 {others}개}}'**
+  String walkScheduleOverlap(String title, int others);
+
+  /// 일정 작성 — 분류 칸 · 분류 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류'**
+  String get walkScheduleCategory;
+
+  /// 일정 작성 · 상세 — 장소 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'장소'**
+  String get walkSchedulePlace;
+
+  /// 일정 작성 — 역 · 주소 검색으로 장소 고르기
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 찾기'**
+  String get walkScheduleFindPlace;
+
+  /// 일정 작성 · 상세 — 메모 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get walkScheduleNote;
+
+  /// 일정 상세 — 알림 줄 아이콘의 화면 낭독
+  ///
+  /// In ko, this message translates to:
+  /// **'알림'**
+  String get walkScheduleReminder;
+
+  /// 일정 상세 — 시각 줄 아이콘의 화면 낭독
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜와 시각'**
+  String get walkScheduleWhen;
+
+  /// 일정 작성 — 바꾼 것이 있는데 나갈 때 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'작성을 그만둘까요?'**
+  String get walkScheduleDiscardTitle;
+
+  /// 일정 작성 — 나갈 때 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾼 내용은 저장되지 않아요.'**
+  String get walkScheduleDiscardContent;
+
+  /// 일정 작성 — 나갈 때 확인 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'그만두기'**
+  String get walkScheduleDiscardConfirm;
+
+  /// 일정 저장 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 저장하지 못했어요'**
+  String get walkScheduleSaveFailed;
+
+  /// 없는 일정을 열었거나 고치는 사이 지워졌을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'지워진 일정이에요'**
+  String get walkScheduleGone;
+
+  /// 일정 상세 — 읽을 수 없는 반복 규칙 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 규칙을 읽을 수 없어 첫 일정만 보여요'**
+  String get walkScheduleRuleUnreadable;
+
+  /// 일정 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 지울까요?'**
+  String get walkScheduleDeleteTitle;
+
+  /// 일정 지우기 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통으로 옮겨요. 30일 뒤에 완전히 지워져요.'**
+  String get walkScheduleDeleteContent;
+
+  /// 반복 일정 지우기 확인 글 — 시리즈 전체가 휴지통으로 간다
+  ///
+  /// In ko, this message translates to:
+  /// **'이 일정의 반복 전체를 휴지통으로 옮겨요. 30일 뒤에 완전히 지워져요.'**
+  String get walkScheduleDeleteSeriesContent;
+
+  /// 일정을 지운 뒤 스낵바(되돌리기)
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 휴지통으로 옮겼어요'**
+  String get walkScheduleTrashed;
+
+  /// 일정 지우기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통으로 옮기지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleTrashFailed;
+
+  /// 일정을 지운 뒤 스낵바의 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkScheduleUndo;
+
+  /// 일정 지우기 되돌리기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리지 못했어요'**
+  String get walkScheduleRestoreFailed;
+
+  /// 첫 사용 빈 상태의 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'＋ 를 눌러 첫 일정을 적어 보세요'**
+  String get walkScheduleEmptyFirstHint;
+
+  /// 일정 목록 아래 안내 — 행 길게 누르기
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 길게 누르면 고치기 · 복제 · 지우기'**
+  String get walkScheduleLongPressHint;
+
+  /// 주 · 일 보기 시간 눈금 아래의 안내 — 길게 누르기
+  ///
+  /// In ko, this message translates to:
+  /// **'빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기'**
+  String get walkScheduleGridHint;
+
+  /// 반복 고르기 — 반복하지 않음 · 작성 화면 반복 칸의 값
+  ///
+  /// In ko, this message translates to:
+  /// **'안 함'**
+  String get walkScheduleRepeatNone;
+
+  /// 반복 고르기 — 직접 정하기 · 그 시트의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직접'**
+  String get walkScheduleRepeatCustom;
+
+  /// 반복 직접 정하기 — 몇 일 · 주 · 월 · 년마다인지 적는 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'간격'**
+  String get walkScheduleRepeatInterval;
+
+  /// 반복 간격이 범위를 벗어났을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'1~99 사이로 적어 주세요'**
+  String get walkScheduleRepeatIntervalRange;
+
+  /// 반복 간격의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkScheduleRepeatUnitDay;
+
+  /// 반복 간격의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get walkScheduleRepeatUnitWeek;
+
+  /// 반복 간격의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get walkScheduleRepeatUnitMonth;
+
+  /// 반복 간격의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'년'**
+  String get walkScheduleRepeatUnitYear;
+
+  /// 반복 직접 정하기 — 매주의 요일 고르기
+  ///
+  /// In ko, this message translates to:
+  /// **'요일'**
+  String get walkScheduleRepeatWeekdays;
+
+  /// 반복 직접 정하기 — 매월의 날 고르기
+  ///
+  /// In ko, this message translates to:
+  /// **'날'**
+  String get walkScheduleRepeatMonthDay;
+
+  /// 반복 직접 정하기 — 언제까지 반복하는지
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 끝'**
+  String get walkScheduleRepeatEnds;
+
+  /// 반복 끝 — 끝없이
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get walkScheduleRepeatEndNever;
+
+  /// 반복 끝 — 날짜를 정함
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜까지'**
+  String get walkScheduleRepeatEndUntil;
+
+  /// 반복 끝 — 횟수를 정함 · 횟수 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'횟수'**
+  String get walkScheduleRepeatEndCount;
+
+  /// 반복 횟수가 범위를 벗어났을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'1~999 사이로 적어 주세요'**
+  String get walkScheduleRepeatCountRange;
+
+  /// 반복이 끝나는 날짜를 고르는 행
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 날짜'**
+  String get walkScheduleRepeatLastDay;
+
+  /// 반복이 끝나는 날이 첫 회차보다 앞이라 저장할 수 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'반복이 끝나는 날이 첫 일정보다 앞이에요'**
+  String get walkScheduleRepeatUntilBeforeStart;
+
+  /// 반복 직접 정하기 시트의 확정 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get walkScheduleRepeatDone;
+
+  /// 일정 작성 — 시작이 반복 규칙에 맞지 않아 옮겨질 날
+  ///
+  /// In ko, this message translates to:
+  /// **'반복에 맞춰 {date}로 옮겨 저장해요'**
+  String walkScheduleRepeatMovedStart(String date);
+
+  /// 반복 일정의 뒤 회차에서 반복을 바꿔 시작이 옮겨질 때 — 이후 모두의 첫 날
+  ///
+  /// In ko, this message translates to:
+  /// **'‘이후 모두’로 고치면 {date}부터예요'**
+  String walkScheduleRepeatMovedFollowing(String date);
+
+  /// 뒤 회차에서 반복을 바꿔 모두에 저장할 때 확인 — 실제 첫 날과 반복 말
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 전체가 바뀌어요. {date}부터 {rule}.'**
+  String walkScheduleAllBecomes(String date, String rule);
+
+  /// 뒤 회차에서 반복을 안 함으로 바꿔 모두에 저장할 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 하루만 남아요.'**
+  String walkScheduleAllSingle(String date);
+
+  /// 모두에 저장하면 보던 날의 회차가 없어질 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'보고 있던 {date}에는 더 이상 없어요.'**
+  String walkScheduleViewedGone(String date);
+
+  /// 모두에 저장해도 보던 날의 회차가 남을 때 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'보고 있던 {date}에는 그대로 있어요.'**
+  String walkScheduleViewedStays(String date);
+
+  /// 반복 일정의 날짜를 옮겨 반복 칸이 옮긴 규칙을 보일 때
+  ///
+  /// In ko, this message translates to:
+  /// **'옮긴 날짜에 맞춘 반복이에요. 이 일정만 고치면 반복은 그대로예요'**
+  String get walkScheduleRepeatShifted;
+
+  /// 따로 고친 회차에서 반복 칸을 잠근 까닭
+  ///
+  /// In ko, this message translates to:
+  /// **'따로 고친 일정이라 반복은 여기서 바꿀 수 없어요'**
+  String get walkScheduleRepeatOverridden;
+
+  /// 반복 규칙을 읽을 수 없을 때 반복 칸의 값
+  ///
+  /// In ko, this message translates to:
+  /// **'읽을 수 없는 반복'**
+  String get walkScheduleRepeatUnreadable;
+
+  /// 읽을 수 없는 규칙의 일정에서 날짜 · 시각 · 종일 · 반복 칸을 잠근 까닭
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 규칙을 읽을 수 없어 날짜와 시각, 반복은 바꿀 수 없어요. 다른 내용은 반복 전체에 저장해요'**
+  String get walkScheduleRepeatUnreadableLocked;
+
+  /// 반복 일정에서 고를 수 있는 범위가 모두뿐일 때 — 저장하기 전 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾼 내용이 모든 반복에 저장돼요'**
+  String get walkScheduleRepeatAllOnly;
+
+  /// 반복 일정을 저장할 때 범위 고르기 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'어디까지 고칠까요?'**
+  String get walkScheduleScopeEditTitle;
+
+  /// 반복 일정을 지울 때 범위 고르기 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'어디까지 지울까요?'**
+  String get walkScheduleScopeDeleteTitle;
+
+  /// 반복 일정의 범위 — 이 회차만
+  ///
+  /// In ko, this message translates to:
+  /// **'이 일정만'**
+  String get walkScheduleScopeThis;
+
+  /// 반복 일정의 범위 — 이 회차부터 뒤
+  ///
+  /// In ko, this message translates to:
+  /// **'이후 모두'**
+  String get walkScheduleScopeFollowing;
+
+  /// 반복 일정의 범위 — 시리즈 전체
+  ///
+  /// In ko, this message translates to:
+  /// **'모두'**
+  String get walkScheduleScopeAll;
+
+  /// 반복 일정을 고치면 따로 고친 날 · 지운 날이 사라질 때 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'이대로 저장할까요?'**
+  String get walkScheduleDropTitle;
+
+  /// 사라지는 것 — 따로 고친 회차의 수
+  ///
+  /// In ko, this message translates to:
+  /// **'따로 고친 날 {n}개'**
+  String walkScheduleDropOverrides(int n);
+
+  /// 사라지는 것 — 지운 회차의 수
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 날 {n}개'**
+  String walkScheduleDropCancelled(int n);
+
+  /// 반복 일정을 고치면 사라지는 것. items 는 따로 고친 날 · 지운 날의 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{items}가 사라져요.'**
+  String walkScheduleDropContent(String items);
+
+  /// 고치는 사이 일정이 달라져 저장하지 않았을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'그사이 일정이 바뀌었어요. 확인하고 다시 저장해 주세요'**
+  String get walkScheduleChangedMeanwhile;
+
+  /// 범위를 고르는 사이 일정이 달라져 지우지 않았을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'그사이 일정이 바뀌어 지우지 않았어요'**
+  String get walkScheduleChangedMeanwhileDelete;
+
+  /// 반복 일정의 회차(부터)를 고친 뒤 되돌리기 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 고쳤어요'**
+  String get walkScheduleEdited;
+
+  /// 범위를 묻지 않고 시리즈 전체를 고친 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'모든 반복에 저장했어요'**
+  String get walkScheduleEditedAll;
+
+  /// 반복 일정의 회차(부터)를 지운 뒤 되돌리기 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 지웠어요'**
+  String get walkScheduleDeleted;
+
+  /// 반복 일정의 회차 지우기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 지우지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleDeleteFailed;
+
+  /// 되돌리기를 눌렀지만 그사이 바뀌어 되돌리지 않았을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'그사이 일정이 바뀌어 되돌리지 않았어요'**
+  String get walkScheduleUndoConflict;
+
+  /// 일정 설정 화면 제목 · 일정 ⋮ · 설정 탭 바로가기
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 설정'**
+  String get walkScheduleSettingsTitle;
+
+  /// 일정 설정 — 한 주의 시작 묶음 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'한 주의 시작'**
+  String get walkScheduleWeekStart;
+
+  /// 일정 설정 — 한 주의 시작 아래 설명(걷기 주간은 그대로)
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 달력에만 적용돼요'**
+  String get walkScheduleWeekStartHint;
+
+  /// 일정 설정 — 기본 알림 묶음 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 알림'**
+  String get walkScheduleDefaultReminders;
+
+  /// 일정 설정 — 기본 알림 아래 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'새 일정에 붙는 알림이에요'**
+  String get walkScheduleDefaultRemindersHint;
+
+  /// 일정 설정 — 시각 있는 일정의 기본 알림 행 · 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'시각 있는 일정'**
+  String get walkScheduleTimedEvents;
+
+  /// 일정 설정 — 종일 일정의 기본 알림 행 · 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'종일 일정'**
+  String get walkScheduleAllDayEvents;
+
+  /// 일정 설정 — 종일 일정 알림이 울리는 시각 행
+  ///
+  /// In ko, this message translates to:
+  /// **'종일 일정 알림 시각'**
+  String get walkScheduleAllDayReminderTime;
+
+  /// 알림 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get walkScheduleReminderNone;
+
+  /// 일정 설정 — 알림 권한 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림을 보여줘요'**
+  String get walkScheduleNotificationDescription;
+
+  /// 일정 설정 — 정확한 알람 권한 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 알림이 제시각에 와요'**
+  String get walkScheduleExactAlarmDescription;
+
+  /// 일정 설정 저장 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 저장하지 못했어요'**
+  String get walkScheduleSettingsSaveFailed;
+
+  /// 일정 ⋮ · 분류 관리 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 관리'**
+  String get walkScheduleCategories;
+
+  /// 분류 관리 — 분류 만들기 행 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'새 분류'**
+  String get walkScheduleCategoryNew;
+
+  /// 분류 고치기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 고치기'**
+  String get walkScheduleCategoryEdit;
+
+  /// 분류 시트 — 이름 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get walkScheduleCategoryName;
+
+  /// 분류 시트 — 색 고르기 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'색'**
+  String get walkScheduleCategoryColor;
+
+  /// 분류 색의 화면 낭독 — 8색
+  ///
+  /// In ko, this message translates to:
+  /// **'{color, select, blue{파랑} red{빨강} green{초록} orange{주황} purple{보라} cyan{청록} pink{분홍} other{올리브}}'**
+  String walkScheduleColorName(String color);
+
+  /// 분류 시트 — 저장 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'저장'**
+  String get walkScheduleCategorySave;
+
+  /// 분류 관리 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'끈 분류의 일정은 보이지 않지만 알림은 와요. 분류를 길게 누르면 고치기 · 지우기'**
+  String get walkScheduleCategoryHint;
+
+  /// 분류 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지울까요?'**
+  String get walkScheduleCategoryDeleteTitle;
+
+  /// 분류 지우기 확인 글 — target 은 기본 분류 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'이 분류의 일정은 ‘{target}’ 분류로 옮겨요.'**
+  String walkScheduleCategoryDeleteContent(String target);
+
+  /// 분류를 지운 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지웠어요'**
+  String get walkScheduleCategoryDeleted;
+
+  /// 분류 지우기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 지우지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleCategoryDeleteFailed;
+
+  /// 분류 저장 실패 — 시트 이름 칸 아래 · 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 저장하지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleCategorySaveFailed;
+
+  /// 분류 관리 읽기 실패 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'분류를 불러오지 못했어요'**
+  String get walkScheduleCategoriesLoadFailed;
+
+  /// 일정 ⋮ · 일정 휴지통 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통'**
+  String get walkScheduleTrash;
+
+  /// 일정 휴지통 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통이 비어 있어요'**
+  String get walkScheduleTrashEmpty;
+
+  /// 일정 휴지통 행 — 완전히 지워지기까지 남은 날
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일 남음'**
+  String walkScheduleTrashDaysLeft(int days);
+
+  /// 일정 휴지통 행 — 30일이 다 됐을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 지워져요'**
+  String get walkScheduleTrashDueToday;
+
+  /// 일정 휴지통 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 누르면 되살리거나 완전히 지울 수 있어요. 30일이 지나면 저절로 지워져요.'**
+  String get walkScheduleTrashHint;
+
+  /// 일정 휴지통 행 동작 — 되살리기
+  ///
+  /// In ko, this message translates to:
+  /// **'되살리기'**
+  String get walkScheduleTrashRestore;
+
+  /// 일정 휴지통 행 동작 · 확인 버튼 — 영구 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'완전히 지우기'**
+  String get walkScheduleTrashPurge;
+
+  /// 일정 영구 삭제 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'완전히 지울까요?'**
+  String get walkScheduleTrashPurgeTitle;
+
+  /// 일정 영구 삭제 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌릴 수 없어요.'**
+  String get walkScheduleTrashPurgeContent;
+
+  /// 반복 일정 영구 삭제 확인 글
+  ///
+  /// In ko, this message translates to:
+  /// **'이 일정의 반복 전체가 지워져요. 되돌릴 수 없어요.'**
+  String get walkScheduleTrashPurgeSeriesContent;
+
+  /// 일정을 되살린 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 되살렸어요'**
+  String get walkScheduleTrashRestored;
+
+  /// 일정을 영구 삭제한 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정을 완전히 지웠어요'**
+  String get walkScheduleTrashPurged;
+
+  /// 일정 되살리기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'되살리지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleTrashRestoreFailed;
+
+  /// 일정 영구 삭제 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'지우지 못했어요. 다시 시도해 주세요'**
+  String get walkScheduleTrashPurgeFailed;
+
+  /// 일정 작성 화면의 알림 더하기 행 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 추가'**
+  String get walkScheduleReminderAdd;
+
+  /// 알림을 더 넣을 수 없을 때 알림 더하기 행의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개까지 넣을 수 있어요'**
+  String walkScheduleReminderMax(int n);
+
+  /// 알림 하나를 빼는 버튼의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 빼기: {label}'**
+  String walkScheduleReminderRemove(String label);
+
+  /// 알림 시트의 직접 입력 행 · 직접 입력 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 입력'**
+  String get walkScheduleReminderCustom;
+
+  /// 직접 입력 시트의 숫자 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'얼마나 전에'**
+  String get walkScheduleReminderAmount;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'분'**
+  String get walkScheduleReminderUnitMinute;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'시간'**
+  String get walkScheduleReminderUnitHour;
+
+  /// 직접 입력 시트의 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkScheduleReminderUnitDay;
+
+  /// 직접 입력이 한도를 넘었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일 전까지 넣을 수 있어요'**
+  String walkScheduleReminderTooFar(int days);
+
+  /// 직접 입력이 있는 알림과 같을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 있는 알림이에요'**
+  String get walkScheduleReminderDuplicate;
+
+  /// 직접 입력 시트의 확정 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'추가'**
+  String get walkScheduleReminderAddConfirm;
+
+  /// 일정은 저장됐지만 알림 예약에 실패했을 때의 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'알림을 걸지 못했어요'**
+  String get walkScheduleRemindersFailed;
+
+  /// 알림 권한이 막혔을 때 일정 화면의 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'알림이 꺼져 있어 일정을 알려 드릴 수 없어요'**
+  String get walkScheduleNotificationBlocked;
+
+  /// 도구 › 일정 앱바 🔍 의 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 검색'**
+  String get walkScheduleSearch;
+
+  /// 일정 검색 입력칸의 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'제목 · 메모 · 장소로 찾기'**
+  String get walkScheduleSearchHint;
+
+  /// 일정 검색에서 아직 아무것도 입력하지 않았을 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'찾을 말을 입력해 보세요'**
+  String get walkScheduleSearchPrompt;
+
+  /// 일정 검색 결과가 없을 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 일정이 없어요'**
+  String get walkScheduleSearchNoResults;
+
+  /// 일정 화면 머리 아래 한 줄 — 일정이 든 숨긴 분류의 수
+  ///
+  /// In ko, this message translates to:
+  /// **'숨긴 분류 {count}개'**
+  String walkScheduleHiddenCategories(int count);
+
+  /// 숨긴 분류 한 줄의 동작 — 분류 관리로
+  ///
+  /// In ko, this message translates to:
+  /// **'분류 보기'**
+  String get walkScheduleHiddenCategoriesShow;
+
+  /// 일정 작성 — 분류 칸 · 분류 고르기에서 숨긴 분류 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'숨김'**
+  String get walkScheduleCategoryHidden;
+
+  /// 숨긴 분류에 저장한 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요'**
+  String get walkScheduleSavedHidden;
+
+  /// 분류 지우기 확인 글 — 일정이 옮겨 갈 기본 분류가 숨겨져 있을 때 덧붙인다
+  ///
+  /// In ko, this message translates to:
+  /// **'그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.'**
+  String get walkScheduleCategoryDeleteHidden;
 }
 
 class _AppLocalizationsDelegate

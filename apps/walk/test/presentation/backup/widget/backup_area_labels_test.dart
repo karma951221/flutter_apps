@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
+import 'package:walk/domain/backup/restore_notice.dart';
 import 'package:walk/presentation/backup/widget/backup_area_labels.dart';
 
 void main() {
@@ -19,4 +20,24 @@ void main() {
     expect(counts('ja', BackupAreaId.wiki, {'notes': 25}), 'メモ 25件');
     expect(counts('ja', BackupAreaId.alarm, {'alarms': 4}), 'アラーム 4件');
   });
+
+  test(
+    'schedule has a name, a count and a resync notice in every language',
+    () {
+      expect(counts('ko', BackupAreaId.schedule, {'events': 3}), '일정 3개');
+      expect(counts('en', BackupAreaId.schedule, {'events': 1}), '1 event');
+      expect(counts('en', BackupAreaId.schedule, {'events': 3}), '3 events');
+      expect(counts('ja', BackupAreaId.schedule, {'events': 3}), '予定 3件');
+      for (final locale in ['ko', 'en', 'ja']) {
+        final l10n = lookupAppLocalizations(Locale(locale));
+        for (final id in BackupAreaId.values) {
+          expect(l10n.backupAreaName(id), isNotEmpty, reason: '$locale $id');
+        }
+        expect(
+          l10n.restoreNotice(RestoreNotice.scheduleReminderResyncFailed),
+          isNotEmpty,
+        );
+      }
+    },
+  );
 }

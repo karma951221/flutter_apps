@@ -4,6 +4,8 @@ import 'package:alarm/alarm.dart' as pkg;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'ring_screen.dart';
+
 /// 앱이 살아 있을 때 울리기 시작한 알람마다 울림 화면을 한 번씩 띄운다.
 ///
 /// 시작할 때 한 번 [start] 한다. 알림 버튼처럼 앱 밖에서 끄거나 미뤄 울림이 끝나면
@@ -12,21 +14,26 @@ import 'package:flutter/widgets.dart';
 /// 안전망: 앱으로 돌아올 때(resume) 열린 울림 화면마다 [isRinging] 으로 플랫폼에 다시 묻고, 이미
 /// 안 울리면 그 화면을 걷는다 — 앱이 백그라운드에 있는 동안 끝났다는 값을 놓쳤거나 늦은 "울림" 값이
 /// 화면을 다시 띄웠어도 꺼진 알람의 화면이 남지 않게. [isRinging] 이 없으면 묻지 않는다.
+///
+/// 울림 화면이 하나라도 떠 있는지는 [RingScreen] 에 적는다 — 다른 화면 아래에 깔려 있어도 떠 있는 것이다.
 class AlarmRingListener {
   AlarmRingListener({
     required GlobalKey<NavigatorState> navigatorKey,
     required Route<void> Function(int packageId) routeFor,
     Stream<Set<int>>? ringing,
     Future<bool> Function(int packageId)? isRinging,
+    RingScreen? screen,
   }) : _navigatorKey = navigatorKey,
        _routeFor = routeFor,
        _ringing = ringing ?? packageRinging(),
-       _isRinging = isRinging;
+       _isRinging = isRinging,
+       _screen = screen;
 
   final GlobalKey<NavigatorState> _navigatorKey;
   final Route<void> Function(int packageId) _routeFor;
   final Stream<Set<int>> _ringing;
   final Future<bool> Function(int packageId)? _isRinging;
+  final RingScreen? _screen;
   AppLifecycleListener? _lifecycle;
 
   final _routes = <int, Route<void>>{};
@@ -52,6 +59,12 @@ class AlarmRingListener {
     _lifecycle = null;
     await _subscription?.cancel();
     _subscription = null;
+    _screen?.value = false;
+  }
+
+  void _updateScreen() {
+    if (_subscription == null) return;
+    _screen?.value = _routes.values.any((route) => route.isActive);
   }
 
   /// 열린 울림 화면 가운데 플랫폼이 이미 안 울린다는 것을 걷는다. id 는 [_routes] 에 둔다 —
@@ -86,6 +99,7 @@ class AlarmRingListener {
     _latest = ids;
     final navigator = _navigatorKey.currentState;
     if (navigator == null) {
+      if (ids.isNotEmpty) _screen?.value = true;
       // 첫 프레임 전(내비게이터가 아직 없음)에 받은 값은 프레임 뒤에 반영한다.
       if (!_waitingForNavigator) {
         _waitingForNavigator = true;
@@ -106,7 +120,8 @@ class AlarmRingListener {
       _routes[id] = route;
       // 화면에서 끄기 · 미루기로 닫혀도 id 는 울림이 끝났다는 값이 올 때까지 둔다 —
       // 늦게 도착한 "아직 울림" 값으로 같은 화면을 다시 띄우지 않게.
-      unawaited(navigator.push(route));
+      unawaited(navigator.push(route).whenComplete(_updateScreen));
     }
+    _updateScreen();
   }
 }

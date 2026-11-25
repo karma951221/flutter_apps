@@ -182,6 +182,7 @@ void main() {
           BackupAreaId.wiki,
           BackupAreaId.alarm,
           BackupAreaId.settings,
+          BackupAreaId.schedule,
         },
         password: null,
         onProgress: any(named: 'onProgress'),

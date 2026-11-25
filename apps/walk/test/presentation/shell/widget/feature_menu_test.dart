@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/settings/open_settings.dart';
 import 'package:walk/presentation/settings/page/alarm_settings_page.dart';
 import 'package:walk/presentation/shell/widget/feature_menu.dart';
@@ -92,6 +93,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlarmSettingsPage), findsOneWidget);
+  });
+
+  testWidgets('일정 설정을 누르면 일정 설정 화면을 연다', (tester) async {
+    await open(tester, const FeatureMenu(settings: SettingsTarget.schedule));
+    expect(find.text('일정 설정'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('menu-settings-schedule')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ScheduleSettingsPage), findsOneWidget);
   });
 
   testWidgets('customSettings 는 화면별 항목 아래 설정 자리에 놓이고 누르면 그 onTap', (

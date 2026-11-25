@@ -1,0 +1,42 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:l10n/l10n.dart';
+
+import '../../../domain/schedule/repository/schedule_preferences.dart';
+import '../../../domain/schedule/usecase/new_event_start.dart';
+import '../cubit/schedule_cubit.dart';
+import '../page/event_editor_page.dart';
+
+/// 새 일정 ＋ — 고른 날로 작성 화면을 연다.
+///
+/// 일기 ＋ 처럼 탭이 아니라 셸 `Scaffold` 에 둔다 — 스낵바(지우기 되돌리기)가 뜨는 곳이라야 위로 비킨다.
+class ScheduleNewEventButton extends StatelessWidget {
+  const ScheduleNewEventButton({super.key});
+
+  /// 목록 끝의 아래 여백 — 마지막 행이 ＋ 에 가리지 않게.
+  static const clearance = AppSpacing.xl * 2.5;
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton(
+    // 셸의 IndexedStack 에 도구 › 알람의 ＋ 도 있다 — 기본 Hero 태그가 겹치지 않게 끈다.
+    heroTag: null,
+    tooltip: AppLocalizations.of(context).walkScheduleNewEvent,
+    onPressed: () => unawaited(_open(context)),
+    child: const Icon(Icons.add),
+  );
+
+  static Future<void> _open(BuildContext context) => EventEditorPage.open(
+    context,
+    initial: newEventContent(
+      newEventStart(
+        context.read<ScheduleCubit>().state.selectedDay,
+        getIt<Clock>().now(),
+      ),
+      reminder: getIt<SchedulePreferences>().defaultTimedReminder,
+    ),
+  );
+}

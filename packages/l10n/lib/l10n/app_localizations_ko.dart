@@ -3736,7 +3736,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkToolsTabAlarm => '알람';
 
   @override
-  String get walkToolsTabWalk => '걷기';
+  String get walkToolsTabSchedule => '일정';
+
+  @override
+  String get walkLogTabWalk => '걷기';
 
   @override
   String get walkChatVendorClaude => 'Claude';
@@ -5220,6 +5223,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkBackupAreaLocation => '위치 기록';
 
   @override
+  String get walkBackupAreaSchedule => '일정';
+
+  @override
   String walkBackupCountDiary(int entries, int media) {
     final intl.NumberFormat entriesNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5280,6 +5286,20 @@ class AppLocalizationsKo extends AppLocalizations {
     final String pointsString = pointsNumberFormat.format(points);
 
     return '점 $pointsString';
+  }
+
+  @override
+  String walkBackupCountSchedule(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일정 $countString개',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5383,6 +5403,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkBackupNoticeAlarmResync => '알람을 다시 걸지 못했어요. 알람 화면을 열면 다시 걸어요.';
+
+  @override
+  String get walkBackupNoticeScheduleResync =>
+      '일정 알림을 다시 걸지 못했어요. 일정 화면을 열면 다시 걸어요.';
 
   @override
   String get walkBackupNoticeAlarmPermission => '알람 권한을 켜 주세요.';
@@ -5838,4 +5862,668 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkChatCopied => '복사했어요';
+
+  @override
+  String get walkScheduleAllDay => '종일';
+
+  @override
+  String get walkScheduleTomorrow => '내일';
+
+  @override
+  String walkScheduleDayOf(int index, int total) {
+    return '($index/$total일)';
+  }
+
+  @override
+  String walkScheduleEveryDay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n일마다',
+      one: '매일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n주마다',
+      one: '매주',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n개월마다',
+      one: '매월',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryYear(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n년마다',
+      one: '매년',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleWeekdaySeparator => ', ';
+
+  @override
+  String walkScheduleOnWeekdays(String days) {
+    return '$days';
+  }
+
+  @override
+  String walkScheduleOnMonthDay(int day) {
+    return '$day일';
+  }
+
+  @override
+  String walkScheduleOnNthWeekday(String nth, String weekday) {
+    return '$nth번째 $weekday';
+  }
+
+  @override
+  String walkScheduleOnLastWeekday(String weekday) {
+    return '마지막 $weekday';
+  }
+
+  @override
+  String get walkScheduleOnLastDay => '마지막 날';
+
+  @override
+  String walkScheduleUntil(String date) {
+    return '$date까지';
+  }
+
+  @override
+  String walkScheduleCount(int n) {
+    return '$n회';
+  }
+
+  @override
+  String get walkScheduleReminderAtStart => '정각';
+
+  @override
+  String get walkScheduleReminderSameDay => '당일';
+
+  @override
+  String walkScheduleReminderMinutesBefore(int n) {
+    return '$n분 전';
+  }
+
+  @override
+  String walkScheduleReminderHoursBefore(int n) {
+    return '$n시간 전';
+  }
+
+  @override
+  String walkScheduleReminderDaysBefore(int n) {
+    return '$n일 전';
+  }
+
+  @override
+  String walkScheduleReminderWeeksBefore(int n) {
+    return '$n주 전';
+  }
+
+  @override
+  String get walkScheduleViewMonth => '월';
+
+  @override
+  String get walkScheduleViewWeek => '주';
+
+  @override
+  String get walkScheduleViewDay => '일';
+
+  @override
+  String get walkScheduleViewList => '목록';
+
+  @override
+  String get walkScheduleToday => '오늘';
+
+  @override
+  String get walkSchedulePrevious => '이전';
+
+  @override
+  String get walkScheduleNext => '다음';
+
+  @override
+  String get walkScheduleEmptyFirst => '일정을 적어 두면 제때 알려 줘요';
+
+  @override
+  String get walkScheduleEmptyDay => '이 날은 일정이 없어요';
+
+  @override
+  String get walkScheduleEmptyUpcoming => '다가오는 일정이 없어요';
+
+  @override
+  String walkScheduleShowEarlier(String month) {
+    return '$month 일정 보기';
+  }
+
+  @override
+  String get walkScheduleListRange => '1년 뒤까지의 일정이에요';
+
+  @override
+  String get walkScheduleLoadFailed => '일정을 불러오지 못했어요';
+
+  @override
+  String walkScheduleDayCell(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date, 일정 $count개',
+      zero: '$date, 일정 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get walkScheduleRepeats => '반복';
+
+  @override
+  String get walkScheduleDefaultCategory => '내 일정';
+
+  @override
+  String get walkScheduleNewEvent => '새 일정';
+
+  @override
+  String get walkScheduleNewAllDayEvent => '새 종일 일정';
+
+  @override
+  String get walkScheduleEditEvent => '일정 고치기';
+
+  @override
+  String get walkScheduleEdit => '고치기';
+
+  @override
+  String get walkScheduleDuplicate => '복제';
+
+  @override
+  String get walkScheduleDelete => '지우기';
+
+  @override
+  String get walkScheduleClose => '닫기';
+
+  @override
+  String get walkScheduleTitle => '제목';
+
+  @override
+  String get walkScheduleUntitled => '(제목 없음)';
+
+  @override
+  String get walkScheduleStart => '시작';
+
+  @override
+  String get walkScheduleEnd => '끝';
+
+  @override
+  String get walkScheduleEndBeforeStart => '끝이 시작보다 앞이에요';
+
+  @override
+  String walkScheduleOverlap(String title, int others) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: '같은 시간에 다른 일정이 있어요: $title 외 $others개',
+      zero: '같은 시간에 다른 일정이 있어요: $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategory => '분류';
+
+  @override
+  String get walkSchedulePlace => '장소';
+
+  @override
+  String get walkScheduleFindPlace => '장소 찾기';
+
+  @override
+  String get walkScheduleNote => '메모';
+
+  @override
+  String get walkScheduleReminder => '알림';
+
+  @override
+  String get walkScheduleWhen => '날짜와 시각';
+
+  @override
+  String get walkScheduleDiscardTitle => '작성을 그만둘까요?';
+
+  @override
+  String get walkScheduleDiscardContent => '바꾼 내용은 저장되지 않아요.';
+
+  @override
+  String get walkScheduleDiscardConfirm => '그만두기';
+
+  @override
+  String get walkScheduleSaveFailed => '일정을 저장하지 못했어요';
+
+  @override
+  String get walkScheduleGone => '지워진 일정이에요';
+
+  @override
+  String get walkScheduleRuleUnreadable => '반복 규칙을 읽을 수 없어 첫 일정만 보여요';
+
+  @override
+  String get walkScheduleDeleteTitle => '일정을 지울까요?';
+
+  @override
+  String get walkScheduleDeleteContent => '휴지통으로 옮겨요. 30일 뒤에 완전히 지워져요.';
+
+  @override
+  String get walkScheduleDeleteSeriesContent =>
+      '이 일정의 반복 전체를 휴지통으로 옮겨요. 30일 뒤에 완전히 지워져요.';
+
+  @override
+  String get walkScheduleTrashed => '일정을 휴지통으로 옮겼어요';
+
+  @override
+  String get walkScheduleTrashFailed => '휴지통으로 옮기지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleUndo => '되돌리기';
+
+  @override
+  String get walkScheduleRestoreFailed => '되돌리지 못했어요';
+
+  @override
+  String get walkScheduleEmptyFirstHint => '＋ 를 눌러 첫 일정을 적어 보세요';
+
+  @override
+  String get walkScheduleLongPressHint => '일정을 길게 누르면 고치기 · 복제 · 지우기';
+
+  @override
+  String get walkScheduleGridHint =>
+      '빈 시간을 길게 누르면 새 일정, 일정을 길게 누르면 고치기 · 복제 · 지우기';
+
+  @override
+  String get walkScheduleRepeatNone => '안 함';
+
+  @override
+  String get walkScheduleRepeatCustom => '직접';
+
+  @override
+  String get walkScheduleRepeatInterval => '간격';
+
+  @override
+  String get walkScheduleRepeatIntervalRange => '1~99 사이로 적어 주세요';
+
+  @override
+  String get walkScheduleRepeatUnitDay => '일';
+
+  @override
+  String get walkScheduleRepeatUnitWeek => '주';
+
+  @override
+  String get walkScheduleRepeatUnitMonth => '월';
+
+  @override
+  String get walkScheduleRepeatUnitYear => '년';
+
+  @override
+  String get walkScheduleRepeatWeekdays => '요일';
+
+  @override
+  String get walkScheduleRepeatMonthDay => '날';
+
+  @override
+  String get walkScheduleRepeatEnds => '반복 끝';
+
+  @override
+  String get walkScheduleRepeatEndNever => '없음';
+
+  @override
+  String get walkScheduleRepeatEndUntil => '날짜까지';
+
+  @override
+  String get walkScheduleRepeatEndCount => '횟수';
+
+  @override
+  String get walkScheduleRepeatCountRange => '1~999 사이로 적어 주세요';
+
+  @override
+  String get walkScheduleRepeatLastDay => '마지막 날짜';
+
+  @override
+  String get walkScheduleRepeatUntilBeforeStart => '반복이 끝나는 날이 첫 일정보다 앞이에요';
+
+  @override
+  String get walkScheduleRepeatDone => '완료';
+
+  @override
+  String walkScheduleRepeatMovedStart(String date) {
+    return '반복에 맞춰 $date로 옮겨 저장해요';
+  }
+
+  @override
+  String walkScheduleRepeatMovedFollowing(String date) {
+    return '‘이후 모두’로 고치면 $date부터예요';
+  }
+
+  @override
+  String walkScheduleAllBecomes(String date, String rule) {
+    return '반복 전체가 바뀌어요. $date부터 $rule.';
+  }
+
+  @override
+  String walkScheduleAllSingle(String date) {
+    return '$date 하루만 남아요.';
+  }
+
+  @override
+  String walkScheduleViewedGone(String date) {
+    return '보고 있던 $date에는 더 이상 없어요.';
+  }
+
+  @override
+  String walkScheduleViewedStays(String date) {
+    return '보고 있던 $date에는 그대로 있어요.';
+  }
+
+  @override
+  String get walkScheduleRepeatShifted =>
+      '옮긴 날짜에 맞춘 반복이에요. 이 일정만 고치면 반복은 그대로예요';
+
+  @override
+  String get walkScheduleRepeatOverridden => '따로 고친 일정이라 반복은 여기서 바꿀 수 없어요';
+
+  @override
+  String get walkScheduleRepeatUnreadable => '읽을 수 없는 반복';
+
+  @override
+  String get walkScheduleRepeatUnreadableLocked =>
+      '반복 규칙을 읽을 수 없어 날짜와 시각, 반복은 바꿀 수 없어요. 다른 내용은 반복 전체에 저장해요';
+
+  @override
+  String get walkScheduleRepeatAllOnly => '바꾼 내용이 모든 반복에 저장돼요';
+
+  @override
+  String get walkScheduleScopeEditTitle => '어디까지 고칠까요?';
+
+  @override
+  String get walkScheduleScopeDeleteTitle => '어디까지 지울까요?';
+
+  @override
+  String get walkScheduleScopeThis => '이 일정만';
+
+  @override
+  String get walkScheduleScopeFollowing => '이후 모두';
+
+  @override
+  String get walkScheduleScopeAll => '모두';
+
+  @override
+  String get walkScheduleDropTitle => '이대로 저장할까요?';
+
+  @override
+  String walkScheduleDropOverrides(int n) {
+    return '따로 고친 날 $n개';
+  }
+
+  @override
+  String walkScheduleDropCancelled(int n) {
+    return '지운 날 $n개';
+  }
+
+  @override
+  String walkScheduleDropContent(String items) {
+    return '$items가 사라져요.';
+  }
+
+  @override
+  String get walkScheduleChangedMeanwhile => '그사이 일정이 바뀌었어요. 확인하고 다시 저장해 주세요';
+
+  @override
+  String get walkScheduleChangedMeanwhileDelete => '그사이 일정이 바뀌어 지우지 않았어요';
+
+  @override
+  String get walkScheduleEdited => '일정을 고쳤어요';
+
+  @override
+  String get walkScheduleEditedAll => '모든 반복에 저장했어요';
+
+  @override
+  String get walkScheduleDeleted => '일정을 지웠어요';
+
+  @override
+  String get walkScheduleDeleteFailed => '일정을 지우지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleUndoConflict => '그사이 일정이 바뀌어 되돌리지 않았어요';
+
+  @override
+  String get walkScheduleSettingsTitle => '일정 설정';
+
+  @override
+  String get walkScheduleWeekStart => '한 주의 시작';
+
+  @override
+  String get walkScheduleWeekStartHint => '일정 달력에만 적용돼요';
+
+  @override
+  String get walkScheduleDefaultReminders => '기본 알림';
+
+  @override
+  String get walkScheduleDefaultRemindersHint => '새 일정에 붙는 알림이에요';
+
+  @override
+  String get walkScheduleTimedEvents => '시각 있는 일정';
+
+  @override
+  String get walkScheduleAllDayEvents => '종일 일정';
+
+  @override
+  String get walkScheduleAllDayReminderTime => '종일 일정 알림 시각';
+
+  @override
+  String get walkScheduleReminderNone => '없음';
+
+  @override
+  String get walkScheduleNotificationDescription => '일정 알림을 보여줘요';
+
+  @override
+  String get walkScheduleExactAlarmDescription => '일정 알림이 제시각에 와요';
+
+  @override
+  String get walkScheduleSettingsSaveFailed => '설정을 저장하지 못했어요';
+
+  @override
+  String get walkScheduleCategories => '분류 관리';
+
+  @override
+  String get walkScheduleCategoryNew => '새 분류';
+
+  @override
+  String get walkScheduleCategoryEdit => '분류 고치기';
+
+  @override
+  String get walkScheduleCategoryName => '이름';
+
+  @override
+  String get walkScheduleCategoryColor => '색';
+
+  @override
+  String walkScheduleColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': '파랑',
+      'red': '빨강',
+      'green': '초록',
+      'orange': '주황',
+      'purple': '보라',
+      'cyan': '청록',
+      'pink': '분홍',
+      'other': '올리브',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategorySave => '저장';
+
+  @override
+  String get walkScheduleCategoryHint =>
+      '끈 분류의 일정은 보이지 않지만 알림은 와요. 분류를 길게 누르면 고치기 · 지우기';
+
+  @override
+  String get walkScheduleCategoryDeleteTitle => '분류를 지울까요?';
+
+  @override
+  String walkScheduleCategoryDeleteContent(String target) {
+    return '이 분류의 일정은 ‘$target’ 분류로 옮겨요.';
+  }
+
+  @override
+  String get walkScheduleCategoryDeleted => '분류를 지웠어요';
+
+  @override
+  String get walkScheduleCategoryDeleteFailed => '분류를 지우지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleCategorySaveFailed => '분류를 저장하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleCategoriesLoadFailed => '분류를 불러오지 못했어요';
+
+  @override
+  String get walkScheduleTrash => '휴지통';
+
+  @override
+  String get walkScheduleTrashEmpty => '휴지통이 비어 있어요';
+
+  @override
+  String walkScheduleTrashDaysLeft(int days) {
+    return '$days일 남음';
+  }
+
+  @override
+  String get walkScheduleTrashDueToday => '오늘 지워져요';
+
+  @override
+  String get walkScheduleTrashHint =>
+      '일정을 누르면 되살리거나 완전히 지울 수 있어요. 30일이 지나면 저절로 지워져요.';
+
+  @override
+  String get walkScheduleTrashRestore => '되살리기';
+
+  @override
+  String get walkScheduleTrashPurge => '완전히 지우기';
+
+  @override
+  String get walkScheduleTrashPurgeTitle => '완전히 지울까요?';
+
+  @override
+  String get walkScheduleTrashPurgeContent => '되돌릴 수 없어요.';
+
+  @override
+  String get walkScheduleTrashPurgeSeriesContent =>
+      '이 일정의 반복 전체가 지워져요. 되돌릴 수 없어요.';
+
+  @override
+  String get walkScheduleTrashRestored => '일정을 되살렸어요';
+
+  @override
+  String get walkScheduleTrashPurged => '일정을 완전히 지웠어요';
+
+  @override
+  String get walkScheduleTrashRestoreFailed => '되살리지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleTrashPurgeFailed => '지우지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get walkScheduleReminderAdd => '알림 추가';
+
+  @override
+  String walkScheduleReminderMax(int n) {
+    return '$n개까지 넣을 수 있어요';
+  }
+
+  @override
+  String walkScheduleReminderRemove(String label) {
+    return '알림 빼기: $label';
+  }
+
+  @override
+  String get walkScheduleReminderCustom => '직접 입력';
+
+  @override
+  String get walkScheduleReminderAmount => '얼마나 전에';
+
+  @override
+  String get walkScheduleReminderUnitMinute => '분';
+
+  @override
+  String get walkScheduleReminderUnitHour => '시간';
+
+  @override
+  String get walkScheduleReminderUnitDay => '일';
+
+  @override
+  String walkScheduleReminderTooFar(int days) {
+    return '$days일 전까지 넣을 수 있어요';
+  }
+
+  @override
+  String get walkScheduleReminderDuplicate => '이미 있는 알림이에요';
+
+  @override
+  String get walkScheduleReminderAddConfirm => '추가';
+
+  @override
+  String get walkScheduleRemindersFailed => '알림을 걸지 못했어요';
+
+  @override
+  String get walkScheduleNotificationBlocked => '알림이 꺼져 있어 일정을 알려 드릴 수 없어요';
+
+  @override
+  String get walkScheduleSearch => '일정 검색';
+
+  @override
+  String get walkScheduleSearchHint => '제목 · 메모 · 장소로 찾기';
+
+  @override
+  String get walkScheduleSearchPrompt => '찾을 말을 입력해 보세요';
+
+  @override
+  String get walkScheduleSearchNoResults => '찾는 일정이 없어요';
+
+  @override
+  String walkScheduleHiddenCategories(int count) {
+    return '숨긴 분류 $count개';
+  }
+
+  @override
+  String get walkScheduleHiddenCategoriesShow => '분류 보기';
+
+  @override
+  String get walkScheduleCategoryHidden => '숨김';
+
+  @override
+  String get walkScheduleSavedHidden => '숨긴 분류에 저장했어요. 일정 화면에는 보이지 않아요';
+
+  @override
+  String get walkScheduleCategoryDeleteHidden =>
+      '그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.';
 }

@@ -93,6 +93,7 @@ class FeatureMenu extends StatelessWidget {
         SettingsTarget.diary => l10n.walkDiarySettingsTitle,
         SettingsTarget.chat => l10n.walkChatSettingsTitle,
         SettingsTarget.alarm => l10n.walkAlarmSettingsTitle,
+        SettingsTarget.schedule => l10n.walkScheduleSettingsTitle,
         SettingsTarget.walk => l10n.walkWalkSettingsTitle,
         SettingsTarget.map => l10n.walkMapSettingsTitle,
         SettingsTarget.backup => l10n.walkBackupSettingsTitle,

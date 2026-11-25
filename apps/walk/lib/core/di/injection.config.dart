@@ -39,6 +39,7 @@ import '../../data/backup/area/alarm_backup_area.dart' as _i713;
 import '../../data/backup/area/chat_backup_area.dart' as _i809;
 import '../../data/backup/area/diary_backup_area.dart' as _i16;
 import '../../data/backup/area/location_backup_area.dart' as _i764;
+import '../../data/backup/area/schedule_backup_area.dart' as _i687;
 import '../../data/backup/area/settings_backup_area.dart' as _i830;
 import '../../data/backup/area/wiki_backup_area.dart' as _i905;
 import '../../data/backup/channel_backup_files.dart' as _i515;
@@ -84,6 +85,10 @@ import '../../data/lock/channel_screen_lock_settings.dart' as _i952;
 import '../../data/lock/local_auth_device_auth.dart' as _i982;
 import '../../data/lock/prefs_lock_repository.dart' as _i691;
 import '../../data/profile/prefs_profile_repository.dart' as _i33;
+import '../../data/schedule/channel_event_reminder_scheduler.dart' as _i591;
+import '../../data/schedule/database/schedule_database.dart' as _i444;
+import '../../data/schedule/drift_schedule_repository.dart' as _i777;
+import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
 import '../../data/transit/prefs_recent_points.dart' as _i697;
@@ -175,6 +180,11 @@ import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
+import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
+import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
+import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
+import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
+import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
@@ -199,10 +209,18 @@ import '../../presentation/lock/media_pick_guard.dart' as _i488;
 import '../../presentation/map/cubit/map_style_cubit.dart' as _i58;
 import '../../presentation/map/cubit/map_view_cubit.dart' as _i276;
 import '../../presentation/map/map_open_requests.dart' as _i98;
+import '../../presentation/schedule/cubit/categories_cubit.dart' as _i583;
+import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
+import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
+import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
+import '../../presentation/schedule/cubit/schedule_trash_cubit.dart' as _i239;
+import '../../presentation/schedule/format/l10n_event_reminder_texts.dart'
+    as _i154;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
 import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
 import '../config/commute_api_keys.dart' as _i546;
+import '../ring_screen.dart' as _i715;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -248,6 +266,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.locationDatabase(),
       dispose: _i291.disposeLocationDatabase,
     );
+    gh.lazySingleton<_i444.ScheduleDatabase>(
+      () => registerModule.scheduleDatabase(),
+      dispose: _i291.disposeScheduleDatabase,
+    );
+    gh.lazySingleton<_i715.RingScreen>(() => _i715.RingScreen());
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
@@ -356,6 +379,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i204.ActivityRepository>(
       () => _i1016.HealthConnectActivityRepository(gh<_i332.HealthGateway>()),
+    );
+    gh.lazySingleton<_i658.EventReminderTexts>(
+      () => const _i154.L10nEventReminderTexts(),
     );
     gh.lazySingleton<_i920.NextAlarmWidget>(
       () => const _i132.ChannelNextAlarmWidget(),
@@ -488,6 +514,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i69.ChatMemorySettings>(
       () => _i708.PrefsChatMemorySettings(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i384.ScheduleRepository>(
+      () => _i777.DriftScheduleRepository(
+        gh<_i444.ScheduleDatabase>(),
+        gh<_i494.Clock>(),
+      ),
+      dispose: _i777.disposeScheduleRepository,
+    );
     gh.lazySingleton<_i227.HolidayCalendarAccess>(
       () => holidayModule.holidayCalendarAccess(
         gh<_i93.CachedHolidayCalendar>(),
@@ -510,6 +543,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i130.RoutePreferenceRepository>(
       () => _i644.PrefsRoutePreferenceRepository(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i714.EventReminderScheduler>(
+      () => _i591.ChannelEventReminderScheduler(
+        gh<_i494.Clock>(),
+        gh<_i658.EventReminderTexts>(),
+      ),
+    );
     gh.lazySingleton<_i279.LocationPreferences>(
       () => _i630.PrefsLocationPreferences(gh<_i460.SharedPreferences>()),
     );
@@ -518,6 +557,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i933.ChatDatabase>(),
         gh<_i460.SharedPreferences>(),
       ),
+    );
+    gh.lazySingleton<_i1013.SchedulePreferences>(
+      () => _i868.PrefsSchedulePreferences(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i669.ChatUsageRepository>(
       () => _i1028.DriftChatUsageRepository(gh<_i933.ChatDatabase>()),
@@ -613,8 +655,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i31.ChatHistorySettings>(),
       ),
     );
+    gh.lazySingleton<_i870.ScheduleUseCase>(
+      () => _i870.DefaultScheduleUseCase(
+        gh<_i384.ScheduleRepository>(),
+        gh<_i494.Clock>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i714.EventReminderScheduler>(),
+      ),
+      dispose: _i870.disposeScheduleUseCase,
+    );
     gh.lazySingleton<_i858.ChatImageSource>(
       () => _i957.CompressedChatImageSource(gh<_i870.MediaStore>()),
+    );
+    gh.factory<_i417.EventEditorCubit>(
+      () => _i417.EventEditorCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i933.AlarmPermissions>(),
+      ),
     );
     gh.lazySingleton<_i382.ChatSearchTools>(
       () => _i382.ChatSearchTools(gh<_i46.ChatMemoryStore>()),
@@ -676,6 +736,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.factory<_i916.ScheduleCubit>(
+      () => _i916.ScheduleCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i583.CategoriesCubit>(
+      () => _i583.CategoriesCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i494.IdGenerator>(),
+      ),
+    );
     gh.lazySingleton<_i873.AlarmUseCase>(
       () => _i873.DefaultAlarmUseCase(
         gh<_i296.AlarmRepository>(),
@@ -725,6 +798,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i687.ScheduleBackupArea>(
+      () => registerModule.scheduleBackupArea(
+        gh<_i444.ScheduleDatabase>(),
+        gh<_i460.SharedPreferences>(),
+        gh<_i870.ScheduleUseCase>(),
+      ),
+    );
     gh.factory<_i510.FindTransitRoutes>(
       () => _i510.FindTransitRoutes(
         gh<_i859.TransitRouteSource>(),
@@ -733,6 +813,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
         gh<_i494.Clock>(),
       ),
+    );
+    gh.factory<_i265.EventDetailCubit>(
+      () => _i265.EventDetailCubit(gh<_i870.ScheduleUseCase>()),
     );
     gh.factory<_i341.SearchStations>(
       () => _i341.SearchStations(
@@ -795,6 +878,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.factory<_i239.ScheduleTrashCubit>(
+      () => _i239.ScheduleTrashCubit(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i268.WikiTools>(
       () => _i268.WikiTools(
         gh<_i624.WikiRepository>(),
@@ -853,6 +942,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
       ),
     );
+    gh.lazySingleton<List<_i355.BackupAreaSource>>(
+      () => registerModule.backupAreas(
+        gh<_i16.DiaryBackupArea>(),
+        gh<_i809.ChatBackupArea>(),
+        gh<_i905.WikiBackupArea>(),
+        gh<_i713.AlarmBackupArea>(),
+        gh<_i830.SettingsBackupArea>(),
+        gh<_i764.LocationBackupArea>(),
+        gh<_i687.ScheduleBackupArea>(),
+      ),
+    );
     gh.lazySingleton<_i640.ChatMemorizer>(
       () => _i640.ChatMemorizer(
         gh<_i870.WikiDistiller>(),
@@ -873,16 +973,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.LocationTools>(),
         gh<_i553.AlarmTools>(),
         gh<_i313.WeatherTools>(),
-      ),
-    );
-    gh.lazySingleton<List<_i355.BackupAreaSource>>(
-      () => registerModule.backupAreas(
-        gh<_i16.DiaryBackupArea>(),
-        gh<_i809.ChatBackupArea>(),
-        gh<_i905.WikiBackupArea>(),
-        gh<_i713.AlarmBackupArea>(),
-        gh<_i830.SettingsBackupArea>(),
-        gh<_i764.LocationBackupArea>(),
       ),
     );
     gh.lazySingleton<_i502.ChatSession>(

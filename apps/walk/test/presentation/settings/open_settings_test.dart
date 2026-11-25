@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission/permission.dart';
 import 'package:walk/presentation/lock/widget/lock_secret_input.dart';
+import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/settings/open_settings.dart';
 import 'package:walk/presentation/settings/page/chat_settings_page.dart';
 import 'package:walk/presentation/settings/page/diary_settings_page.dart';
@@ -138,6 +139,7 @@ void main() {
     for (final (target, page) in [
       (SettingsTarget.walk, WalkSettingsPage),
       (SettingsTarget.diary, DiarySettingsPage),
+      (SettingsTarget.schedule, ScheduleSettingsPage),
     ]) {
       testWidgets('${target.name} 는 highlight 를 무시한다(던지지 않음)', (tester) async {
         await open(tester, target, highlight: true);
@@ -169,6 +171,16 @@ void main() {
     expect(find.text('Health Connect'), findsOneWidget);
     expect(find.byKey(const Key('settings-holiday-reminder')), findsNothing);
     expect(find.text('알림'), findsNothing);
+  });
+
+  testWidgets('일정 설정 — 일기가 잠겨 있어도 잠금 화면 없이 열린다', (tester) async {
+    await h.lockWithPin();
+    await open(tester, SettingsTarget.schedule);
+
+    expect(find.byType(LockSecretInput), findsNothing);
+    expect(find.byType(ScheduleSettingsPage), findsOneWidget);
+    expect(find.text('일정 설정'), findsOneWidget);
+    expect(find.text('정확한 알람'), findsOneWidget);
   });
 
   testWidgets('일기 설정 — 풀려 있으면 보관 기간 · 저장 공간', (tester) async {

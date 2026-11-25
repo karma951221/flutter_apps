@@ -29,7 +29,7 @@ import '../widget/walk_skeleton.dart';
 class WalkHomePage extends StatefulWidget {
   const WalkHomePage({super.key, this.active = true});
 
-  /// 셸에서 이 화면이 보이는지 — 도구 탭 › 걷기가 골라져 있고 셸 위에 다른 라우트(걷기 설정 등)가
+  /// 셸에서 이 화면이 보이는지 — 기록 탭 › 걷기가 골라져 있고 셸 위에 다른 라우트(걷기 설정 등)가
   /// 얹혀 있지 않을 때. 숨은 동안은 달성을 판정하지 않는다 — `IndexedStack` 이 숨은 탭도 살려 두고
   /// 가려진 셸도 살아 있어, 화면 밖에서 축하를 써 버리지 않게 한다.
   final bool active;

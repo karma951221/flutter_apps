@@ -11,6 +11,7 @@ import '../presentation/shell/page/main_shell_page.dart';
 import '../presentation/theme/walk_theme.dart';
 import '../presentation/walk/cubit/step_goal_cubit.dart';
 import 'alarm_ring_listener.dart';
+import 'ring_screen.dart';
 
 /// 울림 화면을 화면 밖(알람 스트림)에서 띄우려고 전역으로 둔다.
 final walkNavigatorKey = GlobalKey<NavigatorState>();
@@ -28,6 +29,7 @@ class _WalkAppState extends State<WalkApp> {
   late final _ringListener = AlarmRingListener(
     navigatorKey: walkNavigatorKey,
     isRinging: AlarmRingListener.packageIsRinging,
+    screen: getIt<RingScreen>(),
     routeFor: (packageId) => MaterialPageRoute<void>(
       fullscreenDialog: true,
       builder: (_) => AlarmRingingPage(packageId: packageId),

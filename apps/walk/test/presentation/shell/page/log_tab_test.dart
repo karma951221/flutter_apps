@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,8 @@ import 'package:walk/domain/diary/repository/diary_repository.dart';
 import 'package:walk/domain/diary/usecase/diary_use_case.dart';
 import 'package:walk/domain/location/entity/map_period.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
+import 'package:walk/domain/settings/repository/settings_repository.dart';
+import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/diary/page/diary_tab.dart';
 import 'package:walk/presentation/map/cubit/map_record_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_record_state.dart';
@@ -18,6 +21,8 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/shell/page/log_tab.dart';
+import 'package:walk/presentation/shell/widget/top_tab_label.dart';
+import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
@@ -48,9 +53,12 @@ void main() {
     ).thenAnswer((_) => Stream.value(const []));
     final diary = _MockDiaryUseCase();
     when(diary.maintain).thenAnswer((_) async {});
+    when(() => h.walk.permissionDeclinedThisSession).thenReturn(false);
     getIt
       ..registerSingleton<DiaryRepository>(h.diaryRepo)
       ..registerSingleton<DiaryUseCase>(diary)
+      ..registerSingleton<WalkUseCase>(h.walk)
+      ..registerSingleton<SettingsRepository>(h.settings)
       ..registerFactory<TileProvider>(StubTileProvider.new);
     record = _MockRecord();
     view = _MockView();
@@ -77,7 +85,9 @@ void main() {
   Future<({ValueNotifier<LogSection> section, List<LogSection> changes})> pump(
     WidgetTester tester, {
     bool selected = true,
+    bool covered = false,
     LogSection initial = LogSection.diary,
+    Locale? locale,
   }) async {
     final section = ValueNotifier(initial);
     addTearDown(section.dispose);
@@ -91,14 +101,24 @@ void main() {
         ],
         child: ValueListenableBuilder(
           valueListenable: section,
-          builder: (context, value, _) => LogTab(
-            selected: selected,
-            section: value,
-            onSectionChanged: (next) {
-              changes.add(next);
-              section.value = next;
-            },
-          ),
+          builder: (context, value, _) {
+            final tab = LogTab(
+              selected: selected,
+              covered: covered,
+              section: value,
+              onSectionChanged: (next) {
+                changes.add(next);
+                section.value = next;
+              },
+            );
+            return locale == null
+                ? tab
+                : Localizations.override(
+                    context: context,
+                    locale: locale,
+                    child: tab,
+                  );
+          },
         ),
       ),
     );
@@ -110,7 +130,7 @@ void main() {
     matching: find.byIcon(Icons.more_vert),
   );
 
-  testWidgets('제목은 기록, 상단 탭은 일기 · 지도', (tester) async {
+  testWidgets('제목은 기록, 상단 탭은 일기 · 지도 · 걷기', (tester) async {
     await pump(tester);
 
     expect(
@@ -118,10 +138,10 @@ void main() {
       findsOneWidget,
     );
     final labels = tester
-        .widgetList<Tab>(find.byType(Tab))
+        .widgetList<TopTabLabel>(find.byType(TopTabLabel))
         .map((t) => t.text)
         .toList();
-    expect(labels, ['일기', '지도']);
+    expect(labels, ['일기', '지도', '걷기']);
     expect(find.byType(DiaryTab), findsOneWidget);
   });
 
@@ -204,4 +224,96 @@ void main() {
     expect(shell.changes, isEmpty);
     expect(find.byType(MapTab).hitTestable(), findsOneWidget);
   });
+
+  bool walkActive(WidgetTester tester) => tester
+      .widget<WalkHomePage>(find.byType(WalkHomePage, skipOffstage: false))
+      .active;
+
+  testWidgets('걷기를 누르면 알리고 WalkHomePage 가 보인다 — 🔍 없이 ⋮ 에 걷기 설정', (
+    tester,
+  ) async {
+    final shell = await pump(tester);
+
+    await tester.tap(find.text('걷기'));
+    await tester.pumpAndSettle();
+
+    expect(shell.changes, [LogSection.walk]);
+    expect(find.byType(WalkHomePage), findsOneWidget);
+    expect(find.byIcon(Icons.search), findsNothing);
+    await tester.tap(appBarMenu());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('menu-settings-walk')), findsOneWidget);
+    expect(find.byKey(const Key('menu-settings-diary')), findsNothing);
+    expect(find.byKey(const Key('menu-settings-app')), findsNothing);
+  });
+
+  testWidgets('걷기는 일기 잠금 밖 — 잠겨 있어도 보이고 ⋮ 에 걷기 설정', (tester) async {
+    await h.lockWithPin();
+    await pump(tester, initial: LogSection.walk);
+
+    expect(find.byType(WalkHomePage).hitTestable(), findsOneWidget);
+    expect(find.byIcon(Icons.search), findsNothing);
+    await tester.tap(appBarMenu());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('menu-settings-walk')), findsOneWidget);
+  });
+
+  testWidgets('기록 탭이 보이고 걷기 상단 탭이며 가려지지 않았을 때만 WalkHomePage.active', (
+    tester,
+  ) async {
+    await pump(tester, initial: LogSection.walk);
+    expect(walkActive(tester), isTrue);
+
+    await tester.tap(find.text('일기'));
+    await tester.pumpAndSettle();
+    expect(walkActive(tester), isFalse);
+  });
+
+  testWidgets('하단 탭이 기록이 아니면 걷기 상단 탭이어도 active 가 아니다', (tester) async {
+    await pump(tester, selected: false, initial: LogSection.walk);
+    expect(walkActive(tester), isFalse);
+  });
+
+  testWidgets('셸 위에 라우트가 얹혀 있으면 걷기 상단 탭이어도 active 가 아니다', (tester) async {
+    await pump(tester, covered: true, initial: LogSection.walk);
+    expect(walkActive(tester), isFalse);
+  });
+
+  testWidgets('가려져도 일기 · 지도의 active 는 selected 만 본다', (tester) async {
+    await pump(tester, covered: true);
+    expect(tester.widget<DiaryTab>(find.byType(DiaryTab)).active, isTrue);
+  });
+
+  for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+    testWidgets('360dp · 글자 1.3배에서 상단 탭 라벨이 잘리지 않는다($locale)', (tester) async {
+      await pump(tester, initial: LogSection.walk, locale: locale);
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final tabs = find.byType(Tab);
+      expect(tabs, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        final tab = tabs.at(i);
+        final label = find.descendant(of: tab, matching: find.byType(Text));
+        // 그려진(배율 적용된) 라벨이 탭 칸 안에 들어와야 한다.
+        expect(
+          tester.getRect(label).width,
+          lessThanOrEqualTo(tester.getRect(tab).width + 0.5),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+          ),
+          reason: 'label ${i + 1} is clipped',
+        );
+      }
+    });
+  }
 }

@@ -20,6 +20,15 @@ import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
+import 'package:walk/presentation/schedule/cubit/categories_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/schedule_trash_cubit.dart';
+import 'package:walk/presentation/schedule/page/categories_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_search_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
+import 'package:walk/presentation/schedule/page/schedule_trash_page.dart';
+import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
 import 'package:walk/presentation/shell/widget/feature_menu.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
@@ -33,6 +42,7 @@ import 'package:walk/presentation/weather/cubit/weather_state.dart';
 import 'package:walk/presentation/weather/page/weather_page.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
+import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
 
@@ -63,6 +73,7 @@ void main() {
   late _MockRecord record;
   late _MockView view;
   late _MockWeather weather;
+  late ScheduleCubit schedule;
 
   setUpAll(() {
     SettingsHarness.registerFallbacks();
@@ -137,9 +148,15 @@ void main() {
       _NoHolidays(),
     );
     await alarms.load();
+    getIt.registerSingleton<HolidayCalendar>(_NoHolidays());
+    schedule = ScheduleCubit(h.schedule, h.schedulePrefs, getIt<Clock>());
+    getIt
+      ..registerFactory(() => CategoriesCubit(h.schedule, SeqIds()))
+      ..registerFactory(() => ScheduleTrashCubit(h.schedule, getIt<Clock>()));
   });
   tearDown(() async {
     await alarms.close();
+    await schedule.close();
     await h.tearDown();
   });
 
@@ -162,6 +179,7 @@ void main() {
           BlocProvider<MapRecordCubit>.value(value: record),
           BlocProvider<MapViewCubit>.value(value: view),
           BlocProvider<WeatherCubit>.value(value: weather),
+          BlocProvider.value(value: schedule),
         ],
         child: ValueListenableBuilder(
           valueListenable: section,
@@ -189,11 +207,6 @@ void main() {
     return (section: section, changes: changes);
   }
 
-  /// 상단 탭을 넘겨도 살려 두므로 화면 밖(offstage)까지 찾는다.
-  bool walkActive(WidgetTester tester) => tester
-      .widget<WalkHomePage>(find.byType(WalkHomePage, skipOffstage: false))
-      .active;
-
   testWidgets('처음엔 알람 목록과 쉬기 아이콘', (tester) async {
     await pump(tester);
 
@@ -203,18 +216,21 @@ void main() {
     expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
   });
 
-  testWidgets('걷기 상단 탭을 누르면 알리고, 쉬기 아이콘이 사라진다', (tester) async {
+  testWidgets('일정 상단 탭을 누르면 알리고 SchedulePage 가 보이며, 쉬기 아이콘이 사라진다', (
+    tester,
+  ) async {
     final shell = await pump(tester);
 
-    await tester.tap(find.text('걷기'));
+    await tester.tap(find.text('일정'));
     await tester.pumpAndSettle();
 
-    expect(shell.changes, [ToolsSection.walk]);
-    expect(find.byType(WalkHomePage), findsOneWidget);
+    expect(shell.changes, [ToolsSection.schedule]);
+    expect(find.byType(SchedulePage), findsOneWidget);
+    expect(find.byType(MonthGrid), findsOneWidget);
     expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
   });
 
-  testWidgets('알람 화면을 가로로 밀어도 걷기로 넘어가지 않는다', (tester) async {
+  testWidgets('알람 화면을 가로로 밀어도 일정으로 넘어가지 않는다', (tester) async {
     final shell = await pump(tester);
 
     await tester.fling(find.text('알람이 없어요'), const Offset(-600, 0), 2000);
@@ -226,7 +242,7 @@ void main() {
   });
 
   testWidgets('셸이 알람으로 다시 그리면 알람 상단 탭으로 돌아간다', (tester) async {
-    final shell = await pump(tester, initial: ToolsSection.walk);
+    final shell = await pump(tester, initial: ToolsSection.schedule);
     expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
 
     shell.section.value = ToolsSection.alarm;
@@ -237,45 +253,42 @@ void main() {
     expect(shell.changes, isEmpty);
   });
 
-  testWidgets('알람 ⋮ 는 알람 기록 · 알람 설정, 걷기 ⋮ 는 걷기 설정(앱 설정은 설정 탭)', (tester) async {
+  bool scheduleActive(WidgetTester tester) => tester
+      .widget<SchedulePage>(find.byType(SchedulePage, skipOffstage: false))
+      .active;
+
+  testWidgets('도구 탭이 보이고 일정 상단 탭일 때만 SchedulePage.active', (tester) async {
+    await pump(tester, initial: ToolsSection.schedule);
+    expect(scheduleActive(tester), isTrue);
+
+    await tester.tap(find.text('알람'));
+    await tester.pumpAndSettle();
+    expect(scheduleActive(tester), isFalse);
+  });
+
+  testWidgets('도구 탭이 가려져 있으면 일정 상단 탭이어도 active 가 아니다', (tester) async {
+    await pump(tester, active: false, initial: ToolsSection.schedule);
+    expect(scheduleActive(tester), isFalse);
+  });
+
+  testWidgets('알람 ⋮ 는 알람 기록 · 알람 설정(앱 설정은 설정 탭)', (tester) async {
     await pump(tester);
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     expect(find.text('울림 기록'), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-alarm')), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-app')), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('걷기'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    expect(find.text('울림 기록'), findsNothing);
-    expect(find.byKey(const Key('menu-settings-walk')), findsOneWidget);
-    expect(find.byKey(const Key('menu-settings-app')), findsNothing);
+    expect(find.byKey(const Key('menu-settings-walk')), findsNothing);
   });
 
-  testWidgets('도구 탭이 보이고 걷기 상단 탭일 때만 WalkHomePage.active', (tester) async {
-    await pump(tester, initial: ToolsSection.walk);
-    expect(walkActive(tester), isTrue);
+  testWidgets('걷기는 도구에 없다 — 기록 탭으로 옮겼다', (tester) async {
+    await pump(tester);
+
+    expect(find.text('걷기'), findsNothing);
+    expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 탭이 가려져 있으면 걷기 상단 탭이어도 active 가 아니다', (tester) async {
-    await pump(tester, active: false, initial: ToolsSection.walk);
-    expect(walkActive(tester), isFalse);
-  });
-
-  testWidgets('걷기에서 알람으로 돌아가면 WalkHomePage.active 는 거짓', (tester) async {
-    await pump(tester, initial: ToolsSection.walk);
-
-    await tester.tap(find.text('알람'));
-    await tester.pumpAndSettle();
-
-    expect(walkActive(tester), isFalse);
-  });
-
-  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 걷기 · 날씨 · 길찾기 — 지도는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 일정 · 날씨 · 길찾기 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
@@ -291,7 +304,7 @@ void main() {
             )
             .data,
     ];
-    expect(labels, ['알람', '걷기', '날씨', '길찾기']);
+    expect(labels, ['알람', '일정', '날씨', '길찾기']);
     expect(tabs.every((t) => t.icon != null), isTrue);
     // 넷 모두 테두리형, 크기는 탭 테마가 정한다.
     final icons = [for (final t in tabs) t.icon! as Icon];
@@ -299,7 +312,7 @@ void main() {
       [for (final i in icons) i.icon],
       [
         Icons.alarm_outlined,
-        Icons.directions_walk_outlined,
+        Icons.calendar_month_outlined,
         Icons.wb_sunny_outlined,
         Icons.directions_transit_outlined,
       ],
@@ -387,6 +400,146 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(TransitPage), findsOneWidget);
     expect(find.byType(TransitView), findsOneWidget);
+  });
+
+  testWidgets('360dp · 글자 1.3배에서 일정 본문이 넘치지 않는다', (tester) async {
+    await pump(tester, initial: ToolsSection.schedule);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MonthGrid), findsOneWidget);
+  });
+
+  testWidgets('일정 달력을 밀어도 상단 탭은 그대로다', (tester) async {
+    final shell = await pump(tester, initial: ToolsSection.schedule);
+
+    await tester.fling(find.byType(MonthGrid), const Offset(-600, 0), 2000);
+    await tester.pumpAndSettle();
+
+    expect(shell.changes, isEmpty);
+    expect(find.byType(MonthGrid).hitTestable(), findsOneWidget);
+  });
+
+  group('일정 🔍', () {
+    Finder search() => find.byTooltip('일정 검색');
+
+    testWidgets('일정 상단 탭에만 있고 ⋮ 왼쪽에 놓인다', (tester) async {
+      await pump(tester);
+      expect(search(), findsNothing);
+
+      await pump(tester, initial: ToolsSection.schedule);
+      expect(search(), findsOneWidget);
+      expect(
+        tester.getCenter(search()).dx,
+        lessThan(tester.getCenter(find.byIcon(Icons.more_vert)).dx),
+      );
+    });
+
+    testWidgets('다른 상단 탭에는 없다', (tester) async {
+      final shell = await pump(tester, initial: ToolsSection.schedule);
+      shell.section.value = ToolsSection.weather;
+      await tester.pumpAndSettle();
+      expect(search(), findsNothing);
+    });
+
+    testWidgets('누르면 일정 검색이 열린다', (tester) async {
+      await pump(tester, initial: ToolsSection.schedule);
+      await tester.tap(search());
+      await tester.pumpAndSettle();
+      expect(find.byType(ScheduleSearchPage), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      testWidgets('360dp · 글자 1.3배에서 앱바 동작 둘이 들어간다($locale)', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, initial: ToolsSection.schedule, locale: locale);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final bar = tester.getRect(find.byType(AppBar));
+        for (final f in [
+          find.byIcon(Icons.search),
+          find.byIcon(Icons.more_vert),
+        ]) {
+          expect(tester.getRect(f).right, lessThanOrEqualTo(bar.right));
+        }
+        // 제목 · 두 동작이 겹치지 않는다.
+        expect(
+          tester.getRect(find.byIcon(Icons.search)).right,
+          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
+        );
+        expect(
+          tester
+              .getRect(
+                find.text(switch (locale.languageCode) {
+                  'ko' => '도구',
+                  'en' => 'Tools',
+                  _ => 'ツール',
+                }).first,
+              )
+              .right,
+          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.search)).left),
+        );
+      });
+    }
+  });
+
+  group('일정 ⋮', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await pump(tester, initial: ToolsSection.schedule);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('휴지통 · 분류 관리 · 일정 설정 순서', (tester) async {
+      await openMenu(tester);
+      expect(
+        [
+          for (final item in tester.widgetList<PopupMenuItem<Object?>>(
+            find.byWidgetPredicate((w) => w is PopupMenuItem),
+          ))
+            item.key,
+        ],
+        const [
+          Key('menu-schedule-trash'),
+          Key('menu-schedule-categories'),
+          Key('menu-settings-schedule'),
+        ],
+      );
+      expect(find.text('휴지통'), findsOneWidget);
+      expect(find.text('분류 관리'), findsOneWidget);
+      expect(find.text('일정 설정'), findsOneWidget);
+    });
+
+    testWidgets('휴지통', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-schedule-trash');
+      expect(find.byType(ScheduleTrashPage), findsOneWidget);
+    });
+
+    testWidgets('분류 관리', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-schedule-categories');
+      expect(find.byType(CategoriesPage), findsOneWidget);
+    });
+
+    testWidgets('일정 설정', (tester) async {
+      await openMenu(tester);
+      await tap(tester, 'menu-settings-schedule');
+      expect(find.byType(ScheduleSettingsPage), findsOneWidget);
+    });
   });
 
   testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {

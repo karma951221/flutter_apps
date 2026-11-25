@@ -4085,7 +4085,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkToolsTabAlarm => 'Alarm';
 
   @override
-  String get walkToolsTabWalk => 'Walking';
+  String get walkToolsTabSchedule => 'Schedule';
+
+  @override
+  String get walkLogTabWalk => 'Walking';
 
   @override
   String get walkChatVendorClaude => 'Claude';
@@ -5671,6 +5674,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkBackupAreaLocation => 'Location history';
 
   @override
+  String get walkBackupAreaSchedule => 'Schedule';
+
+  @override
   String walkBackupCountDiary(int entries, int media) {
     final intl.NumberFormat entriesNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5733,6 +5739,21 @@ class AppLocalizationsEn extends AppLocalizations {
     final String pointsString = pointsNumberFormat.format(points);
 
     return '$pointsString points';
+  }
+
+  @override
+  String walkBackupCountSchedule(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString events',
+      one: '$countString event',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5840,6 +5861,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkBackupNoticeAlarmResync =>
       'Couldn\'t reschedule alarms. Open the alarm screen to try again.';
+
+  @override
+  String get walkBackupNoticeScheduleResync =>
+      'Couldn\'t reschedule event reminders. Open the schedule screen to try again.';
 
   @override
   String get walkBackupNoticeAlarmPermission => 'Turn on alarm permissions.';
@@ -6327,4 +6352,750 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatCopied => 'Copied';
+
+  @override
+  String get walkScheduleAllDay => 'All day';
+
+  @override
+  String get walkScheduleTomorrow => 'Tomorrow';
+
+  @override
+  String walkScheduleDayOf(int index, int total) {
+    return '(day $index/$total)';
+  }
+
+  @override
+  String walkScheduleEveryDay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryWeek(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n weeks',
+      one: 'Every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n months',
+      one: 'Every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleEveryYear(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n years',
+      one: 'Every year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleWeekdaySeparator => ', ';
+
+  @override
+  String walkScheduleOnWeekdays(String days) {
+    return 'on $days';
+  }
+
+  @override
+  String walkScheduleOnMonthDay(int day) {
+    return 'on day $day';
+  }
+
+  @override
+  String walkScheduleOnNthWeekday(String nth, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(nth, {
+      '1': '1st',
+      '2': '2nd',
+      '3': '3rd',
+      'other': '${nth}th',
+    });
+    return 'on the $_temp0 $weekday';
+  }
+
+  @override
+  String walkScheduleOnLastWeekday(String weekday) {
+    return 'on the last $weekday';
+  }
+
+  @override
+  String get walkScheduleOnLastDay => 'on the last day';
+
+  @override
+  String walkScheduleUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String walkScheduleCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleReminderAtStart => 'At start time';
+
+  @override
+  String get walkScheduleReminderSameDay => 'On the day';
+
+  @override
+  String walkScheduleReminderMinutesBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n minutes before',
+      one: '1 minute before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderHoursBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours before',
+      one: '1 hour before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderDaysBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleReminderWeeksBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks before',
+      one: '1 week before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleViewMonth => 'Month';
+
+  @override
+  String get walkScheduleViewWeek => 'Week';
+
+  @override
+  String get walkScheduleViewDay => 'Day';
+
+  @override
+  String get walkScheduleViewList => 'List';
+
+  @override
+  String get walkScheduleToday => 'Today';
+
+  @override
+  String get walkSchedulePrevious => 'Previous';
+
+  @override
+  String get walkScheduleNext => 'Next';
+
+  @override
+  String get walkScheduleEmptyFirst =>
+      'Add your plans and get reminded on time';
+
+  @override
+  String get walkScheduleEmptyDay => 'Nothing planned for this day';
+
+  @override
+  String get walkScheduleEmptyUpcoming => 'Nothing coming up';
+
+  @override
+  String walkScheduleShowEarlier(String month) {
+    return 'Show $month';
+  }
+
+  @override
+  String get walkScheduleListRange => 'Showing the next 12 months';
+
+  @override
+  String get walkScheduleLoadFailed => 'Couldn\'t load your schedule';
+
+  @override
+  String walkScheduleDayCell(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date, $count events',
+      one: '$date, 1 event',
+      zero: '$date, no events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get walkScheduleRepeats => 'Repeats';
+
+  @override
+  String get walkScheduleDefaultCategory => 'My events';
+
+  @override
+  String get walkScheduleNewEvent => 'New event';
+
+  @override
+  String get walkScheduleNewAllDayEvent => 'New all-day event';
+
+  @override
+  String get walkScheduleEditEvent => 'Edit event';
+
+  @override
+  String get walkScheduleEdit => 'Edit';
+
+  @override
+  String get walkScheduleDuplicate => 'Duplicate';
+
+  @override
+  String get walkScheduleDelete => 'Delete';
+
+  @override
+  String get walkScheduleClose => 'Close';
+
+  @override
+  String get walkScheduleTitle => 'Title';
+
+  @override
+  String get walkScheduleUntitled => '(No title)';
+
+  @override
+  String get walkScheduleStart => 'Start';
+
+  @override
+  String get walkScheduleEnd => 'End';
+
+  @override
+  String get walkScheduleEndBeforeStart => 'The end is before the start';
+
+  @override
+  String walkScheduleOverlap(String title, int others) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: 'Overlaps with $title and $others more',
+      one: 'Overlaps with $title and 1 more',
+      zero: 'Overlaps with $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategory => 'Category';
+
+  @override
+  String get walkSchedulePlace => 'Place';
+
+  @override
+  String get walkScheduleFindPlace => 'Find a place';
+
+  @override
+  String get walkScheduleNote => 'Notes';
+
+  @override
+  String get walkScheduleReminder => 'Reminders';
+
+  @override
+  String get walkScheduleWhen => 'Date and time';
+
+  @override
+  String get walkScheduleDiscardTitle => 'Discard changes?';
+
+  @override
+  String get walkScheduleDiscardContent => 'Your changes won\'t be saved.';
+
+  @override
+  String get walkScheduleDiscardConfirm => 'Discard';
+
+  @override
+  String get walkScheduleSaveFailed => 'Couldn\'t save the event';
+
+  @override
+  String get walkScheduleGone => 'This event was deleted';
+
+  @override
+  String get walkScheduleRuleUnreadable =>
+      'Couldn\'t read the repeat rule, so only the first event is shown';
+
+  @override
+  String get walkScheduleDeleteTitle => 'Delete this event?';
+
+  @override
+  String get walkScheduleDeleteContent =>
+      'It moves to the trash and is deleted for good after 30 days.';
+
+  @override
+  String get walkScheduleDeleteSeriesContent =>
+      'All repeats of this event move to the trash and are deleted for good after 30 days.';
+
+  @override
+  String get walkScheduleTrashed => 'Event moved to the trash';
+
+  @override
+  String get walkScheduleTrashFailed =>
+      'Couldn\'t move to the trash. Please try again';
+
+  @override
+  String get walkScheduleUndo => 'Undo';
+
+  @override
+  String get walkScheduleRestoreFailed => 'Couldn\'t undo';
+
+  @override
+  String get walkScheduleEmptyFirstHint => 'Tap ＋ to add your first event';
+
+  @override
+  String get walkScheduleLongPressHint =>
+      'Long-press an event to edit, duplicate or delete it';
+
+  @override
+  String get walkScheduleGridHint =>
+      'Long-press an empty time to add an event, or an event to edit, duplicate or delete it';
+
+  @override
+  String get walkScheduleRepeatNone => 'Never';
+
+  @override
+  String get walkScheduleRepeatCustom => 'Custom';
+
+  @override
+  String get walkScheduleRepeatInterval => 'Interval';
+
+  @override
+  String get walkScheduleRepeatIntervalRange => 'Enter a number from 1 to 99';
+
+  @override
+  String get walkScheduleRepeatUnitDay => 'Days';
+
+  @override
+  String get walkScheduleRepeatUnitWeek => 'Weeks';
+
+  @override
+  String get walkScheduleRepeatUnitMonth => 'Months';
+
+  @override
+  String get walkScheduleRepeatUnitYear => 'Years';
+
+  @override
+  String get walkScheduleRepeatWeekdays => 'Days of the week';
+
+  @override
+  String get walkScheduleRepeatMonthDay => 'Day of the month';
+
+  @override
+  String get walkScheduleRepeatEnds => 'Ends';
+
+  @override
+  String get walkScheduleRepeatEndNever => 'Never';
+
+  @override
+  String get walkScheduleRepeatEndUntil => 'On a date';
+
+  @override
+  String get walkScheduleRepeatEndCount => 'After a number of times';
+
+  @override
+  String get walkScheduleRepeatCountRange => 'Enter a number from 1 to 999';
+
+  @override
+  String get walkScheduleRepeatLastDay => 'Last date';
+
+  @override
+  String get walkScheduleRepeatUntilBeforeStart =>
+      'The repeat ends before the first event';
+
+  @override
+  String get walkScheduleRepeatDone => 'Done';
+
+  @override
+  String walkScheduleRepeatMovedStart(String date) {
+    return 'To match the repeat, it will be saved on $date';
+  }
+
+  @override
+  String walkScheduleRepeatMovedFollowing(String date) {
+    return 'With “This and following events”, it starts on $date';
+  }
+
+  @override
+  String walkScheduleAllBecomes(String date, String rule) {
+    return 'The whole series changes: $rule, starting $date.';
+  }
+
+  @override
+  String walkScheduleAllSingle(String date) {
+    return 'Only $date remains.';
+  }
+
+  @override
+  String walkScheduleViewedGone(String date) {
+    return 'It no longer takes place on $date, the day you were viewing.';
+  }
+
+  @override
+  String walkScheduleViewedStays(String date) {
+    return 'It still takes place on $date, the day you were viewing.';
+  }
+
+  @override
+  String get walkScheduleRepeatShifted =>
+      'The repeat follows the new date. It stays the same if you change only this event';
+
+  @override
+  String get walkScheduleRepeatOverridden =>
+      'This event was changed on its own, so its repeat can\'t be changed here';
+
+  @override
+  String get walkScheduleRepeatUnreadable => 'Unreadable repeat';
+
+  @override
+  String get walkScheduleRepeatUnreadableLocked =>
+      'The repeat rule couldn\'t be read, so the date, time and repeat can\'t be changed. Other changes are saved to all repeats';
+
+  @override
+  String get walkScheduleRepeatAllOnly =>
+      'Your changes will be saved to all repeats';
+
+  @override
+  String get walkScheduleScopeEditTitle => 'Which events should change?';
+
+  @override
+  String get walkScheduleScopeDeleteTitle => 'Which events should be deleted?';
+
+  @override
+  String get walkScheduleScopeThis => 'This event only';
+
+  @override
+  String get walkScheduleScopeFollowing => 'This and following events';
+
+  @override
+  String get walkScheduleScopeAll => 'All events';
+
+  @override
+  String get walkScheduleDropTitle => 'Save these changes?';
+
+  @override
+  String walkScheduleDropOverrides(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days changed on their own',
+      one: '1 day changed on its own',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleDropCancelled(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n deleted days',
+      one: '1 deleted day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkScheduleDropContent(String items) {
+    return 'You will lose: $items.';
+  }
+
+  @override
+  String get walkScheduleChangedMeanwhile =>
+      'This event changed in the meantime. Please check and save again';
+
+  @override
+  String get walkScheduleChangedMeanwhileDelete =>
+      'This event changed in the meantime, so it wasn\'t deleted';
+
+  @override
+  String get walkScheduleEdited => 'Event updated';
+
+  @override
+  String get walkScheduleEditedAll => 'Saved to all repeats';
+
+  @override
+  String get walkScheduleDeleted => 'Event deleted';
+
+  @override
+  String get walkScheduleDeleteFailed =>
+      'Couldn\'t delete the event. Please try again';
+
+  @override
+  String get walkScheduleUndoConflict =>
+      'This event changed in the meantime, so it wasn\'t undone';
+
+  @override
+  String get walkScheduleSettingsTitle => 'Schedule settings';
+
+  @override
+  String get walkScheduleWeekStart => 'Week starts on';
+
+  @override
+  String get walkScheduleWeekStartHint =>
+      'Applies only to the schedule calendar';
+
+  @override
+  String get walkScheduleDefaultReminders => 'Default reminders';
+
+  @override
+  String get walkScheduleDefaultRemindersHint => 'Added to new events';
+
+  @override
+  String get walkScheduleTimedEvents => 'Timed events';
+
+  @override
+  String get walkScheduleAllDayEvents => 'All-day events';
+
+  @override
+  String get walkScheduleAllDayReminderTime => 'All-day reminder time';
+
+  @override
+  String get walkScheduleReminderNone => 'None';
+
+  @override
+  String get walkScheduleNotificationDescription => 'Shows event reminders';
+
+  @override
+  String get walkScheduleExactAlarmDescription =>
+      'Event reminders arrive on time';
+
+  @override
+  String get walkScheduleSettingsSaveFailed => 'Couldn\'t save the setting';
+
+  @override
+  String get walkScheduleCategories => 'Manage categories';
+
+  @override
+  String get walkScheduleCategoryNew => 'New category';
+
+  @override
+  String get walkScheduleCategoryEdit => 'Edit category';
+
+  @override
+  String get walkScheduleCategoryName => 'Name';
+
+  @override
+  String get walkScheduleCategoryColor => 'Color';
+
+  @override
+  String walkScheduleColorName(String color) {
+    String _temp0 = intl.Intl.selectLogic(color, {
+      'blue': 'Blue',
+      'red': 'Red',
+      'green': 'Green',
+      'orange': 'Orange',
+      'purple': 'Purple',
+      'cyan': 'Cyan',
+      'pink': 'Pink',
+      'other': 'Olive',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleCategorySave => 'Save';
+
+  @override
+  String get walkScheduleCategoryHint =>
+      'Events in a hidden category stay out of sight, but their reminders still arrive. Long-press a category to edit or delete it';
+
+  @override
+  String get walkScheduleCategoryDeleteTitle => 'Delete this category?';
+
+  @override
+  String walkScheduleCategoryDeleteContent(String target) {
+    return 'Its events move to “$target”.';
+  }
+
+  @override
+  String get walkScheduleCategoryDeleted => 'Category deleted';
+
+  @override
+  String get walkScheduleCategoryDeleteFailed =>
+      'Couldn\'t delete the category. Please try again';
+
+  @override
+  String get walkScheduleCategorySaveFailed =>
+      'Couldn\'t save the category. Please try again';
+
+  @override
+  String get walkScheduleCategoriesLoadFailed => 'Couldn\'t load categories';
+
+  @override
+  String get walkScheduleTrash => 'Trash';
+
+  @override
+  String get walkScheduleTrashEmpty => 'The trash is empty';
+
+  @override
+  String walkScheduleTrashDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleTrashDueToday => 'Will be deleted today';
+
+  @override
+  String get walkScheduleTrashHint =>
+      'Tap an event to restore it or delete it forever. Events are deleted after 30 days.';
+
+  @override
+  String get walkScheduleTrashRestore => 'Restore';
+
+  @override
+  String get walkScheduleTrashPurge => 'Delete forever';
+
+  @override
+  String get walkScheduleTrashPurgeTitle => 'Delete forever?';
+
+  @override
+  String get walkScheduleTrashPurgeContent => 'This can\'t be undone.';
+
+  @override
+  String get walkScheduleTrashPurgeSeriesContent =>
+      'The whole repeating series is deleted. This can\'t be undone.';
+
+  @override
+  String get walkScheduleTrashRestored => 'Event restored';
+
+  @override
+  String get walkScheduleTrashPurged => 'Event deleted forever';
+
+  @override
+  String get walkScheduleTrashRestoreFailed =>
+      'Couldn\'t restore. Please try again';
+
+  @override
+  String get walkScheduleTrashPurgeFailed =>
+      'Couldn\'t delete. Please try again';
+
+  @override
+  String get walkScheduleReminderAdd => 'Add reminder';
+
+  @override
+  String walkScheduleReminderMax(int n) {
+    return 'Up to $n reminders';
+  }
+
+  @override
+  String walkScheduleReminderRemove(String label) {
+    return 'Remove reminder: $label';
+  }
+
+  @override
+  String get walkScheduleReminderCustom => 'Custom';
+
+  @override
+  String get walkScheduleReminderAmount => 'How long before';
+
+  @override
+  String get walkScheduleReminderUnitMinute => 'Min';
+
+  @override
+  String get walkScheduleReminderUnitHour => 'Hours';
+
+  @override
+  String get walkScheduleReminderUnitDay => 'Days';
+
+  @override
+  String walkScheduleReminderTooFar(int days) {
+    return 'Up to $days days before';
+  }
+
+  @override
+  String get walkScheduleReminderDuplicate => 'This reminder is already set';
+
+  @override
+  String get walkScheduleReminderAddConfirm => 'Add';
+
+  @override
+  String get walkScheduleRemindersFailed => 'Couldn\'t set reminders';
+
+  @override
+  String get walkScheduleNotificationBlocked =>
+      'Notifications are off, so event reminders can\'t be shown';
+
+  @override
+  String get walkScheduleSearch => 'Search events';
+
+  @override
+  String get walkScheduleSearchHint => 'Search title, note or place';
+
+  @override
+  String get walkScheduleSearchPrompt => 'Type something to search for';
+
+  @override
+  String get walkScheduleSearchNoResults => 'No matching events';
+
+  @override
+  String walkScheduleHiddenCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden categories',
+      one: '1 hidden category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkScheduleHiddenCategoriesShow => 'See categories';
+
+  @override
+  String get walkScheduleCategoryHidden => 'Hidden';
+
+  @override
+  String get walkScheduleSavedHidden =>
+      'Saved to a hidden category. It won\'t appear in your schedule';
+
+  @override
+  String get walkScheduleCategoryDeleteHidden =>
+      'That category is hidden right now, so they won\'t appear in your schedule. Reminders still arrive.';
 }

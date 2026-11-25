@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../core/background/background_task.dart';
+import '../../../core/ring_screen.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
@@ -24,6 +26,8 @@ import '../../../domain/location/repository/location_preferences.dart';
 import '../../../domain/location/repository/location_repository.dart';
 import '../../../domain/lock/device_auth.dart';
 import '../../../domain/lock/lock_repository.dart';
+import '../../../domain/schedule/reminder/event_reminder_scheduler.dart';
+import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/settings/repository/settings_repository.dart';
 import '../../../domain/walk/usecase/walk_use_case.dart';
 import '../../alarm/cubit/alarm_list_cubit.dart';
@@ -45,6 +49,9 @@ import '../../settings/open_settings.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
+import '../../schedule/cubit/schedule_cubit.dart';
+import '../../schedule/page/event_detail_page.dart';
+import '../../schedule/widget/schedule_new_event_button.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../weather/cubit/weather_cubit.dart';
@@ -52,8 +59,8 @@ import '../widget/system_bar_bottom_padding.dart';
 import 'log_tab.dart';
 import 'tools_tab.dart';
 
-/// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 실사용에서 알람 · 걷기 · 날씨를 가장 자주 연다.
-/// 그 셋은 [tools] 의 상단 탭([ToolsSection])이다. [log] 는 내 일상(일기)과 다닌 곳(지도)을
+/// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 앞으로 할 일에 쓰는 알람 · 일정 · 날씨 · 길찾기를
+/// 상단 탭([ToolsSection])으로 묶는다. [log] 는 지나온 하루 — 일기 · 지도 · 걷기를
 /// 상단 탭([LogSection])으로 묶는다. 물어보기는 덜 써서 그 뒤, 앱 전역 설정([SettingsTab])이 맨 끝이다.
 enum ShellTab { tools, log, chat, settings }
 
@@ -63,6 +70,7 @@ enum ShellTab { tools, log, chat, settings }
 /// 알람 예약 동기화(`AlarmUseCase.sync`)는 여기 한 곳에서 한다 — 시작과 복귀(resumed),
 /// 그리고 앱이 떠 있을 때 네이티브 `BackgroundDispatcher`(시간대 변경 · 하루 한 번 작업 ·
 /// 미리 알림 액션)가 [backgroundChannel] 로 부르는 `resync` · `reminderAction`. 그 앞에 공휴일 캐시(`HolidayRefresher`)를 갱신한다.
+/// 시작 · 복귀 · `resync` 에서는 알람 다음에 일정 알림(`ScheduleUseCase.syncReminders`)도 맞춘다.
 /// 알람 목록 · 설정 권한 · 공휴일 설정 cubit 을 소유해, 복귀하거나 위에 얹힌
 /// 화면(편집 · 울림 · 설정)이 걷힐 때 다시 읽는다.
 ///
@@ -81,6 +89,12 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   final _alarmUseCase = getIt<AlarmUseCase>();
   final _holidays = getIt<HolidayRefresher>();
   final _homeWidget = getIt<NextAlarmWidget>();
+  final _schedule = getIt<ScheduleUseCase>();
+  final _eventReminders = getIt<EventReminderScheduler>();
+  final _ringScreen = getIt<RingScreen>();
+
+  /// 눌렀지만 아직 열지 않은 일정 알림의 회차.
+  ({String eventId, DateTime day})? _heldReminder;
   late final _alarms = AlarmListCubit(
     _alarmUseCase,
     getIt<AlarmPermissions>(),
@@ -140,10 +154,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   /// 지도 cubit 들이 있는 아래 context — 스토리 뷰어의 요청(`MapOpenRequests`)이 cubit 을 만들며 읽는다.
   BuildContext? _providerContext;
 
-  /// 셸 위에 다른 라우트(설정 · 편집 · 시트 등)가 얹혀 있는지. 걷기 화면은 가려진 동안 달성을
-  /// 판정하지 않는다 — 걷기 설정에서 목표를 낮춰도 돌아왔을 때 축하한다.
+  /// 셸 위에 다른 라우트(설정 · 편집 · 시트 등)가 얹혀 있는지. 걷기 화면(기록 › 걷기)은 가려진 동안
+  /// 달성을 판정하지 않는다 — 걷기 설정에서 목표를 낮춰도 돌아왔을 때 축하한다. 그래서 기록 탭에는
+  /// `LogTab.covered` 로 따로 넘긴다.
   ///
-  /// 기록 탭(`LogTab.selected`) · 물어보기 탭의 `active` 에는 섞지 않는다 — 그 탭은
+  /// 기록 탭의 `selected` · 물어보기 탭의 `active` 에는 섞지 않는다 — 그 탭은
   /// `active` 로 잠길 때 자기 시트를 닫을지 정하고(`DiaryLockGate.dismissPopups`), 위에 얹힌
   /// 화면이 걷힐 때 앱바를 펼치거나 다시 읽지 않아야 한다(물어보기는 자기 `didPopNext` 로 다시
   /// 읽는다). 이 탭에서 띄운 시트 · 메뉴도 셸에는 얹힌 화면이다.
@@ -163,12 +178,13 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       onResume: _onResume,
     );
     backgroundChannel.setMethodCallHandler(_onBackgroundCall);
+    _ringScreen.addListener(_onRingScreen);
     _diaryLock.start();
     _mapRequests = getIt<MapOpenRequests>().requests.listen(_openMapForStory);
     // 앱 시작 청소는 화면을 막지 않는다. 실패해도 다음 시작에 다시 한다.
     unawaited(getIt<DiaryUseCase>().cleanOrphans().catchError((Object _) {}));
     _alarms.load();
-    _refresh();
+    _refresh(syncSchedule: true);
   }
 
   /// 스토리 뷰어의 "지도로 보기". 잠겨 있어도 옮겨 간다 — 지도의 잠금 게이트가 PIN 을 묻고,
@@ -201,7 +217,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
 
   void _onResume() {
     _diaryLock.onResumed();
-    _refresh();
+    _refresh(syncSchedule: true);
     _refreshMap();
     // 시스템 창(권한 · 위치 정확도)이 닫힌 inactive → resumed 는 복귀가 아니다 — 날씨는 다시 읽지 않는다.
     final backgrounded = _wentBackground;
@@ -247,6 +263,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   @override
   void dispose() {
     backgroundChannel.setMethodCallHandler(null);
+    _ringScreen.removeListener(_onRingScreen);
     unawaited(_mapRequests?.cancel());
     appRouteObserver.unsubscribe(this);
     _lifecycle.dispose();
@@ -264,30 +281,49 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   void didPushNext() => setState(() => _covered = true);
 
   /// 편집 · 울림 · 설정 화면이 닫혔다 — 알람이 바뀌었거나 권한을 허용했을 수 있다.
-  /// 알림 버튼으로 울림을 끈 경우에도 여기로 오므로 예약부터 다시 채운다.
+  /// 알림 버튼으로 울림을 끈 경우에도 여기로 오므로 예약부터 다시 채운다. 일정 알림은 채우지 않는다 —
+  /// 일정을 쓰는 길이 모두 스스로 맞추고([ScheduleUseCase]), 메뉴 · 시트가 닫힐 때마다 전부 다시 걸면 느리다.
   @override
   void didPopNext() {
     setState(() => _covered = false);
-    unawaited(_refresh());
+    unawaited(_refresh(syncSchedule: false));
     // 지도 설정(모두 지우기 · 기록 켜기) · 스토리 뷰어에서 돌아왔다 — 지도가 보이면 다시 읽는다.
     _refreshMap();
   }
 
-  /// 시작 · 복귀. 예약을 채운 뒤(지난 1회성이 꺼진 뒤) 목록을 읽는다.
+  /// 시작 · 복귀([syncSchedule] 이 true) · 얹힌 화면이 걷힐 때. 예약을 채운 뒤(지난 1회성이 꺼진 뒤) 목록을
+  /// 읽는다.
   ///
   /// 그 앞에 헤드리스 엔진의 일(미리 알림 [이번만 끄기] 등)이 끝나기를 기다린다 — 알림을 누르고
   /// 바로 앱을 열면, 헤드리스가 `skippedAt` 을 쓰기 직전 상태로 sync 해 건너뛴 회차를 다시 걸 수 있다.
   /// 네이티브 일(`resync` · `reminderAction`)은 기다리지 않는다 — 디스패처가 그 일을 돌리는 중이다.
   ///
-  /// 홈 화면 위젯을 눌러 열었으면(시작 · 복귀) 먼저 도구 › 알람으로 바꾼다.
-  Future<void> _refresh() async {
+  /// 홈 화면 위젯을 눌러 열었으면(시작 · 복귀) 먼저 도구 › 알람으로 바꾼다. 일정 알림을 눌러 열었으면
+  /// 그 회차의 상세를 연다 — 뒤의 일을 기다리지 않는다.
+  Future<void> _refresh({required bool syncSchedule}) async {
     await _openFromHomeWidget();
+    unawaited(_openFromEventReminder());
     await awaitBackgroundIdle();
     await _reload(_alarmUseCase.sync);
+    if (syncSchedule) {
+      unawaited(syncScheduleQuietly(_schedule.syncReminders));
+    }
     // 네이티브 울림 기록(200줄)을 앱 DB 로 옮긴다. 화면을 막지 않고, 실패해도 다음에 다시 한다.
     unawaited(getIt<RingArchiver>().archive().catchError((Object _) {}));
     // 보관 기간이 지난 대화 · 13개월 지난 사용량을 지운다. 화면을 막지 않는다.
     unawaited(getIt<ChatHistoryPruner>().prune());
+    unawaited(_purgeScheduleTrash());
+  }
+
+  /// 30일이 지난 휴지통 일정을 지운다. 실패해도 다음 시작 · 복귀에 다시 한다.
+  ///
+  /// 일정 DB 에 쓰는 일이라 헤드리스 엔진에서는 부르지 않는다.
+  Future<void> _purgeScheduleTrash() async {
+    try {
+      await _schedule.purgeTrash();
+    } on Object catch (e, s) {
+      log('purge trash failed', name: 'schedule', error: e, stackTrace: s);
+    }
   }
 
   Future<void> _reload(Future<void> Function() reschedule) async {
@@ -315,14 +351,19 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ///
   /// - `resync`: 시간대가 바뀌었거나 하루 한 번 작업이다 — 지금 시간대의 벽시계로 예약을 다시 걸고
   ///   ([AlarmUseCase.timeZoneChanged] 는 시간대가 그대로면 같은 예약을 다시 걸 뿐이다) 목록을
-  ///   읽은 뒤 응답한다.
+  ///   읽고, 남은 시간 안에서 일정 알림을 맞춘 뒤 응답한다(일정의 실패는 응답에 영향이 없다).
   /// - `reminderAction`(`{action: 'skip', packageId}`): 미리 알림의 [이번만 끄기] · [다음 알람
   ///   건너뛰기] — 그 회차를 건너뛰고 목록을 읽은 뒤 성공 여부로 응답한다. `false` 면 네이티브가
   ///   알림을 남겨 다시 누를 수 있게 한다.
   Future<Object?> _onBackgroundCall(MethodCall call) async {
     switch (call.method) {
       case 'resync':
+        final run = Stopwatch()..start();
         await _reload(_alarmUseCase.timeZoneChanged);
+        await syncScheduleInBudget(
+          _schedule.syncReminders,
+          elapsed: () => run.elapsed,
+        );
         return null;
       case 'reminderAction':
         final packageId = switch (call.arguments) {
@@ -357,6 +398,56 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       });
     }
   }
+
+  /// 일정 알림을 눌러 열었으면 그 회차를 연다([_openHeldReminder]). 네이티브는 한 번만 준다
+  /// ([EventReminderScheduler.takeOpen]) — 더 새로 누른 것이 들고 있던 것을 대신한다.
+  Future<void> _openFromEventReminder() async {
+    final ({String eventId, DateTime day})? open;
+    try {
+      open = await _eventReminders.takeOpen();
+    } on Object {
+      return;
+    }
+    if (open == null) return;
+    _heldReminder = open;
+    await _openHeldReminder();
+  }
+
+  /// 들고 있는 회차([_heldReminder])를 연다 — 탭을 도구 › 일정으로 바꾸고 지금 보이는 화면 위에 상세를 얹는다.
+  /// 얹힌 화면은 걷지 않는다(저장하지 않은 값이 있을 수 있다). 지워진 일정이면 알리기만 한다.
+  ///
+  /// 알람 울림 화면이 떠 있으면 덮지 않고 들고 있다가, 걷히면([RingScreen]) 한 번 연다.
+  Future<void> _openHeldReminder() async {
+    final open = _heldReminder;
+    if (open == null || _ringScreen.value) return;
+    final (:eventId, :day) = open;
+    var gone = false;
+    try {
+      gone = await _schedule.occurrence(eventId, day) == null;
+    } on Object catch (e, s) {
+      // 상세가 다시 읽어 보고 오류를 알린다.
+      log('event failed', name: 'schedule', error: e, stackTrace: s);
+    }
+    // 읽는 사이 울리기 시작했거나, 더 새로 눌렀거나, 이미 열었다.
+    if (!mounted || _ringScreen.value || _heldReminder != open) return;
+    _heldReminder = null;
+    setState(() {
+      _tab = ShellTab.tools;
+      _toolsSection = ToolsSection.schedule;
+    });
+    if (gone) {
+      AppSnackBar.info(
+        context,
+        message: AppLocalizations.of(context).walkScheduleGone,
+      );
+      return;
+    }
+    unawaited(
+      EventDetailPage.open(context, eventId: eventId, occurrenceDay: day),
+    );
+  }
+
+  void _onRingScreen() => unawaited(_openHeldReminder());
 
   void _select(ShellTab tab) => setState(() => _tab = tab);
 
@@ -427,6 +518,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
           ),
           BlocProvider(create: (_) => _mapView = getIt<MapViewCubit>()),
           BlocProvider(create: (_) => _weather = getIt<WeatherCubit>()),
+          BlocProvider(create: (_) => getIt<ScheduleCubit>()),
         ],
         child: Scaffold(
           // 설정 화면은 셸 cubit 을 읽어 다시 건다 — 그 cubit 아래 context 가 필요하다.
@@ -451,6 +543,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   ),
                   LogTab(
                     selected: _tab == ShellTab.log,
+                    covered: _covered,
                     section: _logSection,
                     onSectionChanged: (section) =>
                         setState(() => _logSection = section),
@@ -471,11 +564,14 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
               );
             },
           ),
-          // 일기 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
-          floatingActionButton:
-              _tab == ShellTab.log && _logSection == LogSection.diary
-              ? const DiaryNewEntryButton()
-              : null,
+          // 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
+          floatingActionButton: switch (_tab) {
+            ShellTab.log when _logSection == LogSection.diary =>
+              const DiaryNewEntryButton(),
+            ShellTab.tools when _toolsSection == ToolsSection.schedule =>
+              const ScheduleNewEventButton(),
+            _ => null,
+          },
           // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
           bottomNavigationBar: SystemBarBottomPadding(
             child: NavigationBar(

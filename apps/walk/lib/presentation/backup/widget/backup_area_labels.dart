@@ -15,6 +15,7 @@ extension BackupLabels on AppLocalizations {
     BackupAreaId.alarm => walkBackupAreaAlarm,
     BackupAreaId.settings => walkBackupAreaSettings,
     BackupAreaId.location => walkBackupAreaLocation,
+    BackupAreaId.schedule => walkBackupAreaSchedule,
   };
 
   /// 영역 개수 한 줄(영역 `counts()` · manifest `counts` 의 키). 개수가 없는 영역(앱 설정)은 null.
@@ -42,6 +43,9 @@ extension BackupLabels on AppLocalizations {
       ),
       BackupAreaId.location when counts.isNotEmpty => walkBackupCountPoints(
         n('points'),
+      ),
+      BackupAreaId.schedule when counts.isNotEmpty => walkBackupCountSchedule(
+        n('events'),
       ),
       _ => null,
     };
@@ -75,6 +79,8 @@ extension BackupLabels on AppLocalizations {
     RestoreNotice.alarmPermissionNeeded => walkBackupNoticeAlarmPermission,
     RestoreNotice.locationRecordingOff =>
       '$walkBackupNoticeLocationOff $walkBackupNoticeLocationRetention',
+    RestoreNotice.scheduleReminderResyncFailed =>
+      walkBackupNoticeScheduleResync,
     RestoreNotice.apiKeyNeeded => walkBackupNoticeApiKey,
     RestoreNotice.transitKeyNeeded => walkBackupNoticeTransitKey,
   };

@@ -1,6 +1,8 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'schedule_colors.dart';
+
 /// 걷기 앱 톤 — 청록빛 초록. 다른 앱과 공유하지 않으므로 design_system 이 아니라 여기 둔다.
 ///
 /// 시트 · 카드 · 다이얼로그 · 칩 모양도 여기서 얹는다. 공유 `AppTheme` 에 넣으면
@@ -15,6 +17,13 @@ abstract final class WalkTheme {
   static ThemeData _components(ThemeData base) {
     final scheme = base.colorScheme;
     return base.copyWith(
+      // copyWith 는 확장을 통째로 바꾸므로 공유 테마가 넣은 것(AppStatusColors)을 잇는다.
+      extensions: [
+        ...base.extensions.values,
+        scheme.brightness == Brightness.dark
+            ? ScheduleColors.dark
+            : ScheduleColors.light,
+      ],
       bottomSheetTheme: BottomSheetThemeData(
         showDragHandle: true,
         backgroundColor: scheme.surfaceContainerLow,

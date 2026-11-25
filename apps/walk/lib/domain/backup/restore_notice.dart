@@ -12,6 +12,9 @@ enum RestoreNotice {
   /// 위치 기록 데이터만 복원했다 — 기록 서비스는 꺼진 채다.
   locationRecordingOff,
 
+  /// 일정 미리 알림을 다시 걸지 못했다 — 일정 화면을 열거나 앱을 다시 시작하면 다시 건다.
+  scheduleReminderResyncFailed,
+
   /// 물어보기 API 키는 백업에 없다 — 다시 넣어야 한다.
   apiKeyNeeded,
 
