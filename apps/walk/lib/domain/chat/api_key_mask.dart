@@ -4,10 +4,15 @@ import 'chat_vendor.dart';
 const apiKeyMaskDots = '••••';
 
 /// 키 접두사 표(정규식 원문). 벤더가 null 이면 그 접두사는 어느 벤더 키도 아니다
-/// (관리 키 등). 가장 길게 맞는 줄이 이긴다.
+/// (관리 키 · OAuth 토큰 등). 가장 길게 맞는 줄이 이긴다(길이가 같으면 위 줄).
+/// anthropic 은 `sk-ant-api03-` 말고도 새 모양(`sk-ant-usr-` 등)이 나오므로 `sk-ant-` 를
+/// 넓게 받고, API 키가 아닌 것으로 알려진 것만 막는다. 진짜 키인지는 서버 확인이 가린다.
 const chatKeyPrefixes = <(ChatVendor?, String)>[
+  (null, r'sk-ant-admin\d*-'),
+  (null, r'sk-ant-o[ar]t\d*-'),
   (ChatVendor.anthropic, r'sk-ant-api\d+-'),
-  (null, 'sk-ant-'),
+  (ChatVendor.anthropic, r'sk-ant-[a-z]+\d*-'),
+  (ChatVendor.anthropic, 'sk-ant-'),
   (null, 'sk-admin-'),
   (ChatVendor.openai, 'sk-svcacct-'),
   (ChatVendor.openai, 'sk-proj-'),
@@ -38,6 +43,7 @@ String maskOpaqueKey(String key) =>
 /// (모르는 키는 4글자 넘게 보이지 않는다),
 /// 8글자 미만이면 `••••`. 접두사 뒤 본문이 4글자 미만이면 접두사 + `••••`.
 String maskApiKey(ChatVendor vendor, String key) {
+  if (vendorOfKey(key) != vendor) return maskOpaqueKey(key);
   final prefix = _longestPrefix(key, where: (v) => v == vendor)?.$2;
   if (prefix == null) return maskOpaqueKey(key);
   final body = key.substring(prefix.length);
@@ -46,7 +52,8 @@ String maskApiKey(ChatVendor vendor, String key) {
 }
 
 /// 키 모양으로 벤더를 짐작한다. 모르면 null.
-/// anthropic: `^sk-ant-api\d+-`(그 밖의 `sk-ant-` 는 null — 관리 키 등).
+/// anthropic: `sk-ant-` 로 시작하는 것(`sk-ant-admin…-` 관리 키 · `sk-ant-oat…-` /
+/// `sk-ant-ort…-` OAuth 토큰은 null).
 /// openai: `sk-proj-` · `sk-svcacct-` · `sk-`(옛 형식) — `sk-ant-` · `sk-admin-` 는 아님.
 /// 가장 긴 접두사부터 맞춘다.
 ChatVendor? vendorOfKey(String key) => _longestPrefix(key)?.$1;

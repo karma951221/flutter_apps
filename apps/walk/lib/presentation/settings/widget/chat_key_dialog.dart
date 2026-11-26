@@ -85,10 +85,10 @@ class _ChatKeyDialogState extends State<ChatKeyDialog> {
   String get _key => _controller.text.trim();
 
   /// 이 벤더의 키를 아직 치는 중일 수 있는가 — 안내를 미룬다.
-  /// anthropic: `sk-ant-api` 의 앞부분이거나 `sk-ant-api` + 숫자까지.
+  /// anthropic: `sk-ant-` 의 앞부분이거나 그 뒤 종류 이름(`admin` · `oat` 등)을 치는 중.
   bool _maybeTyping(String key) => switch (widget.vendor) {
     ChatVendor.anthropic =>
-      'sk-ant-api'.startsWith(key) || RegExp(r'^sk-ant-api\d*$').hasMatch(key),
+      'sk-ant-'.startsWith(key) || RegExp(r'^sk-ant-[a-z]*\d*$').hasMatch(key),
     ChatVendor.openai => 'sk-'.startsWith(key),
   };
 
@@ -192,7 +192,8 @@ class _ChatKeyDialogState extends State<ChatKeyDialog> {
     final l10n = AppLocalizations.of(context);
     final problem = _prefixProblem(l10n);
     // 아직 치는 중(안내 없음)이어도 이 벤더의 키 모양이 될 때까지 저장은 끈다.
-    final canSave = !_busy && vendorOfKey(_key) == widget.vendor;
+    final canSave =
+        !_busy && !_maybeTyping(_key) && vendorOfKey(_key) == widget.vendor;
     return PopScope<Object?>(
       canPop: !_busy,
       child: AlertDialog(

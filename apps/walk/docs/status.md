@@ -355,7 +355,8 @@
 - [ ] **기기 확인**: 실제 키로 연결 · 잘못된 키 · 비행기 모드 저장(확인 전 → 다음 탭 열 때 연결됨) · 요금 경고 문구 · 연결 행 glow 가 실제로 보이는지(라이트 · 다크) · 로고(K1) · 크레딧 부족 · 모델 없음 오류 모양(K2 · K3)
 - [ ] **백업 복원 뒤 미연결(K4)** — `adb shell bmgr backupnow` → 재설치 → 복원 뒤 연결 행이 미연결인지. 백업 규칙에서 빠졌던 `flutter_secure_storage` 설정 파일(`FlutterSecureStorageConfiguration*.xml`)도 이제 뺀다 — 기기 복원 확인은 아직
 - 검증(2026-11-02, 최종 리뷰 반영 뒤): `flutter analyze` 0 · `flutter test` 2280건 통과(1 skip).
-- 알아 둘 것: Anthropic 이 키 접두사를 바꾸면 `api_key_mask.dart` 정규식을 고쳐야 한다(고치기 전에는 새 키가 저장되지 않는다).
+- [x] **새 모양 Claude 키(2026-11-27)** — `sk-ant-usr-…` 키가 "API 키가 아니에요"로 막혀 저장되지 않던 문제. 이제 `sk-ant-` 로 시작하면 Claude 키로 받고, 관리 키(`sk-ant-admin…-`) · OAuth 토큰(`sk-ant-oat…-` · `sk-ant-ort…-`)만 막는다. 진짜 키인지는 저장 때 서버 확인이 가린다. 검증: `api_key_mask_test` · `presentation/settings` · `secure_chat_settings_test` 337건 통과 · 바뀐 파일 analyze 0. 실기기 확인 대기
+- 알아 둘 것: Anthropic 이 API 키가 아닌 새 `sk-ant-<종류>-` 를 내면 `api_key_mask.dart` 의 막는 줄(null 벤더)에 더한다.
 
 ### 대화 기록 · 임시 대화 · 사용량 — 1단계 (2026-11-02)
 

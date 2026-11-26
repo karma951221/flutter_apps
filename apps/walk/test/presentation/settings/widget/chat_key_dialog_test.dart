@@ -374,6 +374,7 @@ void main() {
     'sk-ant-',
     'sk-ant-api',
     'sk-ant-api03',
+    'sk-ant-usr',
   ]) {
     testWidgets("'$typing' 처럼 Claude 키를 치는 중이면 안내가 없고 저장은 꺼져 있다", (
       tester,
@@ -397,6 +398,31 @@ void main() {
       'API 키가 아니에요. Console 의 API Keys 에서 만든 키를 넣어 주세요',
     );
     expect(saveEnabled(tester), isFalse);
+  });
+
+  for (final notApi in ['sk-ant-oat01-x', 'sk-ant-ort01-x']) {
+    testWidgets("'$notApi'(OAuth 토큰)도 'API 키가 아니에요'와 저장 꺼짐", (
+      tester,
+    ) async {
+      await show(tester);
+      await tester.enterText(find.byKey(_input), notApi);
+      await tester.pump();
+
+      expect(
+        field(tester).decoration?.errorText,
+        'API 키가 아니에요. Console 의 API Keys 에서 만든 키를 넣어 주세요',
+      );
+      expect(saveEnabled(tester), isFalse);
+    });
+  }
+
+  testWidgets('새 모양 sk-ant-usr- 키면 안내 없이 저장이 켜진다', (tester) async {
+    await show(tester);
+    await tester.enterText(find.byKey(_input), 'sk-ant-usr-1VabCDEF');
+    await tester.pump();
+
+    expect(field(tester).decoration?.errorText, isNull);
+    expect(saveEnabled(tester), isTrue);
   });
 
   testWidgets("옛 형식 sk- 키도 'GPT 키 같아요'", (tester) async {

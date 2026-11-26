@@ -39,6 +39,13 @@ void main() {
       );
     });
 
+    test('새 모양 anthropic 키(sk-ant-usr-)도 접두사 + 본문 4글자', () {
+      expect(
+        maskApiKey(ChatVendor.anthropic, 'sk-ant-usr-1VabQRST'),
+        'sk-ant-usr-1Vab••••',
+      );
+    });
+
     test('8글자 미만이면 점만', () {
       expect(maskApiKey(ChatVendor.anthropic, 'abc'), '••••');
     });
@@ -69,6 +76,11 @@ void main() {
     expect(vendorOfKey('sk-abc${body(40)}'), ChatVendor.openai);
     expect(vendorOfKey('sk-admin-${body(40)}'), isNull);
     expect(vendorOfKey('sk-ant-admin01-${body(40)}'), isNull);
+    expect(vendorOfKey('sk-ant-usr-${body(40)}'), ChatVendor.anthropic);
+    expect(vendorOfKey('sk-ant-api04-${body(40)}'), ChatVendor.anthropic);
+    expect(vendorOfKey('sk-ant-oat01-${body(40)}'), isNull);
+    expect(vendorOfKey('sk-ant-ort01-${body(40)}'), isNull);
+    expect(vendorOfKey('sk-ant-admin-${body(40)}'), isNull);
     expect(vendorOfKey('xai-${body(40)}'), isNull);
     expect(vendorOfKey(''), isNull);
   });
