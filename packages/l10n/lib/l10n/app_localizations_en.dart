@@ -6295,6 +6295,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatToolMadeImage => 'Picture made';
 
   @override
+  String get walkChatToolEventForm => 'Filling in the event form';
+
+  @override
+  String get walkChatToolFilledEventForm => 'Event form filled';
+
+  @override
+  String walkChatEventFormOpen(String title, String when) {
+    return 'Open event form — $title · $when';
+  }
+
+  @override
+  String walkChatEventFormSaved(String title, String when) {
+    return 'Saved — $title · $when';
+  }
+
+  @override
+  String get walkChatEventSaved => 'Saved to your schedule';
+
+  @override
   String get walkChatToolImageFailed => 'Couldn\'t make the picture';
 
   @override

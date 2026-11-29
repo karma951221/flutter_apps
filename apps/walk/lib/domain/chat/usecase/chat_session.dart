@@ -19,6 +19,7 @@ import '../chat_vendor.dart';
 import '../entity/conversation.dart';
 import '../memory/chat_memory_settings.dart';
 import '../tool/chat_search_tools.dart';
+import '../tool/event_form_tools.dart';
 import '../tool/image_tools.dart';
 import '../tool/life_tools.dart';
 import '../tool/tool_result.dart';
@@ -27,6 +28,7 @@ import '../tool/wiki_tools.dart';
 import '../tool/workspace_tools.dart';
 import '../tool/write_plan.dart';
 import '../wiki/wiki_context_policy.dart';
+import '../../schedule/entity/schedule_event.dart';
 import 'chat_model_choice.dart';
 
 part 'chat_session.freezed.dart';
@@ -97,6 +99,13 @@ sealed class ChatEvent with _$ChatEvent {
   const factory ChatEvent.approvalClosed({required String callId}) =
       ChatApprovalClosed;
 
+  /// fill_event_form [callId] 가 일정 작성 화면을 [content] 로 채웠다. 그 호출의 toolFinished 앞에 온다.
+  /// 일정은 아직 쓰지 않았다 — 화면이 작성 화면을 열고 사람이 저장한다.
+  const factory ChatEvent.eventForm({
+    required String callId,
+    required EventContent content,
+  }) = ChatEventFormReady;
+
   /// 2라운드부터. 1라운드는 phase(sending) 가 시작이다.
   const factory ChatEvent.roundStarted(int round) = ChatRoundStarted;
   const factory ChatEvent.text(String delta) = ChatText;
@@ -119,6 +128,8 @@ sealed class ChatEvent with _$ChatEvent {
       'ChatEvent.approvalRequested(callId: $callId, plan: $plan)',
     ChatApprovalClosed(:final callId) =>
       'ChatEvent.approvalClosed(callId: $callId)',
+    // 일정 내용(제목 · 장소 · 메모)은 찍지 않는다.
+    ChatEventFormReady(:final callId) => 'ChatEvent.eventForm(callId: $callId)',
     ChatRoundStarted(:final round) => 'ChatEvent.roundStarted($round)',
     ChatText(:final delta) => 'ChatEvent.text(${delta.length} chars)',
     ChatFinished(:final citedEntryIds) =>
@@ -179,11 +190,13 @@ class ChatSession {
     ImageTools? imageTools,
     ChatMemorySettings? memory,
     ChatSearchTools? chatSearch,
+    EventFormTools? eventForm,
   }) : _profile = profile,
        _style = style,
        _imageTools = imageTools,
        _memory = memory,
-       _chatSearch = chatSearch;
+       _chatSearch = chatSearch,
+       _eventForm = eventForm;
 
   final ChatModelRegistry _registry;
   final LifeTools _tools;
@@ -211,6 +224,10 @@ class ChatSession {
 
   /// 지난 대화 찾기 도구. null 이면 싣지 않는다.
   final ChatSearchTools? _chatSearch;
+
+  /// 일정 작성 채우기 도구. 사용자 기록을 보내지 않아 기록 참고 · 임시 대화와 상관없이 싣는다.
+  /// null(테스트)이면 싣지 않는다.
+  final EventFormTools? _eventForm;
 
   static const maxRounds = 8;
 
@@ -591,12 +608,14 @@ class ChatSession {
       var retriedWithoutImages = false;
       // 그림 만들기는 OpenAI 연결 · 스위치 켬일 때만 — 기록 참고와 상관없이 싣는다.
       final imageOn = _imageToolOn(target.vendor);
+      final formOn = _eventForm != null;
       final system = _systemPrompt(
         progressNotes: model.progressNotes,
         records: records,
         wikiSection: wiki.systemSection,
         imageTool: imageOn,
         chatSearch: searchOn,
+        eventForm: formOn,
       );
       // 위키 도구가 실린 질문에서만 read_wiki 를 WikiTools 로 보낸다.
       final wikiOn = wiki.tools.isNotEmpty;
@@ -640,6 +659,7 @@ class ChatSession {
               wiki: wiki,
               chatSearch: searchOn,
               image: imageOn,
+              eventForm: formOn,
             ),
             webSearch: true,
           );
@@ -806,6 +826,9 @@ class ChatSession {
                   _wikiTools.readWiki(c.input)
                 else if (searchOn && c.name == ChatSearchTools.searchChatsName)
                   _chatSearch!.run(c.input)
+                // 일정 작성 채우기는 기록을 읽지 않는다 — 기록 참고와 상관없이 실행한다.
+                else if (formOn && c.name == EventFormTools.name)
+                  _eventForm.run(c.input)
                 // 기록을 끈 질문에 도구가 오면(지난 턴을 보고 부른 경우) 실행하지 않는다.
                 else if (!records)
                   Future.value(
@@ -839,6 +862,9 @@ class ChatSession {
                       result.images.length +
                       result.documents.length,
                 });
+              }
+              if (result.eventForm case final content?) {
+                yield ChatEvent.eventForm(callId: call.id, content: content);
               }
               yield ChatEvent.toolFinished(
                 callId: call.id,
@@ -1112,20 +1138,23 @@ class ChatSession {
   }
 
   /// 이번 요청의 도구 — 기록을 참고하면 [_toolsFor](위키 포함), 아니면 위키 도구만. 그 뒤
-  /// search_chats(켜졌으면) → 그림 만들기(켜졌으면). 기존 순서를 지켜 캐시 접두부를 흔들지 않는다.
+  /// search_chats(켜졌으면) → 그림 만들기(켜졌으면) → 일정 작성 채우기(있으면). 기존 순서를 지켜
+  /// 캐시 접두부를 흔들지 않는다.
   List<ToolSpec> _requestTools({
     required bool records,
     required bool images,
     required WikiContext wiki,
     required bool chatSearch,
     required bool image,
+    required bool eventForm,
   }) {
     final base = records ? _toolsFor(images: images, wiki: wiki) : wiki.tools;
-    if (!chatSearch && !image) return base;
+    if (!chatSearch && !image && !eventForm) return base;
     return [
       ...base,
       if (chatSearch) ChatSearchTools.spec,
       if (image) ImageTools.spec,
+      if (eventForm) EventFormTools.spec,
     ];
   }
 
@@ -1347,7 +1376,13 @@ class ChatSession {
       '만들어 달라고 할 때만 쓰고, 도식 · 차트는 svg 블록으로 그린다. 만든 그림은 답에 자동으로 '
       '붙으니 경로나 그림 마크다운을 다시 쓰지 않는다.';
 
-  /// 순서: 규약(첨부 줄 · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
+  /// 일정 작성 채우기 안내. 도구가 실린 질문에만 넣는다(첨부 줄 바로 뒤). 날짜는 끝의 날짜 줄 기준.
+  static const _eventFormRule =
+      '사용자가 앞으로의 약속 · 일정을 말하며 적어 두거나 넣어 두려 하면 fill_event_form 으로 일정 '
+      '작성 화면을 채운다. "다음 주 화요일" 같은 날짜는 아래 오늘 날짜 기준으로 바꾸고, 시각은 24시간 '
+      'HH:mm 으로 넘긴다. 저장은 사용자가 화면에서 직접 하니 저장했다고 말하지 않는다.';
+
+  /// 순서: 규약(첨부 줄 · 일정 작성 줄 · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
   /// → 지난 대화 줄(있을 때) → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
   /// 날짜 줄은 맨 끝 — 그 앞까지가 날마다(위키 · [records] · 말투가 그대로면) 같은 캐시 접두부다.
   /// [records] 가 false 면 기록 규칙 · 작업 폴더 줄 없이 일반 도우미 규약에 위키(기억)만.
@@ -1357,6 +1392,7 @@ class ChatSession {
     String? wikiSection,
     bool imageTool = false,
     bool chatSearch = false,
+    bool eventForm = false,
   }) {
     final now = _clock.now();
     final today = DateFormat('yyyy-MM-dd (E)', 'ko').format(now);
@@ -1368,6 +1404,7 @@ class ChatSession {
               '$_answerStyle';
     return '$rules'
         '$_attachmentRule\n'
+        '${eventForm ? '$_eventFormRule\n' : ''}'
         '${records ? '$_workspaceRule\n$_writeRule\n' : ''}'
         '${imageTool ? '$_imageRule\n' : ''}'
         '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'

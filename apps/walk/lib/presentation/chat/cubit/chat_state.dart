@@ -6,6 +6,7 @@ import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/tool/write_plan.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
+import '../../../domain/schedule/entity/schedule_event.dart';
 import '../widget/model_chip.dart';
 import 'chat_progress.dart';
 
@@ -66,6 +67,28 @@ class SavedFileNotice with _$SavedFileNotice {
   String toString() => 'SavedFileNotice(deleted: $deleted)';
 }
 
+/// 답이 채운 일정 작성 내용 하나(fill_event_form). 말풍선 칩이 이것으로 작성 화면을 연다.
+/// [saved] 면 사람이 저장했다 — 칩은 '저장함' 으로 눌리지 않는다. 대화 기록에는 남기지 않는다.
+@Freezed(toStringOverride: false)
+class ChatEventForm with _$ChatEventForm {
+  @override
+  final String callId;
+  @override
+  final EventContent content;
+  @override
+  final bool saved;
+
+  const ChatEventForm({
+    required this.callId,
+    required this.content,
+    this.saved = false,
+  });
+
+  /// 제목 · 장소 · 메모는 남기지 않는다.
+  @override
+  String toString() => 'ChatEventForm(callId: $callId, saved: $saved)';
+}
+
 /// 말풍선 하나. assistant 말풍선은 답이 흘러나오는 동안 [text] 가 자란다.
 @freezed
 class ChatBubble with _$ChatBubble {
@@ -104,6 +127,10 @@ class ChatBubble with _$ChatBubble {
   @override
   final String? model;
 
+  /// 이 답이 채운 일정 작성 내용(assistant 말풍선만, 호출 순서). 저장하지 않는다.
+  @override
+  final List<ChatEventForm> eventForms;
+
   const ChatBubble({
     required this.role,
     required this.text,
@@ -114,6 +141,7 @@ class ChatBubble with _$ChatBubble {
     this.progress,
     this.attachments = const [],
     this.model,
+    this.eventForms = const [],
   });
 
   /// 글은 남기지 않는다 — 길이와 표시만. 진행 노트도 [ChatProgressStep.toString] 이 글을 뺀다.
@@ -121,7 +149,8 @@ class ChatBubble with _$ChatBubble {
   String toString() =>
       'ChatBubble(role: ${role.name}, textLength: ${text.length}, '
       'cited: ${cited.length}, failure: $failure, stopped: $stopped, seq: $seq, '
-      'progress: $progress, attachments: ${attachments.length})';
+      'progress: $progress, attachments: ${attachments.length}, '
+      'eventForms: ${eventForms.length})';
 }
 
 @freezed
@@ -199,6 +228,11 @@ class ChatState with _$ChatState {
   @override
   final SavedFileNotice? savedFile;
 
+  /// 방금 끝난 답이 채운 일정 작성 내용 — 화면이 작성 화면을 한 번 열고 consumeEventFormRequest 로
+  /// 비운다. 대화 전환 · 멈춤 · 실패에는 생기지 않는다.
+  @override
+  final ChatEventForm? eventFormRequest;
+
   const ChatState({
     required this.access,
     this.bubbles = const [],
@@ -218,6 +252,7 @@ class ChatState with _$ChatState {
     this.useRecords = true,
     this.pendingApproval,
     this.savedFile,
+    this.eventFormRequest,
   });
 
   /// 질문 · 답 글(말풍선 · 되돌린 질문)은 남기지 않는다.
@@ -233,5 +268,5 @@ class ChatState with _$ChatState {
       'attachmentNotice: ${attachmentNotice?.reason.name}, '
       'attachBlock: ${attachBlock?.name}, preparing: $preparing, '
       'useRecords: $useRecords, pendingApproval: $pendingApproval, '
-      'savedFile: $savedFile)';
+      'savedFile: $savedFile, eventFormRequest: $eventFormRequest)';
 }

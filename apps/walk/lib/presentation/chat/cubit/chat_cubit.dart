@@ -1001,6 +1001,19 @@ class ChatCubit extends Cubit<ChatState> {
         _onWriteFinished(callId, summary);
       case ChatRoundStarted():
         break;
+      case ChatEventFormReady(:final callId, :final content):
+        emit(
+          state.copyWith(
+            bubbles: _withLast(
+              (b) => b.copyWith(
+                eventForms: [
+                  ...b.eventForms,
+                  ChatEventForm(callId: callId, content: content),
+                ],
+              ),
+            ),
+          ),
+        );
       case ChatApprovalRequested(:final callId, :final plan):
         _plans[callId] = plan;
         // 입력이 아직 없거나 이름이 없으면 계획의 이름으로 — 진행 줄이 늘 이름을 보인다.
@@ -1062,6 +1075,10 @@ class ChatCubit extends Cubit<ChatState> {
         final cited = await _resolve(citedEntryIds);
         if (generation != _generation || isClosed) return;
         _end(_withLast((b) => b.copyWith(cited: cited)), complete: false);
+        // 답이 채운 일정 작성 내용이 있으면 첫 것을 한 번 연다(나머지는 칩으로).
+        if (state.bubbles.lastOrNull?.eventForms.firstOrNull case final form?) {
+          emit(state.copyWith(eventFormRequest: form));
+        }
         // send 의 Future 는 저장 시도까지 끝난 뒤에 끝난다.
         await saved;
         if (running != null && !running.isCompleted) running.complete();
@@ -1095,6 +1112,33 @@ class ChatCubit extends Cubit<ChatState> {
     WriteDelete() => ChatToolKind.deleteFile,
     null => ChatToolKind.other,
   };
+
+  /// 화면이 [ChatState.eventFormRequest] 로 작성 화면을 열었다.
+  void consumeEventFormRequest() {
+    if (state.eventFormRequest == null) return;
+    emit(state.copyWith(eventFormRequest: null));
+  }
+
+  /// [callId] 의 일정 작성 내용을 사람이 저장했다 — 그 칩을 '저장함' 으로. 없으면(대화가 바뀜) 무시.
+  void markEventFormSaved(String callId) {
+    bool unsaved(ChatEventForm f) => f.callId == callId && !f.saved;
+    if (!state.bubbles.any((b) => b.eventForms.any(unsaved))) return;
+    emit(
+      state.copyWith(
+        bubbles: [
+          for (final b in state.bubbles)
+            b.eventForms.any(unsaved)
+                ? b.copyWith(
+                    eventForms: [
+                      for (final f in b.eventForms)
+                        unsaved(f) ? f.copyWith(saved: true) : f,
+                    ],
+                  )
+                : b,
+        ],
+      ),
+    );
+  }
 
   /// 승인 시트의 [저장] · [고치기] · [지우기]. 기다리는 쓰기가 없으면(이미 답했거나 끝남) 무시한다
   /// — 두 번 눌러도 세션에 한 번만 답한다.
@@ -1186,6 +1230,7 @@ class ChatCubit extends Cubit<ChatState> {
         temporary: temporary,
         loading: loading,
         pendingApproval: null,
+        eventFormRequest: null,
       ),
     );
     _setConversation(null);

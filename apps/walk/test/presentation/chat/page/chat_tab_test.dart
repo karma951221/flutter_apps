@@ -47,6 +47,7 @@ import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_history_page.dart';
 import 'package:walk/presentation/chat/chat_back_controller.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
+import 'package:walk/presentation/chat/cubit/chat_cubit.dart';
 import 'package:walk/presentation/chat/widget/chat_bubble_view.dart';
 import 'package:walk/presentation/chat/widget/chat_input.dart';
 import 'package:walk/presentation/chat/widget/chat_jump_to_latest.dart';
@@ -56,7 +57,12 @@ import 'package:walk/presentation/chat/wiki/page/wiki_page.dart';
 import 'package:walk/presentation/chat/workspace/page/workspace_file_view_page.dart';
 import 'package:walk/presentation/chat/workspace/page/workspace_page.dart';
 import 'package:walk/presentation/diary/viewer/story_viewer_page.dart';
+import 'package:walk/domain/schedule/entity/event_category.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
+import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/presentation/lock/cubit/diary_lock_cubit.dart';
+import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
+import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/lock/cubit/diary_lock_state.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -67,6 +73,7 @@ import '../../../support/fake_chat_settings.dart';
 import '../../../support/fake_keyboard_insets.dart';
 import '../../../support/fake_secure_window.dart';
 import '../../../support/fake_wiki_repository.dart';
+import '../../../support/schedule_fakes.dart';
 import '../wiki/wiki_fakes.dart';
 import '../workspace/workspace_fakes.dart';
 import '../../../support/fake_chat_style_settings.dart';
@@ -2374,6 +2381,133 @@ void main() {
       await tester.pump();
 
       expect(insets.resyncs, 0);
+    });
+  });
+
+  group('일정 작성 채우기', () {
+    late FakeScheduleRepository repo;
+    final form = EventContent(
+      categoryId: kDefaultCategoryId,
+      title: '저녁 약속',
+      note: '',
+      place: '강남',
+      allDay: false,
+      start: DateTime(2026, 12, 1, 19),
+      end: DateTime(2026, 12, 1, 20),
+      reminders: const [10],
+    );
+
+    setUp(() {
+      repo = FakeScheduleRepository();
+      final useCase = scheduleUseCase(
+        repo,
+        reminders: FakeEventReminderScheduler(),
+      );
+      getIt
+        ..registerSingleton<ScheduleUseCase>(useCase)
+        ..registerFactory(
+          () => EventEditorCubit(
+            useCase,
+            FakeSchedulePreferences(),
+            getIt<Clock>(),
+            SeqIds(),
+            fakeAlarmPermissions(),
+          ),
+        );
+    });
+
+    tearDown(() => repo.close());
+
+    void answerWithForm() {
+      when(() => session.ask(any())).thenAnswer(
+        (_) => Stream.fromIterable([
+          const ChatEvent.toolStarted(callId: 'f1', name: 'fill_event_form'),
+          ChatEvent.eventForm(callId: 'f1', content: form),
+          const ChatEvent.toolFinished(
+            callId: 'f1',
+            name: 'fill_event_form',
+            summary: ToolSummary(kind: ChatToolKind.eventForm, count: 1),
+          ),
+          const ChatEvent.text('작성 화면을 채웠어요.'),
+          const ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+    }
+
+    String title(WidgetTester tester) => tester
+        .widget<TextField>(find.byKey(const Key('event-title')))
+        .controller!
+        .text;
+
+    testWidgets('답이 끝나면 채운 작성 화면이 한 번 열리고, 닫은 뒤 칩으로 다시 연다', (tester) async {
+      answerWithForm();
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventEditorPage), findsOneWidget);
+      expect(title(tester), '저녁 약속');
+
+      await tester.tap(find.byTooltip('닫기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+      // 다시 열리지 않는다.
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+      expect(await repo.events(), isEmpty);
+
+      await tester.tap(find.textContaining('일정 작성 열기 — 저녁 약속'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('event-save')));
+      await tester.pumpAndSettle();
+      expect((await repo.events()).single.content.title, '저녁 약속');
+      expect(find.text('일정에 저장했어요'), findsOneWidget);
+      expect(find.textContaining('저장함 — 저녁 약속'), findsOneWidget);
+    });
+
+    testWidgets('탭이 가려져 있으면 보이게 될 때 연다', (tester) async {
+      answerWithForm();
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pumpAndSettle();
+      // 첫 질문으로 열린 화면은 닫고, 가린 채 다음 답을 받는다.
+      await tester.tap(find.byTooltip('닫기'));
+      await tester.pumpAndSettle();
+
+      await pump(tester, active: false);
+      final cubit = BlocProvider.of<ChatCubit>(
+        tester.element(find.byType(ChatBubbleView).first),
+      );
+      await cubit.send('또');
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+
+      await pump(tester);
+      expect(find.byType(EventEditorPage), findsOneWidget);
+    });
+
+    testWidgets('잠겨 있으면 풀린 뒤 연다', (tester) async {
+      final events = StreamController<ChatEvent>();
+      when(() => session.ask(any())).thenAnswer((_) => events.stream);
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pump();
+
+      lockStates.add(const DiaryLockState.locked(method: LockMethod.pin));
+      await tester.pump();
+      events
+        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(const ChatEvent.text('채웠어요.'))
+        ..add(const ChatEvent.finished(citedEntryIds: []));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+
+      lockStates.add(const DiaryLockState.unlocked());
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsOneWidget);
+      unawaited(events.close());
     });
   });
 }

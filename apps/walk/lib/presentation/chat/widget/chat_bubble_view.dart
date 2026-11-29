@@ -13,12 +13,13 @@ import 'chat_failure_text.dart';
 import 'attachment_chip.dart';
 import 'chat_progress_view.dart';
 import 'cited_entry_chip.dart';
+import 'event_form_chip.dart';
 
 /// 말풍선 하나. 내 질문은 오른쪽, 답은 왼쪽. 질문은 고를 수 있는 평문, 답은 마크다운
 /// ([AnswerMarkdown] — 표 · 코드 · ```svg 그림 · 작업 폴더 그림)으로 보이고 [SelectionArea] 로 고른다.
 ///
 /// 답이 실패했으면 이미 받은 글 아래에 실패 문구, 멈췄으면 같은 자리에 '멈춤' 표시,
-/// 인용 기록이 있으면 그 아래에 칩을 둔다. 키 · 크레딧 문제로 실패했고 [onOpenSettings] 가 있으면
+/// 인용 기록이 있으면 그 아래에 칩을, 답이 채운 일정 작성 내용이 있으면 그 아래에 작성 열기 칩을 둔다. 키 · 크레딧 문제로 실패했고 [onOpenSettings] 가 있으면
 /// 실패 문구 아래에 [설정 열기]를 둔다. [streaming] 이면 답 글 끝에 커서 `▍` 를 그린다.
 /// 답에 진행([ChatBubble.progress])이 있으면 말풍선 위에 진행 줄 · 접힌 요약을 둔다(스펙 §3.2).
 class ChatBubbleView extends StatelessWidget {
@@ -32,6 +33,7 @@ class ChatBubbleView extends StatelessWidget {
     this.attachmentExists,
     this.onOpenAttachment,
     this.readImage,
+    this.onOpenEventForm,
     super.key,
   });
 
@@ -62,6 +64,9 @@ class ChatBubbleView extends StatelessWidget {
 
   /// 답 글의 작업 폴더 그림(`![…](out/…)`)을 읽는다. null 이면 그림 대신 설명 글.
   final Future<Uint8List?> Function(String path)? readImage;
+
+  /// 일정 작성 열기 칩을 눌렀다. null 이면 칩은 표시만 한다.
+  final ValueChanged<ChatEventForm>? onOpenEventForm;
 
   /// 설정에서 고칠 수 있는 실패 — 키 없음 · 잘못된 키 · 크레딧 부족.
   static const _settingsFailures = {
@@ -236,6 +241,24 @@ class ChatBubbleView extends StatelessWidget {
                       key: ValueKey('cited-${entry.id}'),
                       entry: entry,
                       onOpen: () => onOpenCited(bubble.cited, entry),
+                    ),
+                ],
+              ),
+            ],
+            if (bubble.eventForms.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final form in bubble.eventForms)
+                    EventFormChip(
+                      key: ValueKey('event-form-${form.callId}'),
+                      form: form,
+                      onOpen: switch (onOpenEventForm) {
+                        final open? => () => open(form),
+                        null => null,
+                      },
                     ),
                 ],
               ),

@@ -10446,6 +10446,36 @@ abstract class AppLocalizations {
   /// **'그림 만듦'**
   String get walkChatToolMadeImage;
 
+  /// 채팅 탭 진행 줄: fill_event_form 도구 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 작성 화면 채우는 중'**
+  String get walkChatToolEventForm;
+
+  /// 채팅 탭 진행 줄: fill_event_form 성공 결과
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 작성 화면 채움'**
+  String get walkChatToolFilledEventForm;
+
+  /// 답 말풍선 아래 칩: 채운 일정 작성 화면을 연다 — title 은 제목, when 은 날짜 시각
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 작성 열기 — {title} · {when}'**
+  String walkChatEventFormOpen(String title, String when);
+
+  /// 답 말풍선 아래 칩: 채운 일정을 저장했다(누를 수 없음)
+  ///
+  /// In ko, this message translates to:
+  /// **'저장함 — {title} · {when}'**
+  String walkChatEventFormSaved(String title, String when);
+
+  /// 채팅에서 연 일정 작성 화면에서 저장한 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'일정에 저장했어요'**
+  String get walkChatEventSaved;
+
   /// 채팅 탭 진행 줄: 그림 만들기 실패 결과
   ///
   /// In ko, this message translates to:

@@ -140,6 +140,7 @@ import '../../domain/chat/suggest/chat_suggestion_store.dart' as _i440;
 import '../../domain/chat/tool/alarm_tools.dart' as _i553;
 import '../../domain/chat/tool/chat_image_source.dart' as _i858;
 import '../../domain/chat/tool/chat_search_tools.dart' as _i382;
+import '../../domain/chat/tool/event_form_tools.dart' as _i1072;
 import '../../domain/chat/tool/image_tools.dart' as _i935;
 import '../../domain/chat/tool/life_tools.dart' as _i70;
 import '../../domain/chat/tool/location_tools.dart' as _i361;
@@ -838,6 +839,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i1072.EventFormTools>(
+      () => _i1072.EventFormTools(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1013.SchedulePreferences>(),
+      ),
+    );
     gh.lazySingleton<_i856.DraftWriter>(
       () => _i856.DraftWriter(
         gh<_i1004.ChatModelRegistry>(),
@@ -996,6 +1003,7 @@ extension GetItInjectableX on _i174.GetIt {
         imageTools: gh<_i935.ImageTools>(),
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
+        eventForm: gh<_i1072.EventFormTools>(),
       ),
     );
     gh.lazySingleton<_i1000.BackupService>(
