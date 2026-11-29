@@ -47,6 +47,7 @@ import '../../data/backup/crypto/sniff_backup_file_probe.dart' as _i784;
 import '../../data/backup/prefs_backup_preferences.dart' as _i134;
 import '../../data/chat/anthropic_chat_model.dart' as _i645;
 import '../../data/chat/attachment/file_attachment_loader.dart' as _i255;
+import '../../data/chat/channel_keyboard_insets.dart' as _i952;
 import '../../data/chat/channel_secure_window.dart' as _i241;
 import '../../data/chat/chat_model_registry.dart' as _i1037;
 import '../../data/chat/compressed_chat_image_source.dart' as _i957;
@@ -126,6 +127,7 @@ import '../../domain/chat/chat_settings.dart' as _i111;
 import '../../domain/chat/chat_style_settings.dart' as _i367;
 import '../../domain/chat/chat_trace.dart' as _i825;
 import '../../domain/chat/chat_usage_log.dart' as _i520;
+import '../../domain/chat/keyboard_insets.dart' as _i112;
 import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
@@ -285,6 +287,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i494.IdGenerator>(
       () => registerModule.idGenerator(gh<_i706.Uuid>()),
     );
+    gh.lazySingleton<_i112.KeyboardInsets>(() => _i952.ChannelKeyboardInsets());
     gh.lazySingleton<_i993.LocationRecorder>(
       () => const _i620.ChannelLocationRecorder(),
     );

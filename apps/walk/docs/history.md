@@ -2068,3 +2068,55 @@ QA 요청: 5 · 10 · 30초 · 1분 프리셋 말고 원하는 간격을 직접 
 ### 검증
 
 `flutter analyze` 0 · `flutter test` 6156건 통과(1 skip) · JUnit 188건(위치 규칙 38건). 기기 확인은 대기([L-QA18](testing.md#지도--위치-기록-기기-시나리오--대기)).
+
+## 2026-11-29 — 채팅 전송 뒤 키보드 높이만큼 빈 공간이 남는 버그
+
+QA 요청: 물어보기에서 보내면 키보드는 내려가지만 화면이 원래 높이로 늘어나지 않고 입력 줄 위(아래)에 키보드
+높이만큼 빈 띠가 남는다. 간헐적이고, [2026-11-20 수정](#2026-11-20--키보드-inset-이-남아-입력-줄이-뜨는-현상)
+(백그라운드 · 잠금에서 포커스 놓기, 창 포커스 때 insets 다시 요청, 탭바 `viewPadding`) 뒤에도 남았다 — 그 수정은
+보내기 경로를 보지 않았다.
+
+### Flutter 쪽은 원인이 아니다(테스트로 확인)
+
+- 화면 구조: 셸 `Scaffold`(하단 탭바, `resizeToAvoidBottomInset` 기본) 안에 물어보기 `Scaffold`. 바깥이 몸통을
+  `viewInsets` 만큼 줄이며 안쪽 MediaQuery 의 `viewInsets` 를 지운다 — 두 번 줄지 않는다. inset 을 한 번 읽어
+  간직하는 위젯 · `AnimatedPadding` · 보낼 때 스크롤(`animateTo`) 은 없다. 몸통 높이는 매 프레임 지금의
+  `viewInsets` 로만 정해진다
+- 보내기 순서: `ChatInput._submit` 은 `onSend` 뒤 `_controller.clear()` 만 한다. 포커스를 놓거나 `TextInput.hide`
+  를 부르지 않고, 입력칸이 새 `FocusNode` 로 다시 만들어지지도 않는다(답하는 중에도 `enabled` 그대로)
+- 위젯 테스트(`chat_tab_test.dart` "전송 뒤 키보드 닫힘"): 셸과 같은 겹 Scaffold 에서 키보드(viewInsets 320) 를
+  연 채 조합 중인 글을 보내고, 닫는 때를 다섯 가지(상태 바뀌기 전 · 답 대기 · 글 흐르는 중 · 끝난 뒤 · 끝나는 같은
+  프레임)로 바꿔 50번 되풀이 — **수정 전에도 늘 통과**했다. 엔진이 inset 0 을 보내면 화면은 늘 돌아온다.
+  즉 빈 띠는 엔진이 받은 IME inset 이 키보드 높이로 남은(stale) 것이고, 그 값은 네이티브에서 온다
+
+### 원인 — 가설(기기 확인 전)
+
+- **계기(확인)**: 한글은 마지막 글자가 늘 조합 중이다. 보내며 입력칸을 비우면 프레임워크가 조합 영역을 지운
+  `TextInput.setEditingState` 를 보내고(테스트로 고정), 엔진 `TextInputPlugin.setTextInputEditingState` 는
+  "프레임워크가 조합 영역을 바꿨다"며 `InputMethodManager.restartInput` 을 부른다. 마지막을 `?` · 띄어쓰기로 끝내
+  조합이 없으면 재시작도 없다 — 간헐적인 까닭으로 맞는다. 삼성 키보드는 재시작 때 숨었다 뜨거나 그대로 내려간다
+  (QA 의 "보내면 키보드가 내려간다"도 앱이 숨기는 코드가 없으니 이쪽이다). 숨김을 본 엔진은 `onEnd` 에서 한 번 더
+  `restartInput` 한다
+- **stale 이 되는 곳(가설)**: 엔진 `ImeSyncDeferringInsetsCallback` 은 IME 애니메이션 동안 insets 를 막고
+  (`CONSUMED`), `onPrepare` 다음 첫 `onApplyWindowInsets` 를 저장해 `onEnd` 에 그 저장본을 보낸다. 숨김 · 뜸이
+  겹치거나 최종 insets 가 `onPrepare` 앞에 오면 저장본이 키보드가 떠 있던 값이 되고, 그 뒤로 insets 를 다시 보낼
+  일이 없으면 그대로 남는다. 다음에 창 포커스가 바뀌거나 키보드를 다시 열 때까지 빈 띠가 남는다
+- 에뮬레이터 · adb 가 이 환경에 없어 기기 재현은 못 했다. 삼성 키보드에서만 나는지도 아직 모른다
+
+### 고친 것 — 두 겹(같은 값이면 화면은 그대로)
+
+- **네이티브 `ImeInsetsResync`**(`MainActivity` 가 decorView 에 설치, API 30+): decorView 에 IME 애니메이션
+  콜백(`DISPATCH_MODE_CONTINUE_ON_SUBTREE` — 엔진 콜백은 FlutterView 에 있어 덮지 않는다)을 걸고, IME 애니메이션이
+  끝날 때마다 엔진이 저장본을 보낸 **뒤**(post) `requestApplyInsets` 로 지금 창의 진짜 insets 를 한 번 더 보낸다.
+  엔진은 그때 애니메이션 중이 아니라 그대로 통과시킨다. 다시 보낼 때 `WalkIme` 로그에 창의 IME 보임 · 높이를 남긴다
+- **보내기 경로(Flutter)**: 물어보기 입력칸이 보낼 때 `KeyboardInsets.resync()`(채널 `com.karma.walk/keyboard_insets`)
+  를 부르고, 네이티브가 0 · 300 · 800ms 에 나눠 다시 보낸다(재시작이 겹쳐 내는 숨김 · 뜸 뒤까지). 같은 지연은
+  겹쳐 걸지 않는다(`ResyncSlots`) — 연달아 보내도 한 벌만
+- 규칙(`ImeInsetsRules` · `ResyncSlots`)은 순수 클래스로 JUnit 에서 본다
+
+### 확인하지 못한 것
+
+- 실기기(삼성 · 삼성 키보드)에서 고쳐졌는지. 원인이 저장본이 아니라 애니메이션 끝(`onEnd`)이 아예 오지 않는
+  경우라면 엔진이 insets 를 계속 막아 다시 보내기도 먹히지 않는다 — 그때는 [KS 시나리오](testing.md#전송-뒤-키보드-빈-띠-기기-시나리오)
+  의 `WalkIme` 로그(`imeVisible=false imeBottom=0` 인데 띠가 남음)로 가려 엔진 이슈로 올린다
+- 보내도 키보드를 열어 둘지(지금은 앱이 닫지 않고, 키보드가 스스로 내려가는 기기가 있다)는 정하지 않았다

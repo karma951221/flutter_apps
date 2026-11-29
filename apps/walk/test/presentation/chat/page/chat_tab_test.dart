@@ -31,6 +31,7 @@ import 'package:walk/domain/chat/entity/conversation.dart';
 import 'package:walk/domain/chat/entity/wiki_note.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/repository/wiki_repository.dart';
+import 'package:walk/domain/chat/keyboard_insets.dart';
 import 'package:walk/domain/chat/secure_window.dart';
 import 'package:walk/domain/chat/tool/tool_summary.dart';
 import 'package:walk/domain/chat/tool/write_plan.dart';
@@ -63,6 +64,7 @@ import '../../../support/fake_chat_history.dart';
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_model_catalog.dart';
 import '../../../support/fake_chat_settings.dart';
+import '../../../support/fake_keyboard_insets.dart';
 import '../../../support/fake_secure_window.dart';
 import '../../../support/fake_wiki_repository.dart';
 import '../wiki/wiki_fakes.dart';
@@ -110,6 +112,7 @@ void main() {
   late FakeChatKeyVerifier verifier;
   late _MockHistory history;
   late FakeSecureWindow secure;
+  late FakeKeyboardInsets insets;
   late FakeChatModelCatalog catalog;
   late MemoryWikiRepository wiki;
   late _MockDistiller distiller;
@@ -133,6 +136,7 @@ void main() {
     lockStates = StreamController<DiaryLockState>.broadcast();
     history = _MockHistory();
     secure = FakeSecureWindow();
+    insets = FakeKeyboardInsets();
     when(
       () => history.watchExists(any()),
     ).thenAnswer((_) => const Stream.empty());
@@ -165,6 +169,7 @@ void main() {
       ..registerSingleton<ChatHistoryRepository>(history)
       ..registerSingleton<OpenConversation>(OpenConversation())
       ..registerSingleton<SecureWindow>(secure)
+      ..registerSingleton<KeyboardInsets>(insets)
       ..registerSingleton<WikiRepository>(wiki)
       ..registerSingleton<WikiDistiller>(distiller)
       ..registerSingleton<ChatHistorySettings>(FakeChatHistorySettings())
@@ -2218,6 +2223,157 @@ void main() {
         expect(find.text('지웠어요'), findsOneWidget);
         unawaited(events.close());
       });
+    });
+  });
+
+  /// 채팅 전송 뒤 키보드 높이만큼 빈 공간이 남는 버그(QA 2026-11-29).
+  ///
+  /// 셸처럼 바깥 Scaffold(하단 탭바) 안에 물어보기 Scaffold 를 넣고, 키보드(viewInsets)를 연 채
+  /// 보내고 닫는 순간을 바꿔 가며 수십 번 되풀이한다. 키보드가 닫히면 입력 줄 아래 끝이 늘 탭바
+  /// 위 끝에 닿아야 한다(화면이 원래 높이로 돌아온다).
+  group('전송 뒤 키보드 닫힘', () {
+    const keyboard = 320.0;
+    const surface = Size(400, 800);
+
+    Future<void> pumpInShell(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(surface);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorObservers: [appRouteObserver],
+          theme: AppTheme.light(),
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<DiaryLockCubit>.value(
+            value: lock,
+            child: Scaffold(
+              body: ChatTab(active: true, onOpenSettings: () {}),
+              bottomNavigationBar: NavigationBar(
+                destinations: const [
+                  NavigationDestination(icon: Icon(Icons.build), label: '도구'),
+                  NavigationDestination(
+                    icon: Icon(Icons.chat_bubble),
+                    label: '물어보기',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    double inputBottom(WidgetTester tester) =>
+        tester.getBottomLeft(find.byType(ChatInput)).dy;
+
+    double barTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(NavigationBar)).dy;
+
+    Future<void> openKeyboard(WidgetTester tester) async {
+      await tester.showKeyboard(find.byType(TextField));
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: keyboard * tester.view.devicePixelRatio,
+      );
+      await tester.pump();
+    }
+
+    Future<void> closeKeyboard(WidgetTester tester) async {
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pump();
+    }
+
+    /// 한글 IME 처럼 마지막 글자를 조합 중인 채로 입력칸을 채운다.
+    void typeComposing(WidgetTester tester, String text) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+          composing: TextRange(start: text.length - 1, end: text.length),
+        ),
+      );
+    }
+
+    testWidgets('키보드를 연 채 보내고 닫는 때를 바꿔 50번 — 늘 원래 높이로 돌아온다', (tester) async {
+      var events = StreamController<ChatEvent>();
+      when(() => session.ask(any())).thenAnswer((_) => events.stream);
+      await pumpInShell(tester);
+      final fullBottom = barTop(tester);
+      expect(inputBottom(tester), fullBottom);
+
+      for (var i = 0; i < 50; i++) {
+        await openKeyboard(tester);
+        expect(
+          inputBottom(tester),
+          moreOrLessEquals(surface.height - keyboard),
+          reason: '#$i 키보드가 열리면 입력 줄이 키보드 위로 올라간다',
+        );
+        typeComposing(tester, '질문 $i번째예요');
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('보내기'));
+        // 닫는 때: 0 상태 바뀌기 전 · 1 답하는 중(글 없이) · 2 글이 흐르는 중 · 3 끝난 뒤 ·
+        // 4 끝나는 같은 프레임.
+        final moment = i % 5;
+        if (moment == 0) await closeKeyboard(tester);
+        await tester.pump();
+        if (moment == 1) await closeKeyboard(tester);
+        events.add(ChatEvent.text('답 $i '));
+        await tester.pump();
+        if (moment == 2) await closeKeyboard(tester);
+        events.add(ChatEvent.text('이어서 ' * (i % 7 + 1)));
+        if (moment == 4) tester.view.viewInsets = FakeViewPadding.zero;
+        events.add(const ChatEvent.finished(citedEntryIds: []));
+        await events.close();
+        await tester.pump();
+        if (moment == 3) await closeKeyboard(tester);
+        await tester.pumpAndSettle();
+
+        expect(
+          inputBottom(tester),
+          fullBottom,
+          reason: '#$i(닫는 때 $moment) 키보드가 닫히면 입력 줄이 탭바 바로 위로 돌아온다',
+        );
+        expect(find.byTooltip('보내기'), findsOneWidget);
+        events = StreamController<ChatEvent>();
+      }
+      expect(insets.resyncs, 50, reason: '보낼 때마다 네이티브에 insets 를 다시 맞추게 한다');
+    });
+
+    testWidgets('조합 중인 글을 보내면 입력칸을 비우며 조합 영역도 지운다(엔진 restartInput 의 계기)', (
+      tester,
+    ) async {
+      answer('네');
+      await pumpInShell(tester);
+      await openKeyboard(tester);
+      typeComposing(tester, '안녕');
+      await tester.pump();
+      tester.testTextInput.log.clear();
+
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pumpAndSettle();
+
+      final states = [
+        for (final call in tester.testTextInput.log)
+          if (call.method == 'TextInput.setEditingState')
+            call.arguments as Map<Object?, Object?>,
+      ];
+      expect(states, isNotEmpty);
+      expect(states.last['text'], '');
+      expect(states.last['composingBase'], -1);
+      expect(insets.resyncs, 1);
+    });
+
+    testWidgets('보내지 않은 버튼 누름(빈 글)은 insets 를 다시 맞추지 않는다', (tester) async {
+      await pumpInShell(tester);
+      await openKeyboard(tester);
+
+      await tester.tap(find.byTooltip('보내기'));
+      await tester.pump();
+
+      expect(insets.resyncs, 0);
     });
   });
 }
