@@ -224,7 +224,7 @@ class _LocationRecordLabel extends StatelessWidget {
           RecorderOff() => l10n.walkSettingsLocationOff,
           RecorderBlocked() => l10n.walkSettingsLocationBlocked,
           final RecorderRunning status => switch (recordIntervalOf(status)!) {
-            RecordInterval.normal => l10n.walkSettingsLocationOn,
+            RecordIntervalNormal() => l10n.walkSettingsLocationOn,
             final interval => l10n.walkSettingsLocationInterval(
               recordIntervalLabel(l10n, interval),
             ),

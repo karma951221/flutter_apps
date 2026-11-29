@@ -8280,6 +8280,42 @@ abstract class AppLocalizations {
   /// **'{minutes}분마다'**
   String walkRecordIntervalMinutes(int minutes);
 
+  /// 기록 주기 — N분 M초마다
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 {seconds}초마다'**
+  String walkRecordIntervalMinutesSeconds(int minutes, int seconds);
+
+  /// 기록 주기 시트 — 주기를 직접 적는 행 · 입력 다이얼로그 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 정하기'**
+  String get walkRecordIntervalCustom;
+
+  /// 기록 주기 시트 — 직접 정하기 행 설명(범위)
+  ///
+  /// In ko, this message translates to:
+  /// **'5초에서 10분 사이로 정해요'**
+  String get walkRecordIntervalCustomDetail;
+
+  /// 기록 주기 직접 정하기 — 초 입력 칸 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 주기(초)'**
+  String get walkRecordIntervalCustomField;
+
+  /// 기록 주기 직접 정하기 — 입력 칸 뒤 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'초'**
+  String get walkRecordIntervalCustomUnit;
+
+  /// 기록 주기 직접 정하기 — 범위 밖 · 빈 값 오류
+  ///
+  /// In ko, this message translates to:
+  /// **'{min}초에서 {max}초 사이로 적어 주세요'**
+  String walkRecordIntervalCustomRange(int min, int max);
+
   /// 기록 주기 — 30초 이하 설명
   ///
   /// In ko, this message translates to:

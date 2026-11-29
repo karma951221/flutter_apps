@@ -4909,6 +4909,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkRecordIntervalMinutesSeconds(int minutes, int seconds) {
+    return 'Every $minutes min $seconds s';
+  }
+
+  @override
+  String get walkRecordIntervalCustom => 'Set your own';
+
+  @override
+  String get walkRecordIntervalCustomDetail =>
+      'Anywhere from 5 seconds to 10 minutes';
+
+  @override
+  String get walkRecordIntervalCustomField => 'Interval (seconds)';
+
+  @override
+  String get walkRecordIntervalCustomUnit => 's';
+
+  @override
+  String walkRecordIntervalCustomRange(int min, int max) {
+    return 'Enter $min to $max seconds';
+  }
+
+  @override
   String get walkRecordIntervalShortDetail =>
       'Follows your path closely · uses a lot of battery';
 

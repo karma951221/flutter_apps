@@ -144,7 +144,7 @@ class _IntervalTile extends StatelessWidget {
       leading: const Icon(Icons.timeline),
       title: Text(l10n.walkRecordInterval),
       subtitle: Text(
-        recordIntervalLabel(l10n, interval ?? RecordInterval.normal),
+        recordIntervalLabel(l10n, interval ?? const RecordInterval.normal()),
       ),
       enabled: enabled,
       trailing: const Icon(Icons.chevron_right),

@@ -4496,6 +4496,28 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkRecordIntervalMinutesSeconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒ごと';
+  }
+
+  @override
+  String get walkRecordIntervalCustom => '自分で決める';
+
+  @override
+  String get walkRecordIntervalCustomDetail => '5秒から10分のあいだで決めます';
+
+  @override
+  String get walkRecordIntervalCustomField => '記録の間隔（秒）';
+
+  @override
+  String get walkRecordIntervalCustomUnit => '秒';
+
+  @override
+  String walkRecordIntervalCustomRange(int min, int max) {
+    return '$min秒から$max秒のあいだで入力してください';
+  }
+
+  @override
   String get walkRecordIntervalShortDetail => '道を細かく追います・電池を多く使います';
 
   @override

@@ -17,6 +17,8 @@
     <string name="location_record_channel_name">Location recording</string>
     <string name="location_record_notification_normal">Recording location · Normal</string>
     <string name="location_record_notification_interval">Recording location · every %1$d s</string>
+    <string name="location_record_notification_interval_minutes">Recording location · every %1$d min</string>
+    <string name="location_record_notification_interval_minutes_seconds">Recording location · every %1$d min %2$d s</string>
     <string name="location_record_stop">Turn off</string>
     <!-- 일정 알림. 채널 이름은 시스템 알림 설정에, public_title 은 민감한 내용을 숨긴 잠금 화면에 보인다. -->
     <string name="event_reminder_channel_name">Event reminders</string>

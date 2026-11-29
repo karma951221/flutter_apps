@@ -43,7 +43,7 @@ void main() {
     SettingsHarness.registerFallbacks();
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(RecordMode.normal);
-    registerFallbackValue(RecordInterval.normal);
+    registerFallbackValue(const RecordInterval.normal());
     registerFallbackValue(RecordRetention.never);
   });
 
@@ -201,16 +201,15 @@ void main() {
     await tester.tap(find.byKey(const Key('map-settings-interval')));
     await tester.pumpAndSettle();
     expect(find.text('기록 주기'), findsWidgets);
-    for (final interval in RecordInterval.values) {
-      expect(
-        find.byKey(Key('record-interval-${interval.name}')),
-        findsOneWidget,
-      );
+    for (final key in ['normal', '5', '10', '30', '60', 'custom']) {
+      expect(find.byKey(Key('record-interval-$key')), findsOneWidget);
     }
-    await tester.tap(find.byKey(const Key('record-interval-s30')));
+    await tester.tap(find.byKey(const Key('record-interval-30')));
     await tester.pumpAndSettle();
 
-    verify(() => recorder.setInterval(RecordInterval.s30)).called(1);
+    verify(
+      () => recorder.setInterval(const RecordInterval.fixed(30)),
+    ).called(1);
   });
 
   testWidgets('기록이 꺼져 있으면 기록 주기 행은 비활성', (tester) async {

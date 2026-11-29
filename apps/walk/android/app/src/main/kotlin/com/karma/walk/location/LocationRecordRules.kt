@@ -42,6 +42,20 @@ object LocationRecordRules {
     fun normalizeIntervalSec(sec: Int?): Int =
         (sec ?: DEFAULT_INTERVAL_SEC).coerceIn(MIN_INTERVAL_SEC, MAX_INTERVAL_SEC)
 
+    /** 알림에 보일 주기 모양 — 앱의 "45초마다" · "2분마다" · "2분 30초마다"와 같게. */
+    sealed interface IntervalLabel {
+        data class Seconds(val seconds: Int) : IntervalLabel
+        data class Minutes(val minutes: Int) : IntervalLabel
+        data class MinutesSeconds(val minutes: Int, val seconds: Int) : IntervalLabel
+    }
+
+    /** 1분 미만은 초, 딱 떨어지면 분, 아니면 분 + 초. */
+    fun intervalLabel(sec: Int): IntervalLabel = when {
+        sec < 60 -> IntervalLabel.Seconds(sec)
+        sec % 60 == 0 -> IntervalLabel.Minutes(sec / 60)
+        else -> IntervalLabel.MinutesSeconds(sec / 60, sec % 60)
+    }
+
     /** 모르는 모드는 평소로 본다. */
     fun normalizeMode(mode: String?): String = if (mode == MODE_DENSE) MODE_DENSE else MODE_NORMAL
 

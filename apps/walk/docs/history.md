@@ -2049,3 +2049,22 @@ Medium_Phone(Android 15, Gboard)을 3버튼 내비로 바꾸고 수정 전 빌�
 - 시간대를 바꾼 뒤 Dart resync 가 실패하면 다음 앱 열기까지 옛 절대 시각으로 걸려 있다.
 - 10초를 넘긴 호출이 늦게 성공해도 실패 띠는 다음 맞추기까지 남는다. 들고 있던 알림 탭은 프로세스가 죽으면 사라진다.
 - 월 보기는 글자 2배에서 1.6px 넘친다. 다크의 글 칸 테두리가 거의 검정인 것은 공유 테마의 기존 문제다.
+
+## 2026-11-29 — 위치 기록 간격 자유 설정
+
+QA 요청: 5 · 10 · 30초 · 1분 프리셋 말고 원하는 간격을 직접 정하고 싶다. 네이티브는 이미 5~600초 아무 값이나 받았고(`LocationRecordRules.normalizeIntervalSec`), 막혀 있던 것은 Dart 쪽 enum 과 시트였다.
+
+### 정한 것
+
+- **평소는 따로 둔다.** 평소는 "몇 분마다"가 아니라 묶음 전달 · 50m · 정지 감지가 함께인 모드라 초 값 하나로 바꿀 수 없다. 고정 주기(`dense`)만 자유 값이다.
+- **범위는 5~600초.** 네이티브 `MIN_INTERVAL_SEC` · `MAX_INTERVAL_SEC` 와 같은 값을 `RecordInterval.minSeconds` · `maxSeconds` 로 두었다(주석에 서로를 적어 둠).
+- **`RecordInterval` 은 enum → Freezed union**(`RecordInterval.normal()` / `RecordInterval.fixed(seconds)`). `fixedSeconds` · `mode` · `isDetailed` 는 base 의 getter, 프리셋은 `RecordInterval.presets`.
+- **상태를 프리셋에 맞추지 않는다.** `recordIntervalOf` 가 가장 가까운 프리셋으로 반올림하던 것을 없애고, 받은 초를 그대로(범위 밖만 끝값으로) 쓴다. 예전 설정 이전(dense 주기 없음 → 5초)은 그대로.
+- **입력은 초 한 칸.** 분 + 초 두 칸은 오류를 어느 칸에 붙일지 애매하고, 한 칸이면 `errorText` 로 칸 바로 아래에 오류를 띄울 수 있다. 대신 맞는 값이면 도움말 자리에 "2분 30초마다"를 미리 보여 단위를 헷갈리지 않게 했다. 숫자만 · 세 자리까지, 지금 고정 주기를 채워 둔다. 공통 입력 다이얼로그가 없어 대화 이름 바꾸기와 같은 모양(`AlertDialog` + `TextField` + `AppButton` compact)으로 feature 안에 두었다.
+- **"직접 정하기"는 고르는 행이 아니다.** 체크가 붙는 `AppSelectTile` 대신 연필 아이콘의 `AppListTile`. 지금 주기가 프리셋이 아니면 그 주기가 따로 고른 행(체크)으로 프리셋 아래에 붙는다.
+- **이름.** 1분 미만은 "N초마다", 딱 떨어지면 "N분마다", 아니면 "N분 M초마다"(새 문자열 `walkRecordIntervalMinutesSeconds`). 상시 알림도 같은 규칙(`LocationRecordRules.intervalLabel`) — 전엔 1분도 "60초마다"였다.
+- 자세히(30초 이하 → 굵은 선 · "배터리를 많이 써요") 기준과 설명은 아무 초에나 그대로 적용한다.
+
+### 검증
+
+`flutter analyze` 0 · `flutter test` 6156건 통과(1 skip) · JUnit 188건(위치 규칙 38건). 기기 확인은 대기([L-QA18](testing.md#지도--위치-기록-기기-시나리오--대기)).
