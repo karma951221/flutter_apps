@@ -17,6 +17,7 @@ import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
 import 'package:walk/domain/chat/memory/chat_memory_settings.dart';
 import 'package:walk/domain/chat/tool/chat_search_tools.dart';
+import 'package:walk/domain/chat/tool/event_form_tools.dart';
 import 'package:walk/domain/chat/tool/image_tools.dart';
 import 'package:walk/domain/chat/tool/life_tools.dart';
 import 'package:walk/domain/chat/tool/tool_result.dart';
@@ -27,6 +28,8 @@ import 'package:walk/domain/chat/chat_model_rules.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
 import 'package:walk/domain/chat/wiki/wiki_context_policy.dart';
+import 'package:walk/domain/schedule/entity/event_category.dart';
+import 'package:walk/domain/schedule/entity/schedule_event.dart';
 
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_memory.dart';
@@ -41,6 +44,8 @@ class _MockLifeTools extends Mock implements LifeTools {}
 class _MockWikiTools extends Mock implements WikiTools {}
 
 class _MockImageTools extends Mock implements ImageTools {}
+
+class _MockEventFormTools extends Mock implements EventFormTools {}
 
 /// 메모리 위 말투 · 그림 만들기 설정.
 class _FakeStyle implements ChatStyleSettings {
@@ -263,6 +268,7 @@ void main() {
     Map<ChatVendor, ChatModel> models, {
     ChatStyleSettings? style,
     ImageTools? imageTools,
+    EventFormTools? eventForm,
   }) => ChatSession(
     FakeChatModelRegistry(models),
     tools,
@@ -277,6 +283,7 @@ void main() {
     workspaceTools,
     style: style,
     imageTools: imageTools,
+    eventForm: eventForm,
   );
 
   ChatSession session(
@@ -1914,6 +1921,121 @@ void main() {
         usage.records.where((r) => r.purpose == ChatUsagePurpose.imageGenerate),
         isEmpty,
       );
+    });
+  });
+
+  group('일정 작성 채우기(fill_event_form)', () {
+    late _MockEventFormTools form;
+    final content = EventContent(
+      categoryId: kDefaultCategoryId,
+      title: '저녁 약속',
+      note: '',
+      place: '강남',
+      allDay: false,
+      start: DateTime(2026, 11, 3, 19),
+      end: DateTime(2026, 11, 3, 20),
+      reminders: const [10],
+    );
+
+    setUp(() {
+      form = _MockEventFormTools();
+      when(() => form.run(any())).thenAnswer(
+        (_) async => ToolResult(
+          json: '{"status":"form_ready"}',
+          summary: const ToolSummary(kind: ChatToolKind.eventForm, count: 1),
+          eventForm: content,
+        ),
+      );
+    });
+
+    List<String> toolNames(ModelRequest r) => [for (final t in r.tools) t.name];
+
+    ChatSession chatWith(_FakeModel model) =>
+        sessionOf({ChatVendor.anthropic: model}, eventForm: form);
+
+    List<List<Object>> fillRounds() => [
+      [
+        _done([
+          _toolUse('f1', EventFormTools.name, {
+            'title': '저녁 약속',
+            'date': '2026-11-03',
+          }),
+        ], StopKind.toolUse),
+      ],
+      _answer('작성 화면을 채웠어요.'),
+    ];
+
+    test('늘 맨 끝에 싣고 안내 줄을 넣는다 — 날짜는 오늘 줄 기준', () async {
+      final model = _FakeModel([_answer('네')]);
+      await chatWith(model).ask('안녕').toList();
+      final request = model.requests.single;
+      expect(toolNames(request).last, EventFormTools.name);
+      expect(request.system, contains('fill_event_form'));
+      expect(request.system, contains('저장했다고 말하지 않는다'));
+      expect(request.system.trimRight(), endsWith('이다.'));
+    });
+
+    test('내 기록 참고를 꺼도 싣고 실행한다', () async {
+      final model = _FakeModel(fillRounds());
+      final chat = chatWith(model)..useRecords = false;
+      await chat.ask('다음 주 화요일 7시 저녁 약속').toList();
+      expect(toolNames(model.requests.first), [EventFormTools.name]);
+      verify(() => form.run(any())).called(1);
+      verifyNever(() => tools.run(any(), any()));
+    });
+
+    test('임시 대화에서도 싣는다', () async {
+      final model = _FakeModel([_answer('네')]);
+      final chat = chatWith(model)..reset(temporary: true);
+      await chat.ask('안녕').toList();
+      expect(toolNames(model.requests.single), contains(EventFormTools.name));
+    });
+
+    test('실행 결과로 eventForm 을 toolFinished 앞에 내고, 모델에는 json 만', () async {
+      final model = _FakeModel(fillRounds());
+      final events = await chatWith(model).ask('저녁 약속 넣어 줘').toList();
+
+      final formIndex = events.indexWhere((e) => e is ChatEventFormReady);
+      final finishedIndex = events.indexWhere((e) => e is ChatToolFinished);
+      expect(formIndex, isNonNegative);
+      expect(formIndex, lessThan(finishedIndex));
+      final ready = events[formIndex] as ChatEventFormReady;
+      expect(ready.callId, 'f1');
+      expect(ready.content, content);
+      expect(ready.toString(), isNot(contains('저녁')));
+      final results = model.requests[1].messages
+          .whereType<ToolResultsMessage>()
+          .single
+          .results;
+      expect(results.single.json, '{"status":"form_ready"}');
+      expect(events.last, isA<ChatFinished>());
+    });
+
+    test('오류 결과면 eventForm 을 내지 않는다', () async {
+      when(() => form.run(any())).thenAnswer(
+        (_) async => const ToolResult(
+          json: '{"error":"invalid_date"}',
+          isError: true,
+          summary: ToolSummary(
+            kind: ChatToolKind.eventForm,
+            count: 0,
+            isError: true,
+          ),
+        ),
+      );
+      final model = _FakeModel(fillRounds());
+      final events = await chatWith(model).ask('넣어 줘').toList();
+      expect(events.whereType<ChatEventFormReady>(), isEmpty);
+    });
+
+    test('도구가 없으면 싣지 않는다', () async {
+      final model = _FakeModel([_answer('네')]);
+      await sessionOf({ChatVendor.anthropic: model}).ask('안녕').toList();
+      expect(
+        toolNames(model.requests.single),
+        isNot(contains(EventFormTools.name)),
+      );
+      expect(model.requests.single.system, isNot(contains('fill_event_form')));
     });
   });
 

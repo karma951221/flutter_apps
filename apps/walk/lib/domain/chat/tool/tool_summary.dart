@@ -46,6 +46,9 @@ enum ChatToolKind {
   /// generate_image — 그림 만들기(OpenAI).
   generateImage,
 
+  /// fill_event_form — 일정 작성 화면 채우기.
+  eventForm,
+
   /// 벤더 서버의 웹 검색(web_search). 세션이 실행하지 않고 결과 개수도 없다.
   webSearch,
   other,
@@ -69,6 +72,7 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'edit_file' => ChatToolKind.editFile,
   'delete_file' => ChatToolKind.deleteFile,
   'generate_image' => ChatToolKind.generateImage,
+  'fill_event_form' => ChatToolKind.eventForm,
   'web_search' => ChatToolKind.webSearch,
   _ => ChatToolKind.other,
 };

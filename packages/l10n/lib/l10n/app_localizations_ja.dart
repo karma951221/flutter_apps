@@ -5779,6 +5779,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatToolMadeImage => '画像を作成しました';
 
   @override
+  String get walkChatToolEventForm => '予定の作成画面を入力中';
+
+  @override
+  String get walkChatToolFilledEventForm => '予定の作成画面を入力しました';
+
+  @override
+  String walkChatEventFormOpen(String title, String when) {
+    return '予定の作成を開く — $title · $when';
+  }
+
+  @override
+  String walkChatEventFormSaved(String title, String when) {
+    return '保存済み — $title · $when';
+  }
+
+  @override
+  String get walkChatEventSaved => '予定に保存しました';
+
+  @override
   String get walkChatToolImageFailed => '画像を作れませんでした';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../schedule/entity/schedule_event.dart';
 import 'tool_summary.dart';
 
 part 'tool_result.freezed.dart';
@@ -60,6 +61,10 @@ class ToolResult with _$ToolResult {
   @override
   final ToolSummary? summary;
 
+  /// fill_event_form 이 채운 일정 작성 내용. 세션이 화면에 넘기고, 모델에는 [json] 만 간다.
+  @override
+  final EventContent? eventForm;
+
   const ToolResult({
     required this.json,
     this.images = const [],
@@ -67,13 +72,14 @@ class ToolResult with _$ToolResult {
     this.entryIds = const [],
     this.isError = false,
     this.summary,
+    this.eventForm,
   });
 
-  /// json(메모 본문 · 일기 글)과 entryIds 는 찍지 않는다.
+  /// json(메모 본문 · 일기 글)과 entryIds · 일정 내용은 찍지 않는다.
   @override
   String toString() =>
       'ToolResult(jsonLength: ${json.length}, images: ${images.length}, '
       'documents: ${documents.length}, '
       'entryIds: ${entryIds.length}, isError: $isError, '
-      'kind: ${summary?.kind.name})';
+      'kind: ${summary?.kind.name}, eventForm: ${eventForm != null})';
 }

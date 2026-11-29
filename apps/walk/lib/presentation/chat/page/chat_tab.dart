@@ -45,6 +45,8 @@ import '../widget/chat_examples.dart';
 import '../widget/chat_input.dart';
 import '../widget/chat_jump_to_latest.dart';
 import '../widget/chat_vendor_icon.dart';
+import '../widget/event_form_chip.dart';
+import '../widget/event_form_host.dart';
 import '../widget/chat_settings_action.dart';
 import '../widget/chat_settings_sheet.dart';
 import '../widget/model_chip.dart';
@@ -632,7 +634,10 @@ class _ChatBody extends StatelessWidget {
     ],
     child: _WriteApprovalHost(
       active: active,
-      child: _AccessSwitch(onOpenSettings: onOpenSettings),
+      child: EventFormHost(
+        active: active,
+        child: _AccessSwitch(onOpenSettings: onOpenSettings),
+      ),
     ),
   );
 }
@@ -1327,6 +1332,13 @@ class _BubbleItem extends StatelessWidget {
       attachmentExists: getIt<Workspace>().exists,
       readImage: getIt<Workspace>().readBytes,
       onOpenAttachment: (path) => unawaited(openWorkspaceFile(context, path)),
+      onOpenEventForm: (form) => unawaited(
+        openChatEventForm(
+          context,
+          form,
+          onSaved: context.read<ChatCubit>().markEventFormSaved,
+        ),
+      ),
       // 답하는 중엔 턴을 지우지 않는다.
       onLongPress: busy ? null : () => unawaited(_actions(context, bubble)),
     );

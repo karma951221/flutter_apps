@@ -5788,6 +5788,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatToolMadeImage => '그림 만듦';
 
   @override
+  String get walkChatToolEventForm => '일정 작성 화면 채우는 중';
+
+  @override
+  String get walkChatToolFilledEventForm => '일정 작성 화면 채움';
+
+  @override
+  String walkChatEventFormOpen(String title, String when) {
+    return '일정 작성 열기 — $title · $when';
+  }
+
+  @override
+  String walkChatEventFormSaved(String title, String when) {
+    return '저장함 — $title · $when';
+  }
+
+  @override
+  String get walkChatEventSaved => '일정에 저장했어요';
+
+  @override
   String get walkChatToolImageFailed => '그림 못 만듦';
 
   @override
