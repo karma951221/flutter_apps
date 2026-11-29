@@ -38,6 +38,9 @@ class MainActivity : FlutterFragmentActivity() {
     /** 백업 파일 저장 위치 · 열 파일 고르기. [pickAlarmFile] 과 같은 이유로 엔진 준비 때 등록한다. */
     private var pickBackupDocument: ActivityResultLauncher<Intent>? = null
 
+    /** 키보드가 내려갔는데 엔진에 IME inset 이 남는 일을 막는다(물어보기 보낸 뒤 빈 띠). */
+    private val imeResync by lazy { ImeInsetsResync(window.decorView) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // 위젯 · 일정 알림을 눌러 열었다(다시 만들어진 액티비티 · 최근 앱에서 연 옛 인텐트는 빼고).
         if (savedInstanceState == null) {
@@ -45,6 +48,7 @@ class MainActivity : FlutterFragmentActivity() {
             noteEventReminderOpen(intent)
         }
         super.onCreate(savedInstanceState)
+        imeResync.install()
         // 하루 한 번 예약 채우기. 이미 걸려 있으면 그대로 둔다(KEEP).
         DailyAlarmSyncWorker.enqueue(applicationContext)
     }
@@ -132,6 +136,16 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("unavailable", e2.message, null)
                     }
                 }
+            }
+        // 물어보기에서 보낸 뒤: 지금 창의 insets 를 나눠 다시 보낸다([ImeInsetsResync]).
+        MethodChannel(messenger, "com.karma.walk/keyboard_insets")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "resync") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                imeResync.afterSend()
+                result.success(null)
             }
         // 물어보기 임시 대화: 보이는 동안 스크린샷 · 녹화 · 최근 앱 썸네일을 막는다.
         MethodChannel(messenger, "com.karma.walk/secure_window")

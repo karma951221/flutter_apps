@@ -18,6 +18,7 @@ import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/memory/chat_memorizer.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
+import '../../../domain/chat/keyboard_insets.dart';
 import '../../../domain/chat/secure_window.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
@@ -861,7 +862,10 @@ class _InputArea extends StatelessWidget {
       enabled: !loading,
       // 첨부 사본을 넣는 동안 보낸 질문은 cubit 이 버린다 — 전송을 꺼 둔다.
       preparing: preparing,
-      onSend: (q) => unawaited(cubit.send(q)),
+      onSend: (q) {
+        unawaited(cubit.send(q));
+        _resyncInsets();
+      },
       onStop: cubit.stop,
       restoredDraft: restoredDraft,
       onDraftRestored: cubit.consumeRestoredDraft,
@@ -871,6 +875,15 @@ class _InputArea extends StatelessWidget {
       canAttach: block == null,
       attachBlockedReason: block == null ? null : attachBlockText(l10n, block),
     );
+  }
+
+  /// 보내며 입력칸을 비우면(조합 중인 한글이면 엔진이 IME 를 다시 시작한다) 일부 키보드가
+  /// 숨었다 뜨는 애니메이션을 겹쳐 내고, 엔진에 옛 IME inset(키보드 높이)이 남을 수 있다 —
+  /// 키보드가 내려가도 입력 줄 아래 빈 띠가 남았다(QA 2026-11-29). 네이티브가 지금 창의
+  /// insets 를 나눠 다시 보내게 한다. 테스트 셸에는 없을 수 있다.
+  static void _resyncInsets() {
+    if (!getIt.isRegistered<KeyboardInsets>()) return;
+    unawaited(getIt<KeyboardInsets>().resync());
   }
 
   /// 시스템 파일 선택기 → 고른 파일을 읽어 담는다. 선택기를 열지 못하면 조용히 넘어간다.
