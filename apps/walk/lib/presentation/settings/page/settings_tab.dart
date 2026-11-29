@@ -11,6 +11,7 @@ import '../../../domain/settings/entity/app_settings.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
 import '../../map/cubit/map_record_cubit.dart';
 import '../../map/cubit/map_record_state.dart';
+import '../../map/widget/enable_location_record.dart';
 import '../../map/widget/record_interval_sheet.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/page/profile_page.dart';
@@ -116,11 +117,11 @@ class _SettingsTabState extends State<SettingsTab> {
             onTap: () => unawaited(openTransitKeySettings(context)),
           ),
           AppSectionHeader(l10n.walkSettingsLocation),
+          const _LocationRecordSwitch(),
           shortcut(
             SettingsTarget.map,
-            Icons.my_location_outlined,
-            l10n.walkMapSettingsRecord,
-            subtitle: const _LocationRecordLabel(),
+            Icons.map_outlined,
+            l10n.walkMapSettingsTitle,
           ),
           AppSectionHeader(l10n.walkAppSettingsFeatures),
           shortcut(
@@ -206,6 +207,49 @@ class _AiConnectionLabel extends StatelessWidget {
     return Text(
       ai == null ? l10n.walkSettingsAiNotConnected : chatVendorName(l10n, ai),
     );
+  }
+}
+
+/// 위치 기록 스위치 — 지도 탭 · 지도 설정과 같은 셸의 [MapRecordCubit] 을 본다(한 원본).
+///
+/// 켜기는 지도와 같은 [enableLocationRecord](이유 설명 · 권한 · 스낵바), 끄기는 지도 설정처럼 확인
+/// 없이 멈춘다. 권한을 잃어 멈춘(blocked) 상태는 켠 채 "멈춤"으로 보이고, 누르면 끄지 않고 다시
+/// 켜는 흐름으로 간다(끄기는 지도 설정에서). 읽기 전 · 바꾸는 중에는 비활성. 잠금 밖이다 — 켜고
+/// 끄기는 기록 내용을 보이지 않는다.
+class _LocationRecordSwitch extends StatelessWidget {
+  const _LocationRecordSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<MapRecordCubit>();
+    return BlocBuilder<MapRecordCubit, MapRecordState>(
+      buildWhen: (a, b) =>
+          a.status != b.status || a.loaded != b.loaded || a.busy != b.busy,
+      builder: (context, state) {
+        final enabled = state.loaded && !state.busy;
+        return AppSwitchTile(
+          key: const Key('settings-location-record'),
+          switchKey: const Key('settings-location-record-switch'),
+          leading: const Icon(Icons.my_location_outlined),
+          title: Text(l10n.walkMapSettingsRecord),
+          subtitle: const _LocationRecordLabel(),
+          value: state.status is! RecorderOff,
+          onChanged: enabled
+              ? (on) => unawaited(_toggle(context, cubit, on))
+              : null,
+        );
+      },
+    );
+  }
+
+  Future<void> _toggle(
+    BuildContext context,
+    MapRecordCubit cubit,
+    bool on,
+  ) async {
+    if (!on && cubit.state.status is RecorderRunning) return cubit.disable();
+    await enableLocationRecord(context, cubit);
   }
 }
 

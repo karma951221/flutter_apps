@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:walk/data/location/background_location_access.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/location/entity/record_mode.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
@@ -23,7 +26,10 @@ class _MockPicker extends Mock implements MediaPicker {}
 void main() {
   final h = SettingsHarness();
 
-  setUpAll(SettingsHarness.registerFallbacks);
+  setUpAll(() {
+    SettingsHarness.registerFallbacks();
+    registerFallbackValue(RecordMode.normal);
+  });
   setUp(h.setUp);
   tearDown(h.tearDown);
 
@@ -46,6 +52,7 @@ void main() {
       row('diary-lock'),
       row('open-backup'),
       row('open-chat'),
+      row('location-record'),
       row('open-map'),
       row('open-diary'),
       row('open-alarm'),
@@ -101,44 +108,203 @@ void main() {
     );
   });
 
-  testWidgets('위치 기록 부제는 기록 상태(기록 주기 포함)', (tester) async {
-    await pump(tester);
-    expect(
-      find.descendant(of: row('open-map'), matching: find.text('꺼짐')),
-      findsOneWidget,
-    );
+  group('위치 기록 스위치', () {
+    Finder recordSwitch() =>
+        find.byKey(const Key('settings-location-record-switch'));
+    bool switchOn(WidgetTester tester) =>
+        tester.widget<Switch>(recordSwitch()).value;
+    bool switchEnabled(WidgetTester tester) =>
+        tester.widget<Switch>(recordSwitch()).onChanged != null;
 
-    when(h.locationRecorder.status).thenAnswer(
-      (_) async => const RecorderStatus.running(
-        RecordMode.dense,
-        stillDetection: false,
-        intervalSec: 10,
-      ),
-    );
-    await h.mapRecord.load();
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: row('open-map'), matching: find.text('켜짐 · 10초마다')),
-      findsOneWidget,
-    );
+    setUp(() {
+      when(() => h.locationRecorder.start(any())).thenAnswer((_) async {});
+      when(h.locationRecorder.stop).thenAnswer((_) async {});
+      when(
+        h.locationAccess.request,
+      ).thenAnswer((_) async => AlwaysAccess.granted);
+    });
 
-    // 직접 정한 주기도 프리셋에 맞추지 않고 그대로.
-    when(h.locationRecorder.status).thenAnswer(
-      (_) async => const RecorderStatus.running(
-        RecordMode.dense,
-        stillDetection: false,
-        intervalSec: 150,
-      ),
-    );
-    await h.mapRecord.load();
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: row('open-map'),
-        matching: find.text('켜짐 · 2분 30초마다'),
-      ),
-      findsOneWidget,
-    );
+    testWidgets('부제는 기록 상태(기록 주기 포함), 지도 설정 행은 따로 남는다', (tester) async {
+      await pump(tester);
+      expect(
+        find.descendant(of: row('location-record'), matching: find.text('꺼짐')),
+        findsOneWidget,
+      );
+      expect(switchOn(tester), isFalse);
+      expect(
+        find.descendant(of: row('open-map'), matching: find.text('지도 설정')),
+        findsOneWidget,
+      );
+
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.dense,
+          stillDetection: false,
+          intervalSec: 10,
+        ),
+      );
+      await h.mapRecord.load();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: row('location-record'),
+          matching: find.text('켜짐 · 10초마다'),
+        ),
+        findsOneWidget,
+      );
+      expect(switchOn(tester), isTrue);
+
+      // 직접 정한 주기도 프리셋에 맞추지 않고 그대로.
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.dense,
+          stillDetection: false,
+          intervalSec: 150,
+        ),
+      );
+      await h.mapRecord.load();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: row('location-record'),
+          matching: find.text('켜짐 · 2분 30초마다'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('켜면 지도와 같은 흐름 — 이유 설명 → 권한 → 평소 모드로 시작', (tester) async {
+      await pump(tester);
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.normal,
+          stillDetection: false,
+        ),
+      );
+
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+      expect(find.text('위치를 항상 허용해 주세요'), findsOneWidget);
+      await tester.tap(find.text('계속'));
+      await tester.pumpAndSettle();
+
+      verify(h.locationAccess.request).called(1);
+      verify(() => h.locationRecorder.start(RecordMode.normal)).called(1);
+      expect(switchOn(tester), isTrue);
+      expect(h.mapRecord.state.status, isA<RecorderRunning>());
+    });
+
+    testWidgets('이유 설명을 취소하면 묻지도 켜지도 않는다', (tester) async {
+      await pump(tester);
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+
+      verifyNever(h.locationAccess.request);
+      verifyNever(() => h.locationRecorder.start(any()));
+      expect(switchOn(tester), isFalse);
+    });
+
+    testWidgets('권한을 거부하면 [설정 열기] 오류 스낵바, 스위치는 꺼진 채', (tester) async {
+      when(
+        h.locationAccess.request,
+      ).thenAnswer((_) async => AlwaysAccess.denied);
+      await pump(tester);
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('계속'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('위치 권한이 없어 기록을 켜지 못했어요'), findsOneWidget);
+      verifyNever(() => h.locationRecorder.start(any()));
+      expect(switchOn(tester), isFalse);
+    });
+
+    testWidgets('켜져 있으면 끄기는 확인 없이 바로 멈춘다', (tester) async {
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.normal,
+          stillDetection: false,
+        ),
+      );
+      await pump(tester);
+      expect(switchOn(tester), isTrue);
+
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+
+      verify(h.locationRecorder.stop).called(1);
+      expect(switchOn(tester), isFalse);
+      expect(
+        find.descendant(of: row('location-record'), matching: find.text('꺼짐')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('권한을 잃어 멈췄으면 켠 채 "멈춤", 누르면 끄지 않고 다시 켜는 흐름', (tester) async {
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.blocked(RecordMode.normal),
+      );
+      await pump(tester);
+      expect(switchOn(tester), isTrue);
+      expect(
+        find.descendant(
+          of: row('location-record'),
+          matching: find.text('멈춤 · 권한 필요'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+      expect(find.text('위치를 항상 허용해 주세요'), findsOneWidget);
+      await tester.tap(find.text('계속'));
+      await tester.pumpAndSettle();
+
+      verifyNever(h.locationRecorder.stop);
+      verify(h.locationAccess.request).called(1);
+      verify(() => h.locationRecorder.start(RecordMode.normal)).called(1);
+    });
+
+    testWidgets('바꾸는 동안 스위치는 꺼진다(비활성)', (tester) async {
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.normal,
+          stillDetection: false,
+        ),
+      );
+      final stopping = Completer<void>();
+      when(h.locationRecorder.stop).thenAnswer((_) => stopping.future);
+      await pump(tester);
+      expect(switchEnabled(tester), isTrue);
+
+      await tester.tap(row('location-record'));
+      await tester.pump();
+      expect(switchEnabled(tester), isFalse);
+
+      stopping.complete();
+      await tester.pumpAndSettle();
+      expect(switchEnabled(tester), isTrue);
+      expect(switchOn(tester), isFalse);
+    });
+
+    testWidgets('잠겨 있어도 스위치는 잠금 화면 없이 바뀐다', (tester) async {
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.normal,
+          stillDetection: false,
+        ),
+      );
+      await h.lockWithPin();
+      await pump(tester);
+
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LockSecretInput), findsNothing);
+      verify(h.locationRecorder.stop).called(1);
+    });
   });
 
   testWidgets('테마를 고르면 저장한다', (tester) async {
