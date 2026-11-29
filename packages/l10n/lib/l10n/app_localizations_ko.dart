@@ -4434,6 +4434,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkMapEnableFailed => '위치 기록을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요';
 
   @override
+  String get walkMapDisableFailed => '위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요';
+
+  @override
   String get walkLogTabMap => '지도';
 
   @override

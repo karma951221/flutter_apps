@@ -5359,6 +5359,8 @@
   "@walkMapSettingsDenied": {"description": "지도 설정 — 위치 권한이 거부돼 기록을 켜지 못했을 때 스낵바"},
   "walkMapEnableFailed": "위치 기록을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요",
   "@walkMapEnableFailed": {"description": "지도 — 권한 흐름 · 서비스 시작이 오류로 실패했을 때 스낵바"},
+  "walkMapDisableFailed": "위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요",
+  "@walkMapDisableFailed": {"description": "설정 — 위치 기록 서비스를 멈추다 오류로 실패했을 때 스낵바"},
   "walkLogTabMap": "지도",
   "@walkLogTabMap": {"description": "기록 탭 상단 탭 — 지도"},
   "walkMapSegmentDay": "오늘",

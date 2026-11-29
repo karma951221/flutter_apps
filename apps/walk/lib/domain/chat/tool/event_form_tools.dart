@@ -109,8 +109,9 @@ class EventFormTools {
         return _error('invalid_time');
       }
       if (endTime == null) {
-        // 작성 화면의 기본 길이(1시간) — 끝 날짜만 주면 그날 같은 시각까지.
-        end = endDay == null
+        // 작성 화면의 기본 길이(1시간) — 끝 날짜만 주면 그날 같은 시각까지. 끝 날짜가 시작 날과
+        // 같으면 끝 날짜가 없는 것과 같다(같은 시각까지면 길이 0 이라 거절된다).
+        end = endDay == null || dayNumber(endDay) == dayNumber(day)
             ? newEventContent(start, reminder: null).end
             : DateTime(
                 endDay.year,

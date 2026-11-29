@@ -1361,6 +1361,7 @@
   "walkMapRationaleContinue": "Continue",
   "walkMapSettingsDenied": "Could not turn on recording without location permission",
   "walkMapEnableFailed": "Could not turn on location recording. Please try again later",
+  "walkMapDisableFailed": "Could not turn off location recording. Please try again later",
   "walkLogTabMap": "Map",
   "walkMapSegmentDay": "Today",
   "walkMapSegmentMonth": "Month",

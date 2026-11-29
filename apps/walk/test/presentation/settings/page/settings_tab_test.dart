@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -240,6 +241,27 @@ void main() {
         find.descendant(of: row('location-record'), matching: find.text('꺼짐')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('끄다 서비스가 던지면 오류 스낵바, 스위치는 켜진 채', (tester) async {
+      when(h.locationRecorder.status).thenAnswer(
+        (_) async => const RecorderStatus.running(
+          RecordMode.normal,
+          stillDetection: false,
+        ),
+      );
+      when(
+        h.locationRecorder.stop,
+      ).thenThrow(PlatformException(code: 'stop_failed'));
+      await pump(tester);
+
+      await tester.tap(row('location-record'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요'), findsOneWidget);
+      expect(switchOn(tester), isTrue);
+      expect(switchEnabled(tester), isTrue);
     });
 
     testWidgets('권한을 잃어 멈췄으면 켠 채 "멈춤", 누르면 끄지 않고 다시 켜는 흐름', (tester) async {

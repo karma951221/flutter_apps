@@ -122,7 +122,7 @@ class _RecordTile extends StatelessWidget {
     MapRecordCubit cubit,
     bool on,
   ) async {
-    if (!on) return cubit.disable();
+    if (!on) return disableLocationRecord(context, cubit);
     await enableLocationRecord(context, cubit);
   }
 }

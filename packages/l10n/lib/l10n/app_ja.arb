@@ -1361,6 +1361,7 @@
   "walkMapRationaleContinue": "続ける",
   "walkMapSettingsDenied": "位置情報の権限がないため記録をオンにできませんでした",
   "walkMapEnableFailed": "位置情報の記録をオンにできませんでした。しばらくしてからもう一度お試しください",
+  "walkMapDisableFailed": "位置情報の記録をオフにできませんでした。しばらくしてからもう一度お試しください",
   "walkLogTabMap": "地図",
   "walkMapSegmentDay": "今日",
   "walkMapSegmentMonth": "1か月",

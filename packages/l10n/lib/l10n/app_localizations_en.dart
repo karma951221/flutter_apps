@@ -4839,6 +4839,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not turn on location recording. Please try again later';
 
   @override
+  String get walkMapDisableFailed =>
+      'Could not turn off location recording. Please try again later';
+
+  @override
   String get walkLogTabMap => 'Map';
 
   @override

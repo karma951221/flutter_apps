@@ -2467,6 +2467,59 @@ void main() {
       expect(find.textContaining('저장함 — 저녁 약속'), findsOneWidget);
     });
 
+    // 답하는 중엔 커서가 깜빡여 pumpAndSettle 이 끝나지 않는다 — 전환이 끝날 만큼만 민다.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('답하는 중 칩으로 연 작성 화면이 있으면 끝나도 하나만 열린다', (tester) async {
+      final events = StreamController<ChatEvent>();
+      when(() => session.ask(any())).thenAnswer((_) => events.stream);
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pump();
+      events
+        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(const ChatEvent.text('채우는 중'));
+      await settle(tester);
+
+      await tester.tap(find.textContaining('일정 작성 열기 — 저녁 약속'));
+      await settle(tester);
+      expect(find.byType(EventEditorPage), findsOneWidget);
+
+      events.add(const ChatEvent.finished(citedEntryIds: []));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage, skipOffstage: false), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('event-save')));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventEditorPage), findsNothing);
+      expect(await repo.events(), hasLength(1));
+      unawaited(events.close());
+    });
+
+    testWidgets('작성 화면이 열려 있는 동안 칩을 다시 눌러도 겹쳐 열지 않는다', (tester) async {
+      final events = StreamController<ChatEvent>();
+      when(() => session.ask(any())).thenAnswer((_) => events.stream);
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pump();
+      events
+        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(const ChatEvent.text('채우는 중'));
+      await settle(tester);
+
+      final chip = find.textContaining('일정 작성 열기 — 저녁 약속');
+      await tester.tap(chip);
+      // 화면이 덮기 전에 한 번 더 누른다.
+      await tester.tap(chip, warnIfMissed: false);
+      await settle(tester);
+      expect(find.byType(EventEditorPage, skipOffstage: false), findsOneWidget);
+      unawaited(events.close());
+    });
+
     testWidgets('탭이 가려져 있으면 보이게 될 때 연다', (tester) async {
       answerWithForm();
       await pump(tester);

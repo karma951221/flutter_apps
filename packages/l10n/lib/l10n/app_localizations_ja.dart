@@ -4428,6 +4428,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkMapEnableFailed => '位置情報の記録をオンにできませんでした。しばらくしてからもう一度お試しください';
 
   @override
+  String get walkMapDisableFailed => '位置情報の記録をオフにできませんでした。しばらくしてからもう一度お試しください';
+
+  @override
   String get walkLogTabMap => '地図';
 
   @override

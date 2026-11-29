@@ -126,6 +126,17 @@ void main() {
     expect(c.end, DateTime(2027, 1, 1, 1));
   });
 
+  test('end_date 가 시작 날과 같고 end 가 없으면 기본 1시간', () async {
+    final c = await ok({
+      'title': '회의',
+      'date': '2026-12-01',
+      'start': '15:00',
+      'end_date': '2026-12-01',
+    });
+    expect(c.start, DateTime(2026, 12, 1, 15));
+    expect(c.end, DateTime(2026, 12, 1, 16));
+  });
+
   test('end_date 가 있는 여러 날 시각 일정', () async {
     final c = await ok({
       'title': '출장',

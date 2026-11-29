@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -171,6 +172,24 @@ void main() {
     verify(() => recorder.start(RecordMode.normal)).called(1);
     expect(switchOf(tester, 'map-settings-record-switch').value, isTrue);
     expect(intervalEnabled(tester), isTrue);
+  });
+
+  testWidgets('끄다 서비스가 던지면 오류 스낵바, 스위치는 켜진 채', (tester) async {
+    when(recorder.status).thenAnswer(
+      (_) async =>
+          const RecorderStatus.running(RecordMode.normal, stillDetection: true),
+    );
+    when(recorder.stop).thenThrow(PlatformException(code: 'stop_failed'));
+    await cubit.load();
+    await pump(tester);
+    expect(switchOf(tester, 'map-settings-record-switch').value, isTrue);
+
+    await tester.tap(find.byKey(const Key('map-settings-record-switch')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요'), findsOneWidget);
+    expect(switchOf(tester, 'map-settings-record-switch').value, isTrue);
   });
 
   testWidgets('항상 허용을 대화상자로 못 받으면 켜지 않고 안내한다', (tester) async {

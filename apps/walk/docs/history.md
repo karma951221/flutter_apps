@@ -2134,6 +2134,8 @@ QA 요청: 위치 기록을 지도 탭(칩 · 지도 설정)에서만 켜고 끌
 
 검증: `flutter analyze` 0 · walk `flutter test` 6152건 통과(1 skip) · `apps/trader` `flutter test test/convention` 통과. 기기 확인은 [ST-6 · ST-7](testing.md#설정-탭--프로필-기기-시나리오) 대기.
 
+리뷰 수정(2026-11-29): 끄기가 기다리지 않는 `disable()` 이라 서비스 멈추기가 던지면(PlatformException) 아무 안내가 없었다. 설정 탭 · 지도 설정 스위치 모두 `disableLocationRecord`(켜기 helper 옆)로 받아 오류 스낵바 "위치 기록을 끄지 못했어요…"(`walkMapDisableFailed`, ko · en · ja)를 띄우고 스위치는 켜진 채 남긴다.
+
 ## 2026-11-29 — 채팅으로 일정 넣기
 
 [계획](../../../docs/superpowers/plans/2026-11-29-walk-chat-schedule-fill.md) · 설계 [일정 §8](../../../docs/superpowers/specs/2026-11-24-walk-schedule-design.md#8-ai-2차). QA 요청(2026-11-29) 하나. 물어보기에서 앞으로의 약속을 말하면 일정 작성 화면이 채워진 채 열리고, 저장은 사람이 누른다.
@@ -2161,3 +2163,10 @@ QA 요청: 위치 기록을 지도 탭(칩 · 지도 설정)에서만 켜고 끌
 - 글 없이 멈춰 질문이 되돌려지면 그 답의 칩도 사라진다.
 
 2026-11-29: `flutter analyze` 0건, `flutter test` 6190건 통과(1 skip). `packages/l10n` 12 · `apps/trader` `test/convention` 통과. 실제 키 · 기기 확인은 아직([CS-1~CS-5](testing.md#채팅으로-일정-넣기-2026-11-29)).
+
+### 리뷰 수정 (2026-11-29)
+
+- **작성 화면이 두 번 열려 두 번 저장되던 것.** 답하는 중에도 칩이 눌려 작성 화면 A 를 연 채로 답이 끝나면 `EventFormHost` 가 B 를 위에 또 열었다(이전 답의 칩으로 연 화면 위에 새 답이 끝날 때도). `openChatEventForm` 이 Navigator 마다 "작성 화면 열림" 표시를 두고, 열려 있으면 칩 · 자동 열기 모두 아무것도 하지 않는다(자동 열기 요청은 비운다).
+- **`end_date` 가 시작 날과 같고 `end` 가 없으면 `invalid_range`.** 끝 날짜만 주면 그날 같은 시각까지로 잡아 길이 0 이 됐다. 같은 날이면 끝 날짜가 없는 것으로 보고 기본 1시간. 앞선 끝 날짜 · 같은 시각 끝은 그대로 거절한다.
+
+검증: `flutter analyze` 0 · `flutter test` 6218건 통과(1 skip) · `packages/l10n` 12 · `apps/trader` `test/convention` 통과.

@@ -7,6 +7,7 @@ import '../../../domain/schedule/entity/event_category.dart';
 import '../../../domain/schedule/entity/occurrence.dart';
 import '../../../domain/schedule/entity/wall_clock.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
+import '../../schedule/cubit/event_editor_state.dart';
 import '../../schedule/format/schedule_format.dart';
 import '../../schedule/page/event_editor_page.dart';
 import '../cubit/chat_state.dart';
@@ -61,14 +62,28 @@ class EventFormChip extends StatelessWidget {
   }
 }
 
+/// 지금 일정 작성 화면을 띄운 Navigator. 칩과 [EventFormHost] 가 함께 본다.
+final _editorOpen = Expando<bool>('chatEventEditorOpen');
+
 /// [form] 으로 일정 작성 화면을 연다. 저장하면 [onSaved] 에 callId 를 넘기고 성공 스낵바를 띄운다 —
 /// 숨긴 분류에 저장했으면 작성 화면이 띄운 안내를 덮지 않는다. 닫으면 아무것도 하지 않는다.
+///
+/// 이미 이 Navigator 에 작성 화면이 열려 있으면 아무것도 하지 않는다 — 답하는 중 칩으로 연 화면
+/// 위에 답이 끝나 또 열리거나, 칩을 거듭 눌러 겹쳐 열려 두 번 저장하지 않게.
 Future<void> openChatEventForm(
   BuildContext context,
   ChatEventForm form, {
   required ValueChanged<String> onSaved,
 }) async {
-  final saved = await EventEditorPage.open(context, initial: form.content);
+  final navigator = Navigator.of(context);
+  if (_editorOpen[navigator] ?? false) return;
+  _editorOpen[navigator] = true;
+  final SavedEvent? saved;
+  try {
+    saved = await EventEditorPage.open(context, initial: form.content);
+  } finally {
+    _editorOpen[navigator] = null;
+  }
   if (saved == null || !context.mounted) return;
   onSaved(form.callId);
   if (await _savedHidden(saved.eventId) || !context.mounted) return;

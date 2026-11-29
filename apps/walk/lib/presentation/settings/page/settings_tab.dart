@@ -248,7 +248,9 @@ class _LocationRecordSwitch extends StatelessWidget {
     MapRecordCubit cubit,
     bool on,
   ) async {
-    if (!on && cubit.state.status is RecorderRunning) return cubit.disable();
+    if (!on && cubit.state.status is RecorderRunning) {
+      return disableLocationRecord(context, cubit);
+    }
     await enableLocationRecord(context, cubit);
   }
 }

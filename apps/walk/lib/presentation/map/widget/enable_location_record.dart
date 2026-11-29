@@ -60,3 +60,19 @@ Future<void> enableLocationRecord(
       break;
   }
 }
+
+/// 위치 기록을 끈다. 서비스 멈추기가 던지면(PlatformException 등) 기록하고 오류 스낵바를 띄운다 —
+/// 상태는 그대로(켜진 채) 남는다. 부르는 쪽은 기다리지 않는다. 설정 탭 · 지도 설정이 함께 쓴다.
+Future<void> disableLocationRecord(
+  BuildContext context,
+  MapRecordCubit cubit,
+) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    await cubit.disable();
+  } catch (e, s) {
+    debugPrint('disable location record failed: $e\n$s');
+    if (!context.mounted) return;
+    AppSnackBar.error(context, message: l10n.walkMapDisableFailed);
+  }
+}

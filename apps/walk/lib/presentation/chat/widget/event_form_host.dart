@@ -42,7 +42,8 @@ class _EventFormHostState extends State<EventFormHost> {
     final cubit = context.read<ChatCubit>();
     final form = cubit.state.eventFormRequest;
     if (form == null) return;
-    // 먼저 비운다 — 한 번만 연다.
+    // 먼저 비운다 — 한 번만 연다. 칩으로 연 작성 화면이 이미 떠 있으면 openChatEventForm 이
+    // 열지 않는다(요청만 비워 겹쳐 열려 두 번 저장하지 않게).
     cubit.consumeEventFormRequest();
     unawaited(
       openChatEventForm(context, form, onSaved: cubit.markEventFormSaved),
