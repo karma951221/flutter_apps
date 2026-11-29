@@ -27,7 +27,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(RecordMode.normal);
-    registerFallbackValue(RecordInterval.normal);
+    registerFallbackValue(const RecordInterval.normal());
     registerFallbackValue(RecordRetention.never);
   });
 
@@ -111,9 +111,11 @@ void main() {
     );
     await cubit.load();
 
-    await cubit.setInterval(RecordInterval.s10);
+    await cubit.setInterval(const RecordInterval.fixed(10));
 
-    verify(() => recorder.setInterval(RecordInterval.s10)).called(1);
+    verify(
+      () => recorder.setInterval(const RecordInterval.fixed(10)),
+    ).called(1);
     expect(
       cubit.state.status,
       const RecorderStatus.running(RecordMode.dense, stillDetection: true),
@@ -121,7 +123,7 @@ void main() {
   });
 
   test('setInterval does nothing while off', () async {
-    await cubit.setInterval(RecordInterval.s5);
+    await cubit.setInterval(const RecordInterval.fixed(5));
 
     verifyNever(() => recorder.setInterval(any()));
   });

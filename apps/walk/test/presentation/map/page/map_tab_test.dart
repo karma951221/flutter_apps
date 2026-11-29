@@ -166,7 +166,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(_today);
     registerFallbackValue(const EntryFilter.all());
-    registerFallbackValue(RecordInterval.normal);
+    registerFallbackValue(const RecordInterval.normal());
   });
 
   setUp(() async {
@@ -458,7 +458,7 @@ void main() {
   );
 
   Finder intervalTile(RecordInterval interval) =>
-      find.byKey(Key('record-interval-${interval.name}'));
+      find.byKey(Key('record-interval-${interval.fixedSeconds ?? 'normal'}'));
 
   bool checked(WidgetTester tester, RecordInterval interval) => find
       .descendant(
@@ -498,7 +498,7 @@ void main() {
     );
     // 접힌 상태 — 주기 목록은 시트를 열어야 보인다.
     expect(find.text('기록 주기'), findsNothing);
-    expect(intervalTile(RecordInterval.s5), findsNothing);
+    expect(intervalTile(const RecordInterval.fixed(5)), findsNothing);
     // 전체화면 · 지도 종류 버튼과 같은 왼쪽 열, 그 아래에 쌓인다.
     final style = tester.getRect(find.byKey(const Key('map-style-button')));
     final record = tester.getRect(chip);
@@ -540,12 +540,12 @@ void main() {
     expect(find.text('10초마다'), findsOneWidget);
     expect(find.text('30초마다'), findsOneWidget);
     expect(find.text('1분마다'), findsOneWidget);
-    expect(checked(tester, RecordInterval.normal), isTrue);
-    expect(checked(tester, RecordInterval.s5), isFalse);
+    expect(checked(tester, const RecordInterval.normal()), isTrue);
+    expect(checked(tester, const RecordInterval.fixed(5)), isFalse);
 
-    await tester.tap(intervalTile(RecordInterval.s10));
+    await tester.tap(intervalTile(const RecordInterval.fixed(10)));
     await tester.pumpAndSettle();
-    verify(() => record.setInterval(RecordInterval.s10)).called(1);
+    verify(() => record.setInterval(const RecordInterval.fixed(10))).called(1);
     // 고르면 닫힌다.
     expect(find.text('기록 주기'), findsNothing);
 
@@ -553,11 +553,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('map-record-chip')));
     await tester.pumpAndSettle();
-    expect(checked(tester, RecordInterval.s10), isTrue);
-    expect(checked(tester, RecordInterval.normal), isFalse);
+    expect(checked(tester, const RecordInterval.fixed(10)), isTrue);
+    expect(checked(tester, const RecordInterval.normal()), isFalse);
 
     // 이미 고른 주기는 다시 보내지 않는다.
-    await tester.tap(intervalTile(RecordInterval.s10));
+    await tester.tap(intervalTile(const RecordInterval.fixed(10)));
     await tester.pumpAndSettle();
     verifyNever(() => record.setInterval(any()));
   });
@@ -572,7 +572,7 @@ void main() {
     await tester.tap(find.byKey(const Key('map-record-chip')));
     await tester.pumpAndSettle();
 
-    await tester.tap(intervalTile(RecordInterval.s5));
+    await tester.tap(intervalTile(const RecordInterval.fixed(5)));
     await tester.pump();
     verifyNever(() => record.setInterval(any()));
     expect(find.text('기록 주기'), findsOneWidget);

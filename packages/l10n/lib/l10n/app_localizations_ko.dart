@@ -4504,6 +4504,28 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkRecordIntervalMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초마다';
+  }
+
+  @override
+  String get walkRecordIntervalCustom => '직접 정하기';
+
+  @override
+  String get walkRecordIntervalCustomDetail => '5초에서 10분 사이로 정해요';
+
+  @override
+  String get walkRecordIntervalCustomField => '기록 주기(초)';
+
+  @override
+  String get walkRecordIntervalCustomUnit => '초';
+
+  @override
+  String walkRecordIntervalCustomRange(int min, int max) {
+    return '$min초에서 $max초 사이로 적어 주세요';
+  }
+
+  @override
   String get walkRecordIntervalShortDetail => '길을 자세히 따라가요 · 배터리를 많이 써요';
 
   @override

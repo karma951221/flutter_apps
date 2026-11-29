@@ -679,7 +679,17 @@ class LocationRecordService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val title = if (mode == LocationRecordRules.MODE_DENSE) {
-            getString(R.string.location_record_notification_interval, intervalSec)
+            when (val label = LocationRecordRules.intervalLabel(intervalSec)) {
+                is LocationRecordRules.IntervalLabel.Seconds ->
+                    getString(R.string.location_record_notification_interval, label.seconds)
+                is LocationRecordRules.IntervalLabel.Minutes ->
+                    getString(R.string.location_record_notification_interval_minutes, label.minutes)
+                is LocationRecordRules.IntervalLabel.MinutesSeconds -> getString(
+                    R.string.location_record_notification_interval_minutes_seconds,
+                    label.minutes,
+                    label.seconds,
+                )
+            }
         } else {
             getString(R.string.location_record_notification_normal)
         }

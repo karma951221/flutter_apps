@@ -121,6 +121,24 @@ void main() {
       find.descendant(of: row('open-map'), matching: find.text('켜짐 · 10초마다')),
       findsOneWidget,
     );
+
+    // 직접 정한 주기도 프리셋에 맞추지 않고 그대로.
+    when(h.locationRecorder.status).thenAnswer(
+      (_) async => const RecorderStatus.running(
+        RecordMode.dense,
+        stillDetection: false,
+        intervalSec: 150,
+      ),
+    );
+    await h.mapRecord.load();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: row('open-map'),
+        matching: find.text('켜짐 · 2분 30초마다'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('테마를 고르면 저장한다', (tester) async {

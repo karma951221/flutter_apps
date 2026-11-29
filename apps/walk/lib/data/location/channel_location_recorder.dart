@@ -65,7 +65,7 @@ class ChannelLocationRecorder implements LocationRecorder {
   Future<void> setInterval(RecordInterval interval) =>
       _channel.invokeMethod<void>('setMode', {
         'mode': interval.mode.name,
-        'intervalSec': ?interval.seconds,
+        'intervalSec': ?interval.fixedSeconds,
       });
 
   @override

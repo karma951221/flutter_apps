@@ -55,6 +55,14 @@ class LocationRecordRulesTest {
     }
 
     @Test
+    fun `notification interval reads as seconds, minutes, or minutes and seconds`() {
+        assertEquals(LocationRecordRules.IntervalLabel.Seconds(45), LocationRecordRules.intervalLabel(45))
+        assertEquals(LocationRecordRules.IntervalLabel.Minutes(1), LocationRecordRules.intervalLabel(60))
+        assertEquals(LocationRecordRules.IntervalLabel.Minutes(10), LocationRecordRules.intervalLabel(600))
+        assertEquals(LocationRecordRules.IntervalLabel.MinutesSeconds(2, 30), LocationRecordRules.intervalLabel(150))
+    }
+
+    @Test
     fun `unknown mode falls back to normal`() {
         assertEquals(LocationRecordRules.requestFor("normal"), LocationRecordRules.requestFor("walking"))
     }

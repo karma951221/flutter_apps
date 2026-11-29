@@ -71,7 +71,10 @@ void main() {
         const RecorderStatus.blocked(RecordMode.dense, intervalSec: 60),
       );
       answer((_) => {'state': 'blocked', 'mode': 'dense'});
-      expect(recordIntervalOf(await recorder.status()), RecordInterval.s5);
+      expect(
+        recordIntervalOf(await recorder.status()),
+        const RecordInterval.fixed(5),
+      );
     });
 
     test('running 은 recordingSince(epoch millis)를 싣는다', () async {
@@ -131,16 +134,16 @@ void main() {
     test('stop 과 setInterval(평소) 는 주기 없이 mode 만', () async {
       answer((_) => null);
       await recorder.stop();
-      await recorder.setInterval(RecordInterval.normal);
+      await recorder.setInterval(const RecordInterval.normal());
       expect(calls.map((c) => c.method), ['stop', 'setMode']);
       expect(calls.last.arguments, {'mode': 'normal'});
     });
 
     test('setInterval(고정 주기) 는 dense + intervalSec 를 보낸다', () async {
       answer((_) => null);
-      await recorder.setInterval(RecordInterval.s30);
+      await recorder.setInterval(const RecordInterval.fixed(30));
       expect(calls.single.arguments, {'mode': 'dense', 'intervalSec': 30});
-      await recorder.setInterval(RecordInterval.m1);
+      await recorder.setInterval(const RecordInterval.fixed(60));
       expect(calls.last.arguments, {'mode': 'dense', 'intervalSec': 60});
     });
   });
