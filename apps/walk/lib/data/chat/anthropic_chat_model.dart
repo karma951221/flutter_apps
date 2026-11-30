@@ -264,12 +264,11 @@ class AnthropicChatModel implements ChatModel {
       if (_trace.enabled) _trace.mark(ChatTraceMark.head);
       final status = response.statusCode;
       if (status < 200 || status >= 300) {
-        // 본문에서 error.type 하나만 읽고 나머지(message 등)는 버린다.
+        // 본문의 error.type · message 로 판정하고, 진단(잘라 가린 message)을 싣는다.
+        final error = await readVendorError(response, abortTrigger);
         throw ChatModelException(
-          _kindFor(
-            status,
-            (await readVendorError(response, abortTrigger)).type,
-          ),
+          _kindFor(status, error),
+          detail: httpErrorDetail(status, error),
         );
       }
       yield* _parse(
@@ -279,12 +278,12 @@ class AnthropicChatModel implements ChatModel {
       );
     } on ChatModelException {
       rethrow;
-    } on SocketException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on http.ClientException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TimeoutException {
-      throw const ChatModelException(ChatModelErrorKind.network);
+    } on SocketException catch (e) {
+      throw networkError(e);
+    } on http.ClientException catch (e) {
+      throw networkError(e);
+    } on TimeoutException catch (e) {
+      throw networkError(e);
     }
   }
 
@@ -443,9 +442,15 @@ class AnthropicChatModel implements ChatModel {
     'input_schema': tool.parameters,
   };
 
-  /// [type](error.type)이 먼저, 모르면 상태 코드. SSE error 이벤트는 [status] 없이.
-  static ChatModelErrorKind _kindFor(int? status, String? type) =>
-      switch (type) {
+  /// error.type 이 먼저, 모르면 상태 코드. SSE error 이벤트는 [status] 없이.
+  ///
+  /// 조직의 월 사용 한도(콘솔 Limits)에 닿으면 크레딧이 남아 있어도 400
+  /// `invalid_request_error` + "You have reached your specified API usage limits…" 가 온다 —
+  /// quotaExceeded 로 본다([isUsageLimitMessage]).
+  static ChatModelErrorKind _kindFor(int? status, VendorError error) =>
+      switch (error.type) {
+        'invalid_request_error' when isUsageLimitMessage(error.message) =>
+          ChatModelErrorKind.quotaExceeded,
         'authentication_error' ||
         'permission_error' => ChatModelErrorKind.invalidKey,
         'billing_error' => ChatModelErrorKind.quotaExceeded, // K2
@@ -548,11 +553,7 @@ class AnthropicChatModel implements ChatModel {
     // 이벤트 하나를 처리한다.
     Iterable<ModelEvent> dispatch(String name, String payload) sync* {
       Map<String, Object?> json;
-      try {
-        json = (jsonDecode(payload) as Map).cast<String, Object?>();
-      } on FormatException {
-        throw const ChatModelException(ChatModelErrorKind.server);
-      }
+      json = (jsonDecode(payload) as Map).cast<String, Object?>();
       switch (name) {
         case 'message_start':
           final message = json['message'];
@@ -652,13 +653,9 @@ class AnthropicChatModel implements ChatModel {
           }
           if (buffer != null && block != null) {
             final text = buffer.toString();
-            try {
-              block['input'] = text.isEmpty
-                  ? <String, Object?>{}
-                  : jsonDecode(text);
-            } on FormatException {
-              throw const ChatModelException(ChatModelErrorKind.server);
-            }
+            block['input'] = text.isEmpty
+                ? <String, Object?>{}
+                : jsonDecode(text);
             // 세션이 실행할 도구는 tool_use 뿐 — server_tool_use(웹 검색)는 벤더가
             // 이미 실행했다. 검색어만 진행 표시로 낸다.
             if (block case {
@@ -729,10 +726,10 @@ class AnthropicChatModel implements ChatModel {
             usage: finalUsage,
           );
         case 'error':
-          final error = json['error'];
-          final type = error is Map ? error['type'] : null;
+          final error = vendorErrorOf(json);
           throw ChatModelException(
-            _kindFor(null, type is String ? type : null),
+            _kindFor(null, error),
+            detail: streamErrorDetail(error),
           );
       }
     }
@@ -744,22 +741,27 @@ class AnthropicChatModel implements ChatModel {
           firstSeen = true;
           if (_trace.enabled) _trace.mark(ChatTraceMark.first);
         }
-        yield* Stream.fromIterable(dispatch(e.event, e.data).toList());
+        final List<ModelEvent> events;
+        try {
+          events = dispatch(e.event, e.data).toList();
+        } on FormatException catch (error) {
+          // data · 도구 입력이 JSON 이 아니다.
+          throw parseError(e.event, error);
+        } on TypeError catch (error) {
+          // 이벤트 모양이 문서와 다르다(필드 타입이 어긋난 캐스트).
+          throw parseError(e.event, error);
+        }
+        yield* Stream.fromIterable(events);
       }
-      if (!completed) {
-        throw const ChatModelException(ChatModelErrorKind.network);
-      }
+      if (!completed) throw incompleteStreamError;
     } on ChatModelException {
       rethrow;
-    } on SocketException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on http.ClientException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TimeoutException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TypeError {
-      // 이벤트 모양이 문서와 다르다(필드 타입이 어긋난 캐스트).
-      throw const ChatModelException(ChatModelErrorKind.server);
+    } on SocketException catch (e) {
+      throw networkError(e);
+    } on http.ClientException catch (e) {
+      throw networkError(e);
+    } on TimeoutException catch (e) {
+      throw networkError(e);
     }
   }
 }

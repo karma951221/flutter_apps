@@ -23,6 +23,7 @@ import 'package:walk/domain/chat/usecase/chat_session.dart';
 import 'package:walk/domain/diary/classify/story_classifier.dart';
 import 'package:walk/domain/diary/classify/story_pick.dart';
 import 'package:walk/domain/diary/diary_failure.dart';
+import 'package:walk/domain/chat/chat_error_detail.dart';
 import 'package:walk/domain/diary/draft/draft_context.dart';
 import 'package:walk/domain/diary/draft/draft_prompt.dart';
 import 'package:walk/domain/diary/draft/draft_style.dart';
@@ -578,6 +579,65 @@ void main() {
       expect(bodyText(tester), '카페');
       expect(find.text('연결이 끊겼어요. 다시 물어봐 주세요'), findsOneWidget);
       expect(find.byTooltip('초안 쓰기'), findsOneWidget);
+    });
+
+    testWidgets('실패 스낵바는 진단(detail)을 둘째 줄에 작게 보인다', (tester) async {
+      await pump(tester);
+      await tester.enterText(bodyField(), '카페');
+      await tapDraft(tester);
+
+      writer.emit(
+        const DraftEvent.failed(
+          ChatFailure.unknown,
+          detail: ChatErrorDetail(
+            stage: ChatErrorStage.http,
+            httpStatus: 400,
+            type: 'invalid_request_error',
+            message: 'thinking: bad',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('답을 받지 못했어요'), findsOneWidget);
+      final line = find.text(
+        'HTTP 400 · invalid_request_error · thinking: bad',
+      );
+      expect(line, findsOneWidget);
+      expect(
+        find.ancestor(of: line, matching: find.byType(SnackBar)),
+        findsOneWidget,
+      );
+      final theme = Theme.of(tester.element(line));
+      expect(
+        tester.widget<Text>(line).style?.fontSize,
+        theme.textTheme.bodySmall?.fontSize,
+      );
+    });
+
+    testWidgets('월 사용 한도면 한도 안내와 다시 쓸 수 있는 때를 알린다', (tester) async {
+      await pump(tester);
+      await tester.enterText(bodyField(), '카페');
+      await tapDraft(tester);
+
+      writer.emit(
+        const DraftEvent.failed(
+          ChatFailure.spendLimitReached,
+          detail: ChatErrorDetail(
+            stage: ChatErrorStage.http,
+            httpStatus: 400,
+            type: 'invalid_request_error',
+            message:
+                'You have reached your specified API usage limits. You will '
+                'regain access on 2026-12-01 at 00:00 UTC.',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(bodyText(tester), '카페');
+      expect(find.textContaining('이번 달 API 사용 한도에 닿았어요'), findsOneWidget);
+      expect(find.textContaining('뒤에 다시 써 주세요'), findsOneWidget);
     });
 
     testWidgets('멈추면 그때까지의 글이 남는다', (tester) async {

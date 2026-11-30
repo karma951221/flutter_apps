@@ -121,12 +121,12 @@ return needsConsent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  delta,TResult Function( String text)?  done,TResult Function( ChatFailure failure)?  failed,TResult Function()?  needsConsent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  delta,TResult Function( String text)?  done,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult Function()?  needsConsent,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DraftDelta() when delta != null:
 return delta(_that.text);case DraftDone() when done != null:
 return done(_that.text);case DraftFailed() when failed != null:
-return failed(_that.failure);case DraftNeedsConsent() when needsConsent != null:
+return failed(_that.failure,_that.detail);case DraftNeedsConsent() when needsConsent != null:
 return needsConsent();case _:
   return orElse();
 
@@ -145,12 +145,12 @@ return needsConsent();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  delta,required TResult Function( String text)  done,required TResult Function( ChatFailure failure)  failed,required TResult Function()  needsConsent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  delta,required TResult Function( String text)  done,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,required TResult Function()  needsConsent,}) {final _that = this;
 switch (_that) {
 case DraftDelta():
 return delta(_that.text);case DraftDone():
 return done(_that.text);case DraftFailed():
-return failed(_that.failure);case DraftNeedsConsent():
+return failed(_that.failure,_that.detail);case DraftNeedsConsent():
 return needsConsent();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,12 +165,12 @@ return needsConsent();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  delta,TResult? Function( String text)?  done,TResult? Function( ChatFailure failure)?  failed,TResult? Function()?  needsConsent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  delta,TResult? Function( String text)?  done,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult? Function()?  needsConsent,}) {final _that = this;
 switch (_that) {
 case DraftDelta() when delta != null:
 return delta(_that.text);case DraftDone() when done != null:
 return done(_that.text);case DraftFailed() when failed != null:
-return failed(_that.failure);case DraftNeedsConsent() when needsConsent != null:
+return failed(_that.failure,_that.detail);case DraftNeedsConsent() when needsConsent != null:
 return needsConsent();case _:
   return null;
 
@@ -307,10 +307,11 @@ as String,
 
 
 class DraftFailed implements DraftEvent {
-  const DraftFailed(this.failure);
+  const DraftFailed(this.failure, {this.detail});
   
 
  final  ChatFailure failure;
+ final  ChatErrorDetail? detail;
 
 /// Create a copy of DraftEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -322,12 +323,12 @@ $DraftFailedCopyWith<DraftFailed> get copyWith => _$DraftFailedCopyWithImpl<Draf
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftFailed&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftFailed&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.detail, detail) || other.detail == detail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,failure);
+int get hashCode => Object.hash(runtimeType,failure,detail);
 
 
 
@@ -338,11 +339,11 @@ abstract mixin class $DraftFailedCopyWith<$Res> implements $DraftEventCopyWith<$
   factory $DraftFailedCopyWith(DraftFailed value, $Res Function(DraftFailed) _then) = _$DraftFailedCopyWithImpl;
 @useResult
 $Res call({
- ChatFailure failure
+ ChatFailure failure, ChatErrorDetail? detail
 });
 
 
-
+$ChatErrorDetailCopyWith<$Res>? get detail;
 
 }
 /// @nodoc
@@ -355,14 +356,27 @@ class _$DraftFailedCopyWithImpl<$Res>
 
 /// Create a copy of DraftEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? detail = freezed,}) {
   return _then(DraftFailed(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as ChatFailure,
+as ChatFailure,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
+as ChatErrorDetail?,
   ));
 }
 
+/// Create a copy of DraftEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ChatErrorDetailCopyWith<$Res>? get detail {
+    if (_self.detail == null) {
+    return null;
+  }
 
+  return $ChatErrorDetailCopyWith<$Res>(_self.detail!, (value) {
+    return _then(_self.copyWith(detail: value));
+  });
+}
 }
 
 /// @nodoc

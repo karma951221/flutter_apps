@@ -283,4 +283,49 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
   });
+
+  group('detail', () {
+    testWidgets('메시지 아래 작은 글씨(bodySmall)의 보조 줄로 그린다', (tester) async {
+      await pumpApp(
+        tester,
+        (context) => AppSnackBar.show(
+          context,
+          message: '답을 받지 못했어요',
+          detail: 'HTTP 400 · invalid_request_error',
+          type: AppSnackBarType.error,
+        ),
+      );
+
+      final message = find.text('답을 받지 못했어요');
+      final detail = find.text('HTTP 400 · invalid_request_error');
+      expect(message, findsOneWidget);
+      expect(detail, findsOneWidget);
+      expect(
+        tester.getTopLeft(detail).dy,
+        greaterThan(tester.getTopLeft(message).dy),
+      );
+      final theme = Theme.of(tester.element(detail));
+      final style = tester.widget<Text>(detail).style;
+      expect(style?.fontSize, theme.textTheme.bodySmall?.fontSize);
+      expect(
+        style?.color,
+        statusColors(tester).forStatus(AppSnackBarType.error).foreground,
+      );
+    });
+
+    testWidgets('없으면 메시지 한 줄뿐', (tester) async {
+      await pumpApp(
+        tester,
+        (context) => AppSnackBar.show(context, message: '안내'),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byType(Column),
+        ),
+        findsNothing,
+      );
+    });
+  });
 }

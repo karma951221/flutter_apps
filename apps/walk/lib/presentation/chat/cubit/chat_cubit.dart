@@ -9,6 +9,7 @@ import '../../../domain/chat/attachment/answer_file.dart';
 import '../../../domain/chat/attachment/attachment_loader.dart';
 import '../../../domain/chat/attachment/attachment_rules.dart';
 import '../../../domain/chat/attachment/chat_attachment.dart';
+import '../../../domain/chat/chat_error_detail.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/chat_trace.dart';
@@ -678,7 +679,14 @@ class ChatCubit extends Cubit<ChatState> {
     _startTicker();
     _sub = events.listen(
       (event) => unawaited(_onEvent(event, generation)),
-      onError: (Object _) => _fail(ChatFailure.unknown, generation),
+      onError: (Object e) {
+        final detail = chatErrorDetailOf(
+          ChatErrorStage.internal,
+          message: e.runtimeType.toString(),
+        );
+        logChatError('chat', detail, failure: ChatFailure.unknown);
+        _fail(ChatFailure.unknown, generation, detail: detail);
+      },
       onDone: () => _settle(generation),
     );
     return running.future;
@@ -1083,8 +1091,8 @@ class ChatCubit extends Cubit<ChatState> {
         await saved;
         if (running != null && !running.isCompleted) running.complete();
         if (identical(_running, running)) _running = null;
-      case ChatFailed(:final failure):
-        _fail(failure, generation);
+      case ChatFailed(:final failure, :final detail):
+        _fail(failure, generation, detail: detail);
     }
   }
 
@@ -1160,12 +1168,12 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(savedFile: null));
   }
 
-  void _fail(ChatFailure failure, int generation) {
+  void _fail(ChatFailure failure, int generation, {ChatErrorDetail? detail}) {
     if (generation != _generation || isClosed) return;
     _flushText();
     // 첨부는 입력칸에 되돌린다 — 다시 고르지 않고 보낼 수 있게.
     _end(
-      _withLast((b) => b.copyWith(failure: failure)),
+      _withLast((b) => b.copyWith(failure: failure, failureDetail: detail)),
       pendingAttachments: _returnTurnAttachments(),
     );
     // 세션이 목록을 다시 받아 지금 모델이 바뀌었다 — 칩도 새 모델로. 말풍선이 이미

@@ -34,7 +34,11 @@ sealed class DraftEvent with _$DraftEvent {
   const factory DraftEvent.done(String text) = DraftDone;
 
   /// 키 없음 · 잘못된 키 · 네트워크 · 거절 · 빈 응답 등 — 물어보기와 같은 실패 종류. 마지막 이벤트.
-  const factory DraftEvent.failed(ChatFailure failure) = DraftFailed;
+  /// [detail] 은 화면에 작게 보일 진단(상태 코드 · 벤더 오류 · 잘라 가린 메시지).
+  const factory DraftEvent.failed(
+    ChatFailure failure, {
+    ChatErrorDetail? detail,
+  }) = DraftFailed;
 
   /// 연결 벤더로의 전송 동의가 없다 — 요청하지 않았다. 마지막 이벤트.
   const factory DraftEvent.needsConsent() = DraftNeedsConsent;
@@ -43,7 +47,8 @@ sealed class DraftEvent with _$DraftEvent {
   String toString() => switch (this) {
     DraftDelta(:final text) => 'DraftEvent.delta(length: ${text.length})',
     DraftDone(:final text) => 'DraftEvent.done(length: ${text.length})',
-    DraftFailed(:final failure) => 'DraftEvent.failed($failure)',
+    DraftFailed(:final failure, :final detail) =>
+      'DraftEvent.failed($failure${detail == null ? '' : ', ${detail.stage.name}'})',
     DraftNeedsConsent() => 'DraftEvent.needsConsent()',
   };
 }
@@ -283,20 +288,32 @@ class _DraftEvents extends StreamTransformerBase<ModelEvent, DraftEvent> {
           if (finished) return;
           finished = true;
           var failure = ChatFailure.unknown;
+          ChatErrorDetail? detail;
           if (error is ChatModelException) {
-            failure = chatFailureOf(error.kind);
+            detail = error.detail;
+            failure = chatFailureOf(error.kind, detail);
             if (failure == ChatFailure.invalidKey) {
               _writer._recordInvalidKey(_apiKey);
             }
+          } else {
+            detail = chatErrorDetailOf(
+              ChatErrorStage.internal,
+              message: error.runtimeType.toString(),
+            );
           }
+          logChatError('draft', detail, failure: failure);
           sink
-            ..add(DraftEvent.failed(failure))
+            ..add(DraftEvent.failed(failure, detail: detail))
             ..close();
         },
         handleDone: (sink) {
           if (!finished) {
             finished = true;
-            sink.add(_last(done));
+            final last = _last(done);
+            if (last case DraftFailed(:final failure, :final detail)) {
+              logChatError('draft', detail, failure: failure);
+            }
+            sink.add(last);
           }
           sink.close();
         },
@@ -305,7 +322,15 @@ class _DraftEvents extends StreamTransformerBase<ModelEvent, DraftEvent> {
   }
 
   static DraftEvent _last(ModelCompleted? done) {
-    if (done == null) return const DraftEvent.failed(ChatFailure.network);
+    if (done == null) {
+      return const DraftEvent.failed(
+        ChatFailure.network,
+        detail: ChatErrorDetail(
+          stage: ChatErrorStage.stream,
+          message: 'stream ended without a completion event',
+        ),
+      );
+    }
     if (done.stop == StopKind.refusal) {
       return const DraftEvent.failed(ChatFailure.refused);
     }
@@ -314,8 +339,24 @@ class _DraftEvents extends StreamTransformerBase<ModelEvent, DraftEvent> {
         .map((p) => p.text)
         .join()
         .trim();
-    return text.isEmpty
-        ? const DraftEvent.failed(ChatFailure.unknown)
-        : DraftEvent.done(text);
+    if (text.isNotEmpty) return DraftEvent.done(text);
+    // 빈 답 — 멈춘 까닭(stop)과 받은 조각 종류 · 출력 토큰으로 원인을 가늠한다.
+    final kinds = {
+      for (final p in done.message.parts)
+        switch (p) {
+          TextPart() => 'text',
+          ToolCallPart() => 'tool',
+        },
+    };
+    return DraftEvent.failed(
+      ChatFailure.unknown,
+      detail: chatErrorDetailOf(
+        ChatErrorStage.empty,
+        message:
+            'stop: ${done.stop.name}, parts: ${done.message.parts.length}'
+            '${kinds.isEmpty ? '' : ' $kinds'}'
+            '${done.usage == null ? '' : ', output tokens: ${done.usage!.outputTokens}'}',
+      ),
+    );
   }
 }

@@ -4,19 +4,22 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-/// 벤더 오류 본문에서 꺼낸 두 값. message 등 나머지는 담지 않는다.
-typedef VendorError = ({String? type, String? code});
+import '../../domain/chat/chat_model.dart';
 
-const VendorError _none = (type: null, code: null);
+/// 벤더 오류 본문에서 꺼낸 값. [message] 는 화면 · 로그용 진단으로 자르고 키처럼 보이는
+/// 것을 가린 것([sanitizeChatErrorMessage]).
+typedef VendorError = ({String? type, String? code, String? message});
+
+const VendorError _none = (type: null, code: null, message: null);
 
 /// 오류 본문을 읽는 상한. 넘으면 읽지 않고 상태 코드로만 판정하게 한다.
 const vendorErrorBodyLimit = 16 * 1024;
 const vendorErrorBodyTimeout = Duration(seconds: 2);
 
-/// 오류 응답 본문에서 `error.type` · `error.code` 만 꺼낸다(Anthropic · OpenAI 공통).
+/// 오류 응답 본문에서 `error.type` · `error.code` · `error.message` 를 꺼낸다(Anthropic · OpenAI 공통).
 ///
 /// [vendorErrorBodyLimit] 을 넘거나 [vendorErrorBodyTimeout] 안에 끝나지 않거나
-/// JSON 이 아니면 둘 다 null. [abort] 가 끝나면 읽기를 멈춘다. 던지지 않는다.
+/// JSON 이 아니면 모두 null. [abort] 가 끝나면 읽기를 멈춘다. 던지지 않는다.
 Future<VendorError> readVendorError(
   http.StreamedResponse response, [
   Future<void>? abort,
@@ -56,7 +59,7 @@ Future<VendorError> readVendorError(
   }
 }
 
-/// 디코드된 `{error: {type, code}}` 에서 두 값을 꺼낸다. String 이 아니면 null.
+/// 디코드된 `{error: {type, code, message}}` 에서 값을 꺼낸다. String 이 아니면 null.
 VendorError vendorErrorOf(Object? json) {
   if (json case {'error': final Map<Object?, Object?> error}) {
     return (
@@ -68,7 +71,66 @@ VendorError vendorErrorOf(Object? json) {
         final String code => code,
         _ => null,
       },
+      message: switch (error['message']) {
+        final String message => sanitizeChatErrorMessage(message),
+        _ => null,
+      },
     );
   }
   return _none;
 }
+
+/// HTTP 오류 응답의 진단.
+ChatErrorDetail httpErrorDetail(int status, VendorError error) =>
+    ChatErrorDetail(
+      stage: ChatErrorStage.http,
+      httpStatus: status,
+      type: error.type,
+      code: error.code,
+      message: error.message,
+    );
+
+/// 스트림 안 오류 이벤트의 진단.
+ChatErrorDetail streamErrorDetail(VendorError error) => ChatErrorDetail(
+  stage: ChatErrorStage.stream,
+  type: error.type,
+  code: error.code,
+  message: error.message,
+);
+
+/// 연결 · 시간 초과 예외 → network 오류(진단은 예외 종류와 짧은 설명).
+ChatModelException networkError(Object error) => ChatModelException(
+  ChatModelErrorKind.network,
+  detail: chatErrorDetailOf(
+    ChatErrorStage.network,
+    message: switch (error) {
+      TimeoutException(:final message) =>
+        'TimeoutException${message == null ? '' : ': $message'}',
+      http.ClientException(:final message) => 'ClientException: $message',
+      _ => '$error',
+    },
+  ),
+);
+
+/// 이벤트 [event] 를 읽다 난 모양 오류 → server 오류.
+ChatModelException parseError(String event, Object error) => ChatModelException(
+  ChatModelErrorKind.server,
+  detail: chatErrorDetailOf(
+    ChatErrorStage.parse,
+    message:
+        '$event: ${switch (error) {
+          // FormatException 의 toString 은 원문(답 글일 수 있다)을 싣는다 — 설명만.
+          FormatException(:final message) => 'FormatException: $message',
+          _ => '$error',
+        }}',
+  ),
+);
+
+/// 완료 이벤트 없이 끝난 스트림.
+const ChatModelException incompleteStreamError = ChatModelException(
+  ChatModelErrorKind.network,
+  detail: ChatErrorDetail(
+    stage: ChatErrorStage.stream,
+    message: 'stream ended without a completion event',
+  ),
+);

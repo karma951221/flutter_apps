@@ -6584,11 +6584,23 @@ abstract class AppLocalizations {
   /// **'키를 확인해 주세요'**
   String get walkChatFailureInvalidKey;
 
-  /// 채팅 실패 말풍선: 결제 · 크레딧 부족(키는 맞음)
+  /// 채팅 실패 말풍선: 결제 · 크레딧 부족 또는 벤더 사용 한도(키는 맞음). Anthropic 월 사용 한도는 walkChatFailureSpendLimit
   ///
   /// In ko, this message translates to:
-  /// **'크레딧이 부족해요. 결제 상태를 확인해 주세요'**
+  /// **'크레딧이나 사용 한도가 다 됐어요. 결제 · 한도 설정을 확인해 주세요'**
   String get walkChatFailureQuotaExceeded;
+
+  /// 채팅 실패: 조직의 월 사용 한도(Anthropic 콘솔 Limits) 초과 — 크레딧이 남아 있어도 막힘. when 은 다시 쓸 수 있는 때(예: 12월 1일 오전 9:00)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 API 사용 한도에 닿았어요. Anthropic 콘솔의 Limits 에서 한도를 올리거나 {when} 뒤에 다시 써 주세요'**
+  String walkChatFailureSpendLimit(String when);
+
+  /// 채팅 실패: 월 사용 한도 초과(다시 쓸 수 있는 때를 모름)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 API 사용 한도에 닿았어요. Anthropic 콘솔의 Limits 에서 한도를 올려 주세요'**
+  String get walkChatFailureSpendLimitNoDate;
 
   /// 채팅 실패 말풍선: 모델 없음 · 권한 없음(목록을 다시 받아도 바꿀 모델이 없음). 바꿨으면 walkChatFailureModelReplaced
   ///

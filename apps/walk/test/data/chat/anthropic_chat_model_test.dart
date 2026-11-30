@@ -2691,4 +2691,180 @@ void main() {
       ]);
     });
   });
+
+  group('오류 진단(detail)', () {
+    // 실제 응답 모양: 조직 월 사용 한도(콘솔 Limits)에 닿으면 크레딧이 남아 있어도 400.
+    const usageLimit =
+        'You have reached your specified API usage limits. You will regain '
+        'access on 2026-12-01 at 00:00 UTC.';
+    final usageLimitBody = jsonEncode({
+      'type': 'error',
+      'error': {'type': 'invalid_request_error', 'message': usageLimit},
+      'request_id': 'req_011CXYZ',
+    });
+
+    Future<ChatModelException> errorOf(MockClient client) async {
+      try {
+        await run(client);
+      } on ChatModelException catch (e) {
+        return e;
+      }
+      fail('no exception');
+    }
+
+    test('400 invalid_request_error + 월 사용 한도 메시지 → quotaExceeded', () async {
+      final e = await errorOf(clientOf([usageLimitBody], status: 400));
+      expect(e.kind, ChatModelErrorKind.quotaExceeded);
+      expect(e.detail?.stage, ChatErrorStage.http);
+      expect(e.detail?.httpStatus, 400);
+      expect(e.detail?.type, 'invalid_request_error');
+      expect(e.detail?.message, usageLimit);
+      expect(e.detail?.resumesAt, DateTime.utc(2026, 12, 1));
+    });
+
+    test('대소문자가 달라도 사용 한도로 본다', () async {
+      final e = await errorOf(
+        clientOf([
+          jsonEncode({
+            'type': 'error',
+            'error': {
+              'type': 'invalid_request_error',
+              'message': 'Usage Limit reached',
+            },
+          }),
+        ], status: 400),
+      );
+      expect(e.kind, ChatModelErrorKind.quotaExceeded);
+    });
+
+    test('SSE error 이벤트의 사용 한도도 quotaExceeded(stream 진단)', () async {
+      final e = await errorOf(
+        clientOf([
+          sse('error', {
+            'type': 'error',
+            'error': {'type': 'invalid_request_error', 'message': usageLimit},
+          }),
+        ]),
+      );
+      expect(e.kind, ChatModelErrorKind.quotaExceeded);
+      expect(e.detail?.stage, ChatErrorStage.stream);
+      expect(e.detail?.httpStatus, isNull);
+      expect(e.detail?.message, usageLimit);
+    });
+
+    test('그 밖의 400 invalid_request_error 는 server 그대로, 메시지는 진단에', () async {
+      final e = await errorOf(
+        clientOf([
+          jsonEncode({
+            'type': 'error',
+            'error': {
+              'type': 'invalid_request_error',
+              'message': 'thinking.type: Input tag "disabled" is not allowed',
+            },
+          }),
+        ], status: 400),
+      );
+      expect(e.kind, ChatModelErrorKind.server);
+      expect(
+        e.detail?.summary,
+        'HTTP 400 · invalid_request_error · '
+        'thinking.type: Input tag "disabled" is not allowed',
+      );
+    });
+
+    test('진단 메시지에서 키를 가리고 300자로 자른다', () async {
+      final e = await errorOf(
+        clientOf([
+          jsonEncode({
+            'type': 'error',
+            'error': {
+              'type': 'invalid_request_error',
+              'message': 'bad key sk-ant-api03-ABCdef123456_xyz ${'y' * 400}',
+            },
+          }),
+        ], status: 400),
+      );
+      final message = e.detail!.message!;
+      expect(message, isNot(contains('ABCdef')));
+      expect(message, startsWith('bad key sk-•••'));
+      expect(message.length, chatErrorMessageLimit + 1);
+      expect(message, endsWith('…'));
+    });
+
+    test('본문이 JSON 이 아니어도 상태 코드는 진단에 남는다', () async {
+      final e = await errorOf(
+        clientOf(['<html>bad gateway</html>'], status: 502),
+      );
+      expect(e.kind, ChatModelErrorKind.server);
+      expect(e.detail?.summary, 'HTTP 502');
+    });
+
+    test('모양이 어긋난 이벤트는 server + parse 진단(이벤트 이름)', () async {
+      final e = await errorOf(
+        clientOf([
+          sse('message_start', {'type': 'message_start'}),
+          sse('content_block_start', {'index': 'zero'}),
+        ]),
+      );
+      expect(e.kind, ChatModelErrorKind.server);
+      expect(e.detail?.stage, ChatErrorStage.parse);
+      expect(e.detail?.message, startsWith('content_block_start: '));
+    });
+
+    test('JSON 이 아닌 data 는 parse 진단 — 원문은 싣지 않는다', () async {
+      final e = await errorOf(
+        clientOf(['event: content_block_delta\ndata: {secret answer\n\n']),
+      );
+      expect(e.kind, ChatModelErrorKind.server);
+      expect(e.detail?.stage, ChatErrorStage.parse);
+      expect(e.detail?.message, isNot(contains('secret')));
+    });
+
+    test('ping · 모르는 이벤트 · 새 블록 종류는 오류가 아니다', () async {
+      final events = await run(
+        clientOf([
+          sse('message_start', {'type': 'message_start'}),
+          sse('ping', {'type': 'ping'}),
+          sse('content_block_start', {
+            'index': 0,
+            'content_block': {'type': 'redacted_thinking', 'data': 'x'},
+          }),
+          sse('content_block_stop', {'index': 0}),
+          sse('content_block_start', {
+            'index': 1,
+            'content_block': {'type': 'some_new_block'},
+          }),
+          sse('content_block_delta', {
+            'index': 1,
+            'delta': {'type': 'some_new_delta'},
+          }),
+          sse('content_block_stop', {'index': 1}),
+          sse('brand_new_event', {'type': 'brand_new_event'}),
+          sse('message_delta', {
+            'delta': {'stop_reason': 'end_turn'},
+          }),
+          sse('message_stop', {}),
+        ]),
+      );
+      expect(events.last, isA<ModelCompleted>());
+    });
+
+    test('완료 이벤트 없이 끝나면 network + stream 진단', () async {
+      final e = await errorOf(
+        clientOf([
+          sse('message_start', {'type': 'message_start'}),
+        ]),
+      );
+      expect(e.kind, ChatModelErrorKind.network);
+      expect(e.detail?.stage, ChatErrorStage.stream);
+    });
+
+    test('연결 오류는 network + network 진단', () async {
+      final e = await errorOf(
+        MockClient((_) async => throw http.ClientException('Connection reset')),
+      );
+      expect(e.kind, ChatModelErrorKind.network);
+      expect(e.detail?.summary, 'network · ClientException: Connection reset');
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../domain/chat/attachment/attachment_rules.dart';
 import '../../../domain/chat/attachment/chat_attachment.dart';
+import '../../../domain/chat/chat_error_detail.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/tool/write_plan.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
@@ -106,6 +107,10 @@ class ChatBubble with _$ChatBubble {
   @override
   final ChatFailure? failure;
 
+  /// [failure] 의 진단 한 줄(상태 코드 · 벤더 오류 · 잘라 가린 메시지). 저장하지 않는다.
+  @override
+  final ChatErrorDetail? failureDetail;
+
   /// [■ 멈춤]으로 끊긴 답. 받은 [text] 는 그대로 남는다.
   @override
   final bool stopped;
@@ -136,6 +141,7 @@ class ChatBubble with _$ChatBubble {
     required this.text,
     this.cited = const [],
     this.failure,
+    this.failureDetail,
     this.stopped = false,
     this.seq,
     this.progress,

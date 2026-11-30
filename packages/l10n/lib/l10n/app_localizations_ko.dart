@@ -3581,7 +3581,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatFailureInvalidKey => '키를 확인해 주세요';
 
   @override
-  String get walkChatFailureQuotaExceeded => '크레딧이 부족해요. 결제 상태를 확인해 주세요';
+  String get walkChatFailureQuotaExceeded =>
+      '크레딧이나 사용 한도가 다 됐어요. 결제 · 한도 설정을 확인해 주세요';
+
+  @override
+  String walkChatFailureSpendLimit(String when) {
+    return '이번 달 API 사용 한도에 닿았어요. Anthropic 콘솔의 Limits 에서 한도를 올리거나 $when 뒤에 다시 써 주세요';
+  }
+
+  @override
+  String get walkChatFailureSpendLimitNoDate =>
+      '이번 달 API 사용 한도에 닿았어요. Anthropic 콘솔의 Limits 에서 한도를 올려 주세요';
 
   @override
   String get walkChatFailureModelUnavailable =>

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../domain/chat/chat_model.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 
 part 'draft_state.freezed.dart';
@@ -15,8 +16,11 @@ sealed class DraftRun with _$DraftRun {
   /// 끝까지 받았다 — 화면이 [되돌리기] 스낵바를 띄운다.
   const factory DraftRun.done() = DraftRunDone;
 
-  /// 글 칸을 원래 메모로 되돌렸다 — 화면이 이유를 알린다.
-  const factory DraftRun.failed(ChatFailure failure) = DraftRunFailed;
+  /// 글 칸을 원래 메모로 되돌렸다 — 화면이 이유를 알린다. [detail] 은 작게 보일 진단.
+  const factory DraftRun.failed(
+    ChatFailure failure, {
+    ChatErrorDetail? detail,
+  }) = DraftRunFailed;
 }
 
 /// 작성 화면의 자동 초안 상태(스펙 2026-11-15 §4 R-A1 · R-A3). 글을 담으므로 생성 toString 을 끈다.

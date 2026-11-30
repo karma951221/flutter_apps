@@ -113,6 +113,7 @@ void main() {
         OpenAiImageGenerator.failureOf(400, (
           type: 'image_generation_user_error',
           code: 'moderation_blocked',
+          message: null,
         )),
         ImageFailure.refused,
       );
@@ -120,13 +121,14 @@ void main() {
         OpenAiImageGenerator.failureOf(429, (
           type: null,
           code: 'insufficient_quota',
+          message: null,
         )),
         ImageFailure.quotaExceeded,
       );
     });
 
     test('상태 코드', () {
-      const none = (type: null, code: null);
+      const none = (type: null, code: null, message: null);
       expect(
         OpenAiImageGenerator.failureOf(401, none),
         ImageFailure.invalidKey,

@@ -40,6 +40,10 @@ enum ChatFailure {
   noModels,
   invalidKey,
   quotaExceeded,
+
+  /// 조직의 월 사용 한도(Anthropic 콘솔 Limits)에 닿았다 — 크레딧이 남아 있어도 막힌다.
+  /// 다시 쓸 수 있는 때는 [ChatErrorDetail.resumesAt].
+  spendLimitReached,
   modelUnavailable,
 
   /// 쓰던 모델이 없어져 목록을 다시 받아 다른 모델로 바꿨다. 다시 물으면 된다.
@@ -52,9 +56,18 @@ enum ChatFailure {
   unknown,
 }
 
-/// 모델 오류 → 화면 실패 종류. 물어보기와 위키 정리가 같이 쓴다.
+/// 모델 오류 → 화면 실패 종류. 물어보기 · 위키 정리 · 일기 초안이 같이 쓴다.
 /// 이미지 거절은 세션이 사진 없이 한 번 다시 보낸다. 또 나면(또는 정리 요청이면) unknown.
-ChatFailure chatFailureOf(ChatModelErrorKind kind) => switch (kind) {
+/// quotaExceeded 중 월 사용 한도 메시지([isUsageLimitMessage])는 spendLimitReached.
+ChatFailure chatFailureOf(ChatModelErrorKind kind, [ChatErrorDetail? detail]) =>
+    switch (kind) {
+      ChatModelErrorKind.quotaExceeded
+          when isUsageLimitMessage(detail?.message) =>
+        ChatFailure.spendLimitReached,
+      _ => _failureOfKind(kind),
+    };
+
+ChatFailure _failureOfKind(ChatModelErrorKind kind) => switch (kind) {
   ChatModelErrorKind.invalidKey => ChatFailure.invalidKey,
   ChatModelErrorKind.rateLimited => ChatFailure.rateLimited,
   ChatModelErrorKind.overloaded => ChatFailure.overloaded,
@@ -111,7 +124,12 @@ sealed class ChatEvent with _$ChatEvent {
   const factory ChatEvent.text(String delta) = ChatText;
   const factory ChatEvent.finished({required List<String> citedEntryIds}) =
       ChatFinished;
-  const factory ChatEvent.failed(ChatFailure failure) = ChatFailed;
+
+  /// [detail] 은 실패 문구 아래 진단 한 줄(상태 코드 · 벤더 오류 · 잘라 가린 메시지). 모르면 null.
+  const factory ChatEvent.failed(
+    ChatFailure failure, {
+    ChatErrorDetail? detail,
+  }) = ChatFailed;
 
   /// 진행 노트 · 답 글은 길이만 — 모델이 쓴 글을 로그에 남기지 않는다.
   /// toolStarted 는 [ToolInputSummary.toString] 이라 검색어가 없다.
@@ -134,7 +152,8 @@ sealed class ChatEvent with _$ChatEvent {
     ChatText(:final delta) => 'ChatEvent.text(${delta.length} chars)',
     ChatFinished(:final citedEntryIds) =>
       'ChatEvent.finished(citedEntryIds: $citedEntryIds)',
-    ChatFailed(:final failure) => 'ChatEvent.failed($failure)',
+    ChatFailed(:final failure, :final detail) =>
+      'ChatEvent.failed($failure${detail == null ? '' : ', ${detail.stage.name}'})',
   };
 }
 
@@ -771,9 +790,7 @@ class ChatSession {
           break;
         }
         if (stale()) return;
-        if (done == null) {
-          throw const ChatModelException(ChatModelErrorKind.network);
-        }
+        if (done == null) throw _noCompletion;
         _messages.add(done.message);
 
         switch (done.stop) {
@@ -979,7 +996,7 @@ class ChatSession {
       yield const ChatEvent.failed(ChatFailure.tooManySteps);
     } on ChatModelException catch (e) {
       if (!stale()) {
-        var failure = chatFailureOf(e.kind);
+        var failure = chatFailureOf(e.kind, e.detail);
         if (failure == ChatFailure.invalidKey) {
           _recordKeyStatus(ChatKeyStatus.invalid, requestKey);
         }
@@ -990,10 +1007,18 @@ class ChatSession {
           if (stale()) return;
           if (replaced) failure = ChatFailure.modelReplaced;
         }
-        yield ChatEvent.failed(failure);
+        logChatError('chat', e.detail, failure: failure);
+        yield ChatEvent.failed(failure, detail: e.detail);
       }
-    } catch (_) {
-      if (!stale()) yield const ChatEvent.failed(ChatFailure.unknown);
+    } catch (e) {
+      if (!stale()) {
+        final detail = chatErrorDetailOf(
+          ChatErrorStage.internal,
+          message: e.runtimeType.toString(),
+        );
+        logChatError('chat', detail, failure: ChatFailure.unknown);
+        yield ChatEvent.failed(ChatFailure.unknown, detail: detail);
+      }
     } finally {
       // 세대가 바뀌었으면 기록과 _busy 는 이미 새 세대의 것이다.
       if (!stale()) {
@@ -1456,3 +1481,12 @@ class ChatSession {
         '$_answerStyle';
   }
 }
+
+/// 완료 이벤트 없이 끝난 라운드.
+const _noCompletion = ChatModelException(
+  ChatModelErrorKind.network,
+  detail: ChatErrorDetail(
+    stage: ChatErrorStage.stream,
+    message: 'stream ended without a completion event',
+  ),
+);

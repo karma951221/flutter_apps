@@ -109,7 +109,8 @@ class WikiDistiller {
       return await _distill(conversationId, target, run);
     } on ChatModelException catch (e) {
       if (run.cancelled) return const WikiDistillResult.cancelled();
-      var failure = chatFailureOf(e.kind);
+      var failure = chatFailureOf(e.kind, e.detail);
+      logChatError('wiki', e.detail, failure: failure);
       final key = run.apiKey;
       final model = run.model;
       if (failure == ChatFailure.invalidKey && key != null) {
@@ -217,7 +218,8 @@ class WikiDistiller {
         limit: maxMemoryCandidates,
       );
     } on ChatModelException catch (e) {
-      final failure = chatFailureOf(e.kind);
+      final failure = chatFailureOf(e.kind, e.detail);
+      logChatError('memory', e.detail, failure: failure);
       final key = run.apiKey;
       if (failure == ChatFailure.invalidKey && key != null) {
         _recordInvalidKey(key);

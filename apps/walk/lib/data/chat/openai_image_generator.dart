@@ -96,7 +96,7 @@ class OpenAiImageGenerator implements ImageGenerator {
     try {
       return vendorErrorOf(jsonDecode(body));
     } on FormatException {
-      return (type: null, code: null);
+      return (type: null, code: null, message: null);
     }
   }
 
