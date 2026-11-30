@@ -1,8 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'attachment/chat_attachment.dart';
+import 'chat_error_detail.dart';
 import 'chat_vendor.dart';
 import 'tool/tool_result.dart';
+
+export 'chat_error_detail.dart';
 
 part 'chat_model.freezed.dart';
 
@@ -233,11 +236,13 @@ enum ChatModelErrorKind {
   imagesUnsupported,
 }
 
-/// 키나 응답 본문을 담지 않는다.
+/// 키나 응답 본문을 담지 않는다. [detail] 은 상태 코드 · 벤더 오류 종류와 잘라 가린
+/// 벤더 메시지뿐이다(화면의 진단 줄 · `chat.error` 로그). toString 에는 싣지 않는다.
 class ChatModelException implements Exception {
-  const ChatModelException(this.kind);
+  const ChatModelException(this.kind, {this.detail});
 
   final ChatModelErrorKind kind;
+  final ChatErrorDetail? detail;
 
   @override
   String toString() => 'ChatModelException($kind)';

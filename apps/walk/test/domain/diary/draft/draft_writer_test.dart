@@ -338,13 +338,51 @@ void main() {
       expect(model.requests.single.system, contains('새 사실을 더하지 말고'));
     });
 
-    test('빈 글이면 failed(unknown)', () async {
+    test('빈 글이면 failed(unknown) + empty 진단(stop · 조각)', () async {
       final model = _FakeModel(_answer('  \n '));
 
+      final last = (await write(model)).last as DraftFailed;
+      expect(last.failure, ChatFailure.unknown);
+      expect(last.detail?.stage, ChatErrorStage.empty);
       expect(
-        (await write(model)).last,
-        const DraftEvent.failed(ChatFailure.unknown),
+        last.detail?.message,
+        startsWith('stop: endTurn, parts: 1 {text}'),
       );
+    });
+
+    test('모델 오류의 진단(detail)을 failed 에 그대로 싣는다', () async {
+      const detail = ChatErrorDetail(
+        stage: ChatErrorStage.http,
+        httpStatus: 400,
+        type: 'invalid_request_error',
+        message: 'messages.0.content.0.image.source: invalid base64',
+      );
+      final model = _FakeModel([
+        const ChatModelException(ChatModelErrorKind.server, detail: detail),
+      ]);
+
+      expect(await write(model), [
+        const DraftEvent.failed(ChatFailure.unknown, detail: detail),
+      ]);
+    });
+
+    test('월 사용 한도면 failed(spendLimitReached)', () async {
+      const detail = ChatErrorDetail(
+        stage: ChatErrorStage.http,
+        httpStatus: 400,
+        type: 'invalid_request_error',
+        message: 'You have reached your specified API usage limits.',
+      );
+      final model = _FakeModel([
+        const ChatModelException(
+          ChatModelErrorKind.quotaExceeded,
+          detail: detail,
+        ),
+      ]);
+
+      expect(await write(model), [
+        const DraftEvent.failed(ChatFailure.spendLimitReached, detail: detail),
+      ]);
     });
 
     test('거절이면 failed(refused)', () async {
@@ -359,10 +397,11 @@ void main() {
     test('완료 없이 스트림이 끝나면 failed(network)', () async {
       final model = _FakeModel([const ModelEvent.textDelta('반쯤')]);
 
-      expect(await write(model), [
-        const DraftEvent.delta('반쯤'),
-        const DraftEvent.failed(ChatFailure.network),
-      ]);
+      final events = await write(model);
+      expect(events.first, const DraftEvent.delta('반쯤'));
+      final last = events.last as DraftFailed;
+      expect(last.failure, ChatFailure.network);
+      expect(last.detail?.stage, ChatErrorStage.stream);
     });
 
     test('모델 오류는 물어보기와 같은 실패 종류로', () async {
@@ -391,7 +430,13 @@ void main() {
       final model = _FakeModel([StateError('boom')]);
 
       expect(await write(model), [
-        const DraftEvent.failed(ChatFailure.unknown),
+        const DraftEvent.failed(
+          ChatFailure.unknown,
+          detail: ChatErrorDetail(
+            stage: ChatErrorStage.internal,
+            message: 'StateError',
+          ),
+        ),
       ]);
     });
 

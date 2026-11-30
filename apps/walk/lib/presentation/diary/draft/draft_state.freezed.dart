@@ -125,13 +125,13 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  writing,TResult Function()?  done,TResult Function( ChatFailure failure)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  writing,TResult Function()?  done,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DraftRunIdle() when idle != null:
 return idle();case DraftRunWriting() when writing != null:
 return writing();case DraftRunDone() when done != null:
 return done();case DraftRunFailed() when failed != null:
-return failed(_that.failure);case _:
+return failed(_that.failure,_that.detail);case _:
   return orElse();
 
 }
@@ -149,13 +149,13 @@ return failed(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  writing,required TResult Function()  done,required TResult Function( ChatFailure failure)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  writing,required TResult Function()  done,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,}) {final _that = this;
 switch (_that) {
 case DraftRunIdle():
 return idle();case DraftRunWriting():
 return writing();case DraftRunDone():
 return done();case DraftRunFailed():
-return failed(_that.failure);}
+return failed(_that.failure,_that.detail);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -169,13 +169,13 @@ return failed(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  writing,TResult? Function()?  done,TResult? Function( ChatFailure failure)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  writing,TResult? Function()?  done,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,}) {final _that = this;
 switch (_that) {
 case DraftRunIdle() when idle != null:
 return idle();case DraftRunWriting() when writing != null:
 return writing();case DraftRunDone() when done != null:
 return done();case DraftRunFailed() when failed != null:
-return failed(_that.failure);case _:
+return failed(_that.failure,_that.detail);case _:
   return null;
 
 }
@@ -283,10 +283,11 @@ String toString() {
 
 
 class DraftRunFailed implements DraftRun {
-  const DraftRunFailed(this.failure);
+  const DraftRunFailed(this.failure, {this.detail});
   
 
  final  ChatFailure failure;
+ final  ChatErrorDetail? detail;
 
 /// Create a copy of DraftRun
 /// with the given fields replaced by the non-null parameter values.
@@ -298,16 +299,16 @@ $DraftRunFailedCopyWith<DraftRunFailed> get copyWith => _$DraftRunFailedCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftRunFailed&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftRunFailed&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.detail, detail) || other.detail == detail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,failure);
+int get hashCode => Object.hash(runtimeType,failure,detail);
 
 @override
 String toString() {
-  return 'DraftRun.failed(failure: $failure)';
+  return 'DraftRun.failed(failure: $failure, detail: $detail)';
 }
 
 
@@ -318,11 +319,11 @@ abstract mixin class $DraftRunFailedCopyWith<$Res> implements $DraftRunCopyWith<
   factory $DraftRunFailedCopyWith(DraftRunFailed value, $Res Function(DraftRunFailed) _then) = _$DraftRunFailedCopyWithImpl;
 @useResult
 $Res call({
- ChatFailure failure
+ ChatFailure failure, ChatErrorDetail? detail
 });
 
 
-
+$ChatErrorDetailCopyWith<$Res>? get detail;
 
 }
 /// @nodoc
@@ -335,14 +336,27 @@ class _$DraftRunFailedCopyWithImpl<$Res>
 
 /// Create a copy of DraftRun
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? detail = freezed,}) {
   return _then(DraftRunFailed(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as ChatFailure,
+as ChatFailure,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
+as ChatErrorDetail?,
   ));
 }
 
+/// Create a copy of DraftRun
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ChatErrorDetailCopyWith<$Res>? get detail {
+    if (_self.detail == null) {
+    return null;
+  }
 
+  return $ChatErrorDetailCopyWith<$Res>(_self.detail!, (value) {
+    return _then(_self.copyWith(detail: value));
+  });
+}
 }
 
 /// @nodoc

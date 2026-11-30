@@ -194,11 +194,23 @@ class ChatBubbleView extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xs),
                         if (failure != null)
                           Text(
-                            chatFailureText(l10n, failure),
+                            chatFailureText(
+                              l10n,
+                              failure,
+                              detail: bubble.failureDetail,
+                            ),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: scheme.error,
                             ),
                           ),
+                        if (failure != null)
+                          if (bubble.failureDetail case final detail?) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            ChatFailureDetail(
+                              detail,
+                              key: const Key('chat-bubble-failure-detail'),
+                            ),
+                          ],
                         if (failure != null &&
                             onOpenSettings != null &&
                             _settingsFailures.contains(failure)) ...[

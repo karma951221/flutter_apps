@@ -142,7 +142,7 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ChatPhase phase)?  phase,TResult Function( String note)?  progress,TResult Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult Function( String callId,  WritePlan plan)?  approvalRequested,TResult Function( String callId)?  approvalClosed,TResult Function( String callId,  EventContent content)?  eventForm,TResult Function( int round)?  roundStarted,TResult Function( String delta)?  text,TResult Function( List<String> citedEntryIds)?  finished,TResult Function( ChatFailure failure)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ChatPhase phase)?  phase,TResult Function( String note)?  progress,TResult Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult Function( String callId,  WritePlan plan)?  approvalRequested,TResult Function( String callId)?  approvalClosed,TResult Function( String callId,  EventContent content)?  eventForm,TResult Function( int round)?  roundStarted,TResult Function( String delta)?  text,TResult Function( List<String> citedEntryIds)?  finished,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
 return phase(_that.phase);case ChatProgressNote() when progress != null:
@@ -155,7 +155,7 @@ return eventForm(_that.callId,_that.content);case ChatRoundStarted() when roundS
 return roundStarted(_that.round);case ChatText() when text != null:
 return text(_that.delta);case ChatFinished() when finished != null:
 return finished(_that.citedEntryIds);case ChatFailed() when failed != null:
-return failed(_that.failure);case _:
+return failed(_that.failure,_that.detail);case _:
   return orElse();
 
 }
@@ -173,7 +173,7 @@ return failed(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ChatPhase phase)  phase,required TResult Function( String note)  progress,required TResult Function( String callId,  String name,  ToolInputSummary? input)  toolStarted,required TResult Function( String callId,  String name,  ToolSummary summary)  toolFinished,required TResult Function( String callId,  WritePlan plan)  approvalRequested,required TResult Function( String callId)  approvalClosed,required TResult Function( String callId,  EventContent content)  eventForm,required TResult Function( int round)  roundStarted,required TResult Function( String delta)  text,required TResult Function( List<String> citedEntryIds)  finished,required TResult Function( ChatFailure failure)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ChatPhase phase)  phase,required TResult Function( String note)  progress,required TResult Function( String callId,  String name,  ToolInputSummary? input)  toolStarted,required TResult Function( String callId,  String name,  ToolSummary summary)  toolFinished,required TResult Function( String callId,  WritePlan plan)  approvalRequested,required TResult Function( String callId)  approvalClosed,required TResult Function( String callId,  EventContent content)  eventForm,required TResult Function( int round)  roundStarted,required TResult Function( String delta)  text,required TResult Function( List<String> citedEntryIds)  finished,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged():
 return phase(_that.phase);case ChatProgressNote():
@@ -186,7 +186,7 @@ return eventForm(_that.callId,_that.content);case ChatRoundStarted():
 return roundStarted(_that.round);case ChatText():
 return text(_that.delta);case ChatFinished():
 return finished(_that.citedEntryIds);case ChatFailed():
-return failed(_that.failure);}
+return failed(_that.failure,_that.detail);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -200,7 +200,7 @@ return failed(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ChatPhase phase)?  phase,TResult? Function( String note)?  progress,TResult? Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult? Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult? Function( String callId,  WritePlan plan)?  approvalRequested,TResult? Function( String callId)?  approvalClosed,TResult? Function( String callId,  EventContent content)?  eventForm,TResult? Function( int round)?  roundStarted,TResult? Function( String delta)?  text,TResult? Function( List<String> citedEntryIds)?  finished,TResult? Function( ChatFailure failure)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ChatPhase phase)?  phase,TResult? Function( String note)?  progress,TResult? Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult? Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult? Function( String callId,  WritePlan plan)?  approvalRequested,TResult? Function( String callId)?  approvalClosed,TResult? Function( String callId,  EventContent content)?  eventForm,TResult? Function( int round)?  roundStarted,TResult? Function( String delta)?  text,TResult? Function( List<String> citedEntryIds)?  finished,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
 return phase(_that.phase);case ChatProgressNote() when progress != null:
@@ -213,7 +213,7 @@ return eventForm(_that.callId,_that.content);case ChatRoundStarted() when roundS
 return roundStarted(_that.round);case ChatText() when text != null:
 return text(_that.delta);case ChatFinished() when finished != null:
 return finished(_that.citedEntryIds);case ChatFailed() when failed != null:
-return failed(_that.failure);case _:
+return failed(_that.failure,_that.detail);case _:
   return null;
 
 }
@@ -902,10 +902,11 @@ as List<String>,
 
 
 class ChatFailed extends ChatEvent {
-  const ChatFailed(this.failure): super._();
+  const ChatFailed(this.failure, {this.detail}): super._();
   
 
  final  ChatFailure failure;
+ final  ChatErrorDetail? detail;
 
 /// Create a copy of ChatEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -917,12 +918,12 @@ $ChatFailedCopyWith<ChatFailed> get copyWith => _$ChatFailedCopyWithImpl<ChatFai
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatFailed&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatFailed&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.detail, detail) || other.detail == detail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,failure);
+int get hashCode => Object.hash(runtimeType,failure,detail);
 
 
 
@@ -933,11 +934,11 @@ abstract mixin class $ChatFailedCopyWith<$Res> implements $ChatEventCopyWith<$Re
   factory $ChatFailedCopyWith(ChatFailed value, $Res Function(ChatFailed) _then) = _$ChatFailedCopyWithImpl;
 @useResult
 $Res call({
- ChatFailure failure
+ ChatFailure failure, ChatErrorDetail? detail
 });
 
 
-
+$ChatErrorDetailCopyWith<$Res>? get detail;
 
 }
 /// @nodoc
@@ -950,14 +951,27 @@ class _$ChatFailedCopyWithImpl<$Res>
 
 /// Create a copy of ChatEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? detail = freezed,}) {
   return _then(ChatFailed(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as ChatFailure,
+as ChatFailure,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
+as ChatErrorDetail?,
   ));
 }
 
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ChatErrorDetailCopyWith<$Res>? get detail {
+    if (_self.detail == null) {
+    return null;
+  }
 
+  return $ChatErrorDetailCopyWith<$Res>(_self.detail!, (value) {
+    return _then(_self.copyWith(detail: value));
+  });
+}
 }
 
 /// @nodoc

@@ -773,6 +773,39 @@ void main() {
       );
     });
 
+    test('HTTP 오류의 진단: 상태 · type · code · message', () async {
+      final e = await errorOf(
+        429,
+        chatFixture('openai/error_insufficient_quota.json'),
+      );
+      expect(e.detail?.stage, ChatErrorStage.http);
+      expect(
+        e.detail?.summary,
+        'HTTP 429 · insufficient_quota · You exceeded your current quota, '
+        'please check your plan and billing details.',
+      );
+    });
+
+    test('response.failed 의 진단은 stream', () async {
+      ChatModelException? error;
+      try {
+        await run(
+          clientOf([
+            sse('response.failed', {
+              'type': 'response.failed',
+              'response': {
+                'error': {'code': 'server_error', 'message': 'boom'},
+              },
+            }),
+          ]),
+        );
+      } on ChatModelException catch (e) {
+        error = e;
+      }
+      expect(error?.kind, ChatModelErrorKind.server);
+      expect(error?.detail?.summary, 'stream · server_error · boom');
+    });
+
     test('429 rate_limit_exceeded → rateLimited', () async {
       expect(
         await kindOf(429, 'error_rate_limit.json'),

@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:walk/domain/chat/attachment/chat_attachment.dart';
+import 'package:walk/domain/chat/chat_error_detail.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
 import 'package:walk/presentation/chat/cubit/chat_state.dart';
 import 'package:walk/presentation/chat/widget/attachment_chip.dart';
@@ -132,10 +133,12 @@ void main() {
       expect(find.byType(Image), findsOneWidget);
       // 테스트에선 그림이 풀리지 않아 크기가 0 — 누르기 대신 탭 콜백을 부른다.
       final tap = tester.widget<GestureDetector>(
-        find.ancestor(
-          of: find.byType(Image),
-          matching: find.byType(GestureDetector),
-        ).first,
+        find
+            .ancestor(
+              of: find.byType(Image),
+              matching: find.byType(GestureDetector),
+            )
+            .first,
       );
       tap.onTap!();
       expect(opened, ['out/그림-1.png']);
@@ -144,10 +147,7 @@ void main() {
     testWidgets('없는 그림은 "그림을 찾을 수 없어요"', (tester) async {
       await pump(
         tester,
-        const ChatBubble(
-          role: ChatRole.assistant,
-          text: '![노을](out/gone.png)',
-        ),
+        const ChatBubble(role: ChatRole.assistant, text: '![노을](out/gone.png)'),
         readImage: (_) async => null,
       );
       await tester.pumpAndSettle();
@@ -282,6 +282,85 @@ void main() {
       );
 
       expect(find.byKey(openSettings), findsNothing);
+    });
+  });
+
+  group('실패 진단(detail) 줄', () {
+    const detailKey = Key('chat-bubble-failure-detail');
+    const detail = ChatErrorDetail(
+      stage: ChatErrorStage.http,
+      httpStatus: 400,
+      type: 'invalid_request_error',
+      message: 'max_tokens: 999999 > 128000',
+    );
+
+    testWidgets('실패 문구 아래 진단 한 줄을 AppFootnote 로 보인다', (tester) async {
+      await pump(
+        tester,
+        const ChatBubble(
+          role: ChatRole.assistant,
+          text: '',
+          failure: ChatFailure.unknown,
+          failureDetail: detail,
+        ),
+      );
+
+      expect(find.text('답을 받지 못했어요'), findsOneWidget);
+      final line = find.byKey(detailKey);
+      expect(line, findsOneWidget);
+      expect(
+        find.descendant(of: line, matching: find.byType(AppFootnote)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'HTTP 400 · invalid_request_error · max_tokens: 999999 > 128000',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(line).dy,
+        greaterThan(tester.getTopLeft(find.text('답을 받지 못했어요')).dy),
+      );
+    });
+
+    testWidgets('진단이 없으면 줄도 없다', (tester) async {
+      await pump(
+        tester,
+        const ChatBubble(
+          role: ChatRole.assistant,
+          text: '',
+          failure: ChatFailure.unknown,
+        ),
+      );
+
+      expect(find.byKey(detailKey), findsNothing);
+    });
+
+    testWidgets('월 사용 한도는 날짜를 넣은 안내 + 진단 줄, [설정 열기]는 없다', (tester) async {
+      const limit = ChatErrorDetail(
+        stage: ChatErrorStage.http,
+        httpStatus: 400,
+        type: 'invalid_request_error',
+        message:
+            'You have reached your specified API usage limits. You will regain '
+            'access on 2026-12-01 at 00:00 UTC.',
+      );
+      await pump(
+        tester,
+        const ChatBubble(
+          role: ChatRole.assistant,
+          text: '',
+          failure: ChatFailure.spendLimitReached,
+          failureDetail: limit,
+        ),
+        onOpenSettings: () {},
+      );
+
+      expect(find.textContaining('이번 달 API 사용 한도에 닿았어요'), findsOneWidget);
+      expect(find.textContaining('뒤에 다시 써 주세요'), findsOneWidget);
+      expect(find.byKey(detailKey), findsOneWidget);
+      expect(find.byKey(const Key('chat-bubble-open-settings')), findsNothing);
     });
   });
 

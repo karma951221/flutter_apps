@@ -3577,7 +3577,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatFailureInvalidKey => 'キーを確認してください';
 
   @override
-  String get walkChatFailureQuotaExceeded => 'クレジットが不足しています。請求状況を確認してください';
+  String get walkChatFailureQuotaExceeded =>
+      'クレジットか利用上限が尽きました。請求と上限の設定を確認してください';
+
+  @override
+  String walkChatFailureSpendLimit(String when) {
+    return '今月の API 利用上限に達しました。Anthropic コンソールの Limits で上限を上げるか、$when 以降にもう一度お試しください';
+  }
+
+  @override
+  String get walkChatFailureSpendLimitNoDate =>
+      '今月の API 利用上限に達しました。Anthropic コンソールの Limits で上限を上げてください';
 
   @override
   String get walkChatFailureModelUnavailable =>

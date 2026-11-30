@@ -3924,7 +3924,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatFailureQuotaExceeded =>
-      'You\'re out of credits. Check your billing';
+      'You\'re out of credits or hit a usage limit. Check your billing and limits';
+
+  @override
+  String walkChatFailureSpendLimit(String when) {
+    return 'You reached this month\'s API spend limit. Raise it under Limits in the Anthropic Console, or try again after $when';
+  }
+
+  @override
+  String get walkChatFailureSpendLimitNoDate =>
+      'You reached this month\'s API spend limit. Raise it under Limits in the Anthropic Console';
 
   @override
   String get walkChatFailureModelUnavailable =>

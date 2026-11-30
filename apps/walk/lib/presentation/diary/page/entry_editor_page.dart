@@ -194,6 +194,9 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   /// [_onDraftState] 가 마지막으로 본 초안 상태(끝 · 실패 전환을 가린다).
   late DraftState? _shownDraft = _draftCubit?.state;
 
+  /// 초안 실패 스낵바에 진단 줄이 있을 때 보이는 시간.
+  static const _failureDetailDuration = Duration(seconds: 8);
+
   /// 본문 입력칸을 채운 기록 id.
   String? _bodyFilledFor;
 
@@ -294,11 +297,14 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
           actionLabel: l10n.walkDiaryComposerDraftUndo,
           onAction: () => _draftCubit?.undo(),
         );
-      case DraftRunFailed(:final failure):
+      case DraftRunFailed(:final failure, :final detail):
         AppSnackBar.show(
           context,
-          message: chatFailureText(l10n, failure),
+          message: chatFailureText(l10n, failure, detail: detail),
+          detail: detail?.summary,
           type: AppSnackBarType.error,
+          // 진단이 있으면 읽을 틈을 더 준다.
+          duration: detail == null ? null : _failureDetailDuration,
         );
       case DraftRunIdle() || DraftRunWriting():
         break;

@@ -101,10 +101,13 @@ class DraftCubit extends Cubit<DraftState> {
             lastDraft: text,
           ),
         );
-      case DraftFailed(:final failure):
+      case DraftFailed(:final failure, :final detail):
         _run = null;
         _setText(
-          state.copyWith(run: DraftRun.failed(failure), text: state.memo ?? ''),
+          state.copyWith(
+            run: DraftRun.failed(failure, detail: detail),
+            text: state.memo ?? '',
+          ),
         );
       case DraftNeedsConsent():
         _run = null;

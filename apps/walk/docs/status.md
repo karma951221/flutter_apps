@@ -244,6 +244,20 @@
 - 검증(2026-10-27): `flutter analyze` 0 · `flutter test` 1912건 통과(1 skip).
 - [ ] **실제 API 키로 에뮬레이터 · 실제 폰 확인** — 아직 한 번도 하지 않았다. 남은 단계는 이것뿐이다
 
+### 오류 진단 줄 · 월 사용 한도 안내 (2026-11-30)
+
+물어보기 · 일기 ✨ 초안이 늘 "답을 받지 못했어요"로 끝나던 원인은 Anthropic 조직의 월 사용 한도(콘솔 Limits)였다 —
+크레딧이 남아 있어도 400 `invalid_request_error` + "You have reached your specified API usage limits…" 가 온다.
+
+- [x] 실패마다 짧은 진단(`ChatErrorDetail`: HTTP 상태 또는 stream · parse · network · empty · internal, 벤더 `error.type` · `code`,
+  300자로 자르고 `sk-…` 를 가린 `error.message`)을 `ChatModelException` → `ChatEvent.failed` · `DraftEvent.failed` 로 싣는다
+- [x] 물어보기 실패 말풍선 아래 · 초안 실패 스낵바 둘째 줄에 작고 흐린 한 줄로 보인다(`AppFootnote` · `AppSnackBar(detail:)`).
+  디버그 · 프로필 빌드는 같은 줄을 `developer.log(name: 'chat.error')` 로 남긴다
+- [x] 400 `invalid_request_error` + 사용 한도 메시지(HTTP · SSE `error`)는 `quotaExceeded` → `ChatFailure.spendLimitReached`.
+  문구에 메시지의 다시 쓸 수 있는 때(로컬 시각)를 넣는다. 크레딧 문구는 "크레딧이나 사용 한도"로 넓혔다(GPT `insufficient_quota` 429 는 이미 quotaExceeded)
+- 검증(2026-11-30): `flutter analyze` 0 · `flutter test` 6258건 통과(1 skip). 릴리스 APK `build/qa/walk-error-detail.apk`
+- [ ] **실제 폰 확인** — 한도를 올린 뒤 물어보기 · ✨ 초안이 답하는지, 다른 실패에서 진단 줄이 원인을 보여 주는지
+
 ### 중립 계약 · 계측 · 멈춤 (2026-11-02)
 
 [계획](../../../docs/superpowers/plans/2026-11-01-walk-chat-core.md) · [기록](history.md#2026-11--물어보기-중립-계약--계측--멈춤) · [체감 속도 기획](../../../docs/superpowers/specs/2026-11-01-walk-chat-streaming-ux.md) · [테스트](testing.md#물어보기--채팅--기상-기록-보관)

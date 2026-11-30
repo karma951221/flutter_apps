@@ -20,9 +20,12 @@ class AppSnackBar {
 
   /// 동작 버튼이 있으면 저절로 닫히지 않는다(Flutter 기본값). 되돌리기처럼 잠깐만 두려면
   /// [persist] 를 false 로 준다. 닫힌 때를 알려면 돌려준 것의 `closed` 를 본다.
+  ///
+  /// [detail] 은 [message] 아래 작은 글씨의 보조 줄(오류 진단 등).
   static ScaffoldFeatureController<SnackBar, SnackBarClosedReason> show(
     BuildContext context, {
     required String message,
+    String? detail,
     AppSnackBarType type = AppSnackBarType.info,
     String? actionLabel,
     VoidCallback? onAction,
@@ -46,7 +49,24 @@ class AppSnackBar {
             Icon(_icon(type), color: colors.foreground),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(message, style: TextStyle(color: colors.foreground)),
+              child: detail == null
+                  ? Text(message, style: TextStyle(color: colors.foreground))
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          message,
+                          style: TextStyle(color: colors.foreground),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          detail,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.foreground),
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),

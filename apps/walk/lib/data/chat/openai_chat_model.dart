@@ -214,20 +214,22 @@ class OpenAiChatModel implements ChatModel {
       if (_trace.enabled) _trace.mark(ChatTraceMark.head);
       final status = response.statusCode;
       if (status < 200 || status >= 300) {
-        // 본문에서 error.type · code 만 읽고 나머지(message 등)는 버린다.
+        // 본문의 error.type · code 로 판정하고, 진단(잘라 가린 message)을 싣는다.
+        final error = await readVendorError(response, abortTrigger);
         throw ChatModelException(
-          _kindFor(status, await readVendorError(response, abortTrigger)),
+          _kindFor(status, error),
+          detail: httpErrorDetail(status, error),
         );
       }
       yield* _parse(untilAbort(response.stream, abortTrigger), request.model);
     } on ChatModelException {
       rethrow;
-    } on SocketException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on http.ClientException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TimeoutException {
-      throw const ChatModelException(ChatModelErrorKind.network);
+    } on SocketException catch (e) {
+      throw networkError(e);
+    } on http.ClientException catch (e) {
+      throw networkError(e);
+    } on TimeoutException catch (e) {
+      throw networkError(e);
     }
   }
 
@@ -478,13 +480,9 @@ class OpenAiChatModel implements ChatModel {
           called = true;
           final arguments = item['arguments'] as String? ?? '';
           Object? input;
-          try {
-            input = arguments.isEmpty
-                ? <String, Object?>{}
-                : jsonDecode(arguments);
-          } on FormatException {
-            throw const ChatModelException(ChatModelErrorKind.server);
-          }
+          input = arguments.isEmpty
+              ? <String, Object?>{}
+              : jsonDecode(arguments);
           parts.add(
             AssistantPart.toolCall(
               id: item['call_id']! as String,
@@ -583,11 +581,7 @@ class OpenAiChatModel implements ChatModel {
 
     Iterable<ModelEvent> dispatch(String name, String payload) sync* {
       Map<String, Object?> json;
-      try {
-        json = (jsonDecode(payload) as Map).cast<String, Object?>();
-      } on FormatException {
-        throw const ChatModelException(ChatModelErrorKind.server);
-      }
+      json = (jsonDecode(payload) as Map).cast<String, Object?>();
       switch (name) {
         case 'response.output_text.delta':
           final text = json['delta'] as String? ?? '';
@@ -637,18 +631,20 @@ class OpenAiChatModel implements ChatModel {
           yield _completedOf(response, model);
         case 'response.failed':
           final response = json['response'];
-          final error = response is Map ? response['error'] : null;
+          final error = vendorErrorOf({
+            'error': response is Map ? response['error'] : null,
+          });
           throw ChatModelException(
-            _kindFor(null, vendorErrorOf({'error': error})),
+            _kindFor(null, error),
+            detail: streamErrorDetail(error),
           );
         case 'error':
           // 모양 확인 전(O6·O7) — 최상위 code/type 이거나 error 안.
           final inner = json['error'];
+          final error = vendorErrorOf({'error': inner is Map ? inner : json});
           throw ChatModelException(
-            _kindFor(
-              null,
-              vendorErrorOf({'error': inner is Map ? inner : json}),
-            ),
+            _kindFor(null, error),
+            detail: streamErrorDetail(error),
           );
       }
     }
@@ -665,22 +661,27 @@ class OpenAiChatModel implements ChatModel {
           firstSeen = true;
           if (_trace.enabled) _trace.mark(ChatTraceMark.first);
         }
-        yield* Stream.fromIterable(dispatch(e.event, e.data).toList());
+        final List<ModelEvent> events;
+        try {
+          events = dispatch(e.event, e.data).toList();
+        } on FormatException catch (error) {
+          // data · 함수 인자가 JSON 이 아니다.
+          throw parseError(e.event, error);
+        } on TypeError catch (error) {
+          // 이벤트 모양이 문서와 다르다(필드 타입이 어긋난 캐스트).
+          throw parseError(e.event, error);
+        }
+        yield* Stream.fromIterable(events);
       }
-      if (!completed) {
-        throw const ChatModelException(ChatModelErrorKind.network);
-      }
+      if (!completed) throw incompleteStreamError;
     } on ChatModelException {
       rethrow;
-    } on SocketException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on http.ClientException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TimeoutException {
-      throw const ChatModelException(ChatModelErrorKind.network);
-    } on TypeError {
-      // 이벤트 모양이 문서와 다르다(필드 타입이 어긋난 캐스트).
-      throw const ChatModelException(ChatModelErrorKind.server);
+    } on SocketException catch (e) {
+      throw networkError(e);
+    } on http.ClientException catch (e) {
+      throw networkError(e);
+    } on TimeoutException catch (e) {
+      throw networkError(e);
     }
   }
 }

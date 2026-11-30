@@ -1400,13 +1400,62 @@ void main() {
     ]);
     final chat = session(model);
 
-    for (final q in ['a', 'b']) {
-      expect(
-        (await chat.ask(q).toList()).last,
-        const ChatEvent.failed(ChatFailure.unknown),
-        reason: q,
-      );
-    }
+    expect(
+      (await chat.ask('a').toList()).last,
+      const ChatEvent.failed(ChatFailure.unknown),
+    );
+    // 그 밖의 예외는 예외 종류만 진단에 남긴다(메시지는 싣지 않는다).
+    expect(
+      (await chat.ask('b').toList()).last,
+      const ChatEvent.failed(
+        ChatFailure.unknown,
+        detail: ChatErrorDetail(
+          stage: ChatErrorStage.internal,
+          message: 'StateError',
+        ),
+      ),
+    );
+  });
+
+  test('모델 오류의 진단(detail)을 failed 에 그대로 싣는다', () async {
+    const detail = ChatErrorDetail(
+      stage: ChatErrorStage.http,
+      httpStatus: 400,
+      type: 'invalid_request_error',
+      message: 'max_tokens: 999999 > 128000',
+    );
+    final model = _FakeModel([
+      [const ChatModelException(ChatModelErrorKind.server, detail: detail)],
+    ]);
+
+    expect(
+      (await session(model).ask('a').toList()).last,
+      const ChatEvent.failed(ChatFailure.unknown, detail: detail),
+    );
+  });
+
+  test('월 사용 한도(quotaExceeded + 한도 메시지)는 spendLimitReached', () async {
+    const detail = ChatErrorDetail(
+      stage: ChatErrorStage.http,
+      httpStatus: 400,
+      type: 'invalid_request_error',
+      message:
+          'You have reached your specified API usage limits. You will regain '
+          'access on 2026-12-01 at 00:00 UTC.',
+    );
+    final model = _FakeModel([
+      [
+        const ChatModelException(
+          ChatModelErrorKind.quotaExceeded,
+          detail: detail,
+        ),
+      ],
+    ]);
+
+    expect(
+      (await session(model).ask('a').toList()).last,
+      const ChatEvent.failed(ChatFailure.spendLimitReached, detail: detail),
+    );
   });
 
   test('오류 종류를 ChatFailure 로 옮긴다', () async {
