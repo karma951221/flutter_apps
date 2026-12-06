@@ -5,16 +5,20 @@ import 'tables.dart';
 
 part 'schedule_database.g.dart';
 
-@DriftDatabase(tables: [Categories, Events, Exceptions])
+@DriftDatabase(tables: [Categories, Events, Exceptions, Todos])
 class ScheduleDatabase extends _$ScheduleDatabase {
   ScheduleDatabase(super.executor);
 
+  /// 2: 할 일(`todos`, 2026-12-06).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(todos);
+    },
     beforeOpen: (details) => ensureDefaultCategory(),
   );
 

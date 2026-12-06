@@ -58,3 +58,19 @@ class Exceptions extends Table {
   @override
   Set<Column<Object>> get primaryKey => {eventId, occurrenceDay};
 }
+
+/// 할 일(스키마 2). 날짜 · 시각은 벽시계 글 — [due] 는 `yyyy-MM-dd`, 나머지는 `yyyy-MM-ddTHH:mm`.
+@DataClassName('TodoRow')
+class Todos extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get note => text()();
+  TextColumn get due => text().nullable()();
+  TextColumn get doneAt => text().nullable()();
+  IntColumn get sort => integer()();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

@@ -89,6 +89,7 @@ import '../../data/profile/prefs_profile_repository.dart' as _i33;
 import '../../data/schedule/channel_event_reminder_scheduler.dart' as _i591;
 import '../../data/schedule/database/schedule_database.dart' as _i444;
 import '../../data/schedule/drift_schedule_repository.dart' as _i777;
+import '../../data/schedule/drift_todo_repository.dart' as _i820;
 import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
@@ -187,7 +188,9 @@ import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
 import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
+import '../../domain/schedule/repository/todo_repository.dart' as _i980;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
+import '../../domain/schedule/usecase/todo_use_case.dart' as _i171;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
@@ -508,6 +511,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceNamer>(),
       ),
     );
+    gh.lazySingleton<_i980.TodoRepository>(
+      () => _i820.DriftTodoRepository(gh<_i444.ScheduleDatabase>()),
+      dispose: _i820.disposeTodoRepository,
+    );
     gh.lazySingleton<_i1060.Workspace>(
       () => _i373.FileWorkspace.standard(gh<_i494.Clock>()),
     );
@@ -564,6 +571,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1013.SchedulePreferences>(
       () => _i868.PrefsSchedulePreferences(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i171.TodoUseCase>(
+      () => _i171.TodoUseCase(
+        gh<_i980.TodoRepository>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.lazySingleton<_i669.ChatUsageRepository>(
       () => _i1028.DriftChatUsageRepository(gh<_i933.ChatDatabase>()),
