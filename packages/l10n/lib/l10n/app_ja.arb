@@ -1370,6 +1370,8 @@
   "walkMapSegmentStory": "ストーリー",
   "walkMapPrevious": "前へ",
   "walkMapNext": "次へ",
+  "walkMapPeriodTitle": "表示する期間",
+  "walkMapPeriodChange": "期間を変更",
   "walkMapFirstRunTitle": "歩いた道を地図に残します",
   "walkMapFirstRunBody": "位置はこの端末にだけ保存され、日・月・ストーリーごとに振り返れます",
   "walkMapEnable": "位置記録をオンにする",

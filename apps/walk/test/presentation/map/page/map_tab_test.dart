@@ -301,10 +301,17 @@ void main() {
     expect(find.byType(PinPad), findsOneWidget);
   });
 
+  /// 기간 알약 라벨 → 기간 고르기 시트에서 [kind] 행.
+  Future<void> pickKind(WidgetTester tester, String kind) async {
+    await tester.tap(find.byKey(const Key('map-period-label')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('map-period-$kind')));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('relocking closes the story picker', (tester) async {
     await pump(tester, state: MapViewState.ready(_data()));
-    await tester.tap(find.text('스토리'));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'story');
     expect(find.byType(StoryPickerSheet), findsOneWidget);
 
     await relock(tester);
@@ -380,18 +387,105 @@ void main() {
     verifyNever(view.refresh);
   });
 
-  testWidgets('segment switches period', (tester) async {
+  testWidgets('period sheet switches period', (tester) async {
     await pump(tester, state: MapViewState.ready(_data()));
 
+    // 세그먼트 줄은 없다 — 알약 라벨을 눌러야 기간 종류가 보인다.
+    expect(find.text('한 달'), findsNothing);
+    await tester.tap(find.byKey(const Key('map-period-label')));
+    await tester.pumpAndSettle();
+    expect(find.text('기간 보기'), findsOneWidget);
+    final day = tester.widget<AppSelectTile>(
+      find.byKey(const Key('map-period-day')),
+    );
+    expect(day.selected, isTrue);
     await tester.tap(find.text('한 달'));
     await tester.pumpAndSettle();
     verify(() => view.show(const MapPeriod.month(2026, 10))).called(1);
+    expect(find.text('기간 보기'), findsNothing);
 
     views.add(const MapViewState.empty(MapPeriod.month(2026, 10)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('오늘'));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'day');
     verify(() => view.show(_today)).called(1);
+  });
+
+  testWidgets('picking today again from a past day returns to today', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state: MapViewState.empty(MapPeriod.day(DateTime(2026, 10, 3))),
+    );
+
+    await pickKind(tester, 'day');
+    verify(() => view.show(_today)).called(1);
+  });
+
+  testWidgets('closing the period sheet changes nothing', (tester) async {
+    await pump(tester, state: MapViewState.ready(_data()));
+    clearInteractions(view);
+
+    await tester.tap(find.byKey(const Key('map-period-label')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('기간 보기'), findsNothing);
+    verifyNever(() => view.show(any()));
+  });
+
+  testWidgets('story period: pill shows the title only, tap picks again', (
+    tester,
+  ) async {
+    final story = _story('jeju', '제주 여행', day: 20);
+    await pump(tester, state: MapViewState.empty(MapPeriod.story(story)));
+
+    final pill = find.byKey(const Key('map-period-pill'));
+    expect(
+      find.descendant(of: pill, matching: find.text('제주 여행')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('map-period-previous')), findsNothing);
+    expect(find.byKey(const Key('map-period-next')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('map-period-label')));
+    await tester.pumpAndSettle();
+    final row = tester.widget<AppSelectTile>(
+      find.byKey(const Key('map-period-story')),
+    );
+    expect(row.selected, isTrue);
+  });
+
+  testWidgets('map fills the tab: pill floats left, buttons on the right', (
+    tester,
+  ) async {
+    await pump(tester, state: MapViewState.ready(_data()));
+
+    final tab = tester.getRect(find.byType(MapTab));
+    final map = tester.getRect(find.byType(TrackMap));
+    expect(map.top, tab.top);
+    expect(map.height, tab.height);
+
+    final pill = tester.getRect(find.byKey(const Key('map-period-pill')));
+    final fullscreen = tester.getRect(
+      find.byKey(const Key('map-fullscreen-button')),
+    );
+    final style = tester.getRect(find.byKey(const Key('map-style-button')));
+    final chip = tester.getRect(find.byKey(const Key('map-record-chip')));
+    expect(pill.top, greaterThan(map.top));
+    expect(pill.left, lessThan(map.center.dx));
+    expect(fullscreen.right, closeTo(map.right - AppSpacing.sm, 1));
+    expect(style.right, fullscreen.right);
+    expect(chip.right, fullscreen.right);
+    for (final r in [fullscreen, style, chip]) {
+      expect(pill.overlaps(r), isFalse);
+    }
+    // 카메라 맞춤이 알약 아래로 잡힌다.
+    expect(
+      tester.widget<TrackMap>(find.byType(TrackMap)).topInset,
+      greaterThanOrEqualTo(pill.bottom - map.top),
+    );
   });
 
   testWidgets('story segment opens picker: open first, daily excluded', (
@@ -399,8 +493,7 @@ void main() {
   ) async {
     await pump(tester, state: MapViewState.ready(_data()));
 
-    await tester.tap(find.text('스토리'));
-    await tester.pumpAndSettle();
+    await pickKind(tester, 'story');
 
     final sheet = find.byType(StoryPickerSheet);
     expect(sheet, findsOneWidget);
@@ -499,10 +592,10 @@ void main() {
     // 접힌 상태 — 주기 목록은 시트를 열어야 보인다.
     expect(find.text('기록 주기'), findsNothing);
     expect(intervalTile(const RecordInterval.fixed(5)), findsNothing);
-    // 전체화면 · 지도 종류 버튼과 같은 왼쪽 열, 그 아래에 쌓인다.
+    // 전체화면 · 지도 종류 버튼과 같은 오른쪽 열, 그 아래에 쌓인다.
     final style = tester.getRect(find.byKey(const Key('map-style-button')));
     final record = tester.getRect(chip);
-    expect(record.left, style.left);
+    expect(record.right, style.right);
     expect(record.top, greaterThan(style.bottom - 1));
   });
 

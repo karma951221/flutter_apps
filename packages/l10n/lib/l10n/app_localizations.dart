@@ -8208,6 +8208,18 @@ abstract class AppLocalizations {
   /// **'다음'**
   String get walkMapNext;
 
+  /// 지도 — 기간 고르기 시트 제목(오늘 · 한 달 · 스토리)
+  ///
+  /// In ko, this message translates to:
+  /// **'기간 보기'**
+  String get walkMapPeriodTitle;
+
+  /// 지도 — 지도 위 기간 알약의 라벨 툴팁. 누르면 기간 고르기 시트
+  ///
+  /// In ko, this message translates to:
+  /// **'기간 바꾸기'**
+  String get walkMapPeriodChange;
+
   /// 지도 — 기록을 켠 적 없을 때 안내 제목
   ///
   /// In ko, this message translates to:

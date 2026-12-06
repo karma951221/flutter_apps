@@ -1370,6 +1370,8 @@
   "walkMapSegmentStory": "Story",
   "walkMapPrevious": "Previous",
   "walkMapNext": "Next",
+  "walkMapPeriodTitle": "View by",
+  "walkMapPeriodChange": "Change period",
   "walkMapFirstRunTitle": "Keep the places you go on a map",
   "walkMapFirstRunBody": "Locations stay on this phone only. Look back by day, month, or story",
   "walkMapEnable": "Turn on location history",
