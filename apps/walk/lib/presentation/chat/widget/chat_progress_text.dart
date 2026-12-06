@@ -63,6 +63,7 @@ String _toolLabel(AppLocalizations l10n, String locale, StepTool step) {
     ChatToolKind.webSearch => l10n.walkChatToolWebSearch,
     ChatToolKind.generateImage => l10n.walkChatToolGenerateImage,
     ChatToolKind.eventForm => l10n.walkChatToolEventForm,
+    ChatToolKind.todoForm => l10n.walkChatToolTodoForm,
     ChatToolKind.listFiles => l10n.walkChatToolListFiles,
     // "파일 읽는 중 · 이름" — 이름이 라벨에 붙으므로 자세히(괄호)는 없다.
     ChatToolKind.readFile => switch (step.input?.name) {
@@ -161,6 +162,9 @@ String? _resultText(AppLocalizations l10n, StepTool step) {
   if (result.kind == ChatToolKind.eventForm) {
     return result.isError ? null : l10n.walkChatToolFilledEventForm;
   }
+  if (result.kind == ChatToolKind.todoForm) {
+    return result.isError ? null : l10n.walkChatToolFilledTodoForm;
+  }
   if (result.kind == ChatToolKind.generateImage) {
     return result.isError
         ? l10n.walkChatToolImageFailed
@@ -207,6 +211,7 @@ String? _resultText(AppLocalizations l10n, StepTool step) {
     ChatToolKind.webSearch ||
     ChatToolKind.generateImage ||
     ChatToolKind.eventForm ||
+    ChatToolKind.todoForm ||
     ChatToolKind.readFile ||
     ChatToolKind.writeFile ||
     ChatToolKind.editFile ||

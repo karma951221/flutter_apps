@@ -49,6 +49,9 @@ enum ChatToolKind {
   /// fill_event_form — 일정 작성 화면 채우기.
   eventForm,
 
+  /// fill_todo_form — 할 일 확인 시트 채우기.
+  todoForm,
+
   /// 벤더 서버의 웹 검색(web_search). 세션이 실행하지 않고 결과 개수도 없다.
   webSearch,
   other,
@@ -73,6 +76,7 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'delete_file' => ChatToolKind.deleteFile,
   'generate_image' => ChatToolKind.generateImage,
   'fill_event_form' => ChatToolKind.eventForm,
+  'fill_todo_form' => ChatToolKind.todoForm,
   'web_search' => ChatToolKind.webSearch,
   _ => ChatToolKind.other,
 };

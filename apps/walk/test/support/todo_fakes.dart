@@ -128,6 +128,8 @@ FakeTodoRepository registerFakeTodos(Clock clock, {FakeTodoParser? parser}) {
   final repo = FakeTodoRepository();
   final useCase = TodoUseCase(repo, SeqIds(), clock);
   final p = parser ?? FakeTodoParser();
-  getIt.registerFactory(() => TodoCubit(useCase, p, clock));
+  getIt
+    ..registerSingleton<TodoUseCase>(useCase)
+    ..registerFactory(() => TodoCubit(useCase, p, clock));
   return repo;
 }

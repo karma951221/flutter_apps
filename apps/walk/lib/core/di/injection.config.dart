@@ -145,6 +145,7 @@ import '../../domain/chat/tool/event_form_tools.dart' as _i1072;
 import '../../domain/chat/tool/image_tools.dart' as _i935;
 import '../../domain/chat/tool/life_tools.dart' as _i70;
 import '../../domain/chat/tool/location_tools.dart' as _i361;
+import '../../domain/chat/tool/todo_form_tools.dart' as _i465;
 import '../../domain/chat/tool/weather_tools.dart' as _i313;
 import '../../domain/chat/tool/wiki_tools.dart' as _i268;
 import '../../domain/chat/tool/workspace_tools.dart' as _i215;
@@ -282,6 +283,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
     gh.lazySingleton<_i488.MediaPickGuard>(() => _i488.MediaPickGuard());
@@ -1018,6 +1020,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i313.WeatherTools>(),
       ),
     );
+    gh.lazySingleton<_i1000.BackupService>(
+      () => registerModule.backupService(
+        gh<List<_i355.BackupAreaSource>>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+        gh<_i497.Directory>(instanceName: 'appCache'),
+        gh<_i494.Clock>(),
+        gh<_i1041.BackupFiles>(),
+      ),
+    );
     gh.lazySingleton<_i502.ChatSession>(
       () => _i502.ChatSession(
         gh<_i1004.ChatModelRegistry>(),
@@ -1037,15 +1048,7 @@ extension GetItInjectableX on _i174.GetIt {
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
         eventForm: gh<_i1072.EventFormTools>(),
-      ),
-    );
-    gh.lazySingleton<_i1000.BackupService>(
-      () => registerModule.backupService(
-        gh<List<_i355.BackupAreaSource>>(),
-        gh<_i497.Directory>(instanceName: 'appDocs'),
-        gh<_i497.Directory>(instanceName: 'appCache'),
-        gh<_i494.Clock>(),
-        gh<_i1041.BackupFiles>(),
+        todoForm: gh<_i465.TodoFormTools>(),
       ),
     );
     gh.factory<_i221.BackupCubit>(
