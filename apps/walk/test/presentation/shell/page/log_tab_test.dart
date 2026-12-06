@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,11 +20,12 @@ import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_view_state.dart';
 import 'package:walk/presentation/map/page/map_tab.dart';
 import 'package:walk/presentation/shell/page/log_tab.dart';
-import 'package:walk/presentation/shell/widget/top_tab_label.dart';
+import 'package:walk/presentation/shell/widget/top_tabs.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
+import '../widget/top_tabs_fit.dart';
 
 class _MockRecord extends MockCubit<MapRecordState> implements MapRecordCubit {}
 
@@ -38,6 +38,7 @@ void main() {
   late _MockRecord record;
   late _MockView view;
 
+  setUpAll(loadRobotoForTest);
   setUpAll(() {
     SettingsHarness.registerFallbacks();
     registerFallbackValue(MapPeriod.day(DateTime(2026)));
@@ -130,18 +131,17 @@ void main() {
     matching: find.byIcon(Icons.more_vert),
   );
 
-  testWidgets('제목은 기록, 상단 탭은 일기 · 지도 · 걷기', (tester) async {
+  testWidgets('제목 없이 앱바 자리에 텍스트 상단 탭 일기 · 지도 · 걷기', (tester) async {
     await pump(tester);
 
+    // 하단 탭이 '기록' 을 말한다.
+    expect(find.text('기록'), findsNothing);
+    expect(topTabLabels(tester), ['일기', '지도', '걷기']);
     expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('기록')),
+      find.descendant(of: find.byType(AppBar), matching: find.byType(TopTabs)),
       findsOneWidget,
     );
-    final labels = tester
-        .widgetList<TopTabLabel>(find.byType(TopTabLabel))
-        .map((t) => t.text)
-        .toList();
-    expect(labels, ['일기', '지도', '걷기']);
+    expect(find.byType(TabBar), findsNothing);
     expect(find.byType(DiaryTab), findsOneWidget);
   });
 
@@ -294,26 +294,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      final tabs = find.byType(Tab);
-      expect(tabs, findsNWidgets(3));
-      for (var i = 0; i < 3; i++) {
-        final tab = tabs.at(i);
-        final label = find.descendant(of: tab, matching: find.byType(Text));
-        // 그려진(배율 적용된) 라벨이 탭 칸 안에 들어와야 한다.
-        expect(
-          tester.getRect(label).width,
-          lessThanOrEqualTo(tester.getRect(tab).width + 0.5),
-        );
-        final paragraph = tester.renderObject<RenderParagraph>(label);
-        expect(paragraph.didExceedMaxLines, isFalse);
-        expect(
-          paragraph.size.width,
-          greaterThanOrEqualTo(
-            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
-          ),
-          reason: 'label ${i + 1} is clipped',
-        );
-      }
+      expectTopTabsFit(tester);
     });
   }
 }

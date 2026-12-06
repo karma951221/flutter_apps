@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
@@ -10,13 +11,13 @@ import '../../map/widget/map_menu.dart';
 import '../../settings/open_settings.dart';
 import '../../walk/page/walk_home_page.dart';
 import '../widget/feature_menu.dart';
-import '../widget/top_tab_label.dart';
+import '../widget/top_tabs.dart';
 import 'tools_tab.dart';
 
-/// 기록 탭의 상단 탭. 순서가 `TabBar` 순서다.
+/// 기록 탭의 상단 탭. 순서가 [TopTabs] 순서다.
 enum LogSection { diary, map, walk }
 
-/// 기록 탭 — 지나온 하루를 앱바 아래 상단 탭으로 묶는다: 내 일상 기록(일기) · 다닌 곳(지도) · 걸음(걷기).
+/// 기록 탭 — 지나온 하루를 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다: 내 일상 기록(일기) · 다닌 곳(지도) · 걸음(걷기).
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음 — 지도는 끌어 움직인다).
 ///
@@ -89,7 +90,16 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.walkShellTabLog),
+        // 제목은 두지 않는다 — 하단 탭이 '기록' 을 말한다. 그 자리에 상단 탭.
+        titleSpacing: AppSpacing.sm,
+        title: TopTabs(
+          controller: _controller,
+          labels: [
+            l10n.walkShellTabDiary,
+            l10n.walkLogTabMap,
+            l10n.walkLogTabWalk,
+          ],
+        ),
         actions: switch (widget.section) {
           LogSection.diary => [
             if (unlocked) const DiarySearchAction(),
@@ -98,14 +108,6 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
           LogSection.map => [MapMenu(unlocked: unlocked)],
           LogSection.walk => const [FeatureMenu(settings: SettingsTarget.walk)],
         },
-        bottom: TabBar(
-          controller: _controller,
-          tabs: [
-            Tab(child: TopTabLabel(l10n.walkShellTabDiary)),
-            Tab(child: TopTabLabel(l10n.walkLogTabMap)),
-            Tab(child: TopTabLabel(l10n.walkLogTabWalk)),
-          ],
-        ),
       ),
       body: TabBarView(
         controller: _controller,

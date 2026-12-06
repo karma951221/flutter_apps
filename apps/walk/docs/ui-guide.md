@@ -21,6 +21,7 @@
 
 | 틀 | 쓰는 것 | 기준 |
 |---|---|---|
+| 하단 탭 안 상단 탭 | `TopTabs`(walk, `shell/widget/top_tabs.dart`) | 앱바 `title` 자리에 둔다(`titleSpacing: AppSpacing.sm`) — 앱바 제목은 하단 탭 이름과 겹치니 두지 않고, `AppBar.bottom` 의 `TabBar` 도 쓰지 않는다. 텍스트만(아이콘 없음), 고른 칸만 `secondaryContainer` 알약 · labelLarge. 폭이 모자라면 셋을 한꺼번에 줄인다. 몸통은 같은 `TabController` 의 `TabBarView`(밀기 없음). 새 상단 탭 화면은 `expectTopTabsFit`(360dp · 1.3배 · ko/en/ja) 검사를 붙인다 |
 | 시트 | `showAppSheet` + `AppSheetScaffold` | 손잡이 · 제목 `titleLarge` 왼쪽 정렬 · 좌우 `AppSpacing.lg`. 설명은 bodySmall · onSurfaceVariant. 높이는 '내용만큼'(기본)과 '끌기형'(`.draggable`, 긴 목록) 두 가지. 아래 버튼은 `primaryAction` · `secondaryAction` |
 | 모달 아닌 시트 | `AppSheetHandle` + `appSheetShape` | 지도 위 `MapSheet` 처럼 직접 그리는 시트도 손잡이 · 모서리를 테마와 맞춘다 |
 | 섹션 머리 | `AppSectionHeader` | `titleSmall` · primary, 여백 `(md, lg, md, xs)`. 묶음이 둘 이상이면 모든 묶음에 단다. 묶음 사이 `Divider` 는 두지 않는다 |
