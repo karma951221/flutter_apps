@@ -1022,14 +1022,14 @@ class ChatCubit extends Cubit<ChatState> {
             ),
           ),
         );
-      case ChatEventFormReady(:final callId, :final content):
+      case ChatFormFillReady(:final callId, :final draft):
         emit(
           state.copyWith(
             bubbles: _withLast(
               (b) => b.copyWith(
-                eventForms: [
-                  ...b.eventForms,
-                  ChatEventForm(callId: callId, content: content),
+                forms: [
+                  ...b.forms,
+                  ChatFormFill(callId: callId, draft: draft),
                 ],
               ),
             ),
@@ -1096,11 +1096,11 @@ class ChatCubit extends Cubit<ChatState> {
         final cited = await _resolve(citedEntryIds);
         if (generation != _generation || isClosed) return;
         _end(_withLast((b) => b.copyWith(cited: cited)), complete: false);
-        // 답이 채운 일정 작성 내용이 있으면 첫 것을 한 번 연다(나머지는 칩으로).
+        // 답이 채운 AI로 채우기 초안이 있으면 첫 것을 한 번 연다(나머지는 칩으로).
         // 없고 할 일을 채웠으면 그 첫 것을 — 한 답에 화면 하나만 저절로 연다.
         final last = state.bubbles.lastOrNull;
-        if (last?.eventForms.firstOrNull case final form?) {
-          emit(state.copyWith(eventFormRequest: form));
+        if (last?.forms.firstOrNull case final form?) {
+          emit(state.copyWith(formRequest: form));
         } else if (last?.todoForms.firstOrNull case final form?) {
           emit(state.copyWith(todoFormRequest: form));
         }
@@ -1165,24 +1165,24 @@ class ChatCubit extends Cubit<ChatState> {
     );
   }
 
-  /// 화면이 [ChatState.eventFormRequest] 로 작성 화면을 열었다.
-  void consumeEventFormRequest() {
-    if (state.eventFormRequest == null) return;
-    emit(state.copyWith(eventFormRequest: null));
+  /// 화면이 [ChatState.formRequest] 로 작성 화면을 열었다.
+  void consumeFormRequest() {
+    if (state.formRequest == null) return;
+    emit(state.copyWith(formRequest: null));
   }
 
-  /// [callId] 의 일정 작성 내용을 사람이 저장했다 — 그 칩을 '저장함' 으로. 없으면(대화가 바뀜) 무시.
-  void markEventFormSaved(String callId) {
-    bool unsaved(ChatEventForm f) => f.callId == callId && !f.saved;
-    if (!state.bubbles.any((b) => b.eventForms.any(unsaved))) return;
+  /// [callId] 의 초안을 사람이 저장했다 — 그 칩을 '저장함' 으로. 없으면(대화가 바뀜) 무시.
+  void markFormSaved(String callId) {
+    bool unsaved(ChatFormFill f) => f.callId == callId && !f.saved;
+    if (!state.bubbles.any((b) => b.forms.any(unsaved))) return;
     emit(
       state.copyWith(
         bubbles: [
           for (final b in state.bubbles)
-            b.eventForms.any(unsaved)
+            b.forms.any(unsaved)
                 ? b.copyWith(
-                    eventForms: [
-                      for (final f in b.eventForms)
+                    forms: [
+                      for (final f in b.forms)
                         unsaved(f) ? f.copyWith(saved: true) : f,
                     ],
                   )
@@ -1282,7 +1282,7 @@ class ChatCubit extends Cubit<ChatState> {
         temporary: temporary,
         loading: loading,
         pendingApproval: null,
-        eventFormRequest: null,
+        formRequest: null,
         todoFormRequest: null,
       ),
     );

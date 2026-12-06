@@ -13,6 +13,12 @@ import '../../../support/schedule_fakes.dart';
 
 class _UseCase extends Mock implements ScheduleUseCase {}
 
+/// 채운 일정 작성 내용. 채우지 않았으면 null.
+EventContent? contentOf(ToolResult r) => switch (r.fill) {
+  final EventFillDraft d => d.content,
+  _ => null,
+};
+
 void main() {
   late _UseCase useCase;
   late FakeSchedulePreferences prefs;
@@ -36,23 +42,23 @@ void main() {
   Future<EventContent> ok(Map<String, Object?> input) async {
     final r = await run(input);
     expect(r.isError, isFalse, reason: r.json);
-    expect(r.eventForm, isNotNull);
-    return r.eventForm!;
+    expect(contentOf(r), isNotNull);
+    return contentOf(r)!;
   }
 
   Future<String> error(Map<String, Object?> input) async {
     final r = await run(input);
     expect(r.isError, isTrue);
-    expect(r.eventForm, isNull);
-    expect(r.summary?.kind, ChatToolKind.eventForm);
+    expect(contentOf(r), isNull);
+    expect(r.summary?.kind, ChatToolKind.fillForm);
     return (jsonDecode(r.json) as Map<String, Object?>)['error']! as String;
   }
 
   test('정의 이름은 fill_event_form, 제목 · 날짜가 필수', () {
-    expect(EventFormTools.name, 'fill_event_form');
-    expect(EventFormTools.spec.name, 'fill_event_form');
-    expect(EventFormTools.spec.parameters['required'], ['title', 'date']);
-    expect(chatToolKindOf('fill_event_form'), ChatToolKind.eventForm);
+    expect(EventFormTools.toolName, 'fill_event_form');
+    expect(EventFormTools.toolSpec.name, 'fill_event_form');
+    expect(EventFormTools.toolSpec.parameters['required'], ['title', 'date']);
+    expect(chatToolKindOf('fill_event_form'), ChatToolKind.fillForm);
   });
 
   test('시각 일정 — 벽시계 시작 · 끝, 장소 · 메모, 결과는 저장 전이라고 알린다', () async {
@@ -65,7 +71,7 @@ void main() {
       'note': '예약 7시',
     });
     expect(r.isError, isFalse, reason: r.json);
-    final c = r.eventForm!;
+    final c = contentOf(r)!;
     expect(c.title, '저녁 약속');
     expect(c.allDay, isFalse);
     expect(c.start, DateTime(2026, 12, 1, 19));
@@ -86,10 +92,7 @@ void main() {
       'reminder_minutes': 10,
     });
     expect(json.containsKey('category_matched'), isFalse);
-    expect(
-      r.summary,
-      const ToolSummary(kind: ChatToolKind.eventForm, count: 1),
-    );
+    expect(r.summary, const ToolSummary(kind: ChatToolKind.fillForm, count: 1));
   });
 
   test('끝이 없으면 1시간, 알림이 없으면 시각 일정 기본 알림', () async {
@@ -184,16 +187,16 @@ void main() {
 
   test('분류 이름을 대소문자 · 공백 무시로 맞춘다(숨긴 분류 포함)', () async {
     var r = await run({'title': 'a', 'date': '2026-12-01', 'category': ' 업무 '});
-    expect(r.eventForm!.categoryId, 'work');
+    expect(contentOf(r)!.categoryId, 'work');
     expect((jsonDecode(r.json) as Map)['category_matched'], isTrue);
 
     r = await run({'title': 'a', 'date': '2026-12-01', 'category': 'family'});
-    expect(r.eventForm!.categoryId, 'fam');
+    expect(contentOf(r)!.categoryId, 'fam');
   });
 
   test('모르는 분류는 기본 분류, 결과에 category_matched false', () async {
     final r = await run({'title': 'a', 'date': '2026-12-01', 'category': '취미'});
-    expect(r.eventForm!.categoryId, kDefaultCategoryId);
+    expect(contentOf(r)!.categoryId, kDefaultCategoryId);
     final json = jsonDecode(r.json) as Map<String, Object?>;
     expect(json['category_matched'], isFalse);
     // 분류 이름 목록은 보내지 않는다.
@@ -204,7 +207,7 @@ void main() {
     when(() => useCase.categories()).thenThrow(StateError('db'));
     final r = await run({'title': 'a', 'date': '2026-12-01', 'category': '업무'});
     expect(r.isError, isFalse);
-    expect(r.eventForm!.categoryId, kDefaultCategoryId);
+    expect(contentOf(r)!.categoryId, kDefaultCategoryId);
   });
 
   test('제목 · 장소 · 메모는 글자 제한에서 자른다', () async {
@@ -320,6 +323,6 @@ void main() {
   test('ToolResult.toString 은 폼 내용을 찍지 않는다', () async {
     final r = await run({'title': '비밀 약속', 'date': '2026-12-01'});
     expect(r.toString(), isNot(contains('비밀')));
-    expect(r.toString(), contains('eventForm: true'));
+    expect(r.toString(), contains('fill: fill_event_form'));
   });
 }

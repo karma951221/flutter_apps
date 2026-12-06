@@ -22,6 +22,9 @@ enum ChatUsagePurpose {
 
   /// 할 일 AI 정리(2026-12-06).
   todoParse,
+
+  /// 작성 화면 안 "AI로 채우기"(2026-12-06, 기능 무관 — `AiFiller`).
+  aiFill,
 }
 
 /// 요청(도구 라운드) 하나의 토큰 사용량. 질문 · 답 글 · 대화 id 는 담지 않는다.

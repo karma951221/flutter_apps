@@ -64,6 +64,7 @@ import 'package:walk/presentation/lock/cubit/diary_lock_cubit.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/lock/cubit/diary_lock_state.dart';
+import 'package:walk/domain/chat/tool/event_form_tools.dart';
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/fake_chat_history.dart';
@@ -2422,11 +2423,11 @@ void main() {
       when(() => session.ask(any())).thenAnswer(
         (_) => Stream.fromIterable([
           const ChatEvent.toolStarted(callId: 'f1', name: 'fill_event_form'),
-          ChatEvent.eventForm(callId: 'f1', content: form),
+          ChatEvent.formFill(callId: 'f1', draft: EventFillDraft(form)),
           const ChatEvent.toolFinished(
             callId: 'f1',
             name: 'fill_event_form',
-            summary: ToolSummary(kind: ChatToolKind.eventForm, count: 1),
+            summary: ToolSummary(kind: ChatToolKind.fillForm, count: 1),
           ),
           const ChatEvent.text('작성 화면을 채웠어요.'),
           const ChatEvent.finished(citedEntryIds: []),
@@ -2481,7 +2482,7 @@ void main() {
       await tester.tap(find.text('어제 뭐 했어?'));
       await tester.pump();
       events
-        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(ChatEvent.formFill(callId: 'f1', draft: EventFillDraft(form)))
         ..add(const ChatEvent.text('채우는 중'));
       await settle(tester);
 
@@ -2507,7 +2508,7 @@ void main() {
       await tester.tap(find.text('어제 뭐 했어?'));
       await tester.pump();
       events
-        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(ChatEvent.formFill(callId: 'f1', draft: EventFillDraft(form)))
         ..add(const ChatEvent.text('채우는 중'));
       await settle(tester);
 
@@ -2551,7 +2552,7 @@ void main() {
       lockStates.add(const DiaryLockState.locked(method: LockMethod.pin));
       await tester.pump();
       events
-        ..add(ChatEvent.eventForm(callId: 'f1', content: form))
+        ..add(ChatEvent.formFill(callId: 'f1', draft: EventFillDraft(form)))
         ..add(const ChatEvent.text('채웠어요.'))
         ..add(const ChatEvent.finished(citedEntryIds: []));
       await tester.pumpAndSettle();

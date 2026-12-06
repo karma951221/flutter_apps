@@ -10488,17 +10488,17 @@ abstract class AppLocalizations {
   /// **'그림 만듦'**
   String get walkChatToolMadeImage;
 
-  /// 채팅 탭 진행 줄: fill_event_form 도구 라벨
+  /// 채팅 탭 진행 줄: AI로 채우기 도구(fill_*_form) 라벨
   ///
   /// In ko, this message translates to:
-  /// **'일정 작성 화면 채우는 중'**
-  String get walkChatToolEventForm;
+  /// **'작성 화면 채우는 중'**
+  String get walkChatToolFillForm;
 
-  /// 채팅 탭 진행 줄: fill_event_form 성공 결과
+  /// 채팅 탭 진행 줄: AI로 채우기 도구 성공 결과
   ///
   /// In ko, this message translates to:
-  /// **'일정 작성 화면 채움'**
-  String get walkChatToolFilledEventForm;
+  /// **'작성 화면 채움'**
+  String get walkChatToolFilledForm;
 
   /// 답 말풍선 아래 칩: 채운 일정 작성 화면을 연다 — title 은 제목, when 은 날짜 시각
   ///
@@ -11951,6 +11951,72 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'할 일 정리'**
   String get walkChatUsageTodoParse;
+
+  /// 작성 화면 안 AI로 채우기 입력 칸의 기본 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 채우기 — 짧게 적어 보세요'**
+  String get walkAiFillHint;
+
+  /// AI로 채우기 입력 칸의 보내기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 채우기'**
+  String get walkAiFillSend;
+
+  /// AI로 채우기 입력 칸: 보내고 기다리는 동안 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 채우는 중…'**
+  String get walkAiFillWorking;
+
+  /// AI로 채우기 첫 사용 동의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 채우기'**
+  String get walkAiFillConsentTitle;
+
+  /// AI로 채우기 동의: 수락
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get walkAiFillConsentAccept;
+
+  /// AI로 채우기 동의: 거절 — 끄고 직접 입력
+  ///
+  /// In ko, this message translates to:
+  /// **'안 함'**
+  String get walkAiFillConsentDecline;
+
+  /// 물어보기 설정: 작성 화면 안 AI로 채우기 스위치 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 채우기'**
+  String get walkAiFillSettingTitle;
+
+  /// 물어보기 설정: AI로 채우기 스위치 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 같은 작성 화면에서 짧게 적으면 연결한 AI가 칸을 채워요. 저장은 직접 눌러요'**
+  String get walkAiFillSettingHint;
+
+  /// 사용량 화면: 작성 화면 안 AI로 채우기 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 채우기'**
+  String get walkChatUsageAiFill;
+
+  /// 일정 작성 화면 AI로 채우기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 내일 저녁 7시 강남에서 저녁 약속'**
+  String get walkScheduleAiFillHint;
+
+  /// AI로 채우기 동의 — 보내는 것과 벤더
+  ///
+  /// In ko, this message translates to:
+  /// **'채울 때 적은 글과 오늘 날짜가 {vendor}로 전송돼 작성 화면을 채워요. 저장은 직접 눌러요. 물어보기 설정에서 끌 수 있어요.'**
+  String walkAiFillConsentNotice(String vendor);
 
   /// 채팅 진행 줄: fill_todo_form 라벨
   ///

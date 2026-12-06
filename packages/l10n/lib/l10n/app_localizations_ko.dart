@@ -5835,10 +5835,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatToolMadeImage => '그림 만듦';
 
   @override
-  String get walkChatToolEventForm => '일정 작성 화면 채우는 중';
+  String get walkChatToolFillForm => '작성 화면 채우는 중';
 
   @override
-  String get walkChatToolFilledEventForm => '일정 작성 화면 채움';
+  String get walkChatToolFilledForm => '작성 화면 채움';
 
   @override
   String walkChatEventFormOpen(String title, String when) {
@@ -6708,6 +6708,42 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkChatUsageTodoParse => '할 일 정리';
+
+  @override
+  String get walkAiFillHint => 'AI로 채우기 — 짧게 적어 보세요';
+
+  @override
+  String get walkAiFillSend => 'AI로 채우기';
+
+  @override
+  String get walkAiFillWorking => 'AI가 채우는 중…';
+
+  @override
+  String get walkAiFillConsentTitle => 'AI로 채우기';
+
+  @override
+  String get walkAiFillConsentAccept => '켜기';
+
+  @override
+  String get walkAiFillConsentDecline => '안 함';
+
+  @override
+  String get walkAiFillSettingTitle => 'AI로 채우기';
+
+  @override
+  String get walkAiFillSettingHint =>
+      '일정 같은 작성 화면에서 짧게 적으면 연결한 AI가 칸을 채워요. 저장은 직접 눌러요';
+
+  @override
+  String get walkChatUsageAiFill => 'AI로 채우기';
+
+  @override
+  String get walkScheduleAiFillHint => '예: 내일 저녁 7시 강남에서 저녁 약속';
+
+  @override
+  String walkAiFillConsentNotice(String vendor) {
+    return '채울 때 적은 글과 오늘 날짜가 $vendor로 전송돼 작성 화면을 채워요. 저장은 직접 눌러요. 물어보기 설정에서 끌 수 있어요.';
+  }
 
   @override
   String get walkChatToolTodoForm => '할 일 목록 채우는 중';

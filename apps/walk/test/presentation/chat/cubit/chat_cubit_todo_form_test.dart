@@ -20,6 +20,7 @@ import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
 import 'package:walk/presentation/chat/cubit/chat_cubit.dart';
 import 'package:walk/presentation/chat/cubit/chat_state.dart';
+import 'package:walk/domain/chat/tool/event_form_tools.dart';
 
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_model_catalog.dart';
@@ -133,7 +134,9 @@ void main() {
   Future<void> fill(List<String> titles, {bool withEvent = false}) async {
     sent = cubit.send('우유 사기');
     if (withEvent) {
-      events.add(ChatEvent.eventForm(callId: 'e0', content: _event()));
+      events.add(
+        ChatEvent.formFill(callId: 'e0', draft: EventFillDraft(_event())),
+      );
     }
     for (final (i, title) in titles.indexed) {
       events
@@ -175,7 +178,7 @@ void main() {
     await fill(['우유 사기'], withEvent: true);
     events.add(const ChatEvent.finished(citedEntryIds: []));
     await sent;
-    expect(cubit.state.eventFormRequest, isNotNull);
+    expect(cubit.state.formRequest, isNotNull);
     expect(cubit.state.todoFormRequest, isNull);
     expect(cubit.state.bubbles.last.todoForms, hasLength(1));
   });

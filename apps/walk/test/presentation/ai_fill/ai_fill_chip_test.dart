@@ -12,15 +12,16 @@ import 'package:walk/domain/schedule/usecase/schedule_use_case.dart';
 import 'package:walk/domain/transit/usecase/transit_point_suggestions.dart';
 import 'package:walk/presentation/chat/cubit/chat_state.dart';
 import 'package:walk/presentation/chat/widget/chat_bubble_view.dart';
-import 'package:walk/presentation/chat/widget/event_form_chip.dart';
+import 'package:walk/presentation/ai_fill/ai_fill_chip.dart';
 import 'package:walk/presentation/schedule/cubit/event_editor_cubit.dart';
 import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/transit/cubit/point_picker_cubit.dart';
 import 'package:walk/presentation/transit/cubit/point_picker_state.dart';
+import 'package:walk/domain/chat/tool/event_form_tools.dart';
 
-import '../../../support/diary_fixtures.dart';
-import '../../../support/schedule_fakes.dart';
-import '../../schedule/schedule_test_app.dart';
+import '../../support/diary_fixtures.dart';
+import '../../support/schedule_fakes.dart';
+import '../schedule/schedule_test_app.dart';
 
 class _MockPicker extends MockCubit<PointPickerState>
     implements PointPickerCubit {}
@@ -31,17 +32,19 @@ void main() {
   late FakeScheduleRepository repo;
   final clock = MutableClock(DateTime(2026, 11, 29, 10));
 
-  final dinner = ChatEventForm(
+  final dinner = ChatFormFill(
     callId: 'f1',
-    content: EventContent(
-      categoryId: 'work',
-      title: '저녁 약속',
-      note: '예약함',
-      place: '강남',
-      allDay: false,
-      start: DateTime(2026, 12, 1, 19),
-      end: DateTime(2026, 12, 1, 20),
-      reminders: const [10],
+    draft: EventFillDraft(
+      EventContent(
+        categoryId: 'work',
+        title: '저녁 약속',
+        note: '예약함',
+        place: '강남',
+        allDay: false,
+        start: DateTime(2026, 12, 1, 19),
+        end: DateTime(2026, 12, 1, 20),
+        reminders: const [10],
+      ),
     ),
   );
 
@@ -78,7 +81,7 @@ void main() {
 
   Future<List<String>> pumpBubble(
     WidgetTester tester,
-    ChatEventForm form,
+    ChatFormFill form,
   ) async {
     final saved = <String>[];
     await pumpScheduleApp(
@@ -88,11 +91,11 @@ void main() {
           bubble: ChatBubble(
             role: ChatRole.assistant,
             text: '작성 화면을 채웠어요.',
-            eventForms: [form],
+            forms: [form],
           ),
           onOpenCited: (_, _) {},
-          onOpenEventForm: (f) =>
-              unawaited(openChatEventForm(context, f, onSaved: saved.add)),
+          onOpenForm: (f) =>
+              unawaited(openChatFormFill(context, f, onSaved: saved.add)),
         ),
       ),
       size: const Size(400, 900),
@@ -115,7 +118,7 @@ void main() {
   testWidgets('칩을 누르면 작성 화면이 채운 값으로 열린다', (tester) async {
     await pumpBubble(tester, dinner);
 
-    await tester.tap(find.byType(EventFormChip));
+    await tester.tap(find.byType(AiFillChip));
     await tester.pumpAndSettle();
 
     expect(find.byType(EventEditorPage), findsOneWidget);
@@ -142,7 +145,7 @@ void main() {
   testWidgets('저장하면 일정이 쓰이고 성공 스낵바 · onSaved', (tester) async {
     final saved = await pumpBubble(tester, dinner);
 
-    await tester.tap(find.byType(EventFormChip));
+    await tester.tap(find.byType(AiFillChip));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('event-save')));
     await tester.pumpAndSettle();
@@ -158,7 +161,7 @@ void main() {
   testWidgets('닫으면 저장하지 않고 onSaved 도 없다', (tester) async {
     final saved = await pumpBubble(tester, dinner);
 
-    await tester.tap(find.byType(EventFormChip));
+    await tester.tap(find.byType(AiFillChip));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('닫기'));
     await tester.pumpAndSettle();
@@ -173,7 +176,7 @@ void main() {
     await repo.saveCategory(eventCategory('work', name: '업무', visible: false));
     final saved = await pumpBubble(tester, dinner);
 
-    await tester.tap(find.byType(EventFormChip));
+    await tester.tap(find.byType(AiFillChip));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('event-save')));
     await tester.pumpAndSettle();
@@ -187,7 +190,7 @@ void main() {
 
     expect(find.text('저장함 — 저녁 약속 · 12월 1일 (화) 19:00–20:00'), findsOneWidget);
     expect(find.byType(ActionChip), findsNothing);
-    await tester.tap(find.byType(EventFormChip));
+    await tester.tap(find.byType(AiFillChip));
     await tester.pumpAndSettle();
     expect(find.byType(EventEditorPage), findsNothing);
   });
@@ -195,17 +198,19 @@ void main() {
   testWidgets('종일 · 기본 분류도 그린다', (tester) async {
     await pumpBubble(
       tester,
-      ChatEventForm(
+      ChatFormFill(
         callId: 'f2',
-        content: EventContent(
-          categoryId: kDefaultCategoryId,
-          title: '이사',
-          note: '',
-          place: '',
-          allDay: true,
-          start: DateTime(2026, 12, 12),
-          end: DateTime(2026, 12, 12),
-          reminders: const [0],
+        draft: EventFillDraft(
+          EventContent(
+            categoryId: kDefaultCategoryId,
+            title: '이사',
+            note: '',
+            place: '',
+            allDay: true,
+            start: DateTime(2026, 12, 12),
+            end: DateTime(2026, 12, 12),
+            reminders: const [0],
+          ),
         ),
       ),
     );

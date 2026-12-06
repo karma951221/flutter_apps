@@ -5826,10 +5826,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatToolMadeImage => '画像を作成しました';
 
   @override
-  String get walkChatToolEventForm => '予定の作成画面を入力中';
+  String get walkChatToolFillForm => '作成画面を入力中';
 
   @override
-  String get walkChatToolFilledEventForm => '予定の作成画面を入力しました';
+  String get walkChatToolFilledForm => '作成画面を入力しました';
 
   @override
   String walkChatEventFormOpen(String title, String when) {
@@ -6696,6 +6696,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkChatUsageTodoParse => 'やること整理';
+
+  @override
+  String get walkAiFillHint => 'AIで入力 — 短く書いてください';
+
+  @override
+  String get walkAiFillSend => 'AIで入力';
+
+  @override
+  String get walkAiFillWorking => 'AIが入力中…';
+
+  @override
+  String get walkAiFillConsentTitle => 'AIで入力';
+
+  @override
+  String get walkAiFillConsentAccept => 'オンにする';
+
+  @override
+  String get walkAiFillConsentDecline => 'しない';
+
+  @override
+  String get walkAiFillSettingTitle => 'AIで入力';
+
+  @override
+  String get walkAiFillSettingHint => '予定などの作成画面で短く書くと、接続したAIが欄を埋めます。保存はご自身で';
+
+  @override
+  String get walkChatUsageAiFill => 'AIで入力';
+
+  @override
+  String get walkScheduleAiFillHint => '例: 明日19時に江南で夕食';
+
+  @override
+  String walkAiFillConsentNotice(String vendor) {
+    return '入力するとき、書いた文と今日の日付が$vendorに送られ作成画面を埋めます。保存はご自身で。「質問」設定でオフにできます。';
+  }
 
   @override
   String get walkChatToolTodoForm => 'やることを入力中';

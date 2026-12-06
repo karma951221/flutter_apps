@@ -62,7 +62,7 @@ String _toolLabel(AppLocalizations l10n, String locale, StepTool step) {
     ChatToolKind.searchChats => l10n.walkChatToolSearchChats,
     ChatToolKind.webSearch => l10n.walkChatToolWebSearch,
     ChatToolKind.generateImage => l10n.walkChatToolGenerateImage,
-    ChatToolKind.eventForm => l10n.walkChatToolEventForm,
+    ChatToolKind.fillForm => l10n.walkChatToolFillForm,
     ChatToolKind.todoForm => l10n.walkChatToolTodoForm,
     ChatToolKind.listFiles => l10n.walkChatToolListFiles,
     // "파일 읽는 중 · 이름" — 이름이 라벨에 붙으므로 자세히(괄호)는 없다.
@@ -158,9 +158,9 @@ String? _resultText(AppLocalizations l10n, StepTool step) {
   final result = step.result;
   if (result == null) return null;
   if (result.declined) return l10n.walkChatToolDeclined;
-  // 일정 작성 채우기 — 오류면 라벨 그대로(모델이 고쳐 다시 부른다).
-  if (result.kind == ChatToolKind.eventForm) {
-    return result.isError ? null : l10n.walkChatToolFilledEventForm;
+  // AI로 채우기 — 오류면 라벨 그대로(모델이 고쳐 다시 부른다).
+  if (result.kind == ChatToolKind.fillForm) {
+    return result.isError ? null : l10n.walkChatToolFilledForm;
   }
   if (result.kind == ChatToolKind.todoForm) {
     return result.isError ? null : l10n.walkChatToolFilledTodoForm;
@@ -210,7 +210,7 @@ String? _resultText(AppLocalizations l10n, StepTool step) {
     ChatToolKind.weather ||
     ChatToolKind.webSearch ||
     ChatToolKind.generateImage ||
-    ChatToolKind.eventForm ||
+    ChatToolKind.fillForm ||
     ChatToolKind.todoForm ||
     ChatToolKind.readFile ||
     ChatToolKind.writeFile ||

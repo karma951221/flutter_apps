@@ -44,10 +44,10 @@ import '../widget/chat_bubble_view.dart';
 import '../widget/chat_consent_view.dart';
 import '../widget/chat_examples.dart';
 import '../widget/chat_input.dart';
+import '../../ai_fill/ai_fill_chip.dart';
 import '../widget/chat_jump_to_latest.dart';
 import '../widget/chat_vendor_icon.dart';
-import '../widget/event_form_chip.dart';
-import '../widget/event_form_host.dart';
+import '../widget/chat_form_host.dart';
 import '../widget/todo_form_chip.dart';
 import '../widget/chat_settings_action.dart';
 import '../widget/chat_settings_sheet.dart';
@@ -636,7 +636,7 @@ class _ChatBody extends StatelessWidget {
     ],
     child: _WriteApprovalHost(
       active: active,
-      child: EventFormHost(
+      child: ChatFormHost(
         active: active,
         child: _AccessSwitch(onOpenSettings: onOpenSettings),
       ),
@@ -1346,11 +1346,11 @@ class _BubbleItem extends StatelessWidget {
       attachmentExists: getIt<Workspace>().exists,
       readImage: getIt<Workspace>().readBytes,
       onOpenAttachment: (path) => unawaited(openWorkspaceFile(context, path)),
-      onOpenEventForm: (form) => unawaited(
-        openChatEventForm(
+      onOpenForm: (form) => unawaited(
+        openChatFormFill(
           context,
           form,
-          onSaved: context.read<ChatCubit>().markEventFormSaved,
+          onSaved: context.read<ChatCubit>().markFormSaved,
         ),
       ),
       onOpenTodoForm: (form) => unawaited(

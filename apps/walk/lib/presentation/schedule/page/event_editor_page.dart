@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/ai_fill/ai_filler.dart';
+import '../../../domain/chat/tool/event_form_tools.dart';
 import '../../../domain/schedule/entity/event_category.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/schedule/usecase/series_edit.dart';
+import '../../ai_fill/ai_fill_bar.dart';
 import '../../diary/format/diary_format.dart';
 import '../cubit/event_editor_cubit.dart';
 import '../cubit/event_editor_state.dart';
@@ -306,8 +309,32 @@ class _EditorViewState extends State<_EditorView> {
             // 저장하는 동안 시트 · 화면이 위에 얹히면 닫을 때 그것이 대신 닫힌다.
             EventEditorStatus.ready => AbsorbPointer(
               absorbing: state.saving,
-              // 다른 내용 위에서 다시 시작하면 글자 칸도 새로 채운다.
-              child: EventEditorForm(key: ValueKey(state.opened), state: state),
+              child: Column(
+                children: [
+                  // 새 일정만 — 짧게 적으면 AI 가 채운다(저장은 사람이). 준비가 안 됐으면 그리지 않는다.
+                  if (state.isNew && getIt.isRegistered<AiFiller>())
+                    AiFillBar<EventFillDraft>(
+                      form: getIt<EventFormTools>(),
+                      hintText: l10n.walkScheduleAiFillHint,
+                      onFilled: (draft) =>
+                          unawaited(_cubit.startNew(draft.content)),
+                      onFallback: (text) => unawaited(
+                        _cubit.startNew(
+                          state.draft.copyWith(
+                            title: EventFormTools.clipTitle(text),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    // 다른 내용 위에서 다시 시작하면 글자 칸도 새로 채운다.
+                    child: EventEditorForm(
+                      key: ValueKey(state.opened),
+                      state: state,
+                    ),
+                  ),
+                ],
+              ),
             ),
           },
         ),

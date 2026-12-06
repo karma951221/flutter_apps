@@ -11,9 +11,9 @@ import '../cubit/chat_state.dart';
 import 'answer_markdown.dart';
 import 'chat_failure_text.dart';
 import 'attachment_chip.dart';
+import '../../ai_fill/ai_fill_chip.dart';
 import 'chat_progress_view.dart';
 import 'cited_entry_chip.dart';
-import 'event_form_chip.dart';
 import 'todo_form_chip.dart';
 
 /// 말풍선 하나. 내 질문은 오른쪽, 답은 왼쪽. 질문은 고를 수 있는 평문, 답은 마크다운
@@ -34,7 +34,7 @@ class ChatBubbleView extends StatelessWidget {
     this.attachmentExists,
     this.onOpenAttachment,
     this.readImage,
-    this.onOpenEventForm,
+    this.onOpenForm,
     this.onOpenTodoForm,
     super.key,
   });
@@ -67,8 +67,8 @@ class ChatBubbleView extends StatelessWidget {
   /// 답 글의 작업 폴더 그림(`![…](out/…)`)을 읽는다. null 이면 그림 대신 설명 글.
   final Future<Uint8List?> Function(String path)? readImage;
 
-  /// 일정 작성 열기 칩을 눌렀다. null 이면 칩은 표시만 한다.
-  final ValueChanged<ChatEventForm>? onOpenEventForm;
+  /// AI로 채우기 칩(일정 작성 열기 등)을 눌렀다. null 이면 칩은 표시만 한다.
+  final ValueChanged<ChatFormFill>? onOpenForm;
 
   /// 할 일 확인 칩을 눌렀다. null 이면 칩은 표시만 한다.
   final ValueChanged<ChatTodoForm>? onOpenTodoForm;
@@ -262,18 +262,17 @@ class ChatBubbleView extends StatelessWidget {
                 ],
               ),
             ],
-            if (bubble.eventForms.isNotEmpty ||
-                bubble.todoForms.isNotEmpty) ...[
+            if (bubble.forms.isNotEmpty || bubble.todoForms.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  for (final form in bubble.eventForms)
-                    EventFormChip(
-                      key: ValueKey('event-form-${form.callId}'),
+                  for (final form in bubble.forms)
+                    AiFillChip(
+                      key: ValueKey('ai-fill-${form.callId}'),
                       form: form,
-                      onOpen: switch (onOpenEventForm) {
+                      onOpen: switch (onOpenForm) {
                         final open? => () => open(form),
                         null => null,
                       },

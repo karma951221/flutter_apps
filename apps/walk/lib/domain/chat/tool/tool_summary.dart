@@ -46,8 +46,8 @@ enum ChatToolKind {
   /// generate_image — 그림 만들기(OpenAI).
   generateImage,
 
-  /// fill_event_form — 일정 작성 화면 채우기.
-  eventForm,
+  /// `fill_<기능>_form` — "AI로 채우기" 폼(`AiFillForm`, 일정 등). 할 일(fill_todo_form)은 아직 따로.
+  fillForm,
 
   /// fill_todo_form — 할 일 확인 시트 채우기.
   todoForm,
@@ -75,11 +75,17 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'edit_file' => ChatToolKind.editFile,
   'delete_file' => ChatToolKind.deleteFile,
   'generate_image' => ChatToolKind.generateImage,
-  'fill_event_form' => ChatToolKind.eventForm,
   'fill_todo_form' => ChatToolKind.todoForm,
   'web_search' => ChatToolKind.webSearch,
+  _ when isFillFormName(name) => ChatToolKind.fillForm,
   _ => ChatToolKind.other,
 };
+
+/// "AI로 채우기" 도구 이름 꼴(`fill_<기능>_form`)인가. 등록 목록을 보지 않고 이름으로만 가린다.
+bool isFillFormName(String name) =>
+    name.length > 'fill__form'.length &&
+    name.startsWith('fill_') &&
+    name.endsWith('_form');
 
 /// 도구 입력에서 라벨용으로 꺼낸 것만. 잘못된 날짜는 null.
 /// toString 은 kind · 날짜 유무만 — 검색어(query) · 파일 이름(name)은 찍지 않는다.

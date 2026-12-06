@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../schedule/entity/schedule_event.dart';
+import '../../ai_fill/ai_fill_draft.dart';
 import '../../schedule/entity/todo_item.dart';
 import 'tool_summary.dart';
 
@@ -62,9 +62,9 @@ class ToolResult with _$ToolResult {
   @override
   final ToolSummary? summary;
 
-  /// fill_event_form 이 채운 일정 작성 내용. 세션이 화면에 넘기고, 모델에는 [json] 만 간다.
+  /// "AI로 채우기" 폼(`AiFillForm`)이 채운 초안. 세션이 화면에 넘기고, 모델에는 [json] 만 간다.
   @override
-  final EventContent? eventForm;
+  final AiFillDraft? fill;
 
   /// fill_todo_form 이 채운 할 일. 세션이 화면에 넘기고, 모델에는 [json] 만 간다.
   @override
@@ -77,16 +77,16 @@ class ToolResult with _$ToolResult {
     this.entryIds = const [],
     this.isError = false,
     this.summary,
-    this.eventForm,
+    this.fill,
     this.todoForm,
   });
 
-  /// json(메모 본문 · 일기 글)과 entryIds · 일정 · 할 일 내용은 찍지 않는다.
+  /// json(메모 본문 · 일기 글)과 entryIds · 채운 초안 · 할 일 내용은 찍지 않는다.
   @override
   String toString() =>
       'ToolResult(jsonLength: ${json.length}, images: ${images.length}, '
       'documents: ${documents.length}, '
       'entryIds: ${entryIds.length}, isError: $isError, '
-      'kind: ${summary?.kind.name}, eventForm: ${eventForm != null}, '
+      'kind: ${summary?.kind.name}, fill: ${fill?.formName}, '
       'todoForm: ${todoForm?.length})';
 }
