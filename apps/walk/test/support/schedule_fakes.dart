@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:permission/permission.dart';
 import 'package:uuid/uuid.dart';
-import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/alarm/permission/alarm_permissions.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/event_exception.dart';
@@ -330,18 +329,6 @@ class FakeSchedulePreferences implements SchedulePreferences {
 
   @override
   Future<void> setLastView(ScheduleView v) => _write(() => lastView = v);
-
-  @override
-  bool todoAiEnabled = true;
-
-  @override
-  Future<void> setTodoAiEnabled(bool v) => _write(() => todoAiEnabled = v);
-
-  @override
-  ChatVendor? todoAiVendor;
-
-  @override
-  Future<void> setTodoAiVendor(ChatVendor v) => _write(() => todoAiVendor = v);
 
   @override
   Future<void> setDefaultTimedReminder(int? minutes) =>

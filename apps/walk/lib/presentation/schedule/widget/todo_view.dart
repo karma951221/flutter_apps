@@ -84,14 +84,13 @@ class _TodoBodyState extends State<_TodoBody> {
 
   Future<bool> _submit(String text) async {
     final l10n = AppLocalizations.of(context);
-    final locale = l10n.localeName;
-    var outcome = await _cubit.submit(text, locale: locale);
+    var outcome = await _cubit.submit(text);
     if (outcome case TodoSubmitConsent(:final vendor)) {
       if (!mounted) return false;
       final ok = await _askConsent(vendor);
       if (!mounted) return false;
       await (ok ? _cubit.consent(vendor) : _cubit.decline());
-      outcome = await _cubit.submit(text, locale: locale);
+      outcome = await _cubit.submit(text);
     }
     if (!mounted) return false;
     switch (outcome) {
@@ -122,10 +121,10 @@ class _TodoBodyState extends State<_TodoBody> {
     final l10n = AppLocalizations.of(context);
     return AppConfirmDialog.show(
       context,
-      title: l10n.walkTodoAiConsentTitle,
-      content: l10n.walkTodoAiConsentNotice(chatVendorName(l10n, vendor)),
-      confirmLabel: l10n.walkTodoAiConsentAccept,
-      cancelLabel: l10n.walkTodoAiConsentDecline,
+      title: l10n.walkAiFillConsentTitle,
+      content: l10n.walkAiFillConsentNotice(chatVendorName(l10n, vendor)),
+      confirmLabel: l10n.walkAiFillConsentAccept,
+      cancelLabel: l10n.walkAiFillConsentDecline,
       isDestructive: false,
       scrollable: true,
     );

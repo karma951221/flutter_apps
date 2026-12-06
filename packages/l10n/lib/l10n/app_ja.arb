@@ -1991,12 +1991,6 @@
   "walkTodoTitleLabel": "タイトル",
   "walkTodoNoteLabel": "メモ",
   "walkTodoDone": "完了",
-  "walkTodoAiConsentTitle": "AIでやることを整理",
-  "walkTodoAiConsentNotice": "追加するとき、入力した文と今日の日付が{vendor}に送信され、やることと期限に分けます。予定の設定でオフにできます。",
-  "walkTodoAiConsentAccept": "オンにする",
-  "walkTodoAiConsentDecline": "使わない",
-  "walkScheduleSettingsTodoAi": "AIでやることを整理",
-  "walkScheduleSettingsTodoAiDetail": "入力した文を「質問」に接続したAIで項目と期限に分けます",
   "walkChatUsageTodoParse": "やること整理",
   "walkAiFillHint": "AIで入力 — 短く書いてください",
   "walkAiFillSend": "AIで入力",
@@ -2009,8 +2003,6 @@
   "walkChatUsageAiFill": "AIで入力",
   "walkScheduleAiFillHint": "例: 明日19時に江南で夕食",
   "walkAiFillConsentNotice": "入力するとき、書いた文と今日の日付が{vendor}に送られ作成画面を埋めます。保存はご自身で。「質問」設定でオフにできます。",
-  "walkChatToolTodoForm": "やることを入力中",
-  "walkChatToolFilledTodoForm": "やることを入力済み",
   "walkChatTodoFormOpen": "やること{count}件を確認",
   "walkChatTodoFormSaved": "追加済み — {count}件"
 }

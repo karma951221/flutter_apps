@@ -11922,42 +11922,6 @@ abstract class AppLocalizations {
   /// **'끝냄'**
   String get walkTodoDone;
 
-  /// 할 일 AI 정리 첫 사용 동의 제목
-  ///
-  /// In ko, this message translates to:
-  /// **'AI로 할 일 정리'**
-  String get walkTodoAiConsentTitle;
-
-  /// 할 일 AI 정리 동의 — 보내는 것과 벤더
-  ///
-  /// In ko, this message translates to:
-  /// **'넣을 때 적은 글과 오늘 날짜가 {vendor}로 전송돼 할 일 항목과 마감으로 나눠요. 일정 설정에서 끌 수 있어요.'**
-  String walkTodoAiConsentNotice(String vendor);
-
-  /// 할 일 AI 동의: 수락
-  ///
-  /// In ko, this message translates to:
-  /// **'켜기'**
-  String get walkTodoAiConsentAccept;
-
-  /// 할 일 AI 동의: 거절 — 끄고 그대로 넣기
-  ///
-  /// In ko, this message translates to:
-  /// **'안 함'**
-  String get walkTodoAiConsentDecline;
-
-  /// 일정 설정: 할 일 AI 정리 스위치
-  ///
-  /// In ko, this message translates to:
-  /// **'할 일 AI 정리'**
-  String get walkScheduleSettingsTodoAi;
-
-  /// 일정 설정: 할 일 AI 정리 설명
-  ///
-  /// In ko, this message translates to:
-  /// **'적은 글을 물어보기에 연결한 AI로 항목과 마감으로 나눠요'**
-  String get walkScheduleSettingsTodoAiDetail;
-
   /// 사용량 화면: 할 일 AI 정리 꼬리표
   ///
   /// In ko, this message translates to:
@@ -12029,18 +11993,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'채울 때 적은 글과 오늘 날짜가 {vendor}로 전송돼 작성 화면을 채워요. 저장은 직접 눌러요. 물어보기 설정에서 끌 수 있어요.'**
   String walkAiFillConsentNotice(String vendor);
-
-  /// 채팅 진행 줄: fill_todo_form 라벨
-  ///
-  /// In ko, this message translates to:
-  /// **'할 일 목록 채우는 중'**
-  String get walkChatToolTodoForm;
-
-  /// 채팅 진행 줄: fill_todo_form 성공
-  ///
-  /// In ko, this message translates to:
-  /// **'할 일 목록 채움'**
-  String get walkChatToolFilledTodoForm;
 
   /// 답 말풍선 아래 칩: 채운 할 일 확인 시트를 연다
   ///

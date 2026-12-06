@@ -34,10 +34,10 @@ void main() {
     expect(jsonDecode(r.json), {'error': 'tool_failed'});
   });
 
-  test('도구 이름 꼴 fill_<기능>_form 이면 fillForm, 할 일은 아직 todoForm', () {
+  test('도구 이름 꼴 fill_<기능>_form 이면 fillForm', () {
     expect(chatToolKindOf('fill_note_form'), ChatToolKind.fillForm);
     expect(chatToolKindOf('fill_event_form'), ChatToolKind.fillForm);
-    expect(chatToolKindOf('fill_todo_form'), ChatToolKind.todoForm);
+    expect(chatToolKindOf('fill_todo_form'), ChatToolKind.fillForm);
     expect(chatToolKindOf('fill__form'), ChatToolKind.other);
     expect(chatToolKindOf('fill_note'), ChatToolKind.other);
   });

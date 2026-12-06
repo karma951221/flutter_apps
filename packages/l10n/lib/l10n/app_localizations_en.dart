@@ -7271,27 +7271,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkTodoDone => 'Done';
 
   @override
-  String get walkTodoAiConsentTitle => 'Sort to-dos with AI';
-
-  @override
-  String walkTodoAiConsentNotice(String vendor) {
-    return 'When you add, what you typed and today\'s date are sent to $vendor to split it into to-dos and due dates. You can turn this off in schedule settings.';
-  }
-
-  @override
-  String get walkTodoAiConsentAccept => 'Turn on';
-
-  @override
-  String get walkTodoAiConsentDecline => 'Not now';
-
-  @override
-  String get walkScheduleSettingsTodoAi => 'Sort to-dos with AI';
-
-  @override
-  String get walkScheduleSettingsTodoAiDetail =>
-      'Splits what you type into items and due dates with the AI connected in Ask';
-
-  @override
   String get walkChatUsageTodoParse => 'To-do sorting';
 
   @override
@@ -7329,12 +7308,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String walkAiFillConsentNotice(String vendor) {
     return 'When you fill, what you wrote and today\'s date are sent to $vendor to fill in the form. You still tap save. You can turn this off in Ask settings.';
   }
-
-  @override
-  String get walkChatToolTodoForm => 'Filling to-dos';
-
-  @override
-  String get walkChatToolFilledTodoForm => 'Filled to-dos';
 
   @override
   String walkChatTodoFormOpen(int count) {

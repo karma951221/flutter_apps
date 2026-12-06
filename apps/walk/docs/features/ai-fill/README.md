@@ -71,20 +71,16 @@ presentation/ai_fill/
 
 ## 기능별 체크리스트
 
-### 할 일 (walk-todo 세션)
+### 할 일 (walk-todo 세션) — 옮김(2026-12-06)
 
-지금 할 일은 공통 구조 **옆에 따로** 있다: `TodoFormTools`(`fill_todo_form`) · `ToolResult.todoForm` ·
-`ChatEvent.todoForm` · `ChatTodoForm` · `bubble.todoForms` · `todoFormRequest` · `TodoFormChip` · `openChatTodoForm` ·
-`ChatFormHost` 의 할 일 분기 · `ChatToolKind.todoForm` · 화면 안은 `TodoParser`(JSON 답 파싱).
-
-- [ ] `TodoFillDraft(List<TodoDraft>)` · `TodoFormTools extends AiFillForm<TodoFillDraft>` — 검증은 지금 `_run` 그대로
-- [ ] `AiFillForms` 에 등록(일정 뒤) — 도구 순서가 지금과 같다
-- [ ] `TodoFillOpener` — 칩 "할 일 N개 확인" · `open` 은 확인 시트 → `addDrafts` → 스낵바
-- [ ] 위 할 일 전용 필드 · 이벤트 · 칩 · 호스트 분기 · `ChatToolKind.todoForm` · 할 일 진행 줄 문구를 지운다
-      (`chatToolKindOf` 의 `fill_todo_form` 줄도). 자동 열기 우선순위는 "한 답에 첫 초안 하나"로 같아진다
-- [ ] 화면 안: `TodoParser` 를 `AiFiller.fill(todoForm, text)` 로 바꿀지 결정 — 동의 · 설정이 `AiFillSettings` 하나로
-      모인다(지금 `SchedulePreferences.todoAiVendor/Enabled` 는 옮기거나 지운다). 확인 시트 흐름은 그대로
-- [ ] 테스트: `chat_cubit_todo_form_test` · `todo_form_chip_test` · `chat_session_test` 할 일 묶음을 새 이름으로
+- [x] `TodoFillDraft(List<TodoDraft>)` · `TodoFormTools extends AiFillForm<TodoFillDraft>` (`domain/chat/tool/todo_form_tools.dart`)
+- [x] `AiFillForms` 에 등록(일정 뒤) — 도구 순서가 전과 같다
+- [x] `TodoFillOpener` (`presentation/schedule/ai_fill/`) — 칩 "할 일 N개 확인" · `open` 은 확인 시트 → `addDrafts` → 스낵바
+- [x] 할 일 전용 필드 · 이벤트 · 칩 · 호스트 분기 · `ChatToolKind.todoForm` · 할 일 진행 줄 문구를 지웠다
+- [x] 화면 안: `TodoParser` 를 지우고 `TodoCubit` 이 `AiFiller.fill(todoForm, text)` 를 쓴다. 입력 줄은 `TodoInputBar`
+      그대로(키가 없어도 할 일을 넣는 곳이라 `AiFillBar` 처럼 숨으면 안 된다). 동의 · 켜고 끄기는 `AiFillSettings`
+      하나 — `SchedulePreferences.todoAiVendor/Enabled` · 일정 설정 스위치는 지웠다
+- [x] 테스트: `todo_form_tools_test` · `todo_fill_opener_test` · `chat_session_test` 할 일 묶음 · `todo_cubit_test`(진짜 `AiFiller` 둘)
 
 ### 알람 (새 세션)
 

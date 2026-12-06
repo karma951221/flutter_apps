@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
-import 'package:walk/domain/schedule/todo_ai/todo_parser.dart';
+import 'package:walk/domain/ai_fill/ai_filler.dart';
 import 'package:walk/presentation/schedule/widget/todo_view.dart';
 
 import '../../../support/diary_fixtures.dart' show MutableClock;
@@ -14,14 +14,14 @@ import '../schedule_test_app.dart';
 
 void main() {
   late MutableClock clock;
-  late FakeTodoParser parser;
+  late FakeTodoFiller filler;
   late FakeTodoRepository repo;
 
   setUp(() {
     clock = MutableClock(DateTime(2026, 12, 6, 9));
-    parser = FakeTodoParser();
+    filler = FakeTodoFiller();
     getIt.registerSingleton<Clock>(clock);
-    repo = registerFakeTodos(clock, parser: parser);
+    repo = registerFakeTodos(clock, filler: filler);
   });
 
   tearDown(() async {
@@ -91,7 +91,7 @@ void main() {
   });
 
   testWidgets('AI 정리가 실패하면 그대로 넣고 안내한다', (tester) async {
-    parser.available = const TodoAiAvailability.ready(ChatVendor.anthropic);
+    filler.available = const AiFillAvailability.ready(ChatVendor.anthropic);
     await pump(tester);
     await type(tester, '보고서');
     await tester.tap(send());
@@ -101,9 +101,9 @@ void main() {
   });
 
   testWidgets('AI 가 나누면 확인 시트 — 체크를 푼 항목은 빼고 넣는다', (tester) async {
-    parser
-      ..available = const TodoAiAvailability.ready(ChatVendor.anthropic)
-      ..result = TodoParseResult.items([
+    filler
+      ..available = const AiFillAvailability.ready(ChatVendor.anthropic)
+      ..items = ([
         TodoDraft(title: '보고서 쓰기', due: DateTime(2026, 12, 7)),
         const TodoDraft(title: '우유 사기'),
         const TodoDraft(title: '계란 사기'),
@@ -129,9 +129,9 @@ void main() {
   });
 
   testWidgets('확인 시트를 닫으면 쓰지 않고 입력이 남는다', (tester) async {
-    parser
-      ..available = const TodoAiAvailability.ready(ChatVendor.anthropic)
-      ..result = const TodoParseResult.items([TodoDraft(title: '우유 사기')]);
+    filler
+      ..available = const AiFillAvailability.ready(ChatVendor.anthropic)
+      ..items = ([TodoDraft(title: '우유 사기')]);
     await pump(tester);
     await type(tester, '우유');
     await tester.tap(send());
@@ -144,36 +144,36 @@ void main() {
     expect(field.controller!.text, '우유');
   });
 
-  testWidgets('동의를 물어 켜면 정리한다, 안 함이면 끄고 그대로 넣는다', (tester) async {
-    parser
-      ..available = const TodoAiAvailability.needsConsent(ChatVendor.anthropic)
-      ..result = const TodoParseResult.items([TodoDraft(title: '우유 사기')]);
+  testWidgets('공통 AI로 채우기 동의를 물어 켜면 정리한다', (tester) async {
+    filler
+      ..available = const AiFillAvailability.needsConsent(ChatVendor.anthropic)
+      ..items = ([TodoDraft(title: '우유 사기')]);
     await pump(tester);
     await type(tester, '우유');
     await tester.tap(send());
     await tester.pumpAndSettle();
-    expect(find.text('AI로 할 일 정리'), findsOneWidget);
+    expect(find.text('AI로 채우기'), findsOneWidget);
     await tester.tap(find.text('켜기'));
     await tester.pumpAndSettle();
-    expect(parser.consented, ChatVendor.anthropic);
+    expect(filler.consented, ChatVendor.anthropic);
     expect(find.text('할 일 확인'), findsOneWidget);
   });
 
   testWidgets('동의에서 안 함이면 끄고 그대로 넣는다', (tester) async {
-    parser.available = const TodoAiAvailability.needsConsent(ChatVendor.openai);
+    filler.available = const AiFillAvailability.needsConsent(ChatVendor.openai);
     await pump(tester);
     await type(tester, '우유');
     await tester.tap(send());
     await tester.pumpAndSettle();
     await tester.tap(find.text('안 함'));
     await tester.pumpAndSettle();
-    expect(parser.declined, isTrue);
+    expect(filler.declined, isTrue);
     expect(repo.stored.values.single.title, '우유');
   });
 
   testWidgets('정리하는 동안 보내기 대신 진행 표시', (tester) async {
-    parser
-      ..available = const TodoAiAvailability.ready(ChatVendor.anthropic)
+    filler
+      ..available = const AiFillAvailability.ready(ChatVendor.anthropic)
       ..gate = Completer<void>();
     await pump(tester);
     await type(tester, '보고서');
@@ -181,7 +181,7 @@ void main() {
     await tester.pump();
     expect(send(), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    parser.gate!.complete();
+    filler.gate!.complete();
     await tester.pumpAndSettle();
     expect(send(), findsOneWidget);
   });

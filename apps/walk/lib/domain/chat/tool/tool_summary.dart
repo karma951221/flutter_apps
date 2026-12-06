@@ -46,11 +46,8 @@ enum ChatToolKind {
   /// generate_image — 그림 만들기(OpenAI).
   generateImage,
 
-  /// `fill_<기능>_form` — "AI로 채우기" 폼(`AiFillForm`, 일정 등). 할 일(fill_todo_form)은 아직 따로.
+  /// `fill_<기능>_form` — "AI로 채우기" 폼(`AiFillForm`, 일정 등).
   fillForm,
-
-  /// fill_todo_form — 할 일 확인 시트 채우기.
-  todoForm,
 
   /// 벤더 서버의 웹 검색(web_search). 세션이 실행하지 않고 결과 개수도 없다.
   webSearch,
@@ -75,7 +72,6 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'edit_file' => ChatToolKind.editFile,
   'delete_file' => ChatToolKind.deleteFile,
   'generate_image' => ChatToolKind.generateImage,
-  'fill_todo_form' => ChatToolKind.todoForm,
   'web_search' => ChatToolKind.webSearch,
   _ when isFillFormName(name) => ChatToolKind.fillForm,
   _ => ChatToolKind.other,

@@ -6684,26 +6684,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkTodoDone => '完了';
 
   @override
-  String get walkTodoAiConsentTitle => 'AIでやることを整理';
-
-  @override
-  String walkTodoAiConsentNotice(String vendor) {
-    return '追加するとき、入力した文と今日の日付が$vendorに送信され、やることと期限に分けます。予定の設定でオフにできます。';
-  }
-
-  @override
-  String get walkTodoAiConsentAccept => 'オンにする';
-
-  @override
-  String get walkTodoAiConsentDecline => '使わない';
-
-  @override
-  String get walkScheduleSettingsTodoAi => 'AIでやることを整理';
-
-  @override
-  String get walkScheduleSettingsTodoAiDetail => '入力した文を「質問」に接続したAIで項目と期限に分けます';
-
-  @override
   String get walkChatUsageTodoParse => 'やること整理';
 
   @override
@@ -6740,12 +6720,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkAiFillConsentNotice(String vendor) {
     return '入力するとき、書いた文と今日の日付が$vendorに送られ作成画面を埋めます。保存はご自身で。「質問」設定でオフにできます。';
   }
-
-  @override
-  String get walkChatToolTodoForm => 'やることを入力中';
-
-  @override
-  String get walkChatToolFilledTodoForm => 'やることを入力済み';
 
   @override
   String walkChatTodoFormOpen(int count) {

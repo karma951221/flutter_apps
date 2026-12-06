@@ -1991,12 +1991,6 @@
   "walkTodoTitleLabel": "Title",
   "walkTodoNoteLabel": "Note",
   "walkTodoDone": "Done",
-  "walkTodoAiConsentTitle": "Sort to-dos with AI",
-  "walkTodoAiConsentNotice": "When you add, what you typed and today's date are sent to {vendor} to split it into to-dos and due dates. You can turn this off in schedule settings.",
-  "walkTodoAiConsentAccept": "Turn on",
-  "walkTodoAiConsentDecline": "Not now",
-  "walkScheduleSettingsTodoAi": "Sort to-dos with AI",
-  "walkScheduleSettingsTodoAiDetail": "Splits what you type into items and due dates with the AI connected in Ask",
   "walkChatUsageTodoParse": "To-do sorting",
   "walkAiFillHint": "Fill with AI — describe it briefly",
   "walkAiFillSend": "Fill with AI",
@@ -2009,8 +2003,6 @@
   "walkChatUsageAiFill": "Fill with AI",
   "walkScheduleAiFillHint": "e.g. Dinner in Gangnam tomorrow at 7pm",
   "walkAiFillConsentNotice": "When you fill, what you wrote and today's date are sent to {vendor} to fill in the form. You still tap save. You can turn this off in Ask settings.",
-  "walkChatToolTodoForm": "Filling to-dos",
-  "walkChatToolFilledTodoForm": "Filled to-dos",
   "walkChatTodoFormOpen": "Review {count} to-dos",
   "walkChatTodoFormSaved": "Added — {count} to-dos"
 }

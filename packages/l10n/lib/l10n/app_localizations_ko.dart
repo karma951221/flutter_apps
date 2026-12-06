@@ -6695,27 +6695,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkTodoDone => '끝냄';
 
   @override
-  String get walkTodoAiConsentTitle => 'AI로 할 일 정리';
-
-  @override
-  String walkTodoAiConsentNotice(String vendor) {
-    return '넣을 때 적은 글과 오늘 날짜가 $vendor로 전송돼 할 일 항목과 마감으로 나눠요. 일정 설정에서 끌 수 있어요.';
-  }
-
-  @override
-  String get walkTodoAiConsentAccept => '켜기';
-
-  @override
-  String get walkTodoAiConsentDecline => '안 함';
-
-  @override
-  String get walkScheduleSettingsTodoAi => '할 일 AI 정리';
-
-  @override
-  String get walkScheduleSettingsTodoAiDetail =>
-      '적은 글을 물어보기에 연결한 AI로 항목과 마감으로 나눠요';
-
-  @override
   String get walkChatUsageTodoParse => '할 일 정리';
 
   @override
@@ -6753,12 +6732,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkAiFillConsentNotice(String vendor) {
     return '채울 때 적은 글과 오늘 날짜가 $vendor로 전송돼 작성 화면을 채워요. 저장은 직접 눌러요. 물어보기 설정에서 끌 수 있어요.';
   }
-
-  @override
-  String get walkChatToolTodoForm => '할 일 목록 채우는 중';
-
-  @override
-  String get walkChatToolFilledTodoForm => '할 일 목록 채움';
 
   @override
   String walkChatTodoFormOpen(int count) {

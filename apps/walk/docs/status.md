@@ -589,6 +589,8 @@ QA 요청(2026-12-06): 일정에 할 일 목록, 짧게 적으면 물어보기 �
 - [x] **다섯째 보기** — 묶음 · 체크 · 밀어서 지우기(되돌리기) · 끌어 순서 · 고치기 시트 · 입력 줄 → 확인 시트 · 동의 · 실패 시 그대로 넣기 · 완료 비우기 (`558455e3`)
 - [x] **물어보기 `fill_todo_form`** — 답이 끝나면 확인 시트 한 번, 말풍선 칩 "할 일 N개 확인" · 넣으면 "넣음". 일정 폼이 함께면 일정 폼이 먼저 (`c9da4047`)
 - 검증(2026-12-06): `flutter analyze` 0 · `flutter test` 6350건 통과(1 skip) · `apps/trader` `test/convention` 통과. 기기 · 실제 키는 돌리지 않음
+- [x] **공통 'AI로 채우기' 로 옮김** (2026-12-06, 사용자 지시 — 일기 · 알람 · 할 일에 공통) — `TodoFormTools extends AiFillForm<TodoFillDraft>`(일정 뒤 등록) · `TodoFillOpener`(칩 "할 일 N개 확인" · 확인 시트). 채팅의 할 일 전용 필드(`ChatEvent.todoForm` · `ToolResult.todoForm` · `ChatTodoForm` · `todoForms` · `todoFormRequest` · `TodoFormChip` · `ChatToolKind.todoForm`)를 걷어냈다. 입력 줄은 `TodoParser` 대신 `AiFiller.fill(TodoFormTools)` — 동의 · 켜고 끄기는 공통 `AiFillSettings` 하나(일정 설정의 할 일 AI 스위치 · `todoAiVendor` 는 지움). 사용량 꼬리표는 "AI로 채우기"(`todoParse` 는 저장 순번 때문에 enum 에만 남김)
+  - 검증: `flutter analyze` 0 · 관련 테스트(schedule · chat · ai_fill · backup · settings) 통과. 전체 스위트는 돌리지 않음(개발 우선 지시)
 - [ ] **실제 폰 대기** — [TD-1~TD-8](testing.md#할-일-기기-시나리오--대기)
 - [ ] **2단계** — 휴지통 · 검색 · 마감 알림 · 달력 표시 · 반복 · 분류 · 위젯([설계](../../../docs/superpowers/specs/2026-12-06-walk-todo-design.md))
 

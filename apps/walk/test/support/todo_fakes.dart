@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 
+import 'package:walk/domain/ai_fill/ai_fill_draft.dart';
+import 'package:walk/domain/ai_fill/ai_fill_form.dart';
+import 'package:walk/domain/ai_fill/ai_filler.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
+import 'package:walk/domain/chat/tool/todo_form_tools.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
-import 'package:walk/domain/schedule/todo_ai/todo_parser.dart';
 import 'package:walk/domain/schedule/repository/todo_repository.dart';
 import 'package:walk/domain/schedule/usecase/todo_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/todo_cubit.dart';
@@ -86,50 +89,58 @@ TodoItem todoItem(
   updatedAt: updatedAt ?? DateTime(2026, 12, 1),
 );
 
-/// 고정된 답을 주는 [TodoParser]. 기본은 AI 를 쓸 수 없음.
-class FakeTodoParser implements TodoParser {
-  TodoAiAvailability available = const TodoAiAvailability.unavailable();
-  TodoParseResult result = const TodoParseResult.failed();
+/// 고정된 답을 주는 [AiFiller]. 기본은 AI 를 쓸 수 없음. [items] 가 null 이면 채우기 실패.
+class FakeTodoFiller implements AiFiller {
+  AiFillAvailability available = const AiFillAvailability.unavailable();
+  List<TodoDraft>? items;
   final parsed = <String>[];
   ChatVendor? consented;
   bool declined = false;
 
-  /// 두면 [parse] 가 이것이 끝날 때까지 기다린다.
+  /// 두면 [fill] 이 이것이 끝날 때까지 기다린다.
   Completer<void>? gate;
 
   @override
-  Duration timeout = TodoParser.defaultTimeout;
+  Duration timeout = AiFiller.defaultTimeout;
 
   @override
-  Future<TodoAiAvailability> availability() async => available;
+  Future<AiFillAvailability> availability() async => available;
 
   @override
   Future<void> consent(ChatVendor vendor) async {
     consented = vendor;
-    available = TodoAiAvailability.ready(vendor);
+    available = AiFillAvailability.ready(vendor);
   }
 
   @override
   Future<void> decline() async {
     declined = true;
-    available = const TodoAiAvailability.unavailable();
+    available = const AiFillAvailability.unavailable();
   }
 
   @override
-  Future<TodoParseResult> parse(String text, {String? locale}) async {
+  Future<AiFillResult<D>> fill<D extends AiFillDraft>(
+    AiFillForm<D> form,
+    String text,
+  ) async {
     parsed.add(text);
     await gate?.future;
-    return result;
+    return switch (items) {
+      final items? => AiFillResult<D>.filled(TodoFillDraft(items) as D),
+      null => AiFillResult<D>.failed(),
+    };
   }
 }
 
-/// getIt 에 [TodoCubit] 을 메모리 저장소 · 가짜 파서로 등록한다(일정 화면 테스트가 할 일 보기를 열 때).
-FakeTodoRepository registerFakeTodos(Clock clock, {FakeTodoParser? parser}) {
+/// getIt 에 [TodoCubit] 을 메모리 저장소 · 가짜 채우기로 등록한다(일정 화면 테스트가 할 일 보기를 열 때).
+FakeTodoRepository registerFakeTodos(Clock clock, {FakeTodoFiller? filler}) {
   final repo = FakeTodoRepository();
   final useCase = TodoUseCase(repo, SeqIds(), clock);
-  final p = parser ?? FakeTodoParser();
+  final f = filler ?? FakeTodoFiller();
   getIt
     ..registerSingleton<TodoUseCase>(useCase)
-    ..registerFactory(() => TodoCubit(useCase, p, clock));
+    ..registerFactory(
+      () => TodoCubit(useCase, f, const TodoFormTools(), clock),
+    );
   return repo;
 }

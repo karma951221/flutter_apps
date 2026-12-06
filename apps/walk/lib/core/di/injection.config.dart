@@ -194,7 +194,6 @@ import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
 import '../../domain/schedule/repository/todo_repository.dart' as _i980;
-import '../../domain/schedule/todo_ai/todo_parser.dart' as _i860;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
 import '../../domain/schedule/usecase/todo_use_case.dart' as _i171;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
@@ -662,17 +661,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i860.TodoParser>(
-      () => _i860.TodoParser(
-        gh<_i1004.ChatModelRegistry>(),
-        gh<_i111.ChatSettings>(),
-        gh<_i880.ChatModelCatalog>(),
-        gh<_i1013.SchedulePreferences>(),
-        gh<_i520.ChatUsageLog>(),
-        gh<_i494.IdGenerator>(),
-        gh<_i494.Clock>(),
-      ),
-    );
     gh.factory<_i221.TransitPointSuggestions>(
       () => _i221.TransitPointSuggestions(
         gh<_i142.PlaceRepository>(),
@@ -867,13 +855,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i265.EventDetailCubit>(
       () => _i265.EventDetailCubit(gh<_i870.ScheduleUseCase>()),
     );
-    gh.factory<_i672.TodoCubit>(
-      () => _i672.TodoCubit(
-        gh<_i171.TodoUseCase>(),
-        gh<_i860.TodoParser>(),
-        gh<_i494.Clock>(),
-      ),
-    );
     gh.factory<_i341.SearchStations>(
       () => _i341.SearchStations(
         gh<_i621.StationSearch>(),
@@ -889,6 +870,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i638.LocationSync>(),
         gh<_i673.StayNamer>(),
         gh<_i993.LocationRecorder>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.factory<_i672.TodoCubit>(
+      () => _i672.TodoCubit(
+        gh<_i171.TodoUseCase>(),
+        gh<_i787.AiFiller>(),
+        gh<_i465.TodoFormTools>(),
         gh<_i494.Clock>(),
       ),
     );
@@ -965,9 +954,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i1056.AiFillForms>(
-      () => _i1056.AiFillForms(gh<_i1072.EventFormTools>()),
-    );
     gh.lazySingleton<_i713.AlarmBackupArea>(
       () => registerModule.alarmBackupArea(
         gh<_i460.SharedPreferences>(),
@@ -991,6 +977,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
         catalog: gh<_i880.ChatModelCatalog>(),
+      ),
+    );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(
+        gh<_i1072.EventFormTools>(),
+        gh<_i465.TodoFormTools>(),
       ),
     );
     gh.lazySingleton<_i626.RingArchiver>(
@@ -1060,7 +1052,6 @@ extension GetItInjectableX on _i174.GetIt {
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
         forms: gh<_i1056.AiFillForms>(),
-        todoForm: gh<_i465.TodoFormTools>(),
       ),
     );
     gh.lazySingleton<_i1000.BackupService>(

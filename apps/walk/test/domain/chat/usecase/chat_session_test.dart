@@ -295,8 +295,9 @@ void main() {
     workspaceTools,
     style: style,
     imageTools: imageTools,
-    forms: eventForm == null ? null : AiFillForms.of([eventForm]),
-    todoForm: todoForm,
+    forms: eventForm == null && todoForm == null
+        ? null
+        : AiFillForms.of([?eventForm, ?todoForm]),
   );
 
   ChatSession session(
@@ -2105,7 +2106,7 @@ void main() {
     });
   });
 
-  group('할 일 채우기(fill_todo_form)', () {
+  group('할 일 채우기(fill_todo_form, AiFillForm)', () {
     const todo = TodoFormTools();
 
     List<String> toolNames(ModelRequest r) => [for (final t in r.tools) t.name];
@@ -2113,7 +2114,7 @@ void main() {
     List<List<Object>> fillRounds() => [
       [
         _done([
-          _toolUse('t1', TodoFormTools.name, {
+          _toolUse('t1', TodoFormTools.toolName, {
             'items': [
               {'title': '우유 사기'},
               {'title': '보고서 쓰기', 'due_date': '2026-11-04'},
@@ -2124,7 +2125,7 @@ void main() {
       _answer('할 일을 채웠어요.'),
     ];
 
-    test('일정 작성 채우기 뒤 맨 끝에 싣고 안내 줄을 넣는다', () async {
+    test('등록 순서대로 일정 뒤에 싣고 안내 줄을 넣는다', () async {
       final model = _FakeModel([_answer('네')]);
       await sessionOf(
         {ChatVendor.anthropic: model},
@@ -2134,39 +2135,45 @@ void main() {
       final request = model.requests.single;
       expect(toolNames(request).sublist(toolNames(request).length - 2), [
         EventFormTools.toolName,
-        TodoFormTools.name,
+        TodoFormTools.toolName,
       ]);
       expect(request.system, contains('fill_todo_form'));
       expect(request.system.trimRight(), endsWith('이다.'));
     });
 
-    test('내 기록 참고를 꺼도 실행해 todoForm 을 toolFinished 앞에 낸다', () async {
-      final model = _FakeModel(fillRounds());
-      final chat = sessionOf({ChatVendor.anthropic: model}, todoForm: todo)
-        ..useRecords = false;
-      final events = await chat.ask('우유랑 보고서 할 일').toList();
+    test(
+      '내 기록 참고를 꺼도 실행해 formFill(TodoFillDraft) 를 toolFinished 앞에 낸다',
+      () async {
+        final model = _FakeModel(fillRounds());
+        final chat = sessionOf({ChatVendor.anthropic: model}, todoForm: todo)
+          ..useRecords = false;
+        final events = await chat.ask('우유랑 보고서 할 일').toList();
 
-      expect(toolNames(model.requests.first), [TodoFormTools.name]);
-      final formIndex = events.indexWhere((e) => e is ChatTodoFormReady);
-      final finishedIndex = events.indexWhere((e) => e is ChatToolFinished);
-      expect(formIndex, isNonNegative);
-      expect(formIndex, lessThan(finishedIndex));
-      final ready = events[formIndex] as ChatTodoFormReady;
-      expect(ready.callId, 't1');
-      expect(ready.drafts, [
-        const TodoDraft(title: '우유 사기'),
-        TodoDraft(title: '보고서 쓰기', due: DateTime(2026, 11, 4)),
-      ]);
-      expect(ready.toString(), isNot(contains('우유')));
-      verifyNever(() => tools.run(any(), any()));
-    });
+        expect(toolNames(model.requests.first), [TodoFormTools.toolName]);
+        final formIndex = events.indexWhere((e) => e is ChatFormFillReady);
+        final finishedIndex = events.indexWhere((e) => e is ChatToolFinished);
+        expect(formIndex, isNonNegative);
+        expect(formIndex, lessThan(finishedIndex));
+        final ready = events[formIndex] as ChatFormFillReady;
+        expect(ready.callId, 't1');
+        expect(
+          ready.draft,
+          TodoFillDraft([
+            const TodoDraft(title: '우유 사기'),
+            TodoDraft(title: '보고서 쓰기', due: DateTime(2026, 11, 4)),
+          ]),
+        );
+        expect(ready.toString(), isNot(contains('우유')));
+        verifyNever(() => tools.run(any(), any()));
+      },
+    );
 
     test('도구가 없으면 싣지 않는다', () async {
       final model = _FakeModel([_answer('네')]);
       await sessionOf({ChatVendor.anthropic: model}).ask('안녕').toList();
       expect(
         toolNames(model.requests.single),
-        isNot(contains(TodoFormTools.name)),
+        isNot(contains(TodoFormTools.toolName)),
       );
       expect(model.requests.single.system, isNot(contains('fill_todo_form')));
     });

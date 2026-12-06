@@ -48,7 +48,6 @@ import '../../ai_fill/ai_fill_chip.dart';
 import '../widget/chat_jump_to_latest.dart';
 import '../widget/chat_vendor_icon.dart';
 import '../widget/chat_form_host.dart';
-import '../widget/todo_form_chip.dart';
 import '../widget/chat_settings_action.dart';
 import '../widget/chat_settings_sheet.dart';
 import '../widget/model_chip.dart';
@@ -1351,13 +1350,6 @@ class _BubbleItem extends StatelessWidget {
           context,
           form,
           onSaved: context.read<ChatCubit>().markFormSaved,
-        ),
-      ),
-      onOpenTodoForm: (form) => unawaited(
-        openChatTodoForm(
-          context,
-          form,
-          onSaved: context.read<ChatCubit>().markTodoFormSaved,
         ),
       ),
       // 답하는 중엔 턴을 지우지 않는다.

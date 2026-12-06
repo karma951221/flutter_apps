@@ -21,14 +21,13 @@ const _settingsFile = 'settings.json';
 /// JSON 으로 옮긴 일정 한 행의 대략 크기(제목 · 메모 · 장소 · 반복 규칙 · 알림 · 시각 글).
 const _bytesPerRow = 500;
 
-/// 일정 설정 prefs 여섯.
+/// 일정 설정 prefs 다섯.
 const _prefKeys = {
   PrefsSchedulePreferences.weekStartKey,
   PrefsSchedulePreferences.timedReminderKey,
   PrefsSchedulePreferences.allDayReminderKey,
   PrefsSchedulePreferences.allDayMinuteKey,
   PrefsSchedulePreferences.lastViewKey,
-  PrefsSchedulePreferences.todoAiKey,
 };
 
 /// 일정 영역. `schedule/data.json`(분류 · 일정 · 예외 · 할 일 행) · `schedule/settings.json`(설정 prefs)을 쓴다.

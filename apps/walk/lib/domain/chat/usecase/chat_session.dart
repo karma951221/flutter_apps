@@ -22,7 +22,6 @@ import '../chat_vendor.dart';
 import '../entity/conversation.dart';
 import '../memory/chat_memory_settings.dart';
 import '../tool/chat_search_tools.dart';
-import '../tool/todo_form_tools.dart';
 import '../tool/image_tools.dart';
 import '../tool/life_tools.dart';
 import '../tool/tool_result.dart';
@@ -31,7 +30,6 @@ import '../tool/wiki_tools.dart';
 import '../tool/workspace_tools.dart';
 import '../tool/write_plan.dart';
 import '../wiki/wiki_context_policy.dart';
-import '../../schedule/entity/todo_item.dart';
 import 'chat_model_choice.dart';
 
 part 'chat_session.freezed.dart';
@@ -122,13 +120,6 @@ sealed class ChatEvent with _$ChatEvent {
     required AiFillDraft draft,
   }) = ChatFormFillReady;
 
-  /// fill_todo_form [callId] 가 할 일 확인 시트를 [drafts] 로 채웠다. 그 호출의 toolFinished 앞에 온다.
-  /// 할 일은 아직 쓰지 않았다 — 화면이 확인 시트를 열고 사람이 넣는다.
-  const factory ChatEvent.todoForm({
-    required String callId,
-    required List<TodoDraft> drafts,
-  }) = ChatTodoFormReady;
-
   /// 2라운드부터. 1라운드는 phase(sending) 가 시작이다.
   const factory ChatEvent.roundStarted(int round) = ChatRoundStarted;
   const factory ChatEvent.text(String delta) = ChatText;
@@ -159,9 +150,6 @@ sealed class ChatEvent with _$ChatEvent {
     // 초안 내용(제목 · 장소 · 메모)은 찍지 않는다.
     ChatFormFillReady(:final callId, :final draft) =>
       'ChatEvent.formFill(callId: $callId, form: ${draft.formName})',
-    // 할 일 내용은 찍지 않는다.
-    ChatTodoFormReady(:final callId, :final drafts) =>
-      'ChatEvent.todoForm(callId: $callId, count: ${drafts.length})',
     ChatRoundStarted(:final round) => 'ChatEvent.roundStarted($round)',
     ChatText(:final delta) => 'ChatEvent.text(${delta.length} chars)',
     ChatFinished(:final citedEntryIds) =>
@@ -224,14 +212,12 @@ class ChatSession {
     ChatMemorySettings? memory,
     ChatSearchTools? chatSearch,
     AiFillForms? forms,
-    TodoFormTools? todoForm,
   }) : _profile = profile,
        _style = style,
        _imageTools = imageTools,
        _memory = memory,
        _chatSearch = chatSearch,
-       _forms = forms?.all ?? const [],
-       _todoForm = todoForm;
+       _forms = forms?.all ?? const [];
 
   final ChatModelRegistry _registry;
   final LifeTools _tools;
@@ -263,10 +249,6 @@ class ChatSession {
   /// "AI로 채우기" 폼(일정 등, 등록 순서). 사용자 기록을 보내지 않아 기록 참고 · 임시 대화와 상관없이
   /// 싣는다. 비었으면(테스트) 싣지 않는다.
   final List<AiFillForm> _forms;
-
-  /// 할 일 채우기 도구. 일정 작성 채우기처럼 기록 참고 · 임시 대화와 상관없이 싣는다. null(테스트)이면
-  /// 싣지 않는다.
-  final TodoFormTools? _todoForm;
 
   static const maxRounds = 8;
 
@@ -648,7 +630,6 @@ class ChatSession {
       // 그림 만들기는 OpenAI 연결 · 스위치 켬일 때만 — 기록 참고와 상관없이 싣는다.
       final imageOn = _imageToolOn(target.vendor);
       final forms = _forms;
-      final todoOn = _todoForm != null;
       final system = _systemPrompt(
         progressNotes: model.progressNotes,
         records: records,
@@ -656,7 +637,6 @@ class ChatSession {
         imageTool: imageOn,
         chatSearch: searchOn,
         forms: forms,
-        todoForm: todoOn,
       );
       // 위키 도구가 실린 질문에서만 read_wiki 를 WikiTools 로 보낸다.
       final wikiOn = wiki.tools.isNotEmpty;
@@ -701,7 +681,6 @@ class ChatSession {
               chatSearch: searchOn,
               image: imageOn,
               forms: forms,
-              todoForm: todoOn,
             ),
             webSearch: true,
           );
@@ -869,8 +848,6 @@ class ChatSession {
                 // AI로 채우기 폼은 기록을 읽지 않는다 — 기록 참고와 상관없이 실행한다.
                 else if (_formOf(forms, c.name) case final form?)
                   form.run(c.input)
-                else if (todoOn && c.name == TodoFormTools.name)
-                  _todoForm.run(c.input)
                 // 기록을 끈 질문에 도구가 오면(지난 턴을 보고 부른 경우) 실행하지 않는다.
                 else if (!records)
                   Future.value(
@@ -907,9 +884,6 @@ class ChatSession {
               }
               if (result.fill case final draft?) {
                 yield ChatEvent.formFill(callId: call.id, draft: draft);
-              }
-              if (result.todoForm case final drafts?) {
-                yield ChatEvent.todoForm(callId: call.id, drafts: drafts);
               }
               yield ChatEvent.toolFinished(
                 callId: call.id,
@@ -1200,16 +1174,14 @@ class ChatSession {
     required bool chatSearch,
     required bool image,
     required List<AiFillForm> forms,
-    bool todoForm = false,
   }) {
     final base = records ? _toolsFor(images: images, wiki: wiki) : wiki.tools;
-    if (!chatSearch && !image && forms.isEmpty && !todoForm) return base;
+    if (!chatSearch && !image && forms.isEmpty) return base;
     return [
       ...base,
       if (chatSearch) ChatSearchTools.spec,
       if (image) ImageTools.spec,
       for (final f in forms) f.spec,
-      if (todoForm) TodoFormTools.spec,
     ];
   }
 
@@ -1431,13 +1403,7 @@ class ChatSession {
       '만들어 달라고 할 때만 쓰고, 도식 · 차트는 svg 블록으로 그린다. 만든 그림은 답에 자동으로 '
       '붙으니 경로나 그림 마크다운을 다시 쓰지 않는다.';
 
-  /// 할 일 채우기 안내. 도구가 실린 질문에만 넣는다(일정 작성 줄 바로 뒤).
-  static const _todoFormRule =
-      '사용자가 해야 할 일 · 할 일 목록을 적어 두려 하면 fill_todo_form 으로 할 일 확인 화면을 채운다. '
-      '시각이 정해진 약속은 fill_event_form. 마감은 아래 오늘 날짜 기준 YYYY-MM-DD 로 바꾸고, 말하지 '
-      '않았으면 뺀다. 넣기는 사용자가 화면에서 직접 하니 넣었다고 말하지 않는다.';
-
-  /// 순서: 규약(첨부 줄 · AI로 채우기 폼 줄(등록 순서) · 할 일 줄 · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
+  /// 순서: 규약(첨부 줄 · AI로 채우기 폼 줄(등록 순서) · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
   /// → 지난 대화 줄(있을 때) → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
   /// 날짜 줄은 맨 끝 — 그 앞까지가 날마다(위키 · [records] · 말투가 그대로면) 같은 캐시 접두부다.
   /// [records] 가 false 면 기록 규칙 · 작업 폴더 줄 없이 일반 도우미 규약에 위키(기억)만.
@@ -1448,7 +1414,6 @@ class ChatSession {
     bool imageTool = false,
     bool chatSearch = false,
     List<AiFillForm> forms = const [],
-    bool todoForm = false,
   }) {
     final now = _clock.now();
     final today = DateFormat('yyyy-MM-dd (E)', 'ko').format(now);
@@ -1461,7 +1426,6 @@ class ChatSession {
     return '$rules'
         '$_attachmentRule\n'
         '${forms.map((f) => '${f.chatRule}\n').join()}'
-        '${todoForm ? '$_todoFormRule\n' : ''}'
         '${records ? '$_workspaceRule\n$_writeRule\n' : ''}'
         '${imageTool ? '$_imageRule\n' : ''}'
         '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'

@@ -1009,19 +1009,6 @@ class ChatCubit extends Cubit<ChatState> {
         _onWriteFinished(callId, summary);
       case ChatRoundStarted():
         break;
-      case ChatTodoFormReady(:final callId, :final drafts):
-        emit(
-          state.copyWith(
-            bubbles: _withLast(
-              (b) => b.copyWith(
-                todoForms: [
-                  ...b.todoForms,
-                  ChatTodoForm(callId: callId, drafts: drafts),
-                ],
-              ),
-            ),
-          ),
-        );
       case ChatFormFillReady(:final callId, :final draft):
         emit(
           state.copyWith(
@@ -1097,12 +1084,9 @@ class ChatCubit extends Cubit<ChatState> {
         if (generation != _generation || isClosed) return;
         _end(_withLast((b) => b.copyWith(cited: cited)), complete: false);
         // 답이 채운 AI로 채우기 초안이 있으면 첫 것을 한 번 연다(나머지는 칩으로).
-        // 없고 할 일을 채웠으면 그 첫 것을 — 한 답에 화면 하나만 저절로 연다.
         final last = state.bubbles.lastOrNull;
         if (last?.forms.firstOrNull case final form?) {
           emit(state.copyWith(formRequest: form));
-        } else if (last?.todoForms.firstOrNull case final form?) {
-          emit(state.copyWith(todoFormRequest: form));
         }
         // send 의 Future 는 저장 시도까지 끝난 뒤에 끝난다.
         await saved;
@@ -1137,33 +1121,6 @@ class ChatCubit extends Cubit<ChatState> {
     WriteDelete() => ChatToolKind.deleteFile,
     null => ChatToolKind.other,
   };
-
-  /// 화면이 [ChatState.todoFormRequest] 로 확인 시트를 열었다.
-  void consumeTodoFormRequest() {
-    if (state.todoFormRequest == null) return;
-    emit(state.copyWith(todoFormRequest: null));
-  }
-
-  /// [callId] 의 할 일을 사람이 넣었다 — 그 칩을 '넣음' 으로. 없으면(대화가 바뀜) 무시.
-  void markTodoFormSaved(String callId) {
-    bool unsaved(ChatTodoForm f) => f.callId == callId && !f.saved;
-    if (!state.bubbles.any((b) => b.todoForms.any(unsaved))) return;
-    emit(
-      state.copyWith(
-        bubbles: [
-          for (final b in state.bubbles)
-            b.todoForms.any(unsaved)
-                ? b.copyWith(
-                    todoForms: [
-                      for (final f in b.todoForms)
-                        unsaved(f) ? f.copyWith(saved: true) : f,
-                    ],
-                  )
-                : b,
-        ],
-      ),
-    );
-  }
 
   /// 화면이 [ChatState.formRequest] 로 작성 화면을 열었다.
   void consumeFormRequest() {
@@ -1283,7 +1240,6 @@ class ChatCubit extends Cubit<ChatState> {
         loading: loading,
         pendingApproval: null,
         formRequest: null,
-        todoFormRequest: null,
       ),
     );
     _setConversation(null);

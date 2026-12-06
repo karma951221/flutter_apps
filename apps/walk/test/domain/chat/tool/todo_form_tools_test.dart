@@ -14,7 +14,7 @@ void main() {
     return (jsonDecode(r.json) as Map)['error'] as String;
   }
 
-  test('항목을 다듬어 todoForm 으로, 모델에는 제목 · 마감만', () async {
+  test('항목을 다듬어 TodoFillDraft 로, 모델에는 제목 · 마감만', () async {
     final r = await tools.run({
       'items': [
         {'title': '  우유 사기 ', 'note': ' 2개 '},
@@ -22,15 +22,20 @@ void main() {
       ],
     });
     expect(r.isError, isFalse);
-    expect(r.todoForm, [
-      const TodoDraft(title: '우유 사기', note: '2개'),
-      TodoDraft(title: '보고서 쓰기', due: DateTime(2026, 12, 7)),
-    ]);
-    expect(r.summary, const ToolSummary(kind: ChatToolKind.todoForm, count: 2));
+    expect(
+      r.fill,
+      TodoFillDraft([
+        const TodoDraft(title: '우유 사기', note: '2개'),
+        TodoDraft(title: '보고서 쓰기', due: DateTime(2026, 12, 7)),
+      ]),
+    );
+    expect(r.fill!.formName, 'fill_todo_form');
+    expect(r.summary, const ToolSummary(kind: ChatToolKind.fillForm, count: 1));
     final json = jsonDecode(r.json) as Map;
     expect(json['status'], 'form_ready');
     expect(r.json, isNot(contains('2개')));
     expect(r.toString(), isNot(contains('우유')));
+    expect(r.fill.toString(), isNot(contains('우유')));
   });
 
   test('제목은 100자에서 자른다', () async {
@@ -39,7 +44,7 @@ void main() {
         {'title': '가' * 120},
       ],
     });
-    expect(r.todoForm!.single.title, '가' * kTodoTitleMax);
+    expect((r.fill! as TodoFillDraft).items.single.title, '가' * kTodoTitleMax);
   });
 
   test('틀리면 오류 코드', () async {

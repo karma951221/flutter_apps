@@ -171,7 +171,6 @@ void main() {
       await prefsA.setInt(PrefsSchedulePreferences.allDayReminderKey, 1440);
       await prefsA.setInt(PrefsSchedulePreferences.allDayMinuteKey, 480);
       await prefsA.setString(PrefsSchedulePreferences.lastViewKey, 'week');
-      await prefsA.setBool(PrefsSchedulePreferences.todoAiKey, false);
       final areaA = area(a, prefsA);
 
       final counts = await areaA.export(staging);
@@ -197,7 +196,6 @@ void main() {
         PrefsSchedulePreferences.allDayReminderKey,
         PrefsSchedulePreferences.allDayMinuteKey,
         PrefsSchedulePreferences.lastViewKey,
-        PrefsSchedulePreferences.todoAiKey,
       ]) {
         expect(prefsB.get(k), prefsA.get(k), reason: k);
       }

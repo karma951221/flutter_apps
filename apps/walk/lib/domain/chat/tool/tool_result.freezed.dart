@@ -378,7 +378,7 @@ case _:
 /// @nodoc
 mixin _$ToolResult {
 
- String get json; List<ToolImage> get images; List<ToolDocument> get documents; List<String> get entryIds; bool get isError; ToolSummary? get summary; AiFillDraft? get fill; List<TodoDraft>? get todoForm;
+ String get json; List<ToolImage> get images; List<ToolDocument> get documents; List<String> get entryIds; bool get isError; ToolSummary? get summary; AiFillDraft? get fill;
 /// Create a copy of ToolResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -389,12 +389,12 @@ $ToolResultCopyWith<ToolResult> get copyWith => _$ToolResultCopyWithImpl<ToolRes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToolResult&&(identical(other.json, json) || other.json == json)&&const DeepCollectionEquality().equals(other.images, images)&&const DeepCollectionEquality().equals(other.documents, documents)&&const DeepCollectionEquality().equals(other.entryIds, entryIds)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fill, fill) || other.fill == fill)&&const DeepCollectionEquality().equals(other.todoForm, todoForm));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToolResult&&(identical(other.json, json) || other.json == json)&&const DeepCollectionEquality().equals(other.images, images)&&const DeepCollectionEquality().equals(other.documents, documents)&&const DeepCollectionEquality().equals(other.entryIds, entryIds)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fill, fill) || other.fill == fill));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,json,const DeepCollectionEquality().hash(images),const DeepCollectionEquality().hash(documents),const DeepCollectionEquality().hash(entryIds),isError,summary,fill,const DeepCollectionEquality().hash(todoForm));
+int get hashCode => Object.hash(runtimeType,json,const DeepCollectionEquality().hash(images),const DeepCollectionEquality().hash(documents),const DeepCollectionEquality().hash(entryIds),isError,summary,fill);
 
 
 
@@ -405,7 +405,7 @@ abstract mixin class $ToolResultCopyWith<$Res>  {
   factory $ToolResultCopyWith(ToolResult value, $Res Function(ToolResult) _then) = _$ToolResultCopyWithImpl;
 @useResult
 $Res call({
- String json, List<ToolImage> images, List<ToolDocument> documents, List<String> entryIds, bool isError, ToolSummary? summary, AiFillDraft? fill, List<TodoDraft>? todoForm
+ String json, List<ToolImage> images, List<ToolDocument> documents, List<String> entryIds, bool isError, ToolSummary? summary, AiFillDraft? fill
 });
 
 
@@ -422,7 +422,7 @@ class _$ToolResultCopyWithImpl<$Res>
 
 /// Create a copy of ToolResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? json = null,Object? images = null,Object? documents = null,Object? entryIds = null,Object? isError = null,Object? summary = freezed,Object? fill = freezed,Object? todoForm = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? json = null,Object? images = null,Object? documents = null,Object? entryIds = null,Object? isError = null,Object? summary = freezed,Object? fill = freezed,}) {
   return _then(ToolResult(
 json: null == json ? _self.json : json // ignore: cast_nullable_to_non_nullable
 as String,images: null == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
@@ -431,8 +431,7 @@ as List<ToolDocument>,entryIds: null == entryIds ? _self.entryIds : entryIds // 
 as List<String>,isError: null == isError ? _self.isError : isError // ignore: cast_nullable_to_non_nullable
 as bool,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as ToolSummary?,fill: freezed == fill ? _self.fill : fill // ignore: cast_nullable_to_non_nullable
-as AiFillDraft?,todoForm: freezed == todoForm ? _self.todoForm : todoForm // ignore: cast_nullable_to_non_nullable
-as List<TodoDraft>?,
+as AiFillDraft?,
   ));
 }
 

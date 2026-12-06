@@ -8,7 +8,8 @@ import 'package:injectable/injectable.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/schedule/entity/todo_item.dart';
 import '../../../domain/schedule/entity/wall_clock.dart';
-import '../../../domain/schedule/todo_ai/todo_parser.dart';
+import '../../../domain/ai_fill/ai_filler.dart';
+import '../../../domain/chat/tool/todo_form_tools.dart';
 import '../../../domain/schedule/usecase/todo_use_case.dart';
 import 'todo_state.dart';
 
@@ -16,13 +17,14 @@ import 'todo_state.dart';
 /// ([TodoUseCase.changes]) 스스로 다시 읽는다.
 @injectable
 class TodoCubit extends Cubit<TodoState> {
-  TodoCubit(this._useCase, this._parser, this._clock)
+  TodoCubit(this._useCase, this._filler, this._form, this._clock)
     : super(TodoState(today: dayOf(_clock.now()))) {
     _changes = _useCase.changes.listen((_) => unawaited(load()));
   }
 
   final TodoUseCase _useCase;
-  final TodoParser _parser;
+  final AiFiller _filler;
+  final TodoFormTools _form;
   final Clock _clock;
   late final StreamSubscription<void> _changes;
 
@@ -50,22 +52,23 @@ class TodoCubit extends Cubit<TodoState> {
 
   /// 보낸 글을 다룬다. 진행 중이거나 글이 비었으면 null(아무것도 하지 않는다).
   ///
-  /// AI 를 쓸 수 있으면 나눈 항목([TodoSubmitOutcome.drafts], 아직 쓰지 않음), 동의가 필요하면
-  /// [TodoSubmitOutcome.needsConsent], 아니면 적은 그대로 넣는다.
-  Future<TodoSubmitOutcome?> submit(String text, {String? locale}) async {
+  /// 공통 "AI로 채우기"([AiFiller] + [TodoFormTools])를 쓸 수 있으면 나눈 항목([TodoSubmitOutcome.drafts],
+  /// 아직 쓰지 않음), 동의가 필요하면 [TodoSubmitOutcome.needsConsent], 아니면 적은 그대로 넣는다 — 입력 줄은
+  /// 키가 없어도 할 일을 넣는 곳이라 `AiFillBar` 처럼 숨지 않는다.
+  Future<TodoSubmitOutcome?> submit(String text) async {
     if (state.submitting || text.trim().isEmpty) return null;
     emit(state.copyWith(submitting: true));
     try {
-      switch (await _parser.availability()) {
-        case TodoAiConsentNeeded(:final vendor):
+      switch (await _filler.availability()) {
+        case AiFillConsentNeeded(:final vendor):
           return TodoSubmitOutcome.needsConsent(vendor);
-        case TodoAiUnavailable():
+        case AiFillUnavailable():
           return await _addText(text, const TodoSubmitOutcome.added());
-        case TodoAiReady():
-          switch (await _parser.parse(text, locale: locale)) {
-            case TodoParsed(:final drafts):
-              return TodoSubmitOutcome.drafts(drafts);
-            case TodoParseFailed():
+        case AiFillReady():
+          switch (await _filler.fill(_form, text)) {
+            case AiFillDone(:final draft):
+              return TodoSubmitOutcome.drafts(draft.items);
+            case AiFillFailed():
               return await _addText(
                 text,
                 const TodoSubmitOutcome.fallbackAdded(),
@@ -87,11 +90,11 @@ class TodoCubit extends Cubit<TodoState> {
     }
   }
 
-  /// 첫 사용 동의.
-  Future<void> consent(ChatVendor vendor) => _parser.consent(vendor);
+  /// 첫 사용 동의(공통 AI로 채우기 동의).
+  Future<void> consent(ChatVendor vendor) => _filler.consent(vendor);
 
-  /// 첫 사용 동의 거절 — AI 정리를 끈다.
-  Future<void> decline() => _parser.decline();
+  /// 첫 사용 동의 거절 — AI로 채우기를 끈다(물어보기 설정에서 다시 켠다).
+  Future<void> decline() => _filler.decline();
 
   /// 확인 시트에서 고른 것을 넣는다. 넣은 수, 실패면 null.
   Future<int?> addDrafts(List<TodoDraft> drafts) =>

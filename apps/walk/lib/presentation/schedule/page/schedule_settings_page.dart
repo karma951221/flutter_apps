@@ -164,15 +164,6 @@ class _ScheduleSettingsPageState extends State<ScheduleSettingsPage> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => unawaited(_pickAllDayTime()),
           ),
-          AppSectionHeader(l10n.walkScheduleViewTodo),
-          AppSwitchTile(
-            key: const Key('settings-schedule-todo-ai'),
-            title: Text(l10n.walkScheduleSettingsTodoAi),
-            subtitle: Text(l10n.walkScheduleSettingsTodoAiDetail),
-            value: _prefs.todoAiEnabled,
-            onChanged: (v) =>
-                unawaited(_write(() => _prefs.setTodoAiEnabled(v))),
-          ),
           AppSectionHeader(l10n.walkSettingsPermissions),
           const _PermissionTiles(),
         ],
