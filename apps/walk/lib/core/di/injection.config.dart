@@ -221,6 +221,7 @@ import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
 import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
 import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
 import '../../presentation/schedule/cubit/schedule_trash_cubit.dart' as _i239;
+import '../../presentation/schedule/cubit/todo_cubit.dart' as _i672;
 import '../../presentation/schedule/format/l10n_event_reminder_texts.dart'
     as _i154;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
@@ -845,6 +846,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i265.EventDetailCubit>(
       () => _i265.EventDetailCubit(gh<_i870.ScheduleUseCase>()),
+    );
+    gh.factory<_i672.TodoCubit>(
+      () => _i672.TodoCubit(
+        gh<_i171.TodoUseCase>(),
+        gh<_i860.TodoParser>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.factory<_i341.SearchStations>(
       () => _i341.SearchStations(

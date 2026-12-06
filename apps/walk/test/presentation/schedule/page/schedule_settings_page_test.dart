@@ -72,6 +72,15 @@ void main() {
     expect(useCase.syncs, 0);
   });
 
+  testWidgets('할 일 AI 정리 — 기본 켬, 행을 누르면 끈다', (tester) async {
+    await pump(tester);
+    final row = find.byKey(const Key('settings-schedule-todo-ai'));
+    await tester.scrollUntilVisible(row, 100);
+    expect(find.text('할 일 AI 정리'), findsOneWidget);
+    await tap(tester, row);
+    expect(prefs.todoAiEnabled, isFalse);
+  });
+
   testWidgets('한 주의 시작을 바꾸면 저장하고 미리 알림을 다시 맞춘다', (tester) async {
     await pump(tester);
     await tap(tester, find.text('월요일'));

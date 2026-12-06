@@ -1,7 +1,15 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
+
+import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
+import 'package:walk/domain/schedule/todo_ai/todo_parser.dart';
 import 'package:walk/domain/schedule/repository/todo_repository.dart';
+import 'package:walk/domain/schedule/usecase/todo_use_case.dart';
+import 'package:walk/presentation/schedule/cubit/todo_cubit.dart';
+
+import 'schedule_fakes.dart' show SeqIds;
 
 /// 메모리 할 일 저장소. 쓰기마다 한 번 알린다.
 class FakeTodoRepository implements TodoRepository {
@@ -77,3 +85,49 @@ TodoItem todoItem(
   createdAt: DateTime(2026, 12, 1),
   updatedAt: updatedAt ?? DateTime(2026, 12, 1),
 );
+
+/// 고정된 답을 주는 [TodoParser]. 기본은 AI 를 쓸 수 없음.
+class FakeTodoParser implements TodoParser {
+  TodoAiAvailability available = const TodoAiAvailability.unavailable();
+  TodoParseResult result = const TodoParseResult.failed();
+  final parsed = <String>[];
+  ChatVendor? consented;
+  bool declined = false;
+
+  /// 두면 [parse] 가 이것이 끝날 때까지 기다린다.
+  Completer<void>? gate;
+
+  @override
+  Duration timeout = TodoParser.defaultTimeout;
+
+  @override
+  Future<TodoAiAvailability> availability() async => available;
+
+  @override
+  Future<void> consent(ChatVendor vendor) async {
+    consented = vendor;
+    available = TodoAiAvailability.ready(vendor);
+  }
+
+  @override
+  Future<void> decline() async {
+    declined = true;
+    available = const TodoAiAvailability.unavailable();
+  }
+
+  @override
+  Future<TodoParseResult> parse(String text, {String? locale}) async {
+    parsed.add(text);
+    await gate?.future;
+    return result;
+  }
+}
+
+/// getIt 에 [TodoCubit] 을 메모리 저장소 · 가짜 파서로 등록한다(일정 화면 테스트가 할 일 보기를 열 때).
+FakeTodoRepository registerFakeTodos(Clock clock, {FakeTodoParser? parser}) {
+  final repo = FakeTodoRepository();
+  final useCase = TodoUseCase(repo, SeqIds(), clock);
+  final p = parser ?? FakeTodoParser();
+  getIt.registerFactory(() => TodoCubit(useCase, p, clock));
+  return repo;
+}
