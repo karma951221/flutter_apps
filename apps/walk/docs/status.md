@@ -589,6 +589,23 @@ QA 요청(2026-12-06): 일정에 할 일 목록, 짧게 적으면 물어보기 �
 - [ ] **실제 폰 대기** — [TD-1~TD-8](testing.md#할-일-기기-시나리오--대기)
 - [ ] **2단계** — 휴지통 · 검색 · 마감 알림 · 달력 표시 · 반복 · 분류 · 위젯([설계](../../../docs/superpowers/specs/2026-12-06-walk-todo-design.md))
 
+### AI로 채우기 — 공통 구조 (2026-12-06)
+
+요청(2026-12-06): 알람도 채팅으로 폼을 채우고 싶다 → 모든 기능이 "AI에게 시키면 작성 화면을 채우고 저장은 사람이" 같은 모양이니
+코드베이스 수준 기능으로. 이 단계는 공통 구조 + 일정만. 할 일 · 알람 · 일기는 각 기능 세션이 [붙이는 방법](features/ai-fill/README.md)을 보고 붙인다.
+[설계](../../../docs/superpowers/specs/2026-12-06-walk-ai-fill-design.md) · [실행 계획](../../../docs/superpowers/plans/2026-12-06-walk-ai-fill.md)
+
+- [x] **설계 · 계획** — 열린 기반 클래스 + 등록 목록 두 곳(도메인 `AiFillForms` · 화면 `aiFillOpeners`), 할 일은 옮기지 않기, 동의 하나(사용자 승인)
+- [x] **공통 계약** — `AiFillDraft` · `AiFillForm<D>`(스펙 · 시스템 줄 · 검증 → `run` 이 json · 오류 · `tool_failed`) · `AiFillOpener<D>` · 이름 꼴 `fill_<기능>_form` → `ChatToolKind.fillForm`
+- [x] **채팅 공통화** — `ChatEvent.formFill` · `ToolResult.fill` · `ChatFormFill` · `bubble.forms` · `formRequest` · `consumeFormRequest` · `markFormSaved` · `AiFillChip` · `openChatFormFill` · `ChatFormHost`(할 일 분기는 그대로). 진행 줄 "작성 화면 채우는 중 / 채움"
+- [x] **화면 안 진입** — `AiFiller`(키 · 설정 · 동의 판단, 초안 모델 · 생각 끔 · 도구 하나 · 10초, 사용량 `aiFill`, 보내는 것은 적은 글 · 오늘 날짜뿐) · `AiFillSettings`(물어보기 설정 '답' 묶음 스위치) · `AiFillBar`(키 없음 · 꺼짐이면 숨김, 동의 한 번, 실패면 조용히 직접 입력)
+- [x] **일정 옮기기** — `EventFormTools extends AiFillForm<EventFillDraft>`(동작 동일, 기존 테스트 유지) · `EventFillOpener` · 새 일정 작성 화면 맨 위 `AiFillBar`(채우면 그 내용으로, 실패면 적은 글을 제목으로)
+- [x] **붙이는 방법** — [AI로 채우기 가이드](features/ai-fill/README.md)(할 일 · 알람 · 일기 체크리스트)
+- 검증(2026-12-06): `flutter analyze` 0 · `flutter test` 6396건 통과(1 skip) · `apps/trader` 문서 링크 테스트 통과. 기기 · 실제 키는 돌리지 않음
+- 남김: AI로 채우기 설정(`walk.aiFill.*`)은 백업 영역에 넣지 않았다. 할 일 공통화 전까지 할 일 동의(`todoAiVendor`)와 따로 묻는다
+- [ ] **실제 키 · 기기 대기** — 일정 작성 화면에서 Claude · GPT 로 채우기(동의 · 채움 · 실패 · 오프라인), 물어보기 일정 칩이 전과 같은지
+- [ ] **할 일 · 알람 · 일기 붙이기** — 각 기능 세션
+
 ## 백업 · 복원
 
 [설계](../../../docs/superpowers/specs/2026-11-16-walk-diary-backup-design.md) · [실행 계획](../../../docs/superpowers/plans/2026-11-16-walk-app-backup.md) · [기록](history.md#2026-11-17--앱-백업--복원) · [테스트](testing.md#백업-기기-시나리오)
@@ -679,6 +696,7 @@ QA 정리 중 받은 요청(2026-11-29 착수).
 
 - 일정 — 실제 폰에서 [일정 기기 시나리오](testing.md#일정-기기-시나리오--대기) SC-1~SC-12. 통과하면 2단계(AI) 계획.
 - 할 일 — 실제 폰 · 실제 키로 [할 일 기기 시나리오](testing.md#할-일-기기-시나리오--대기) TD-1~TD-8.
+- AI로 채우기 — 할 일 · 알람 · 일기를 [가이드](features/ai-fill/README.md)대로 붙인다(각 기능 세션). 일정 작성 화면 채우기를 실제 키로 확인.
 - UI 통일 — 실제 폰에서 [UI-1~UI-10](testing.md#ui-통일-기기-시나리오--대기), 라이트 · 다크 둘 다.
 - 백업 — 실제 폰에서 [백업 기기 시나리오](testing.md#백업-기기-시나리오) BK-4~BK-5(큰 백업 진행률 · 자동 백업 규칙).
 - 날씨 — 실제 폰에서 [날씨 기기 시나리오](testing.md#날씨-기기-시나리오--대기) WT-1~WT-5.

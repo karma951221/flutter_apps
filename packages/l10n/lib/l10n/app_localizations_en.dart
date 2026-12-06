@@ -6321,10 +6321,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatToolMadeImage => 'Picture made';
 
   @override
-  String get walkChatToolEventForm => 'Filling in the event form';
+  String get walkChatToolFillForm => 'Filling in the form';
 
   @override
-  String get walkChatToolFilledEventForm => 'Event form filled';
+  String get walkChatToolFilledForm => 'Form filled';
 
   @override
   String walkChatEventFormOpen(String title, String when) {
@@ -7283,6 +7283,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatUsageTodoParse => 'To-do sorting';
+
+  @override
+  String get walkAiFillHint => 'Fill with AI — describe it briefly';
+
+  @override
+  String get walkAiFillSend => 'Fill with AI';
+
+  @override
+  String get walkAiFillWorking => 'AI is filling in…';
+
+  @override
+  String get walkAiFillConsentTitle => 'Fill with AI';
+
+  @override
+  String get walkAiFillConsentAccept => 'Turn on';
+
+  @override
+  String get walkAiFillConsentDecline => 'Not now';
+
+  @override
+  String get walkAiFillSettingTitle => 'Fill with AI';
+
+  @override
+  String get walkAiFillSettingHint =>
+      'On forms like events, write a short line and your connected AI fills in the fields. You still tap save';
+
+  @override
+  String get walkChatUsageAiFill => 'Fill with AI';
+
+  @override
+  String get walkScheduleAiFillHint => 'e.g. Dinner in Gangnam tomorrow at 7pm';
+
+  @override
+  String walkAiFillConsentNotice(String vendor) {
+    return 'When you fill, what you wrote and today\'s date are sent to $vendor to fill in the form. You still tap save. You can turn this off in Ask settings.';
+  }
 
   @override
   String get walkChatToolTodoForm => 'Filling to-dos';

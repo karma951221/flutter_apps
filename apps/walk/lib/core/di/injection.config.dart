@@ -23,6 +23,7 @@ import 'package:location/location.dart' as _i645;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:uuid/uuid.dart' as _i706;
 
+import '../../data/ai_fill/prefs_ai_fill_settings.dart' as _i101;
 import '../../data/alarm/alarm_permission_module.dart' as _i343;
 import '../../data/alarm/archive/drift_ring_archive.dart' as _i380;
 import '../../data/alarm/archive/ring_archive_database.dart' as _i869;
@@ -102,6 +103,9 @@ import '../../data/walk/repository/health_connect_activity_repository.dart'
 import '../../data/weather/open_meteo_weather_repository.dart' as _i850;
 import '../../data/weather/prefs_weather_cache.dart' as _i370;
 import '../../data/weather/weather_location_source.dart' as _i1033;
+import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
+import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
+import '../../domain/ai_fill/ai_filler.dart' as _i787;
 import '../../domain/alarm/holiday/device_holiday_source.dart' as _i77;
 import '../../domain/alarm/holiday/holiday_calendar.dart' as _i961;
 import '../../domain/alarm/holiday/holiday_calendar_access.dart' as _i227;
@@ -586,6 +590,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i669.ChatUsageRepository>(
       () => _i1028.DriftChatUsageRepository(gh<_i933.ChatDatabase>()),
     );
+    gh.lazySingleton<_i659.AiFillSettings>(
+      () => _i101.PrefsAiFillSettings(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i296.AlarmRepository>(
       () => _i1.PrefsAlarmRepository(gh<_i460.SharedPreferences>()),
     );
@@ -680,6 +687,17 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i5.ChatKeyVerifier(
         gh<_i1004.ChatModelRegistry>(),
         gh<_i111.ChatSettings>(),
+      ),
+    );
+    gh.lazySingleton<_i787.AiFiller>(
+      () => _i787.AiFiller(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i659.AiFillSettings>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
       ),
     );
     gh.lazySingleton<_i795.WikiContextPolicy>(
@@ -947,6 +965,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(gh<_i1072.EventFormTools>()),
+    );
     gh.lazySingleton<_i713.AlarmBackupArea>(
       () => registerModule.alarmBackupArea(
         gh<_i460.SharedPreferences>(),
@@ -1020,15 +1041,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i313.WeatherTools>(),
       ),
     );
-    gh.lazySingleton<_i1000.BackupService>(
-      () => registerModule.backupService(
-        gh<List<_i355.BackupAreaSource>>(),
-        gh<_i497.Directory>(instanceName: 'appDocs'),
-        gh<_i497.Directory>(instanceName: 'appCache'),
-        gh<_i494.Clock>(),
-        gh<_i1041.BackupFiles>(),
-      ),
-    );
     gh.lazySingleton<_i502.ChatSession>(
       () => _i502.ChatSession(
         gh<_i1004.ChatModelRegistry>(),
@@ -1047,8 +1059,17 @@ extension GetItInjectableX on _i174.GetIt {
         imageTools: gh<_i935.ImageTools>(),
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
-        eventForm: gh<_i1072.EventFormTools>(),
+        forms: gh<_i1056.AiFillForms>(),
         todoForm: gh<_i465.TodoFormTools>(),
+      ),
+    );
+    gh.lazySingleton<_i1000.BackupService>(
+      () => registerModule.backupService(
+        gh<List<_i355.BackupAreaSource>>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+        gh<_i497.Directory>(instanceName: 'appCache'),
+        gh<_i494.Clock>(),
+        gh<_i1041.BackupFiles>(),
       ),
     );
     gh.factory<_i221.BackupCubit>(

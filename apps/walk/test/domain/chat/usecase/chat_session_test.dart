@@ -17,6 +17,7 @@ import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
 import 'package:walk/domain/chat/memory/chat_memory_settings.dart';
 import 'package:walk/domain/chat/tool/chat_search_tools.dart';
+import 'package:walk/domain/ai_fill/ai_fill_forms.dart';
 import 'package:walk/domain/chat/tool/event_form_tools.dart';
 import 'package:walk/domain/chat/tool/todo_form_tools.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
@@ -48,6 +49,14 @@ class _MockWikiTools extends Mock implements WikiTools {}
 class _MockImageTools extends Mock implements ImageTools {}
 
 class _MockEventFormTools extends Mock implements EventFormTools {}
+
+/// 등록 목록이 읽는 이름 · 스펙 · 시스템 줄을 실제 값으로.
+_MockEventFormTools _stubForm(_MockEventFormTools form) {
+  when(() => form.name).thenReturn(EventFormTools.toolName);
+  when(() => form.spec).thenReturn(EventFormTools.toolSpec);
+  when(() => form.chatRule).thenReturn(EventFormTools.rule);
+  return form;
+}
 
 /// 메모리 위 말투 · 그림 만들기 설정.
 class _FakeStyle implements ChatStyleSettings {
@@ -286,7 +295,7 @@ void main() {
     workspaceTools,
     style: style,
     imageTools: imageTools,
-    eventForm: eventForm,
+    forms: eventForm == null ? null : AiFillForms.of([eventForm]),
     todoForm: todoForm,
   );
 
@@ -1995,10 +2004,11 @@ void main() {
       when(() => form.run(any())).thenAnswer(
         (_) async => ToolResult(
           json: '{"status":"form_ready"}',
-          summary: const ToolSummary(kind: ChatToolKind.eventForm, count: 1),
-          eventForm: content,
+          summary: const ToolSummary(kind: ChatToolKind.fillForm, count: 1),
+          fill: EventFillDraft(content),
         ),
       );
+      _stubForm(form);
     });
 
     List<String> toolNames(ModelRequest r) => [for (final t in r.tools) t.name];
@@ -2009,7 +2019,7 @@ void main() {
     List<List<Object>> fillRounds() => [
       [
         _done([
-          _toolUse('f1', EventFormTools.name, {
+          _toolUse('f1', EventFormTools.toolName, {
             'title': '저녁 약속',
             'date': '2026-11-03',
           }),
@@ -2022,7 +2032,7 @@ void main() {
       final model = _FakeModel([_answer('네')]);
       await chatWith(model).ask('안녕').toList();
       final request = model.requests.single;
-      expect(toolNames(request).last, EventFormTools.name);
+      expect(toolNames(request).last, EventFormTools.toolName);
       expect(request.system, contains('fill_event_form'));
       expect(request.system, contains('저장했다고 말하지 않는다'));
       expect(request.system.trimRight(), endsWith('이다.'));
@@ -2032,7 +2042,7 @@ void main() {
       final model = _FakeModel(fillRounds());
       final chat = chatWith(model)..useRecords = false;
       await chat.ask('다음 주 화요일 7시 저녁 약속').toList();
-      expect(toolNames(model.requests.first), [EventFormTools.name]);
+      expect(toolNames(model.requests.first), [EventFormTools.toolName]);
       verify(() => form.run(any())).called(1);
       verifyNever(() => tools.run(any(), any()));
     });
@@ -2041,20 +2051,23 @@ void main() {
       final model = _FakeModel([_answer('네')]);
       final chat = chatWith(model)..reset(temporary: true);
       await chat.ask('안녕').toList();
-      expect(toolNames(model.requests.single), contains(EventFormTools.name));
+      expect(
+        toolNames(model.requests.single),
+        contains(EventFormTools.toolName),
+      );
     });
 
-    test('실행 결과로 eventForm 을 toolFinished 앞에 내고, 모델에는 json 만', () async {
+    test('실행 결과로 formFill 을 toolFinished 앞에 내고, 모델에는 json 만', () async {
       final model = _FakeModel(fillRounds());
       final events = await chatWith(model).ask('저녁 약속 넣어 줘').toList();
 
-      final formIndex = events.indexWhere((e) => e is ChatEventFormReady);
+      final formIndex = events.indexWhere((e) => e is ChatFormFillReady);
       final finishedIndex = events.indexWhere((e) => e is ChatToolFinished);
       expect(formIndex, isNonNegative);
       expect(formIndex, lessThan(finishedIndex));
-      final ready = events[formIndex] as ChatEventFormReady;
+      final ready = events[formIndex] as ChatFormFillReady;
       expect(ready.callId, 'f1');
-      expect(ready.content, content);
+      expect(ready.draft, EventFillDraft(content));
       expect(ready.toString(), isNot(contains('저녁')));
       final results = model.requests[1].messages
           .whereType<ToolResultsMessage>()
@@ -2064,13 +2077,13 @@ void main() {
       expect(events.last, isA<ChatFinished>());
     });
 
-    test('오류 결과면 eventForm 을 내지 않는다', () async {
+    test('오류 결과면 formFill 을 내지 않는다', () async {
       when(() => form.run(any())).thenAnswer(
         (_) async => const ToolResult(
           json: '{"error":"invalid_date"}',
           isError: true,
           summary: ToolSummary(
-            kind: ChatToolKind.eventForm,
+            kind: ChatToolKind.fillForm,
             count: 0,
             isError: true,
           ),
@@ -2078,7 +2091,7 @@ void main() {
       );
       final model = _FakeModel(fillRounds());
       final events = await chatWith(model).ask('넣어 줘').toList();
-      expect(events.whereType<ChatEventFormReady>(), isEmpty);
+      expect(events.whereType<ChatFormFillReady>(), isEmpty);
     });
 
     test('도구가 없으면 싣지 않는다', () async {
@@ -2086,7 +2099,7 @@ void main() {
       await sessionOf({ChatVendor.anthropic: model}).ask('안녕').toList();
       expect(
         toolNames(model.requests.single),
-        isNot(contains(EventFormTools.name)),
+        isNot(contains(EventFormTools.toolName)),
       );
       expect(model.requests.single.system, isNot(contains('fill_event_form')));
     });
@@ -2115,12 +2128,12 @@ void main() {
       final model = _FakeModel([_answer('네')]);
       await sessionOf(
         {ChatVendor.anthropic: model},
-        eventForm: _MockEventFormTools(),
+        eventForm: _stubForm(_MockEventFormTools()),
         todoForm: todo,
       ).ask('안녕').toList();
       final request = model.requests.single;
       expect(toolNames(request).sublist(toolNames(request).length - 2), [
-        EventFormTools.name,
+        EventFormTools.toolName,
         TodoFormTools.name,
       ]);
       expect(request.system, contains('fill_todo_form'));

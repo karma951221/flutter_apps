@@ -19,6 +19,7 @@ import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 import 'package:walk/presentation/chat/cubit/chat_cubit.dart';
 import 'package:walk/presentation/chat/cubit/chat_state.dart';
+import 'package:walk/domain/chat/tool/event_form_tools.dart';
 
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_model_catalog.dart';
@@ -44,7 +45,7 @@ EventContent _content(String title) => EventContent(
   reminders: const [10],
 );
 
-const _filled = ToolSummary(kind: ChatToolKind.eventForm, count: 1);
+const _filled = ToolSummary(kind: ChatToolKind.fillForm, count: 1);
 
 void main() {
   late _MockDiary diary;
@@ -133,7 +134,12 @@ void main() {
     for (final (i, title) in titles.indexed) {
       events
         ..add(ChatEvent.toolStarted(callId: 'f$i', name: 'fill_event_form'))
-        ..add(ChatEvent.eventForm(callId: 'f$i', content: _content(title)))
+        ..add(
+          ChatEvent.formFill(
+            callId: 'f$i',
+            draft: EventFillDraft(_content(title)),
+          ),
+        )
         ..add(
           ChatEvent.toolFinished(
             callId: 'f$i',
@@ -151,10 +157,10 @@ void main() {
 
     final last = cubit.state.bubbles.last;
     expect(last.role, ChatRole.assistant);
-    expect(last.eventForms, [
-      ChatEventForm(callId: 'f0', content: _content('저녁 약속')),
+    expect(last.forms, [
+      ChatFormFill(callId: 'f0', draft: EventFillDraft(_content('저녁 약속'))),
     ]);
-    expect(cubit.state.eventFormRequest, isNull);
+    expect(cubit.state.formRequest, isNull);
   });
 
   test('답이 끝나면 그 답의 첫 폼을 한 번 요청하고, consume 하면 비운다', () async {
@@ -162,14 +168,14 @@ void main() {
     events.add(const ChatEvent.finished(citedEntryIds: []));
     await sent;
 
-    expect(cubit.state.bubbles.last.eventForms, hasLength(2));
+    expect(cubit.state.bubbles.last.forms, hasLength(2));
     expect(
-      cubit.state.eventFormRequest,
-      ChatEventForm(callId: 'f0', content: _content('저녁 약속')),
+      cubit.state.formRequest,
+      ChatFormFill(callId: 'f0', draft: EventFillDraft(_content('저녁 약속'))),
     );
 
-    cubit.consumeEventFormRequest();
-    expect(cubit.state.eventFormRequest, isNull);
+    cubit.consumeFormRequest();
+    expect(cubit.state.formRequest, isNull);
   });
 
   test('폼이 없는 답은 요청하지 않는다', () async {
@@ -177,8 +183,8 @@ void main() {
     events.add(const ChatEvent.finished(citedEntryIds: []));
     await sent;
 
-    expect(cubit.state.bubbles.last.eventForms, isEmpty);
-    expect(cubit.state.eventFormRequest, isNull);
+    expect(cubit.state.bubbles.last.forms, isEmpty);
+    expect(cubit.state.formRequest, isNull);
   });
 
   test('멈추면 칩은 남기고 자동으로 열지 않는다', () async {
@@ -186,8 +192,8 @@ void main() {
 
     cubit.stop();
 
-    expect(cubit.state.bubbles.last.eventForms, hasLength(1));
-    expect(cubit.state.eventFormRequest, isNull);
+    expect(cubit.state.bubbles.last.forms, hasLength(1));
+    expect(cubit.state.formRequest, isNull);
   });
 
   test('실패하면 칩은 남기고 자동으로 열지 않는다', () async {
@@ -195,8 +201,8 @@ void main() {
     events.add(const ChatEvent.failed(ChatFailure.network));
     await sent;
 
-    expect(cubit.state.bubbles.last.eventForms, hasLength(1));
-    expect(cubit.state.eventFormRequest, isNull);
+    expect(cubit.state.bubbles.last.forms, hasLength(1));
+    expect(cubit.state.formRequest, isNull);
   });
 
   test('새 대화면 남은 요청을 비운다', () async {
@@ -206,28 +212,31 @@ void main() {
 
     cubit.newConversation();
 
-    expect(cubit.state.eventFormRequest, isNull);
+    expect(cubit.state.formRequest, isNull);
     expect(cubit.state.bubbles, isEmpty);
   });
 
-  test('markEventFormSaved 는 그 폼만 저장함으로', () async {
+  test('markFormSaved 는 그 폼만 저장함으로', () async {
     await fill(['저녁 약속', '점심 약속']);
     events.add(const ChatEvent.finished(citedEntryIds: []));
     await sent;
 
-    cubit.markEventFormSaved('f1');
+    cubit.markFormSaved('f1');
 
-    final forms = cubit.state.bubbles.last.eventForms;
+    final forms = cubit.state.bubbles.last.forms;
     expect(forms[0].saved, isFalse);
     expect(forms[1].saved, isTrue);
     // 없는 callId 는 아무것도 바꾸지 않는다.
     final before = cubit.state;
-    cubit.markEventFormSaved('nope');
+    cubit.markFormSaved('nope');
     expect(cubit.state, before);
   });
 
-  test('ChatEventForm.toString 은 일정 내용을 찍지 않는다', () {
-    final form = ChatEventForm(callId: 'f0', content: _content('비밀 약속'));
+  test('ChatFormFill.toString 은 일정 내용을 찍지 않는다', () {
+    final form = ChatFormFill(
+      callId: 'f0',
+      draft: EventFillDraft(_content('비밀 약속')),
+    );
     expect(form.toString(), isNot(contains('비밀')));
     expect(form.toString(), isNot(contains('강남')));
   });

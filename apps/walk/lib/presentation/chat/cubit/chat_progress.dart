@@ -90,7 +90,7 @@ class ChatProgress with _$ChatProgress {
   static const _notLookup = {
     ChatToolKind.webSearch,
     ChatToolKind.generateImage,
-    ChatToolKind.eventForm,
+    ChatToolKind.fillForm,
     ChatToolKind.todoForm,
     ChatToolKind.writeFile,
     ChatToolKind.editFile,
