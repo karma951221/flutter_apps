@@ -193,4 +193,51 @@ void main() {
     verifyNever(() => record.setInterval(any()));
     expect(find.text('기록 주기'), findsNothing);
   });
+
+  group('기록 끄기', () {
+    Finder off() => find.byKey(const Key('record-interval-off'));
+
+    testWidgets('기록 중이면 맨 아래 끄기 행 — 누르면 시트를 닫고 끈다', (tester) async {
+      when(() => record.disable()).thenAnswer((_) async {});
+      await open(tester, _state(RecordMode.normal, 5));
+
+      await tester.ensureVisible(off());
+      expect(find.text('기록 끄기'), findsOneWidget);
+      await tester.tap(off());
+      await tester.pumpAndSettle();
+
+      verify(() => record.disable()).called(1);
+      verifyNever(() => record.setInterval(any()));
+      expect(find.text('기록 주기'), findsNothing);
+      expect(find.text('위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요'), findsNothing);
+    });
+
+    testWidgets('꺼져 있으면 끄기 행이 없다', (tester) async {
+      await open(
+        tester,
+        const MapRecordState(
+          status: RecorderStatus.off(),
+          busy: false,
+          hasPoints: true,
+          loaded: true,
+        ),
+      );
+
+      expect(find.text('기록 주기'), findsOneWidget);
+      expect(off(), findsNothing);
+    });
+
+    testWidgets('끄기에 실패하면 오류 스낵바', (tester) async {
+      when(() => record.disable()).thenThrow(Exception('boom'));
+      await open(tester, _state(RecordMode.dense, 30));
+
+      await tester.ensureVisible(off());
+      await tester.tap(off());
+      await tester.pumpAndSettle();
+
+      verify(() => record.disable()).called(1);
+      expect(find.text('기록 주기'), findsNothing);
+      expect(find.text('위치 기록을 끄지 못했어요. 잠시 뒤 다시 시도해 주세요'), findsOneWidget);
+    });
+  });
 }

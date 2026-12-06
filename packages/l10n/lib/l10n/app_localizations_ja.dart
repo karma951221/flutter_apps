@@ -4520,6 +4520,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkRecordIntervalCustomDetail => '5秒から10分のあいだで決めます';
 
   @override
+  String get walkRecordOff => '記録をオフにする';
+
+  @override
+  String get walkRecordOffDetail => '再開するには地図の「記録オフ」をタップします';
+
+  @override
   String get walkRecordIntervalCustomField => '記録の間隔（秒）';
 
   @override

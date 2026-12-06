@@ -4528,6 +4528,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkRecordIntervalCustomDetail => '5초에서 10분 사이로 정해요';
 
   @override
+  String get walkRecordOff => '기록 끄기';
+
+  @override
+  String get walkRecordOffDetail => '다시 켜려면 지도의 기록 꺼짐을 눌러요';
+
+  @override
   String get walkRecordIntervalCustomField => '기록 주기(초)';
 
   @override
