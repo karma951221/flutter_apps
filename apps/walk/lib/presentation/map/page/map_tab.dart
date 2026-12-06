@@ -108,6 +108,17 @@ class _MapBodyState extends State<_MapBody> {
 
   DateTime get _now => getIt<Clock>().now();
 
+  /// 기간 알약이 덮는 지도 위쪽 높이 — 카메라 맞춤이 그 아래로 잡는다.
+  static const _pillInset = AppSpacing.sm + kMinInteractiveDimension;
+
+  Future<void> _pickKind(MapPeriod period) async {
+    final kind = await showMapPeriodSheet(
+      context,
+      current: mapPeriodKind(period),
+    );
+    if (kind != null && mounted) await _selectKind(kind);
+  }
+
   Future<void> _selectKind(MapPeriodKind kind) async {
     final view = context.read<MapViewCubit>();
     final now = _now;
@@ -181,37 +192,12 @@ class _MapBodyState extends State<_MapBody> {
     );
   }
 
-  Widget _layout(MapViewState view, MapRecordState record, MapPeriod period) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            0,
-          ),
-          child: PeriodSegment(
-            selected: mapPeriodKind(period),
-            onSelected: (kind) => unawaited(_selectKind(kind)),
-          ),
-        ),
-        PeriodHeader(
-          period: period,
-          now: _now,
-          onChanged: (next) =>
-              unawaited(context.read<MapViewCubit>().show(next)),
-          onPickStory: () => unawaited(_pickStory()),
-        ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) =>
-                _content(view, record, period, constraints.maxHeight),
-          ),
-        ),
-      ],
-    );
-  }
+  /// 지도가 앱바 바로 아래부터 탭 끝까지 찬다 — 기간은 지도 위에 뜬 알약([PeriodPill])이다.
+  Widget _layout(MapViewState view, MapRecordState record, MapPeriod period) =>
+      LayoutBuilder(
+        builder: (context, constraints) =>
+            _content(view, record, period, constraints.maxHeight),
+      );
 
   Widget _content(
     MapViewState view,
@@ -281,6 +267,7 @@ class _MapBodyState extends State<_MapBody> {
               faint: month,
               style: style,
               bottomInset: data == null ? 0 : height * MapSheet.initialSize,
+              topInset: _pillInset,
               onOpenEntry: (entry) {
                 if (data != null) _openEntry(data, entry);
               },
@@ -301,12 +288,28 @@ class _MapBodyState extends State<_MapBody> {
               child: overlay,
             ),
           ),
-        // 지도 위 컨트롤은 왼쪽 위 한 열에 쌓는다 — 전체화면 · 지도 종류, 그 아래 기록 표시.
+        // 지도 위 컨트롤은 양쪽 위로 나눈다 — 왼쪽은 기간 알약, 오른쪽 한 열은 전체화면 · 지도 종류,
+        // 그 아래 기록 표시. 알약은 오른쪽 열 버튼 폭을 비워 두고 넘치면 라벨을 줄인다.
         Positioned(
           top: AppSpacing.sm,
           left: AppSpacing.sm,
+          right: AppSpacing.sm * 2 + kMinInteractiveDimension,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: PeriodPill(
+              period: period,
+              now: _now,
+              onChanged: (next) =>
+                  unawaited(context.read<MapViewCubit>().show(next)),
+              onPickKind: () => unawaited(_pickKind(period)),
+            ),
+          ),
+        ),
+        Positioned(
+          top: AppSpacing.sm,
+          right: AppSpacing.sm,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               IconButton.filledTonal(
                 key: const Key('map-fullscreen-button'),

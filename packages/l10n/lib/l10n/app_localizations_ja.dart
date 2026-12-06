@@ -4459,6 +4459,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkMapNext => '次へ';
 
   @override
+  String get walkMapPeriodTitle => '表示する期間';
+
+  @override
+  String get walkMapPeriodChange => '期間を変更';
+
+  @override
   String get walkMapFirstRunTitle => '歩いた道を地図に残します';
 
   @override

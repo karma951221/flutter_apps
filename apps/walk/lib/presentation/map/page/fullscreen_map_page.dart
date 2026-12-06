@@ -22,7 +22,7 @@ List<LatLng> mapSpotsOf(MapViewData data) => switch (data.period) {
   DayPeriod() || StoryPeriod() => const [],
 };
 
-/// 지도를 전체화면으로 연다. 셸의 탭바 · 기간 머리 · 아래 시트 · 기록 표시 없이 지도와 나가기
+/// 지도를 전체화면으로 연다. 셸의 탭바 · 기간 알약 · 아래 시트 · 기록 표시 없이 지도와 나가기
 /// 버튼만 두고, 시스템 바도 숨긴다(몰입 모드). [camera] 자리에서 열고, 나갈 때(버튼 · 뒤로가기)
 /// 마지막 카메라를 돌려준다 — 지도 탭이 그 자리로 옮겨 이어 본다. 잠기면 null.
 ///
@@ -131,8 +131,9 @@ class _FullscreenMapPageState extends State<FullscreenMapPage> {
               ),
             ),
             Positioned(
+              // 지도 탭의 전체화면 버튼과 같은 오른쪽 위 — 같은 자리에서 열고 닫는다.
               top: AppSpacing.sm,
-              left: AppSpacing.sm,
+              right: AppSpacing.sm,
               child: SafeArea(
                 child: IconButton.filledTonal(
                   key: const Key('map-fullscreen-exit'),

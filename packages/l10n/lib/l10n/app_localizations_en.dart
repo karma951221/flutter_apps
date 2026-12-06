@@ -4870,6 +4870,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkMapNext => 'Next';
 
   @override
+  String get walkMapPeriodTitle => 'View by';
+
+  @override
+  String get walkMapPeriodChange => 'Change period';
+
+  @override
   String get walkMapFirstRunTitle => 'Keep the places you go on a map';
 
   @override

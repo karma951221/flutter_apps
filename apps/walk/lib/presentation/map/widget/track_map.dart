@@ -46,6 +46,7 @@ class TrackMap extends StatefulWidget {
     this.showDate = false,
     this.faint = false,
     this.bottomInset = 0,
+    this.topInset = 0,
     this.initialCamera,
     this.style = MapStyle.fallback,
     super.key,
@@ -80,6 +81,9 @@ class TrackMap extends StatefulWidget {
 
   /// 지도 아래쪽을 덮는 시트 높이. 카메라 맞춤을 그만큼 위로 올린다.
   final double bottomInset;
+
+  /// 지도 위쪽을 덮는 컨트롤(기간 알약) 높이. 카메라 맞춤을 그만큼 아래로 내린다.
+  final double topInset;
 
   /// 바탕 타일 모양.
   final MapStyle style;
@@ -304,14 +308,17 @@ class TrackMapState extends State<TrackMap> {
       !identical(old.track, widget.track) ||
       !identical(old.entries, widget.entries);
 
-  /// 모든 좌표가 시트에 가리지 않은 화면 안에 있나.
+  /// 모든 좌표가 위 컨트롤 · 아래 시트에 가리지 않은 화면 안에 있나.
   bool _allVisible(List<LatLng> coordinates) {
     final camera = _controller.camera;
     final size = camera.nonRotatedSize;
     final bottom = size.height - widget.bottomInset;
     return coordinates.every((p) {
       final o = camera.latLngToScreenOffset(p);
-      return o.dx >= 0 && o.dx <= size.width && o.dy >= 0 && o.dy <= bottom;
+      return o.dx >= 0 &&
+          o.dx <= size.width &&
+          o.dy >= widget.topInset &&
+          o.dy <= bottom;
     });
   }
 
@@ -345,9 +352,10 @@ class TrackMapState extends State<TrackMap> {
         LatLng(l.lat!, l.lng!),
   ];
 
-  EdgeInsets get _fitPadding => const EdgeInsets.all(
-    AppSpacing.xl,
-  ).copyWith(bottom: AppSpacing.xl + widget.bottomInset);
+  EdgeInsets get _fitPadding => const EdgeInsets.all(AppSpacing.xl).copyWith(
+    top: AppSpacing.xl + widget.topInset,
+    bottom: AppSpacing.xl + widget.bottomInset,
+  );
 
   void _fit(List<LatLng> coordinates) {
     _userMoved = false;

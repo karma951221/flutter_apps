@@ -4465,6 +4465,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkMapNext => '다음';
 
   @override
+  String get walkMapPeriodTitle => '기간 보기';
+
+  @override
+  String get walkMapPeriodChange => '기간 바꾸기';
+
+  @override
   String get walkMapFirstRunTitle => '다닌 길을 지도에 남겨요';
 
   @override
