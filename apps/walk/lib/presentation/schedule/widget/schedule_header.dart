@@ -106,5 +106,6 @@ class ScheduleHeader extends StatelessWidget {
         ScheduleView.week => l10n.walkScheduleViewWeek,
         ScheduleView.day => l10n.walkScheduleViewDay,
         ScheduleView.list => l10n.walkScheduleViewList,
+        ScheduleView.todo => l10n.walkScheduleViewTodo,
       };
 }

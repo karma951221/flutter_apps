@@ -81,11 +81,34 @@ Future<void> _category(ScheduleDatabase db) => db
       ),
     );
 
+Future<void> _todo(
+  ScheduleDatabase db,
+  String id, {
+  String? due = '2026-12-07',
+  String? doneAt,
+  String createdAt = '2026-12-06T09:00',
+}) => db
+    .into(db.todos)
+    .insert(
+      TodosCompanion.insert(
+        id: id,
+        title: '보고서 $id',
+        note: '메모',
+        sort: 1,
+        createdAt: createdAt,
+        updatedAt: '2026-12-06T09:00',
+        due: Value(due),
+        doneAt: Value(doneAt),
+      ),
+    );
+
 Future<void> _seed(ScheduleDatabase db) async {
   await _category(db);
   await _event(db, 'e1');
   await _event(db, 'e2', deletedAt: '2026-11-24T08:00');
   await _exception(db, 'e1');
+  await _todo(db, 't1');
+  await _todo(db, 't2', due: null, doneAt: '2026-12-06T10:00');
 }
 
 void main() {
@@ -148,10 +171,11 @@ void main() {
       await prefsA.setInt(PrefsSchedulePreferences.allDayReminderKey, 1440);
       await prefsA.setInt(PrefsSchedulePreferences.allDayMinuteKey, 480);
       await prefsA.setString(PrefsSchedulePreferences.lastViewKey, 'week');
+      await prefsA.setBool(PrefsSchedulePreferences.todoAiKey, false);
       final areaA = area(a, prefsA);
 
       final counts = await areaA.export(staging);
-      expect(counts, {'events': 2, 'categories': 2});
+      expect(counts, {'events': 2, 'categories': 2, 'todos': 2});
       expect(await areaA.counts(), counts);
 
       await _event(b, 'old');
@@ -173,11 +197,30 @@ void main() {
         PrefsSchedulePreferences.allDayReminderKey,
         PrefsSchedulePreferences.allDayMinuteKey,
         PrefsSchedulePreferences.lastViewKey,
+        PrefsSchedulePreferences.todoAiKey,
       ]) {
         expect(prefsB.get(k), prefsA.get(k), reason: k);
       }
     },
   );
+
+  test('a backup without todos (schema 1) restores with no todos', () async {
+    await _seed(a);
+    final areaA = area(a, prefsA);
+    await areaA.export(staging);
+    final file = File('${staging.path}/schedule/data.json');
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    json.remove('todos');
+    file.writeAsStringSync(jsonEncode(json));
+    await _todo(b, 'old');
+
+    final areaB = area(b, prefsB);
+    await areaB.validate(staging);
+    await areaB.replace(staging);
+
+    expect(await b.select(b.todos).get(), isEmpty);
+    expect(await b.select(b.events).get(), hasLength(2));
+  });
 
   test('replace keeps the default category when the backup lacks it', () async {
     await _category(a);
@@ -262,6 +305,25 @@ void main() {
           'events': [
             {...events.first, column: value},
             ...events.skip(1),
+          ],
+        });
+        expect(await validate(), BackupFailure.integrity);
+      });
+    }
+
+    for (final (column, value) in [
+      ('due', 'next week'),
+      ('done_at', '2026-13-01T10:00'),
+      ('created_at', null),
+    ]) {
+      test('a todo whose $column is $value', () async {
+        final data = await exported();
+        final rows = (data['todos']! as List).cast<Map<String, Object?>>();
+        await writeData({
+          ...data,
+          'todos': [
+            {...rows.first, column: value},
+            ...rows.skip(1),
           ],
         });
         expect(await validate(), BackupFailure.integrity);

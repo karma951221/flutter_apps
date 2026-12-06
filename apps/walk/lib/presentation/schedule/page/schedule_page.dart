@@ -158,6 +158,8 @@ class _SchedulePageState extends State<SchedulePage> {
         onOpen: _open,
         onLongPress: _showActions,
       ),
+      // 할 일 보기는 다음 커밋에서 채운다.
+      ScheduleView.todo => const SizedBox.shrink(),
       ScheduleView.week || ScheduleView.day => TimeGrid(
         key: _gridKeys[state.view],
         state: state,

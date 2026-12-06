@@ -6580,4 +6580,136 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get walkScheduleCategoryDeleteHidden =>
       '그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.';
+
+  @override
+  String get walkScheduleViewTodo => '할 일';
+
+  @override
+  String get walkTodoGroupOverdue => '지난 마감';
+
+  @override
+  String get walkTodoGroupToday => '오늘';
+
+  @override
+  String get walkTodoGroupUpcoming => '앞으로';
+
+  @override
+  String get walkTodoGroupSomeday => '날짜 없음';
+
+  @override
+  String walkTodoGroupDone(int count) {
+    return '완료 $count';
+  }
+
+  @override
+  String get walkTodoClearDone => '완료 비우기';
+
+  @override
+  String walkTodoClearDoneTitle(int count) {
+    return '완료한 할 일 $count개를 지울까요?';
+  }
+
+  @override
+  String get walkTodoClearDoneBody => '지우면 되돌릴 수 없어요.';
+
+  @override
+  String get walkTodoEmpty => '할 일을 적어 두세요';
+
+  @override
+  String get walkTodoInputHint => '할 일을 짧게 적어 보세요';
+
+  @override
+  String get walkTodoSend => '넣기';
+
+  @override
+  String get walkTodoAiWorking => '정리하는 중…';
+
+  @override
+  String get walkTodoAiFailed => 'AI 정리를 못 해 적은 그대로 넣었어요';
+
+  @override
+  String get walkTodoDeleted => '할 일을 지웠어요';
+
+  @override
+  String get walkTodoUndo => '되돌리기';
+
+  @override
+  String walkTodoAdded(int count) {
+    return '할 일 $count개를 넣었어요';
+  }
+
+  @override
+  String get walkTodoSaveFailed => '할 일을 저장하지 못했어요';
+
+  @override
+  String get walkTodoLoadFailed => '할 일을 불러오지 못했어요';
+
+  @override
+  String get walkTodoConfirmTitle => '할 일 확인';
+
+  @override
+  String walkTodoConfirmAdd(int count) {
+    return '$count개 넣기';
+  }
+
+  @override
+  String get walkTodoDueNone => '마감 없음';
+
+  @override
+  String get walkTodoDueClear => '마감 지우기';
+
+  @override
+  String get walkTodoDueLabel => '마감';
+
+  @override
+  String get walkTodoEditTitle => '할 일 고치기';
+
+  @override
+  String get walkTodoTitleLabel => '제목';
+
+  @override
+  String get walkTodoNoteLabel => '메모';
+
+  @override
+  String get walkTodoDone => '끝냄';
+
+  @override
+  String get walkTodoAiConsentTitle => 'AI로 할 일 정리';
+
+  @override
+  String walkTodoAiConsentNotice(String vendor) {
+    return '넣을 때 적은 글과 오늘 날짜가 $vendor로 전송돼 할 일 항목과 마감으로 나눠요. 일정 설정에서 끌 수 있어요.';
+  }
+
+  @override
+  String get walkTodoAiConsentAccept => '켜기';
+
+  @override
+  String get walkTodoAiConsentDecline => '안 함';
+
+  @override
+  String get walkScheduleSettingsTodoAi => '할 일 AI 정리';
+
+  @override
+  String get walkScheduleSettingsTodoAiDetail =>
+      '적은 글을 물어보기에 연결한 AI로 항목과 마감으로 나눠요';
+
+  @override
+  String get walkChatUsageTodoParse => '할 일 정리';
+
+  @override
+  String get walkChatToolTodoForm => '할 일 목록 채우는 중';
+
+  @override
+  String get walkChatToolFilledTodoForm => '할 일 목록 채움';
+
+  @override
+  String walkChatTodoFormOpen(int count) {
+    return '할 일 $count개 확인';
+  }
+
+  @override
+  String walkChatTodoFormSaved(int count) {
+    return '넣음 — 할 일 $count개';
+  }
 }

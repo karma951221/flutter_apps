@@ -1318,6 +1318,7 @@ void main() {
     expect(preview[BackupAreaId.schedule]!.counts, {
       'events': 1,
       'categories': 1,
+      'todos': 0,
     });
   });
 }

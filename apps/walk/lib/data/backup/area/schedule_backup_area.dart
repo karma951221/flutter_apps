@@ -21,16 +21,17 @@ const _settingsFile = 'settings.json';
 /// JSON 으로 옮긴 일정 한 행의 대략 크기(제목 · 메모 · 장소 · 반복 규칙 · 알림 · 시각 글).
 const _bytesPerRow = 500;
 
-/// 일정 설정 prefs 다섯.
+/// 일정 설정 prefs 여섯.
 const _prefKeys = {
   PrefsSchedulePreferences.weekStartKey,
   PrefsSchedulePreferences.timedReminderKey,
   PrefsSchedulePreferences.allDayReminderKey,
   PrefsSchedulePreferences.allDayMinuteKey,
   PrefsSchedulePreferences.lastViewKey,
+  PrefsSchedulePreferences.todoAiKey,
 };
 
-/// 일정 영역. `schedule/data.json`(분류 · 일정 · 예외 행) · `schedule/settings.json`(설정 prefs)을 쓴다.
+/// 일정 영역. `schedule/data.json`(분류 · 일정 · 예외 · 할 일 행) · `schedule/settings.json`(설정 prefs)을 쓴다.
 ///
 /// 네이티브 미리 알림 예약은 담지 않는다 — 복원한 뒤 [_resyncReminders] 로 새로 건다.
 class ScheduleBackupArea implements BackupAreaSource {
@@ -46,6 +47,7 @@ class ScheduleBackupArea implements BackupAreaSource {
     _db.categories,
     _db.events,
     _db.exceptions,
+    _db.todos,
   ];
 
   Directory _areaDir(Directory root) => Directory('${root.path}/${id.name}');
@@ -60,12 +62,14 @@ class ScheduleBackupArea implements BackupAreaSource {
   Future<Map<String, int>> counts() async => {
     'events': await countRows(_db, _db.events),
     'categories': await countRows(_db, _db.categories),
+    'todos': await countRows(_db, _db.todos),
   };
 
   @override
   Future<int> estimatedBytes() async =>
       (await countRows(_db, _db.events) +
-          await countRows(_db, _db.exceptions)) *
+          await countRows(_db, _db.exceptions) +
+          await countRows(_db, _db.todos)) *
       _bytesPerRow;
 
   @override
@@ -83,6 +87,7 @@ class ScheduleBackupArea implements BackupAreaSource {
     return {
       'events': data[_db.events.actualTableName]!.length,
       'categories': data[_db.categories.actualTableName]!.length,
+      'todos': data[_db.todos.actualTableName]!.length,
     };
   }
 
@@ -127,8 +132,13 @@ class ScheduleBackupArea implements BackupAreaSource {
     return const {};
   }
 
-  Future<TableRows> _readData(Directory root) =>
-      readTableRows(_areaDir(root), _dataFile, _tables);
+  Future<TableRows> _readData(Directory root) => readTableRows(
+    _areaDir(root),
+    _dataFile,
+    _tables,
+    // 스키마 1 백업(2026-12-06 전)에는 할 일이 없다.
+    optional: {_db.todos.actualTableName},
+  );
 
   /// `eventFromRow` · `exceptionFromRow` 가 읽는 시각 열이 모두 벽시계 글인지.
   void _checkWallClocks(TableRows data) {
@@ -157,6 +167,13 @@ class ScheduleBackupArea implements BackupAreaSource {
               readable(r['occurrence_day']) &&
               readable(r['start_at'], nullable: true) &&
               readable(r['end_at'], nullable: true) &&
+              readable(r['updated_at']),
+        ) &&
+        data[_db.todos.actualTableName]!.every(
+          (r) =>
+              readable(r['due'], nullable: true) &&
+              readable(r['done_at'], nullable: true) &&
+              readable(r['created_at']) &&
               readable(r['updated_at']),
         );
     if (!ok) throw const BackupException(BackupFailure.integrity);
