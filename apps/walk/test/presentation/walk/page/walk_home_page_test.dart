@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,17 +70,28 @@ void main() {
     await getIt.reset();
   });
 
-  Future<void> pump(WidgetTester tester, {Key? key, bool active = true}) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1600));
+  Future<void> pump(
+    WidgetTester tester, {
+    Key? key,
+    bool active = true,
+    Size size = const Size(800, 1600),
+    Locale locale = const Locale('ko'),
+    double textScale = 1,
+  }) async {
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
+        data: MediaQueryData(
+          size: size,
+          disableAnimations: true,
+          textScaler: TextScaler.linear(textScale),
+        ),
         child: BlocProvider.value(
           value: goal,
           child: MaterialApp(
             theme: AppTheme.light(),
-            locale: const Locale('ko'),
+            locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: WalkHomePage(key: key, active: active),
@@ -90,9 +102,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// 둘째 탭(기록 — 주간 · 월간 그래프)으로 넘긴다.
+  /// 기록 묶음(주간 · 월간 그래프)이 보이게 스크롤한다. 높은 화면이면 이미 보인다.
   Future<void> openHistory(WidgetTester tester) async {
-    await tester.tap(find.text('기록'));
+    await tester.ensureVisible(find.byKey(const Key('walk-period-kind')));
     await tester.pumpAndSettle();
   }
 
@@ -127,35 +139,40 @@ void main() {
     expect(find.textContaining('kcal'), findsNothing);
   });
 
-  testWidgets('오늘 · 기록 두 탭 — 처음엔 오늘만, 그래프는 기록 탭에', (tester) async {
+  testWidgets('오늘 · 기록을 한 스크롤에 — 안쪽 탭 없이 섹션 머리와 주간 | 월간 세그먼트 하나', (tester) async {
     when(() => useCase.access()).thenAnswer((_) async => HealthAccess.granted);
     await pump(tester);
 
-    expect(find.byKey(const Key('walk-view-switch')), findsOneWidget);
+    expect(find.byKey(const Key('walk-view-switch')), findsNothing);
+    expect(find.byType(AppSectionHeader), findsNWidgets(2));
+    expect(find.text('오늘'), findsOneWidget);
+    expect(find.text('기록'), findsOneWidget);
     expect(
       find.byKey(const Key('walk-today-steps')).hitTestable(),
       findsOneWidget,
     );
-    expect(find.text('주간').hitTestable(), findsNothing);
-
-    await openHistory(tester);
-
-    expect(find.byType(PeriodSection), findsOneWidget);
-    expect(find.text('주간').hitTestable(), findsOneWidget);
-    expect(find.text('월간').hitTestable(), findsOneWidget);
+    // 높은 화면에서는 스크롤 없이 둘 다 보인다.
     expect(
-      find.byKey(const Key('walk-today-steps')).hitTestable(),
-      findsNothing,
+      tester.getRect(find.byType(PeriodSection)).bottom,
+      lessThanOrEqualTo(1600),
+    );
+    expect(find.byType(SegmentedButton<PeriodKind>), findsOneWidget);
+    expect(find.byType(TabBar), findsNothing);
+    // 오늘 카드가 위, 기록 그래프가 아래.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('walk-today-steps'))).dy,
+      lessThan(tester.getTopLeft(find.byType(PeriodSection)).dy),
     );
   });
 
-  testWidgets('권한이 없으면 탭 없이 안내만', (tester) async {
+  testWidgets('권한이 없으면 기록 묶음 없이 안내만', (tester) async {
     when(
       () => useCase.access(),
     ).thenAnswer((_) async => HealthAccess.permissionDenied);
     await pump(tester);
 
-    expect(find.byKey(const Key('walk-view-switch')), findsNothing);
+    expect(find.byKey(const Key('walk-period-kind')), findsNothing);
+    expect(find.byType(AppSectionHeader), findsNothing);
   });
 
   testWidgets('현재 기간이면 다음 버튼이 꺼져 있다', (tester) async {
@@ -473,4 +490,58 @@ void main() {
     expect(settings.load().goalCelebratedOn, DateTime(2026, 9, 23));
     expect(settings.load().stepGoal, 6000);
   });
+
+  for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+    testWidgets('360dp · 글자 1.3배에서 넘치거나 잘리지 않는다($locale)', (tester) async {
+      when(
+        () => useCase.access(),
+      ).thenAnswer((_) async => HealthAccess.granted);
+      await pump(
+        tester,
+        size: const Size(360, 640),
+        locale: locale,
+        textScale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+
+      // 기록 머리: 제목과 주간 | 월간 세그먼트가 한 줄에 들어가고 글자가 잘리지 않는다.
+      await openHistory(tester);
+      expect(tester.takeException(), isNull);
+      final header = find.ancestor(
+        of: find.byKey(const Key('walk-period-kind')),
+        matching: find.byType(AppSectionHeader),
+      );
+      expect(header, findsOneWidget);
+      final labels = find.descendant(
+        of: header,
+        matching: find.byType(RichText),
+      );
+      expect(labels, findsAtLeastNWidgets(3));
+      for (final element in labels.evaluate()) {
+        final paragraph = element.renderObject! as RenderParagraph;
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+          ),
+          reason: '${paragraph.text.toPlainText()} is clipped',
+        );
+      }
+      final headerRect = tester.getRect(header);
+      expect(headerRect.right, lessThanOrEqualTo(360 + 0.5));
+
+      // 월간으로 바꿔도, 맨 아래 요약까지 내려도 넘치지 않는다.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('walk-period-kind')),
+          matching: find.byType(Text),
+        ).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('walk-goal-days')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

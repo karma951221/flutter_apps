@@ -11,7 +11,7 @@ import 'period_header.dart';
 import 'period_summary.dart';
 import 'walk_skeleton.dart';
 
-/// 탭 하나의 내용 — 머리 · 막대그래프 · 요약. 불러오는 동안은 같은 자리에 스켈레톤.
+/// 기간 하나(주간 또는 월간)의 내용 — 머리 · 막대그래프 · 요약. 불러오는 동안은 같은 자리에 스켈레톤.
 class PeriodSection extends StatelessWidget {
   const PeriodSection({required this.cubit, super.key});
 
