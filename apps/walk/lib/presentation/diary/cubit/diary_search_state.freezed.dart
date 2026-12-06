@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DiarySearchState {
 
- SearchScope get scope; String get query; String get searched; List<NamedCount> get suggestions; List<({Story story, int count})> get stories; List<DiaryEntry> get bodyResults; bool get loading; bool get failed;
+ String get query; String get searched; List<NamedCount> get tags; List<NamedCount> get places; List<({Story story, int count})> get stories; List<DiaryEntry> get bodyResults; bool get loading; bool get failed;
 /// Create a copy of DiarySearchState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $DiarySearchStateCopyWith<DiarySearchState> get copyWith => _$DiarySearchStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiarySearchState&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.query, query) || other.query == query)&&(identical(other.searched, searched) || other.searched == searched)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&const DeepCollectionEquality().equals(other.stories, stories)&&const DeepCollectionEquality().equals(other.bodyResults, bodyResults)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.failed, failed) || other.failed == failed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiarySearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.searched, searched) || other.searched == searched)&&const DeepCollectionEquality().equals(other.tags, tags)&&const DeepCollectionEquality().equals(other.places, places)&&const DeepCollectionEquality().equals(other.stories, stories)&&const DeepCollectionEquality().equals(other.bodyResults, bodyResults)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.failed, failed) || other.failed == failed));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,scope,query,searched,const DeepCollectionEquality().hash(suggestions),const DeepCollectionEquality().hash(stories),const DeepCollectionEquality().hash(bodyResults),loading,failed);
+int get hashCode => Object.hash(runtimeType,query,searched,const DeepCollectionEquality().hash(tags),const DeepCollectionEquality().hash(places),const DeepCollectionEquality().hash(stories),const DeepCollectionEquality().hash(bodyResults),loading,failed);
 
 @override
 String toString() {
-  return 'DiarySearchState(scope: $scope, query: $query, searched: $searched, suggestions: $suggestions, stories: $stories, bodyResults: $bodyResults, loading: $loading, failed: $failed)';
+  return 'DiarySearchState(query: $query, searched: $searched, tags: $tags, places: $places, stories: $stories, bodyResults: $bodyResults, loading: $loading, failed: $failed)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $DiarySearchStateCopyWith<$Res>  {
   factory $DiarySearchStateCopyWith(DiarySearchState value, $Res Function(DiarySearchState) _then) = _$DiarySearchStateCopyWithImpl;
 @useResult
 $Res call({
- SearchScope scope, String query, String searched, List<NamedCount> suggestions, List<({int count, Story story})> stories, List<DiaryEntry> bodyResults, bool loading, bool failed
+ String query, String searched, List<NamedCount> tags, List<NamedCount> places, List<({int count, Story story})> stories, List<DiaryEntry> bodyResults, bool loading, bool failed
 });
 
 
@@ -62,12 +62,12 @@ class _$DiarySearchStateCopyWithImpl<$Res>
 
 /// Create a copy of DiarySearchState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scope = null,Object? query = null,Object? searched = null,Object? suggestions = null,Object? stories = null,Object? bodyResults = null,Object? loading = null,Object? failed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? searched = null,Object? tags = null,Object? places = null,Object? stories = null,Object? bodyResults = null,Object? loading = null,Object? failed = null,}) {
   return _then(DiarySearchState(
-scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
-as SearchScope,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,searched: null == searched ? _self.searched : searched // ignore: cast_nullable_to_non_nullable
-as String,suggestions: null == suggestions ? _self.suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as String,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
+as List<NamedCount>,places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<NamedCount>,stories: null == stories ? _self.stories : stories // ignore: cast_nullable_to_non_nullable
 as List<({int count, Story story})>,bodyResults: null == bodyResults ? _self.bodyResults : bodyResults // ignore: cast_nullable_to_non_nullable
 as List<DiaryEntry>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable

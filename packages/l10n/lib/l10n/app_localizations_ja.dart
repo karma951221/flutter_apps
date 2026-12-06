@@ -2738,10 +2738,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkDiarySearchTabPlace => '場所';
 
   @override
-  String get walkDiarySearchBodyPrompt => '本文から探す言葉を入力してください';
+  String get walkDiarySearchPrompt => '本文・ストーリー・ハッシュタグ・場所から探します';
 
   @override
-  String get walkDiarySearchStoryPrompt => '探すストーリー名を入力してください';
+  String walkDiarySearchSection(String name, int count) {
+    return '$name $count';
+  }
 
   @override
   String get walkDiarySearchNoResults => '見つかりませんでした';
