@@ -8316,6 +8316,18 @@ abstract class AppLocalizations {
   /// **'5초에서 10분 사이로 정해요'**
   String get walkRecordIntervalCustomDetail;
 
+  /// 기록 주기 시트 — 위치 기록을 멈추는 행(기록 중일 때만)
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 끄기'**
+  String get walkRecordOff;
+
+  /// 기록 주기 시트 — 기록 끄기 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 켜려면 지도의 기록 꺼짐을 눌러요'**
+  String get walkRecordOffDetail;
+
   /// 기록 주기 직접 정하기 — 초 입력 칸 이름
   ///
   /// In ko, this message translates to:

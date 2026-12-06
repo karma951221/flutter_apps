@@ -8,6 +8,7 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/location/entity/record_interval.dart';
 import '../../../domain/location/recorder/recorder_status.dart';
 import '../cubit/map_record_cubit.dart';
+import 'enable_location_record.dart';
 import 'record_interval_custom_dialog.dart';
 
 /// 주기 이름 — "평소" · "5초마다" · "1분마다" · "2분 30초마다".
@@ -42,13 +43,18 @@ Key _tileKey(RecordInterval interval) =>
 /// 초를 적는다. 지금 주기가 프리셋이 아니면 그 주기도 고른 행으로 보인다. 고르면
 /// [MapRecordCubit.setInterval] 을 부르고 닫는다. 떠 있는 동안 바뀐 상태를 따르고, 기록이 꺼져
 /// 있거나 바꾸는 중이면 고를 수 없다.
-Future<void> showRecordIntervalSheet(BuildContext context) {
+///
+/// 기록 중이면 맨 아래 "기록 끄기" 행이 있다 — 누르면 시트를 닫고 확인 없이
+/// [disableLocationRecord] 로 멈춘다(다시 켜기 쉬워서). 실패 스낵바는 시트를 연 화면에 뜬다.
+Future<void> showRecordIntervalSheet(BuildContext context) async {
   final cubit = context.read<MapRecordCubit>();
-  return showAppSheet<void>(
+  final turnOff = await showAppSheet<bool>(
     context: context,
     builder: (_) =>
         BlocProvider.value(value: cubit, child: const _RecordIntervalSheet()),
   );
+  if (turnOff != true || !context.mounted) return;
+  await disableLocationRecord(context, cubit);
 }
 
 class _RecordIntervalSheet extends StatelessWidget {
@@ -105,6 +111,16 @@ class _RecordIntervalSheet extends StatelessWidget {
           trailing: const Icon(Icons.edit_outlined),
           onTap: enabled ? () => unawaited(custom()) : null,
         ),
+        // 알림의 끄기 버튼까지 가지 않고 지도에서 바로 멈춘다. 지도를 가리는 버튼은 늘리지 않는다.
+        if (state.status is RecorderRunning)
+          AppListTile(
+            key: const Key('record-interval-off'),
+            title: Text(l10n.walkRecordOff),
+            subtitle: Text(l10n.walkRecordOffDetail),
+            enabled: !state.busy,
+            trailing: const Icon(Icons.location_off_outlined),
+            onTap: state.busy ? null : () => Navigator.pop(context, true),
+          ),
       ],
     );
   }

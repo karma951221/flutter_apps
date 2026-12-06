@@ -1388,6 +1388,8 @@
   "walkRecordIntervalMinutesSeconds": "{minutes}分{seconds}秒ごと",
   "walkRecordIntervalCustom": "自分で決める",
   "walkRecordIntervalCustomDetail": "5秒から10分のあいだで決めます",
+  "walkRecordOff": "記録をオフにする",
+  "walkRecordOffDetail": "再開するには地図の「記録オフ」をタップします",
   "walkRecordIntervalCustomField": "記録の間隔（秒）",
   "walkRecordIntervalCustomUnit": "秒",
   "walkRecordIntervalCustomRange": "{min}秒から{max}秒のあいだで入力してください",

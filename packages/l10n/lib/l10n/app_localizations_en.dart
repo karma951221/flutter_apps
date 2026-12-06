@@ -4934,6 +4934,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Anywhere from 5 seconds to 10 minutes';
 
   @override
+  String get walkRecordOff => 'Stop recording';
+
+  @override
+  String get walkRecordOffDetail =>
+      'Tap \"Recording off\" on the map to turn it back on';
+
+  @override
   String get walkRecordIntervalCustomField => 'Interval (seconds)';
 
   @override

@@ -1388,6 +1388,8 @@
   "walkRecordIntervalMinutesSeconds": "Every {minutes} min {seconds} s",
   "walkRecordIntervalCustom": "Set your own",
   "walkRecordIntervalCustomDetail": "Anywhere from 5 seconds to 10 minutes",
+  "walkRecordOff": "Stop recording",
+  "walkRecordOffDetail": "Tap \"Recording off\" on the map to turn it back on",
   "walkRecordIntervalCustomField": "Interval (seconds)",
   "walkRecordIntervalCustomUnit": "s",
   "walkRecordIntervalCustomRange": "Enter {min} to {max} seconds",
