@@ -378,7 +378,7 @@ case _:
 /// @nodoc
 mixin _$ToolResult {
 
- String get json; List<ToolImage> get images; List<ToolDocument> get documents; List<String> get entryIds; bool get isError; ToolSummary? get summary; EventContent? get eventForm;
+ String get json; List<ToolImage> get images; List<ToolDocument> get documents; List<String> get entryIds; bool get isError; ToolSummary? get summary; EventContent? get eventForm; List<TodoDraft>? get todoForm;
 /// Create a copy of ToolResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -389,12 +389,12 @@ $ToolResultCopyWith<ToolResult> get copyWith => _$ToolResultCopyWithImpl<ToolRes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToolResult&&(identical(other.json, json) || other.json == json)&&const DeepCollectionEquality().equals(other.images, images)&&const DeepCollectionEquality().equals(other.documents, documents)&&const DeepCollectionEquality().equals(other.entryIds, entryIds)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.eventForm, eventForm) || other.eventForm == eventForm));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ToolResult&&(identical(other.json, json) || other.json == json)&&const DeepCollectionEquality().equals(other.images, images)&&const DeepCollectionEquality().equals(other.documents, documents)&&const DeepCollectionEquality().equals(other.entryIds, entryIds)&&(identical(other.isError, isError) || other.isError == isError)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.eventForm, eventForm) || other.eventForm == eventForm)&&const DeepCollectionEquality().equals(other.todoForm, todoForm));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,json,const DeepCollectionEquality().hash(images),const DeepCollectionEquality().hash(documents),const DeepCollectionEquality().hash(entryIds),isError,summary,eventForm);
+int get hashCode => Object.hash(runtimeType,json,const DeepCollectionEquality().hash(images),const DeepCollectionEquality().hash(documents),const DeepCollectionEquality().hash(entryIds),isError,summary,eventForm,const DeepCollectionEquality().hash(todoForm));
 
 
 
@@ -405,7 +405,7 @@ abstract mixin class $ToolResultCopyWith<$Res>  {
   factory $ToolResultCopyWith(ToolResult value, $Res Function(ToolResult) _then) = _$ToolResultCopyWithImpl;
 @useResult
 $Res call({
- String json, List<ToolImage> images, List<ToolDocument> documents, List<String> entryIds, bool isError, ToolSummary? summary, EventContent? eventForm
+ String json, List<ToolImage> images, List<ToolDocument> documents, List<String> entryIds, bool isError, ToolSummary? summary, EventContent? eventForm, List<TodoDraft>? todoForm
 });
 
 
@@ -422,7 +422,7 @@ class _$ToolResultCopyWithImpl<$Res>
 
 /// Create a copy of ToolResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? json = null,Object? images = null,Object? documents = null,Object? entryIds = null,Object? isError = null,Object? summary = freezed,Object? eventForm = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? json = null,Object? images = null,Object? documents = null,Object? entryIds = null,Object? isError = null,Object? summary = freezed,Object? eventForm = freezed,Object? todoForm = freezed,}) {
   return _then(ToolResult(
 json: null == json ? _self.json : json // ignore: cast_nullable_to_non_nullable
 as String,images: null == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
@@ -431,7 +431,8 @@ as List<ToolDocument>,entryIds: null == entryIds ? _self.entryIds : entryIds // 
 as List<String>,isError: null == isError ? _self.isError : isError // ignore: cast_nullable_to_non_nullable
 as bool,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as ToolSummary?,eventForm: freezed == eventForm ? _self.eventForm : eventForm // ignore: cast_nullable_to_non_nullable
-as EventContent?,
+as EventContent?,todoForm: freezed == todoForm ? _self.todoForm : todoForm // ignore: cast_nullable_to_non_nullable
+as List<TodoDraft>?,
   ));
 }
 

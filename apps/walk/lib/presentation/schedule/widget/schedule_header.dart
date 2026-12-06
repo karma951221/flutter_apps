@@ -8,7 +8,7 @@ import '../format/schedule_format.dart';
 
 /// 일정 화면의 머리 — ‹ 달 › · [오늘], 그 아래 보기 전환(월 · 주 · 일 · 목록).
 ///
-/// 목록은 넘길 기간이 없어 ‹ › 가 없다.
+/// 목록은 넘길 기간이 없어 ‹ › 가 없다. 할 일은 날짜를 보지 않아 [오늘] 도 없다.
 class ScheduleHeader extends StatelessWidget {
   const ScheduleHeader({
     required this.state,
@@ -33,16 +33,19 @@ class ScheduleHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: state.view == ScheduleView.list
+              child:
+                  state.view == ScheduleView.list ||
+                      state.view == ScheduleView.todo
                   // ‹ › 가 없어도 머리 높이가 같게.
                   ? const SizedBox(height: kMinInteractiveDimension)
                   : _period(context, l10n),
             ),
-            AppButton.text(
-              label: l10n.walkScheduleToday,
-              compact: true,
-              onPressed: onToday,
-            ),
+            if (state.view != ScheduleView.todo)
+              AppButton.text(
+                label: l10n.walkScheduleToday,
+                compact: true,
+                onPressed: onToday,
+              ),
           ],
         ),
         Padding(
@@ -106,5 +109,6 @@ class ScheduleHeader extends StatelessWidget {
         ScheduleView.week => l10n.walkScheduleViewWeek,
         ScheduleView.day => l10n.walkScheduleViewDay,
         ScheduleView.list => l10n.walkScheduleViewList,
+        ScheduleView.todo => l10n.walkScheduleViewTodo,
       };
 }

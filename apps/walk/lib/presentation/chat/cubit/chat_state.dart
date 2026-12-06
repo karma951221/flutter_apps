@@ -8,6 +8,7 @@ import '../../../domain/chat/tool/write_plan.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/schedule/entity/schedule_event.dart';
+import '../../../domain/schedule/entity/todo_item.dart';
 import '../widget/model_chip.dart';
 import 'chat_progress.dart';
 
@@ -66,6 +67,29 @@ class SavedFileNotice with _$SavedFileNotice {
   /// 경로 · 이름은 남기지 않는다.
   @override
   String toString() => 'SavedFileNotice(deleted: $deleted)';
+}
+
+/// 답이 채운 할 일 묶음 하나(fill_todo_form). 말풍선 칩이 이것으로 확인 시트를 연다.
+/// [saved] 면 사람이 넣었다 — 칩은 '넣음' 으로 눌리지 않는다. 대화 기록에는 남기지 않는다.
+@Freezed(toStringOverride: false)
+class ChatTodoForm with _$ChatTodoForm {
+  @override
+  final String callId;
+  @override
+  final List<TodoDraft> drafts;
+  @override
+  final bool saved;
+
+  const ChatTodoForm({
+    required this.callId,
+    required this.drafts,
+    this.saved = false,
+  });
+
+  /// 제목 · 메모는 남기지 않는다.
+  @override
+  String toString() =>
+      'ChatTodoForm(callId: $callId, count: ${drafts.length}, saved: $saved)';
 }
 
 /// 답이 채운 일정 작성 내용 하나(fill_event_form). 말풍선 칩이 이것으로 작성 화면을 연다.
@@ -136,6 +160,10 @@ class ChatBubble with _$ChatBubble {
   @override
   final List<ChatEventForm> eventForms;
 
+  /// 이 답이 채운 할 일 묶음(assistant 말풍선만, 호출 순서). 저장하지 않는다.
+  @override
+  final List<ChatTodoForm> todoForms;
+
   const ChatBubble({
     required this.role,
     required this.text,
@@ -148,6 +176,7 @@ class ChatBubble with _$ChatBubble {
     this.attachments = const [],
     this.model,
     this.eventForms = const [],
+    this.todoForms = const [],
   });
 
   /// 글은 남기지 않는다 — 길이와 표시만. 진행 노트도 [ChatProgressStep.toString] 이 글을 뺀다.
@@ -156,7 +185,7 @@ class ChatBubble with _$ChatBubble {
       'ChatBubble(role: ${role.name}, textLength: ${text.length}, '
       'cited: ${cited.length}, failure: $failure, stopped: $stopped, seq: $seq, '
       'progress: $progress, attachments: ${attachments.length}, '
-      'eventForms: ${eventForms.length})';
+      'eventForms: ${eventForms.length}, todoForms: ${todoForms.length})';
 }
 
 @freezed
@@ -239,6 +268,11 @@ class ChatState with _$ChatState {
   @override
   final ChatEventForm? eventFormRequest;
 
+  /// 방금 끝난 답이 채운 할 일(일정 작성 요청이 없을 때만) — 화면이 확인 시트를 한 번 열고
+  /// consumeTodoFormRequest 로 비운다.
+  @override
+  final ChatTodoForm? todoFormRequest;
+
   const ChatState({
     required this.access,
     this.bubbles = const [],
@@ -259,6 +293,7 @@ class ChatState with _$ChatState {
     this.pendingApproval,
     this.savedFile,
     this.eventFormRequest,
+    this.todoFormRequest,
   });
 
   /// 질문 · 답 글(말풍선 · 되돌린 질문)은 남기지 않는다.
@@ -274,5 +309,6 @@ class ChatState with _$ChatState {
       'attachmentNotice: ${attachmentNotice?.reason.name}, '
       'attachBlock: ${attachBlock?.name}, preparing: $preparing, '
       'useRecords: $useRecords, pendingApproval: $pendingApproval, '
-      'savedFile: $savedFile, eventFormRequest: $eventFormRequest)';
+      'savedFile: $savedFile, eventFormRequest: $eventFormRequest, '
+      'todoFormRequest: $todoFormRequest)';
 }

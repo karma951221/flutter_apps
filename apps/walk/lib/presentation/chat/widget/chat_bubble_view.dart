@@ -14,6 +14,7 @@ import 'attachment_chip.dart';
 import 'chat_progress_view.dart';
 import 'cited_entry_chip.dart';
 import 'event_form_chip.dart';
+import 'todo_form_chip.dart';
 
 /// 말풍선 하나. 내 질문은 오른쪽, 답은 왼쪽. 질문은 고를 수 있는 평문, 답은 마크다운
 /// ([AnswerMarkdown] — 표 · 코드 · ```svg 그림 · 작업 폴더 그림)으로 보이고 [SelectionArea] 로 고른다.
@@ -34,6 +35,7 @@ class ChatBubbleView extends StatelessWidget {
     this.onOpenAttachment,
     this.readImage,
     this.onOpenEventForm,
+    this.onOpenTodoForm,
     super.key,
   });
 
@@ -67,6 +69,9 @@ class ChatBubbleView extends StatelessWidget {
 
   /// 일정 작성 열기 칩을 눌렀다. null 이면 칩은 표시만 한다.
   final ValueChanged<ChatEventForm>? onOpenEventForm;
+
+  /// 할 일 확인 칩을 눌렀다. null 이면 칩은 표시만 한다.
+  final ValueChanged<ChatTodoForm>? onOpenTodoForm;
 
   /// 설정에서 고칠 수 있는 실패 — 키 없음 · 잘못된 키 · 크레딧 부족.
   static const _settingsFailures = {
@@ -257,7 +262,8 @@ class ChatBubbleView extends StatelessWidget {
                 ],
               ),
             ],
-            if (bubble.eventForms.isNotEmpty) ...[
+            if (bubble.eventForms.isNotEmpty ||
+                bubble.todoForms.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -268,6 +274,15 @@ class ChatBubbleView extends StatelessWidget {
                       key: ValueKey('event-form-${form.callId}'),
                       form: form,
                       onOpen: switch (onOpenEventForm) {
+                        final open? => () => open(form),
+                        null => null,
+                      },
+                    ),
+                  for (final form in bubble.todoForms)
+                    TodoFormChip(
+                      key: ValueKey('todo-form-${form.callId}'),
+                      form: form,
+                      onOpen: switch (onOpenTodoForm) {
                         final open? => () => open(form),
                         null => null,
                       },

@@ -11741,6 +11741,240 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.'**
   String get walkScheduleCategoryDeleteHidden;
+
+  /// 일정 보기 고르기: 할 일 목록
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일'**
+  String get walkScheduleViewTodo;
+
+  /// 할 일 묶음 머리: 마감이 지난 것
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 마감'**
+  String get walkTodoGroupOverdue;
+
+  /// 할 일 묶음 머리: 오늘 마감
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkTodoGroupToday;
+
+  /// 할 일 묶음 머리: 마감이 뒤인 것
+  ///
+  /// In ko, this message translates to:
+  /// **'앞으로'**
+  String get walkTodoGroupUpcoming;
+
+  /// 할 일 묶음 머리: 마감 없는 것
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜 없음'**
+  String get walkTodoGroupSomeday;
+
+  /// 할 일 묶음 머리: 끝낸 것(접힘)
+  ///
+  /// In ko, this message translates to:
+  /// **'완료 {count}'**
+  String walkTodoGroupDone(int count);
+
+  /// 완료 묶음을 펼쳤을 때 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'완료 비우기'**
+  String get walkTodoClearDone;
+
+  /// 완료 비우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'완료한 할 일 {count}개를 지울까요?'**
+  String walkTodoClearDoneTitle(int count);
+
+  /// 완료 비우기 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'지우면 되돌릴 수 없어요.'**
+  String get walkTodoClearDoneBody;
+
+  /// 할 일 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 적어 두세요'**
+  String get walkTodoEmpty;
+
+  /// 할 일 입력창 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 짧게 적어 보세요'**
+  String get walkTodoInputHint;
+
+  /// 할 일 입력창 보내기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'넣기'**
+  String get walkTodoSend;
+
+  /// 할 일 입력창: AI 정리 진행 중
+  ///
+  /// In ko, this message translates to:
+  /// **'정리하는 중…'**
+  String get walkTodoAiWorking;
+
+  /// AI 정리 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 정리를 못 해 적은 그대로 넣었어요'**
+  String get walkTodoAiFailed;
+
+  /// 할 일 삭제 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 지웠어요'**
+  String get walkTodoDeleted;
+
+  /// 할 일 삭제 스낵바 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkTodoUndo;
+
+  /// 확인 시트에서 넣은 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 {count}개를 넣었어요'**
+  String walkTodoAdded(int count);
+
+  /// 할 일 저장 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 저장하지 못했어요'**
+  String get walkTodoSaveFailed;
+
+  /// 할 일 읽기 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일을 불러오지 못했어요'**
+  String get walkTodoLoadFailed;
+
+  /// 확인 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 확인'**
+  String get walkTodoConfirmTitle;
+
+  /// 확인 시트 넣기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 넣기'**
+  String walkTodoConfirmAdd(int count);
+
+  /// 마감 칩: 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'마감 없음'**
+  String get walkTodoDueNone;
+
+  /// 편집 시트: 마감 지우기
+  ///
+  /// In ko, this message translates to:
+  /// **'마감 지우기'**
+  String get walkTodoDueClear;
+
+  /// 편집 시트: 마감 행 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'마감'**
+  String get walkTodoDueLabel;
+
+  /// 편집 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 고치기'**
+  String get walkTodoEditTitle;
+
+  /// 편집 시트: 제목 입력
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get walkTodoTitleLabel;
+
+  /// 편집 시트: 메모 입력
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get walkTodoNoteLabel;
+
+  /// 할 일 체크박스 의미(끝냄)
+  ///
+  /// In ko, this message translates to:
+  /// **'끝냄'**
+  String get walkTodoDone;
+
+  /// 할 일 AI 정리 첫 사용 동의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'AI로 할 일 정리'**
+  String get walkTodoAiConsentTitle;
+
+  /// 할 일 AI 정리 동의 — 보내는 것과 벤더
+  ///
+  /// In ko, this message translates to:
+  /// **'넣을 때 적은 글과 오늘 날짜가 {vendor}로 전송돼 할 일 항목과 마감으로 나눠요. 일정 설정에서 끌 수 있어요.'**
+  String walkTodoAiConsentNotice(String vendor);
+
+  /// 할 일 AI 동의: 수락
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get walkTodoAiConsentAccept;
+
+  /// 할 일 AI 동의: 거절 — 끄고 그대로 넣기
+  ///
+  /// In ko, this message translates to:
+  /// **'안 함'**
+  String get walkTodoAiConsentDecline;
+
+  /// 일정 설정: 할 일 AI 정리 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 AI 정리'**
+  String get walkScheduleSettingsTodoAi;
+
+  /// 일정 설정: 할 일 AI 정리 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'적은 글을 물어보기에 연결한 AI로 항목과 마감으로 나눠요'**
+  String get walkScheduleSettingsTodoAiDetail;
+
+  /// 사용량 화면: 할 일 AI 정리 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 정리'**
+  String get walkChatUsageTodoParse;
+
+  /// 채팅 진행 줄: fill_todo_form 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 목록 채우는 중'**
+  String get walkChatToolTodoForm;
+
+  /// 채팅 진행 줄: fill_todo_form 성공
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 목록 채움'**
+  String get walkChatToolFilledTodoForm;
+
+  /// 답 말풍선 아래 칩: 채운 할 일 확인 시트를 연다
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 {count}개 확인'**
+  String walkChatTodoFormOpen(int count);
+
+  /// 답 말풍선 아래 칩: 넣었다(누를 수 없음)
+  ///
+  /// In ko, this message translates to:
+  /// **'넣음 — 할 일 {count}개'**
+  String walkChatTodoFormSaved(int count);
 }
 
 class _AppLocalizationsDelegate

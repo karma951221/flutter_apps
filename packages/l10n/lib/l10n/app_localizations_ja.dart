@@ -6581,4 +6581,135 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkScheduleCategoryDeleteHidden =>
       'そのカテゴリは現在非表示のため、予定画面には表示されません。通知は届きます。';
+
+  @override
+  String get walkScheduleViewTodo => 'やること';
+
+  @override
+  String get walkTodoGroupOverdue => '期限切れ';
+
+  @override
+  String get walkTodoGroupToday => '今日';
+
+  @override
+  String get walkTodoGroupUpcoming => 'これから';
+
+  @override
+  String get walkTodoGroupSomeday => '日付なし';
+
+  @override
+  String walkTodoGroupDone(int count) {
+    return '完了 $count';
+  }
+
+  @override
+  String get walkTodoClearDone => '完了を消す';
+
+  @override
+  String walkTodoClearDoneTitle(int count) {
+    return '完了した$count件を削除しますか？';
+  }
+
+  @override
+  String get walkTodoClearDoneBody => '削除すると元に戻せません。';
+
+  @override
+  String get walkTodoEmpty => 'やることを書き留めましょう';
+
+  @override
+  String get walkTodoInputHint => 'やることを短く入力';
+
+  @override
+  String get walkTodoSend => '追加';
+
+  @override
+  String get walkTodoAiWorking => '整理中…';
+
+  @override
+  String get walkTodoAiFailed => 'AIで整理できなかったので、そのまま追加しました';
+
+  @override
+  String get walkTodoDeleted => 'やることを削除しました';
+
+  @override
+  String get walkTodoUndo => '元に戻す';
+
+  @override
+  String walkTodoAdded(int count) {
+    return 'やることを$count件追加しました';
+  }
+
+  @override
+  String get walkTodoSaveFailed => 'やることを保存できませんでした';
+
+  @override
+  String get walkTodoLoadFailed => 'やることを読み込めませんでした';
+
+  @override
+  String get walkTodoConfirmTitle => 'やることを確認';
+
+  @override
+  String walkTodoConfirmAdd(int count) {
+    return '$count件追加';
+  }
+
+  @override
+  String get walkTodoDueNone => '期限なし';
+
+  @override
+  String get walkTodoDueClear => '期限をクリア';
+
+  @override
+  String get walkTodoDueLabel => '期限';
+
+  @override
+  String get walkTodoEditTitle => 'やることを編集';
+
+  @override
+  String get walkTodoTitleLabel => 'タイトル';
+
+  @override
+  String get walkTodoNoteLabel => 'メモ';
+
+  @override
+  String get walkTodoDone => '完了';
+
+  @override
+  String get walkTodoAiConsentTitle => 'AIでやることを整理';
+
+  @override
+  String walkTodoAiConsentNotice(String vendor) {
+    return '追加するとき、入力した文と今日の日付が$vendorに送信され、やることと期限に分けます。予定の設定でオフにできます。';
+  }
+
+  @override
+  String get walkTodoAiConsentAccept => 'オンにする';
+
+  @override
+  String get walkTodoAiConsentDecline => '使わない';
+
+  @override
+  String get walkScheduleSettingsTodoAi => 'AIでやることを整理';
+
+  @override
+  String get walkScheduleSettingsTodoAiDetail => '入力した文を「質問」に接続したAIで項目と期限に分けます';
+
+  @override
+  String get walkChatUsageTodoParse => 'やること整理';
+
+  @override
+  String get walkChatToolTodoForm => 'やることを入力中';
+
+  @override
+  String get walkChatToolFilledTodoForm => 'やることを入力済み';
+
+  @override
+  String walkChatTodoFormOpen(int count) {
+    return 'やること$count件を確認';
+  }
+
+  @override
+  String walkChatTodoFormSaved(int count) {
+    return '追加済み — $count件';
+  }
 }

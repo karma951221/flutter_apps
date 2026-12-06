@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/chat/chat_vendor.dart';
 import '../../domain/schedule/repository/schedule_preferences.dart';
 
 /// 타입이 다르거나 범위 밖이면 기본값. "알림 없음"(null)은 [noneValue] 로 저장한다.
@@ -15,6 +16,10 @@ class PrefsSchedulePreferences implements SchedulePreferences {
   static const allDayReminderKey = 'walk.schedule.allDayReminder';
   static const allDayMinuteKey = 'walk.schedule.allDayMinuteOfDay';
   static const lastViewKey = 'walk.schedule.lastView';
+  static const todoAiKey = 'walk.schedule.todoAi';
+
+  /// 기기마다 다시 묻는다 — 백업하지 않는다(일기 AI 스토리 동의와 같다).
+  static const todoAiVendorKey = 'walk.schedule.todoAi.vendor';
 
   /// 알림 없음을 뜻하는 저장값(기본값과 구별하려고 키를 비우지 않는다).
   static const noneValue = -1;
@@ -77,4 +82,23 @@ class PrefsSchedulePreferences implements SchedulePreferences {
   @override
   Future<void> setLastView(ScheduleView v) =>
       _prefs.setString(lastViewKey, v.name);
+
+  @override
+  bool get todoAiEnabled => switch (_prefs.get(todoAiKey)) {
+    final bool v => v,
+    _ => true,
+  };
+
+  @override
+  Future<void> setTodoAiEnabled(bool v) => _prefs.setBool(todoAiKey, v);
+
+  @override
+  ChatVendor? get todoAiVendor => switch (_prefs.get(todoAiVendorKey)) {
+    final String v => ChatVendor.values.asNameMap()[v],
+    _ => null,
+  };
+
+  @override
+  Future<void> setTodoAiVendor(ChatVendor v) =>
+      _prefs.setString(todoAiVendorKey, v.name);
 }

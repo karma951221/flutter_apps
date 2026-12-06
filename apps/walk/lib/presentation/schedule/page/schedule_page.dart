@@ -18,12 +18,14 @@ import '../widget/schedule_list_view.dart';
 import '../widget/schedule_month_view.dart';
 import '../widget/schedule_reminder_banners.dart';
 import '../widget/time_grid.dart';
+import '../widget/todo_view.dart';
 import 'categories_page.dart';
 import 'event_actions.dart';
 import 'event_detail_page.dart';
 import 'event_editor_page.dart';
 
-/// 도구 › 일정 — 보기 넷(월 · 주 · 일 · 목록)으로 일정을 본다. 앱바는 도구 탭이 그린다.
+/// 도구 › 일정 — 보기 넷(월 · 주 · 일 · 목록)으로 일정을 보고, 다섯째 보기에서 할 일을 적는다.
+/// 앱바는 도구 탭이 그린다.
 ///
 /// cubit 은 셸 위에 있어(앱이 떠 있는 동안 하나) 여기서는 읽기만 한다.
 class SchedulePage extends StatefulWidget {
@@ -118,7 +120,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 onToday: _goToday,
                 onViewChanged: (view) => unawaited(_cubit.setView(view)),
               ),
-              if (state.hiddenCategories > 0)
+              if (state.hiddenCategories > 0 && state.view != ScheduleView.todo)
                 HiddenCategoriesLine(
                   count: state.hiddenCategories,
                   onShow: () => unawaited(CategoriesPage.open(context)),
@@ -158,6 +160,7 @@ class _SchedulePageState extends State<SchedulePage> {
         onOpen: _open,
         onLongPress: _showActions,
       ),
+      ScheduleView.todo => TodoView(active: widget.active),
       ScheduleView.week || ScheduleView.day => TimeGrid(
         key: _gridKeys[state.view],
         state: state,

@@ -567,6 +567,189 @@ case _:
 }
 
 /// @nodoc
+mixin _$ChatTodoForm {
+
+ String get callId; List<TodoDraft> get drafts; bool get saved;
+/// Create a copy of ChatTodoForm
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChatTodoFormCopyWith<ChatTodoForm> get copyWith => _$ChatTodoFormCopyWithImpl<ChatTodoForm>(this as ChatTodoForm, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatTodoForm&&(identical(other.callId, callId) || other.callId == callId)&&const DeepCollectionEquality().equals(other.drafts, drafts)&&(identical(other.saved, saved) || other.saved == saved));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,callId,const DeepCollectionEquality().hash(drafts),saved);
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChatTodoFormCopyWith<$Res>  {
+  factory $ChatTodoFormCopyWith(ChatTodoForm value, $Res Function(ChatTodoForm) _then) = _$ChatTodoFormCopyWithImpl;
+@useResult
+$Res call({
+ String callId, List<TodoDraft> drafts, bool saved
+});
+
+
+
+
+}
+/// @nodoc
+class _$ChatTodoFormCopyWithImpl<$Res>
+    implements $ChatTodoFormCopyWith<$Res> {
+  _$ChatTodoFormCopyWithImpl(this._self, this._then);
+
+  final ChatTodoForm _self;
+  final $Res Function(ChatTodoForm) _then;
+
+/// Create a copy of ChatTodoForm
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? callId = null,Object? drafts = null,Object? saved = null,}) {
+  return _then(ChatTodoForm(
+callId: null == callId ? _self.callId : callId // ignore: cast_nullable_to_non_nullable
+as String,drafts: null == drafts ? _self.drafts : drafts // ignore: cast_nullable_to_non_nullable
+as List<TodoDraft>,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ChatTodoForm].
+extension ChatTodoFormPatterns on ChatTodoForm {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(){
+final _that = this;
+switch (_that) {
+case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(){
+final _that = this;
+switch (_that) {
+case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>() {final _that = this;
+switch (_that) {
+case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>() {final _that = this;
+switch (_that) {
+case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
 mixin _$ChatEventForm {
 
  String get callId; EventContent get content; bool get saved;
@@ -752,7 +935,7 @@ case _:
 /// @nodoc
 mixin _$ChatBubble {
 
- ChatRole get role; String get text; List<DiaryEntry> get cited; ChatFailure? get failure; ChatErrorDetail? get failureDetail; bool get stopped; int? get seq; ChatProgress? get progress; List<ChatAttachmentRef> get attachments; String? get model; List<ChatEventForm> get eventForms;
+ ChatRole get role; String get text; List<DiaryEntry> get cited; ChatFailure? get failure; ChatErrorDetail? get failureDetail; bool get stopped; int? get seq; ChatProgress? get progress; List<ChatAttachmentRef> get attachments; String? get model; List<ChatEventForm> get eventForms; List<ChatTodoForm> get todoForms;
 /// Create a copy of ChatBubble
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -763,12 +946,12 @@ $ChatBubbleCopyWith<ChatBubble> get copyWith => _$ChatBubbleCopyWithImpl<ChatBub
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatBubble&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.cited, cited)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureDetail, failureDetail) || other.failureDetail == failureDetail)&&(identical(other.stopped, stopped) || other.stopped == stopped)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.progress, progress) || other.progress == progress)&&const DeepCollectionEquality().equals(other.attachments, attachments)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.eventForms, eventForms));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatBubble&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.cited, cited)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureDetail, failureDetail) || other.failureDetail == failureDetail)&&(identical(other.stopped, stopped) || other.stopped == stopped)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.progress, progress) || other.progress == progress)&&const DeepCollectionEquality().equals(other.attachments, attachments)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.eventForms, eventForms)&&const DeepCollectionEquality().equals(other.todoForms, todoForms));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,role,text,const DeepCollectionEquality().hash(cited),failure,failureDetail,stopped,seq,progress,const DeepCollectionEquality().hash(attachments),model,const DeepCollectionEquality().hash(eventForms));
+int get hashCode => Object.hash(runtimeType,role,text,const DeepCollectionEquality().hash(cited),failure,failureDetail,stopped,seq,progress,const DeepCollectionEquality().hash(attachments),model,const DeepCollectionEquality().hash(eventForms),const DeepCollectionEquality().hash(todoForms));
 
 
 
@@ -779,7 +962,7 @@ abstract mixin class $ChatBubbleCopyWith<$Res>  {
   factory $ChatBubbleCopyWith(ChatBubble value, $Res Function(ChatBubble) _then) = _$ChatBubbleCopyWithImpl;
 @useResult
 $Res call({
- ChatRole role, String text, List<DiaryEntry> cited, ChatFailure? failure, ChatErrorDetail? failureDetail, bool stopped, int? seq, ChatProgress? progress, List<ChatAttachmentRef> attachments, String? model, List<ChatEventForm> eventForms
+ ChatRole role, String text, List<DiaryEntry> cited, ChatFailure? failure, ChatErrorDetail? failureDetail, bool stopped, int? seq, ChatProgress? progress, List<ChatAttachmentRef> attachments, String? model, List<ChatEventForm> eventForms, List<ChatTodoForm> todoForms
 });
 
 
@@ -796,7 +979,7 @@ class _$ChatBubbleCopyWithImpl<$Res>
 
 /// Create a copy of ChatBubble
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? role = null,Object? text = null,Object? cited = null,Object? failure = freezed,Object? failureDetail = freezed,Object? stopped = null,Object? seq = freezed,Object? progress = freezed,Object? attachments = null,Object? model = freezed,Object? eventForms = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? role = null,Object? text = null,Object? cited = null,Object? failure = freezed,Object? failureDetail = freezed,Object? stopped = null,Object? seq = freezed,Object? progress = freezed,Object? attachments = null,Object? model = freezed,Object? eventForms = null,Object? todoForms = null,}) {
   return _then(ChatBubble(
 role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as ChatRole,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -809,7 +992,8 @@ as int?,progress: freezed == progress ? _self.progress : progress // ignore: cas
 as ChatProgress?,attachments: null == attachments ? _self.attachments : attachments // ignore: cast_nullable_to_non_nullable
 as List<ChatAttachmentRef>,model: freezed == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
 as String?,eventForms: null == eventForms ? _self.eventForms : eventForms // ignore: cast_nullable_to_non_nullable
-as List<ChatEventForm>,
+as List<ChatEventForm>,todoForms: null == todoForms ? _self.todoForms : todoForms // ignore: cast_nullable_to_non_nullable
+as List<ChatTodoForm>,
   ));
 }
 
@@ -943,7 +1127,7 @@ case _:
 /// @nodoc
 mixin _$ChatState {
 
- ChatAccess get access; List<ChatBubble> get bubbles; bool get busy; String? get restoredDraft; String? get conversationId; bool get temporary; ChatVendor get vendor; bool get loading; ModelChipData? get model; bool get modelsInvalidKey; bool get selectionReplaced; List<ChatAttachment> get pendingAttachments; AttachmentNotice? get attachmentNotice; AttachBlock? get attachBlock; bool get preparing; bool get useRecords; PendingApproval? get pendingApproval; SavedFileNotice? get savedFile; ChatEventForm? get eventFormRequest;
+ ChatAccess get access; List<ChatBubble> get bubbles; bool get busy; String? get restoredDraft; String? get conversationId; bool get temporary; ChatVendor get vendor; bool get loading; ModelChipData? get model; bool get modelsInvalidKey; bool get selectionReplaced; List<ChatAttachment> get pendingAttachments; AttachmentNotice? get attachmentNotice; AttachBlock? get attachBlock; bool get preparing; bool get useRecords; PendingApproval? get pendingApproval; SavedFileNotice? get savedFile; ChatEventForm? get eventFormRequest; ChatTodoForm? get todoFormRequest;
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -954,12 +1138,12 @@ $ChatStateCopyWith<ChatState> get copyWith => _$ChatStateCopyWithImpl<ChatState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.access, access) || other.access == access)&&const DeepCollectionEquality().equals(other.bubbles, bubbles)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.restoredDraft, restoredDraft) || other.restoredDraft == restoredDraft)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.temporary, temporary) || other.temporary == temporary)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.model, model) || other.model == model)&&(identical(other.modelsInvalidKey, modelsInvalidKey) || other.modelsInvalidKey == modelsInvalidKey)&&(identical(other.selectionReplaced, selectionReplaced) || other.selectionReplaced == selectionReplaced)&&const DeepCollectionEquality().equals(other.pendingAttachments, pendingAttachments)&&(identical(other.attachmentNotice, attachmentNotice) || other.attachmentNotice == attachmentNotice)&&(identical(other.attachBlock, attachBlock) || other.attachBlock == attachBlock)&&(identical(other.preparing, preparing) || other.preparing == preparing)&&(identical(other.useRecords, useRecords) || other.useRecords == useRecords)&&(identical(other.pendingApproval, pendingApproval) || other.pendingApproval == pendingApproval)&&(identical(other.savedFile, savedFile) || other.savedFile == savedFile)&&(identical(other.eventFormRequest, eventFormRequest) || other.eventFormRequest == eventFormRequest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.access, access) || other.access == access)&&const DeepCollectionEquality().equals(other.bubbles, bubbles)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.restoredDraft, restoredDraft) || other.restoredDraft == restoredDraft)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.temporary, temporary) || other.temporary == temporary)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.model, model) || other.model == model)&&(identical(other.modelsInvalidKey, modelsInvalidKey) || other.modelsInvalidKey == modelsInvalidKey)&&(identical(other.selectionReplaced, selectionReplaced) || other.selectionReplaced == selectionReplaced)&&const DeepCollectionEquality().equals(other.pendingAttachments, pendingAttachments)&&(identical(other.attachmentNotice, attachmentNotice) || other.attachmentNotice == attachmentNotice)&&(identical(other.attachBlock, attachBlock) || other.attachBlock == attachBlock)&&(identical(other.preparing, preparing) || other.preparing == preparing)&&(identical(other.useRecords, useRecords) || other.useRecords == useRecords)&&(identical(other.pendingApproval, pendingApproval) || other.pendingApproval == pendingApproval)&&(identical(other.savedFile, savedFile) || other.savedFile == savedFile)&&(identical(other.eventFormRequest, eventFormRequest) || other.eventFormRequest == eventFormRequest)&&(identical(other.todoFormRequest, todoFormRequest) || other.todoFormRequest == todoFormRequest));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,access,const DeepCollectionEquality().hash(bubbles),busy,restoredDraft,conversationId,temporary,vendor,loading,model,modelsInvalidKey,selectionReplaced,const DeepCollectionEquality().hash(pendingAttachments),attachmentNotice,attachBlock,preparing,useRecords,pendingApproval,savedFile,eventFormRequest]);
+int get hashCode => Object.hashAll([runtimeType,access,const DeepCollectionEquality().hash(bubbles),busy,restoredDraft,conversationId,temporary,vendor,loading,model,modelsInvalidKey,selectionReplaced,const DeepCollectionEquality().hash(pendingAttachments),attachmentNotice,attachBlock,preparing,useRecords,pendingApproval,savedFile,eventFormRequest,todoFormRequest]);
 
 
 
@@ -970,7 +1154,7 @@ abstract mixin class $ChatStateCopyWith<$Res>  {
   factory $ChatStateCopyWith(ChatState value, $Res Function(ChatState) _then) = _$ChatStateCopyWithImpl;
 @useResult
 $Res call({
- ChatAccess access, List<ChatBubble> bubbles, bool busy, String? restoredDraft, String? conversationId, bool temporary, ChatVendor vendor, bool loading, ModelChipData? model, bool modelsInvalidKey, bool selectionReplaced, List<ChatAttachment> pendingAttachments, AttachmentNotice? attachmentNotice, AttachBlock? attachBlock, bool preparing, bool useRecords, PendingApproval? pendingApproval, SavedFileNotice? savedFile, ChatEventForm? eventFormRequest
+ ChatAccess access, List<ChatBubble> bubbles, bool busy, String? restoredDraft, String? conversationId, bool temporary, ChatVendor vendor, bool loading, ModelChipData? model, bool modelsInvalidKey, bool selectionReplaced, List<ChatAttachment> pendingAttachments, AttachmentNotice? attachmentNotice, AttachBlock? attachBlock, bool preparing, bool useRecords, PendingApproval? pendingApproval, SavedFileNotice? savedFile, ChatEventForm? eventFormRequest, ChatTodoForm? todoFormRequest
 });
 
 
@@ -987,7 +1171,7 @@ class _$ChatStateCopyWithImpl<$Res>
 
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? bubbles = null,Object? busy = null,Object? restoredDraft = freezed,Object? conversationId = freezed,Object? temporary = null,Object? vendor = null,Object? loading = null,Object? model = freezed,Object? modelsInvalidKey = null,Object? selectionReplaced = null,Object? pendingAttachments = null,Object? attachmentNotice = freezed,Object? attachBlock = freezed,Object? preparing = null,Object? useRecords = null,Object? pendingApproval = freezed,Object? savedFile = freezed,Object? eventFormRequest = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? bubbles = null,Object? busy = null,Object? restoredDraft = freezed,Object? conversationId = freezed,Object? temporary = null,Object? vendor = null,Object? loading = null,Object? model = freezed,Object? modelsInvalidKey = null,Object? selectionReplaced = null,Object? pendingAttachments = null,Object? attachmentNotice = freezed,Object? attachBlock = freezed,Object? preparing = null,Object? useRecords = null,Object? pendingApproval = freezed,Object? savedFile = freezed,Object? eventFormRequest = freezed,Object? todoFormRequest = freezed,}) {
   return _then(ChatState(
 access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as ChatAccess,bubbles: null == bubbles ? _self.bubbles : bubbles // ignore: cast_nullable_to_non_nullable
@@ -1008,7 +1192,8 @@ as bool,useRecords: null == useRecords ? _self.useRecords : useRecords // ignore
 as bool,pendingApproval: freezed == pendingApproval ? _self.pendingApproval : pendingApproval // ignore: cast_nullable_to_non_nullable
 as PendingApproval?,savedFile: freezed == savedFile ? _self.savedFile : savedFile // ignore: cast_nullable_to_non_nullable
 as SavedFileNotice?,eventFormRequest: freezed == eventFormRequest ? _self.eventFormRequest : eventFormRequest // ignore: cast_nullable_to_non_nullable
-as ChatEventForm?,
+as ChatEventForm?,todoFormRequest: freezed == todoFormRequest ? _self.todoFormRequest : todoFormRequest // ignore: cast_nullable_to_non_nullable
+as ChatTodoForm?,
   ));
 }
 

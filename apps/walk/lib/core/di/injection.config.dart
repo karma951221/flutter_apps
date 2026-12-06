@@ -89,6 +89,7 @@ import '../../data/profile/prefs_profile_repository.dart' as _i33;
 import '../../data/schedule/channel_event_reminder_scheduler.dart' as _i591;
 import '../../data/schedule/database/schedule_database.dart' as _i444;
 import '../../data/schedule/drift_schedule_repository.dart' as _i777;
+import '../../data/schedule/drift_todo_repository.dart' as _i820;
 import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
@@ -144,6 +145,7 @@ import '../../domain/chat/tool/event_form_tools.dart' as _i1072;
 import '../../domain/chat/tool/image_tools.dart' as _i935;
 import '../../domain/chat/tool/life_tools.dart' as _i70;
 import '../../domain/chat/tool/location_tools.dart' as _i361;
+import '../../domain/chat/tool/todo_form_tools.dart' as _i465;
 import '../../domain/chat/tool/weather_tools.dart' as _i313;
 import '../../domain/chat/tool/wiki_tools.dart' as _i268;
 import '../../domain/chat/tool/workspace_tools.dart' as _i215;
@@ -187,7 +189,10 @@ import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
 import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
 import '../../domain/schedule/repository/schedule_repository.dart' as _i384;
+import '../../domain/schedule/repository/todo_repository.dart' as _i980;
+import '../../domain/schedule/todo_ai/todo_parser.dart' as _i860;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
+import '../../domain/schedule/usecase/todo_use_case.dart' as _i171;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
@@ -217,6 +222,7 @@ import '../../presentation/schedule/cubit/event_detail_cubit.dart' as _i265;
 import '../../presentation/schedule/cubit/event_editor_cubit.dart' as _i417;
 import '../../presentation/schedule/cubit/schedule_cubit.dart' as _i916;
 import '../../presentation/schedule/cubit/schedule_trash_cubit.dart' as _i239;
+import '../../presentation/schedule/cubit/todo_cubit.dart' as _i672;
 import '../../presentation/schedule/format/l10n_event_reminder_texts.dart'
     as _i154;
 import '../../presentation/transit/cubit/point_picker_cubit.dart' as _i77;
@@ -277,6 +283,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
     gh.lazySingleton<_i488.MediaPickGuard>(() => _i488.MediaPickGuard());
@@ -508,6 +515,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceNamer>(),
       ),
     );
+    gh.lazySingleton<_i980.TodoRepository>(
+      () => _i820.DriftTodoRepository(gh<_i444.ScheduleDatabase>()),
+      dispose: _i820.disposeTodoRepository,
+    );
     gh.lazySingleton<_i1060.Workspace>(
       () => _i373.FileWorkspace.standard(gh<_i494.Clock>()),
     );
@@ -564,6 +575,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1013.SchedulePreferences>(
       () => _i868.PrefsSchedulePreferences(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i171.TodoUseCase>(
+      () => _i171.TodoUseCase(
+        gh<_i980.TodoRepository>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.lazySingleton<_i669.ChatUsageRepository>(
       () => _i1028.DriftChatUsageRepository(gh<_i933.ChatDatabase>()),
@@ -632,6 +650,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i880.ChatModelCatalog>(),
         gh<_i752.ChatHistoryRepository>(),
         gh<_i440.ChatSuggestionStore>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i860.TodoParser>(
+      () => _i860.TodoParser(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i1013.SchedulePreferences>(),
         gh<_i520.ChatUsageLog>(),
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
@@ -820,6 +849,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i265.EventDetailCubit>(
       () => _i265.EventDetailCubit(gh<_i870.ScheduleUseCase>()),
     );
+    gh.factory<_i672.TodoCubit>(
+      () => _i672.TodoCubit(
+        gh<_i171.TodoUseCase>(),
+        gh<_i860.TodoParser>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.factory<_i341.SearchStations>(
       () => _i341.SearchStations(
         gh<_i621.StationSearch>(),
@@ -984,6 +1020,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i313.WeatherTools>(),
       ),
     );
+    gh.lazySingleton<_i1000.BackupService>(
+      () => registerModule.backupService(
+        gh<List<_i355.BackupAreaSource>>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+        gh<_i497.Directory>(instanceName: 'appCache'),
+        gh<_i494.Clock>(),
+        gh<_i1041.BackupFiles>(),
+      ),
+    );
     gh.lazySingleton<_i502.ChatSession>(
       () => _i502.ChatSession(
         gh<_i1004.ChatModelRegistry>(),
@@ -1003,15 +1048,7 @@ extension GetItInjectableX on _i174.GetIt {
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
         eventForm: gh<_i1072.EventFormTools>(),
-      ),
-    );
-    gh.lazySingleton<_i1000.BackupService>(
-      () => registerModule.backupService(
-        gh<List<_i355.BackupAreaSource>>(),
-        gh<_i497.Directory>(instanceName: 'appDocs'),
-        gh<_i497.Directory>(instanceName: 'appCache'),
-        gh<_i494.Clock>(),
-        gh<_i1041.BackupFiles>(),
+        todoForm: gh<_i465.TodoFormTools>(),
       ),
     );
     gh.factory<_i221.BackupCubit>(

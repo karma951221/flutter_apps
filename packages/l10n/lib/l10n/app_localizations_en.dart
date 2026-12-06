@@ -7166,4 +7166,137 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkScheduleCategoryDeleteHidden =>
       'That category is hidden right now, so they won\'t appear in your schedule. Reminders still arrive.';
+
+  @override
+  String get walkScheduleViewTodo => 'To-do';
+
+  @override
+  String get walkTodoGroupOverdue => 'Overdue';
+
+  @override
+  String get walkTodoGroupToday => 'Today';
+
+  @override
+  String get walkTodoGroupUpcoming => 'Upcoming';
+
+  @override
+  String get walkTodoGroupSomeday => 'No date';
+
+  @override
+  String walkTodoGroupDone(int count) {
+    return 'Done $count';
+  }
+
+  @override
+  String get walkTodoClearDone => 'Clear done';
+
+  @override
+  String walkTodoClearDoneTitle(int count) {
+    return 'Delete $count completed to-dos?';
+  }
+
+  @override
+  String get walkTodoClearDoneBody => 'This can\'t be undone.';
+
+  @override
+  String get walkTodoEmpty => 'Jot down what you need to do';
+
+  @override
+  String get walkTodoInputHint => 'Type a quick to-do';
+
+  @override
+  String get walkTodoSend => 'Add';
+
+  @override
+  String get walkTodoAiWorking => 'Sorting…';
+
+  @override
+  String get walkTodoAiFailed =>
+      'Couldn\'t sort with AI, so it was added as typed';
+
+  @override
+  String get walkTodoDeleted => 'To-do deleted';
+
+  @override
+  String get walkTodoUndo => 'Undo';
+
+  @override
+  String walkTodoAdded(int count) {
+    return 'Added $count to-dos';
+  }
+
+  @override
+  String get walkTodoSaveFailed => 'Couldn\'t save the to-do';
+
+  @override
+  String get walkTodoLoadFailed => 'Couldn\'t load to-dos';
+
+  @override
+  String get walkTodoConfirmTitle => 'Review to-dos';
+
+  @override
+  String walkTodoConfirmAdd(int count) {
+    return 'Add $count';
+  }
+
+  @override
+  String get walkTodoDueNone => 'No due date';
+
+  @override
+  String get walkTodoDueClear => 'Clear due date';
+
+  @override
+  String get walkTodoDueLabel => 'Due';
+
+  @override
+  String get walkTodoEditTitle => 'Edit to-do';
+
+  @override
+  String get walkTodoTitleLabel => 'Title';
+
+  @override
+  String get walkTodoNoteLabel => 'Note';
+
+  @override
+  String get walkTodoDone => 'Done';
+
+  @override
+  String get walkTodoAiConsentTitle => 'Sort to-dos with AI';
+
+  @override
+  String walkTodoAiConsentNotice(String vendor) {
+    return 'When you add, what you typed and today\'s date are sent to $vendor to split it into to-dos and due dates. You can turn this off in schedule settings.';
+  }
+
+  @override
+  String get walkTodoAiConsentAccept => 'Turn on';
+
+  @override
+  String get walkTodoAiConsentDecline => 'Not now';
+
+  @override
+  String get walkScheduleSettingsTodoAi => 'Sort to-dos with AI';
+
+  @override
+  String get walkScheduleSettingsTodoAiDetail =>
+      'Splits what you type into items and due dates with the AI connected in Ask';
+
+  @override
+  String get walkChatUsageTodoParse => 'To-do sorting';
+
+  @override
+  String get walkChatToolTodoForm => 'Filling to-dos';
+
+  @override
+  String get walkChatToolFilledTodoForm => 'Filled to-dos';
+
+  @override
+  String walkChatTodoFormOpen(int count) {
+    return 'Review $count to-dos';
+  }
+
+  @override
+  String walkChatTodoFormSaved(int count) {
+    return 'Added — $count to-dos';
+  }
 }

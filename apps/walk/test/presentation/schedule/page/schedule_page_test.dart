@@ -29,10 +29,13 @@ import 'package:walk/presentation/schedule/widget/schedule_header.dart';
 import 'package:walk/presentation/schedule/widget/time_grid.dart';
 import 'package:walk/presentation/schedule/widget/time_grid_column.dart';
 import 'package:walk/presentation/schedule/widget/time_grid_header.dart';
+import 'package:walk/presentation/schedule/widget/todo_view.dart';
+import 'package:walk/presentation/schedule/widget/schedule_new_event_button.dart';
 import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
 
 import '../../../support/diary_fixtures.dart';
 import '../../../support/schedule_fakes.dart';
+import '../../../support/todo_fakes.dart';
 import '../schedule_test_app.dart';
 
 class _MockWalk extends Mock implements WalkUseCase {}
@@ -63,6 +66,7 @@ void main() {
       ..registerSingleton<HolidayCalendar>(
         FakeHolidayCalendar({DateTime(2026, 12, 25): '성탄절'}),
       );
+    registerFakeTodos(clock);
   });
   tearDown(() async {
     await cubit.close();
@@ -177,7 +181,10 @@ void main() {
     void hideDefault() =>
         repo.storedCategories = [defaultCategory.copyWith(visible: false)];
 
-    for (final view in ScheduleView.values) {
+    for (final view in ScheduleView.values.where(
+      // 할 일 보기는 일정을 그리지 않아 숨긴 분류 줄도 없다.
+      (v) => v != ScheduleView.todo,
+    )) {
       testWidgets('숨긴 분류에 일정이 있으면 머리 아래 한 줄 — 다시 보이면 거둔다(${view.name})', (
         tester,
       ) async {
@@ -295,7 +302,10 @@ void main() {
     }
 
     for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
-      for (final view in ScheduleView.values) {
+      for (final view in ScheduleView.values.where(
+        // 할 일 보기는 일정을 그리지 않아 숨긴 분류 줄도 없다.
+        (v) => v != ScheduleView.todo,
+      )) {
         for (final scale in [
           1.3,
           // 월 달력 칸은 2배에서 이 안내와 상관없이 넘친다(테스트 글꼴).
@@ -458,11 +468,11 @@ void main() {
   });
 
   group('보기 전환', () {
-    testWidgets('세그먼트 넷 — 고르면 바뀌고 기억한다', (tester) async {
+    testWidgets('세그먼트 다섯 — 고르면 바뀌고 기억한다', (tester) async {
       add('회의', DateTime(2026, 11, 25, 14));
       await pump(tester);
       final segments = find.byType(SegmentedButton<ScheduleView>);
-      for (final label in ['월', '주', '일', '목록']) {
+      for (final label in ['월', '주', '일', '목록', '할 일']) {
         expect(
           find.descendant(of: segments, matching: find.text(label)),
           findsOneWidget,
@@ -474,6 +484,25 @@ void main() {
       expect(find.byType(MonthGrid), findsNothing);
       expect(prefs.lastView, ScheduleView.list);
       expect(find.text('회의'), findsOneWidget);
+    });
+
+    testWidgets('할 일 보기 — 일정 대신 할 일 목록, [오늘] · ‹ › · 새 일정 ＋ 없음', (
+      tester,
+    ) async {
+      add('회의', DateTime(2026, 11, 25, 14));
+      await pump(tester);
+      await tapView(tester, '할 일');
+      expect(prefs.lastView, ScheduleView.todo);
+      expect(find.byType(TodoView), findsOneWidget);
+      expect(find.text('회의'), findsNothing);
+      expect(find.widgetWithText(AppButton, '오늘'), findsNothing);
+      expect(find.byIcon(Icons.chevron_left), findsNothing);
+
+      await pumpScheduleApp(
+        tester,
+        BlocProvider.value(value: cubit, child: const ScheduleNewEventButton()),
+      );
+      expect(find.byType(FloatingActionButton), findsNothing);
     });
 
     testWidgets('주 · 일은 시간 눈금 — 고른 날을 지킨다', (tester) async {
@@ -968,15 +997,16 @@ void main() {
           textScale: 1.3,
         );
         expect(tester.takeException(), isNull);
-        // 세그먼트 라벨이 잘리지 않고 제 칸(한 칸 = 전체의 1/4) 안에 들어온다.
+        // 세그먼트 라벨이 잘리지 않고 제 칸(한 칸 = 전체의 1/보기 수) 안에 들어온다.
         final segments = find.byType(SegmentedButton<ScheduleView>);
         final labels = find.descendant(
           of: segments,
           matching: find.byType(Text),
         );
-        expect(labels, findsNWidgets(4));
-        final cellWidth = tester.getSize(segments).width / 4;
-        for (var i = 0; i < 4; i++) {
+        final n = ScheduleView.values.length;
+        expect(labels, findsNWidgets(n));
+        final cellWidth = tester.getSize(segments).width / n;
+        for (var i = 0; i < n; i++) {
           final paragraph = tester.renderObject<RenderParagraph>(labels.at(i));
           expect(
             paragraph.size.width,
