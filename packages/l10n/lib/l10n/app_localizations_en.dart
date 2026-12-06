@@ -2912,10 +2912,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkDiarySearchTabPlace => 'Places';
 
   @override
-  String get walkDiarySearchBodyPrompt => 'Type words to find in your entries';
+  String get walkDiarySearchPrompt =>
+      'Search text, stories, hashtags and places';
 
   @override
-  String get walkDiarySearchStoryPrompt => 'Type a story name to find';
+  String walkDiarySearchSection(String name, int count) {
+    return '$name $count';
+  }
 
   @override
   String get walkDiarySearchNoResults => 'No results';

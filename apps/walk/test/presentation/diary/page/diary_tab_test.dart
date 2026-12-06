@@ -526,8 +526,6 @@ void main() {
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
       expect(find.byType(DiarySearchPage), findsOneWidget);
-      await tester.tap(find.widgetWithText(Tab, '스토리'));
-      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '제주');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();

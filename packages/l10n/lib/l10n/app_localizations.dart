@@ -3194,7 +3194,7 @@ abstract class AppLocalizations {
   /// **'{start} ~ {end}'**
   String walkDiaryStoryPeriod(String start, String end);
 
-  /// 일기 피드 카드 — 접힌 긴 본문을 펼치는 버튼
+  /// 일기 피드 카드의 접힌 긴 본문 · 일기 검색의 접힌 결과 묶음을 펼치는 버튼
   ///
   /// In ko, this message translates to:
   /// **'더 보기'**
@@ -5138,41 +5138,41 @@ abstract class AppLocalizations {
   /// **'일기 검색'**
   String get walkDiarySearchHint;
 
-  /// 일기 검색 탭 — 기록 본문에서 찾기
+  /// 일기 검색 결과 묶음 — 기록 본문에서 찾은 것
   ///
   /// In ko, this message translates to:
   /// **'글'**
   String get walkDiarySearchTabBody;
 
-  /// 일기 검색 탭 — 스토리 이름에서 찾기
+  /// 일기 검색 결과 묶음 — 이름이 맞는 스토리
   ///
   /// In ko, this message translates to:
   /// **'스토리'**
   String get walkDiarySearchTabStory;
 
-  /// 일기 검색 탭 — 해시태그 추천
+  /// 일기 검색 결과 묶음 — 해시태그
   ///
   /// In ko, this message translates to:
   /// **'해시태그'**
   String get walkDiarySearchTabTag;
 
-  /// 일기 검색 탭 — 장소 추천
+  /// 일기 검색 결과 묶음 — 장소
   ///
   /// In ko, this message translates to:
   /// **'장소'**
   String get walkDiarySearchTabPlace;
 
-  /// 일기 검색 글 탭에서 아직 아무것도 입력하지 않았을 때 안내
+  /// 일기 검색 화면에서 아직 아무것도 입력하지 않았을 때 안내
   ///
   /// In ko, this message translates to:
-  /// **'글에서 찾을 말을 입력해 보세요'**
-  String get walkDiarySearchBodyPrompt;
+  /// **'글 · 스토리 · 해시태그 · 장소에서 찾아요'**
+  String get walkDiarySearchPrompt;
 
-  /// 일기 검색 스토리 탭에서 아직 아무것도 입력하지 않았을 때 안내
+  /// 일기 검색 결과 묶음 머리 — 묶음 이름과 결과 개수
   ///
   /// In ko, this message translates to:
-  /// **'찾을 스토리 이름을 입력해 보세요'**
-  String get walkDiarySearchStoryPrompt;
+  /// **'{name} {count}'**
+  String walkDiarySearchSection(String name, int count);
 
   /// 일기 검색 결과가 없을 때 안내
   ///

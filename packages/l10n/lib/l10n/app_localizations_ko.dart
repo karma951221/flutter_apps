@@ -2742,10 +2742,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkDiarySearchTabPlace => '장소';
 
   @override
-  String get walkDiarySearchBodyPrompt => '글에서 찾을 말을 입력해 보세요';
+  String get walkDiarySearchPrompt => '글 · 스토리 · 해시태그 · 장소에서 찾아요';
 
   @override
-  String get walkDiarySearchStoryPrompt => '찾을 스토리 이름을 입력해 보세요';
+  String walkDiarySearchSection(String name, int count) {
+    return '$name $count';
+  }
 
   @override
   String get walkDiarySearchNoResults => '찾는 결과가 없어요';

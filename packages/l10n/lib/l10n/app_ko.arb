@@ -2331,7 +2331,7 @@
   },
   "walkDiaryShowMore": "더 보기",
   "@walkDiaryShowMore": {
-    "description": "일기 피드 카드 — 접힌 긴 본문을 펼치는 버튼"
+    "description": "일기 피드 카드의 접힌 긴 본문 · 일기 검색의 접힌 결과 묶음을 펼치는 버튼"
   },
   "walkDiaryPlace": "📍 {name}",
   "@walkDiaryPlace": {
@@ -3891,27 +3891,35 @@
   },
   "walkDiarySearchTabBody": "글",
   "@walkDiarySearchTabBody": {
-    "description": "일기 검색 탭 — 기록 본문에서 찾기"
+    "description": "일기 검색 결과 묶음 — 기록 본문에서 찾은 것"
   },
   "walkDiarySearchTabStory": "스토리",
   "@walkDiarySearchTabStory": {
-    "description": "일기 검색 탭 — 스토리 이름에서 찾기"
+    "description": "일기 검색 결과 묶음 — 이름이 맞는 스토리"
   },
   "walkDiarySearchTabTag": "해시태그",
   "@walkDiarySearchTabTag": {
-    "description": "일기 검색 탭 — 해시태그 추천"
+    "description": "일기 검색 결과 묶음 — 해시태그"
   },
   "walkDiarySearchTabPlace": "장소",
   "@walkDiarySearchTabPlace": {
-    "description": "일기 검색 탭 — 장소 추천"
+    "description": "일기 검색 결과 묶음 — 장소"
   },
-  "walkDiarySearchBodyPrompt": "글에서 찾을 말을 입력해 보세요",
-  "@walkDiarySearchBodyPrompt": {
-    "description": "일기 검색 글 탭에서 아직 아무것도 입력하지 않았을 때 안내"
+  "walkDiarySearchPrompt": "글 · 스토리 · 해시태그 · 장소에서 찾아요",
+  "@walkDiarySearchPrompt": {
+    "description": "일기 검색 화면에서 아직 아무것도 입력하지 않았을 때 안내"
   },
-  "walkDiarySearchStoryPrompt": "찾을 스토리 이름을 입력해 보세요",
-  "@walkDiarySearchStoryPrompt": {
-    "description": "일기 검색 스토리 탭에서 아직 아무것도 입력하지 않았을 때 안내"
+  "walkDiarySearchSection": "{name} {count}",
+  "@walkDiarySearchSection": {
+    "description": "일기 검색 결과 묶음 머리 — 묶음 이름과 결과 개수",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "walkDiarySearchNoResults": "찾는 결과가 없어요",
   "@walkDiarySearchNoResults": {
