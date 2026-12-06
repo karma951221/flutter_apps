@@ -46,7 +46,6 @@ class _WalkHomePageState extends State<WalkHomePage> {
   late final _month = PeriodActivityCubit(_useCase, PeriodKind.month);
   late final AppLifecycleListener _lifecycle;
   PeriodKind _kind = PeriodKind.week;
-  _WalkView _view = _WalkView.today;
 
   /// 아직 연출하지 않은 축하의 날짜(자정). 판정이 참이면 그날로 두고, 카드가 연출하면 비운다 —
   /// 카드가 다시 만들어져도(재시도 · 스크롤) 되풀이하지 않고, 날이 바뀌면 다시 켤 수 있다.
@@ -195,134 +194,119 @@ class _WalkHomePageState extends State<WalkHomePage> {
     );
   }
 
-  /// 권한이 있을 때 — 오늘(목표 링) · 기록(주간 · 월간 그래프) 두 탭. 한 화면에 다 두면
-  /// 정보가 많아 나눴다(2026-10-21 사용자 결정).
+  /// 권한이 있을 때 — 한 스크롤에 오늘(목표 링 카드)과 기록(주간 · 월간 그래프)을 위아래로 둔다.
+  /// 2026-10-21 에 두 탭으로 나눴다가, 하단 탭 › 상단 탭 › 오늘 · 기록 › 주간 · 월간으로 탭이 세 단
+  /// 겹친다는 QA 로 다시 합쳤다(2026-12-06 사용자 결정). 두 묶음은 섹션 머리로 나누고, 주간 · 월간은
+  /// 기록 머리 오른쪽의 작은 세그먼트로 바꾼다.
   Widget _dashboard(AppLocalizations l10n) => BlocListener<StepGoalCubit, int>(
-    // 목표를 낮춰 새로 달성해도 축하한다. 탭 바깥에 두어 기록 탭을 보는 중에도 듣는다.
+    // 목표를 낮춰 새로 달성해도 축하한다.
     listener: (context, goal) {
       if (_today.state case TodayActivityLoaded(:final activity)) {
         _judgeCelebration(activity, goal);
       }
     },
-    child: Column(
-      children: [
-        // 도구 탭이 이미 상단 탭바를 그려 두 줄로 겹치지 않게 안쪽 전환은 세그먼트로 한다.
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            0,
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<_WalkView>(
-              key: const Key('walk-view-switch'),
-              segments: [
-                ButtonSegment(
-                  value: _WalkView.today,
-                  label: Text(l10n.walkToday),
-                ),
-                ButtonSegment(
-                  value: _WalkView.history,
-                  label: Text(l10n.walkTabHistory),
-                ),
-              ],
-              selected: {_view},
-              showSelectedIcon: false,
-              onSelectionChanged: (selected) =>
-                  setState(() => _view = selected.first),
+    child: RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView(
+        // 섹션 머리가 좌우 md 를 스스로 두므로 목록은 좌우 여백 없이, 본문만 md 로 감싼다.
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        children: [
+          AppSectionHeader(l10n.walkToday),
+          _inset(_todayCard(l10n)),
+          AppSectionHeader(
+            l10n.walkTabHistory,
+            trailing: _PeriodKindSwitch(
+              kind: _kind,
+              onChanged: (kind) => setState(() => _kind = kind),
             ),
           ),
-        ),
-        Expanded(
-          child: IndexedStack(
-            index: _view.index,
-            children: [_todayTab(l10n), _historyTab(l10n)],
-          ),
-        ),
-      ],
+          _inset(_periodSection(context)),
+        ],
+      ),
     ),
   );
 
-  Widget _todayTab(AppLocalizations l10n) => RefreshIndicator(
-    onRefresh: _refresh,
-    child: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        BlocBuilder<TodayActivityCubit, TodayActivityState>(
-          bloc: _today,
-          builder: (context, state) => switch (state) {
-            TodayActivityLoading() => const WalkSkeleton(
-              height: AppSpacing.xl * 9,
-            ),
-            TodayActivityFailure() => AppPlaceholder(
-              icon: Icons.error_outline,
-              message: l10n.walkLoadFailed,
-              actionLabel: l10n.commonRetry,
-              onAction: _today.load,
-            ),
-            TodayActivityLoaded(:final activity) => TodayGoalCard(
-              activity: activity,
-              goal: context.select((StepGoalCubit c) => c.state),
-              celebrate: _celebrateFor == DateUtils.dateOnly(activity.date),
-              // 연출 중 build 에서 불리므로 setState 없이 비운다 — 다음 build 부터 false.
-              onCelebrated: () => _celebrateFor = null,
-            ),
-          },
-        ),
-      ],
-    ),
+  Widget _inset(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    child: child,
   );
 
-  Widget _historyTab(AppLocalizations l10n) => RefreshIndicator(
-    onRefresh: _refresh,
-    child: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        Center(
-          child: SegmentedButton<PeriodKind>(
-            segments: [
-              ButtonSegment(
-                value: PeriodKind.week,
-                label: Text(l10n.walkTabWeek),
-              ),
-              ButtonSegment(
-                value: PeriodKind.month,
-                label: Text(l10n.walkTabMonth),
-              ),
-            ],
-            selected: {_kind},
-            showSelectedIcon: false,
-            onSelectionChanged: (selected) =>
-                setState(() => _kind = selected.first),
+  Widget _todayCard(AppLocalizations l10n) =>
+      BlocBuilder<TodayActivityCubit, TodayActivityState>(
+        bloc: _today,
+        builder: (context, state) => switch (state) {
+          TodayActivityLoading() => const WalkSkeleton(
+            height: AppSpacing.xl * 9,
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AnimatedSwitcher(
-          duration: !AppMotion.enabled(context) ? Duration.zero : AppMotion.long,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0, 0.04),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
+          TodayActivityFailure() => AppPlaceholder(
+            icon: Icons.error_outline,
+            message: l10n.walkLoadFailed,
+            actionLabel: l10n.commonRetry,
+            onAction: _today.load,
           ),
-          child: PeriodSection(
-            key: ValueKey(_kind),
-            cubit: switch (_kind) {
-              PeriodKind.week => _week,
-              PeriodKind.month => _month,
-            },
+          TodayActivityLoaded(:final activity) => TodayGoalCard(
+            activity: activity,
+            goal: context.select((StepGoalCubit c) => c.state),
+            celebrate: _celebrateFor == DateUtils.dateOnly(activity.date),
+            // 연출 중 build 에서 불리므로 setState 없이 비운다 — 다음 build 부터 false.
+            onCelebrated: () => _celebrateFor = null,
           ),
-        ),
-      ],
+        },
+      );
+
+  Widget _periodSection(BuildContext context) => AnimatedSwitcher(
+    duration: !AppMotion.enabled(context) ? Duration.zero : AppMotion.long,
+    transitionBuilder: (child, animation) => FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      ),
+    ),
+    child: PeriodSection(
+      key: ValueKey(_kind),
+      cubit: switch (_kind) {
+        PeriodKind.week => _week,
+        PeriodKind.month => _month,
+      },
     ),
   );
 }
 
-/// 걷기 화면 안쪽 전환 — 오늘(목표 링) · 기록(주간 · 월간 그래프).
-enum _WalkView { today, history }
+/// 기록 머리 오른쪽의 주간 | 월간 전환. 머리 줄에 들어가도록 촘촘하게 그린다.
+class _PeriodKindSwitch extends StatelessWidget {
+  const _PeriodKindSwitch({required this.kind, required this.onChanged});
+
+  final PeriodKind kind;
+  final ValueChanged<PeriodKind> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SegmentedButton<PeriodKind>(
+      key: const Key('walk-period-kind'),
+      // 머리 줄이라 촘촘하게. 글자를 키웠으면 좌우 여백을 더 줄여 360dp · 1.3배 영어에서도
+      // 제목이 잘리지 않게 한다.
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(
+            horizontal: MediaQuery.textScalerOf(context).scale(1) > 1
+                ? AppSpacing.xs
+                : AppSpacing.sm,
+          ),
+        ),
+      ),
+      segments: [
+        ButtonSegment(value: PeriodKind.week, label: Text(l10n.walkTabWeek)),
+        ButtonSegment(value: PeriodKind.month, label: Text(l10n.walkTabMonth)),
+      ],
+      selected: {kind},
+      showSelectedIcon: false,
+      onSelectionChanged: (selected) => onChanged(selected.first),
+    );
+  }
+}
