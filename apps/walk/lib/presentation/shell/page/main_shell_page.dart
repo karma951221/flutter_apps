@@ -59,7 +59,7 @@ import '../widget/system_bar_bottom_padding.dart';
 import 'log_tab.dart';
 import 'tools_tab.dart';
 
-/// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 앞으로 할 일에 쓰는 알람 · 일정 · 날씨 · 길찾기를
+/// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 앞으로 할 일에 쓰는 알람 · 일정 · 날씨를
 /// 상단 탭([ToolsSection])으로 묶는다. [log] 는 지나온 하루 — 일기 · 지도 · 걷기를
 /// 상단 탭([LogSection])으로 묶는다. 물어보기는 덜 써서 그 뒤, 앱 전역 설정([SettingsTab])이 맨 끝이다.
 enum ShellTab { tools, log, chat, settings }

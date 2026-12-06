@@ -16,7 +16,6 @@ import '../../map/widget/record_interval_sheet.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../profile/page/profile_page.dart';
 import '../../profile/widget/profile_avatar.dart';
-import '../../transit/open_transit_key_settings.dart';
 import '../cubit/connection_status_cubit.dart';
 import '../cubit/diary_settings_cubit.dart';
 import '../cubit/theme_cubit.dart';
@@ -108,13 +107,6 @@ class _SettingsTabState extends State<SettingsTab> {
             Icons.key_outlined,
             l10n.walkSettingsAiConnection,
             subtitle: const _AiConnectionLabel(),
-          ),
-          AppListTile(
-            key: const Key('settings-open-transit'),
-            leading: const Icon(Icons.directions_transit_outlined),
-            title: Text(l10n.walkTransitSettingsTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => unawaited(openTransitKeySettings(context)),
           ),
           AppSectionHeader(l10n.walkSettingsLocation),
           const _LocationRecordSwitch(),

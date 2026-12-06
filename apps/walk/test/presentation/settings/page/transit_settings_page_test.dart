@@ -220,15 +220,9 @@ void main() {
     expect(find.byKey(const Key('transit-key-delete')), findsNothing);
   });
 
-  testWidgets('설정 탭 › 연결에 길찾기 키 행이 있고 누르면 키 설정', (tester) async {
+  testWidgets('설정 탭에는 길찾기 키 행이 없다', (tester) async {
     await h.pump(tester, const SettingsTab(active: true));
 
-    final row = find.byKey(const Key('settings-open-transit'));
-    expect(row, findsOneWidget);
-    await tester.ensureVisible(row);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TransitSettingsPage), findsOneWidget);
+    expect(find.byKey(const Key('settings-open-transit')), findsNothing);
   });
 }

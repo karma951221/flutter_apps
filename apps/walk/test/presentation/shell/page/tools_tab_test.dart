@@ -30,12 +30,10 @@ import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_trash_page.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
-import 'package:walk/presentation/shell/widget/feature_menu.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
 import 'package:walk/domain/transit/usecase/transit_point_suggestions.dart';
 import 'package:walk/presentation/transit/cubit/transit_cubit.dart';
 import 'package:walk/presentation/transit/cubit/transit_state.dart';
-import 'package:walk/presentation/transit/page/transit_page.dart';
 import 'package:walk/presentation/weather/cubit/weather_cubit.dart';
 import 'package:walk/domain/weather/weather_problem.dart';
 import 'package:walk/presentation/weather/cubit/weather_state.dart';
@@ -288,7 +286,7 @@ void main() {
     expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 일정 · 날씨 · 길찾기 — 지도 · 걷기는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 일정 · 날씨 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
@@ -304,7 +302,7 @@ void main() {
             )
             .data,
     ];
-    expect(labels, ['알람', '일정', '날씨', '길찾기']);
+    expect(labels, ['알람', '일정', '날씨']);
     expect(tabs.every((t) => t.icon != null), isTrue);
     // 넷 모두 테두리형, 크기는 탭 테마가 정한다.
     final icons = [for (final t in tabs) t.icon! as Icon];
@@ -314,35 +312,16 @@ void main() {
         Icons.alarm_outlined,
         Icons.calendar_month_outlined,
         Icons.wb_sunny_outlined,
-        Icons.directions_transit_outlined,
       ],
     );
     expect(icons.every((i) => i.size == null), isTrue);
     expect(find.byType(MapTab, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('길찾기 상단 탭을 누르면 TransitPage 가 보인다', (tester) async {
-    final shell = await pump(tester);
+  testWidgets('길찾기 상단 탭은 없다', (tester) async {
+    await pump(tester);
 
-    await tester.tap(find.text('길찾기'));
-    await tester.pumpAndSettle();
-
-    expect(shell.changes, [ToolsSection.transit]);
-    expect(find.byType(TransitPage), findsOneWidget);
-  });
-
-  testWidgets('길찾기 ⋮ 는 FeatureMenu 의 "길찾기 설정"(키)만 — 앱 설정은 하단 설정 탭', (
-    tester,
-  ) async {
-    await pump(tester, initial: ToolsSection.transit);
-
-    expect(find.byType(FeatureMenu), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('menu-transit-key')), findsOneWidget);
-    expect(find.text('길찾기 설정'), findsOneWidget);
-    expect(find.byKey(const Key('menu-settings-app')), findsNothing);
-    expect(find.byKey(const Key('menu-settings-walk')), findsNothing);
+    expect(find.text('길찾기'), findsNothing);
   });
 
   testWidgets('360dp · 글자 1.3배에서 상단 탭이 넘치지 않는다', (tester) async {
@@ -354,7 +333,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('길찾기'), findsOneWidget);
+    expect(find.text('날씨'), findsOneWidget);
   });
 
   for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
@@ -367,8 +346,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final tabs = find.byType(Tab);
-      expect(tabs, findsNWidgets(4));
-      for (var i = 0; i < 4; i++) {
+      expect(tabs, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
         final tab = tabs.at(i);
         final label = find.descendant(of: tab, matching: find.byType(Text));
         // 그려진(배율 적용된) 라벨이 탭 칸 안에 들어와야 한다.
@@ -387,20 +366,6 @@ void main() {
       }
     });
   }
-
-  testWidgets('360dp · 글자 1.3배에서 길찾기 본문이 넘치지 않는다', (tester) async {
-    await pump(tester, initial: ToolsSection.transit);
-    // 하네스가 800x1800 으로 그리므로 그다음에 좁힌다.
-    await tester.binding.setSurfaceSize(const Size(360, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(TransitPage), findsOneWidget);
-    expect(find.byType(TransitView), findsOneWidget);
-  });
 
   testWidgets('360dp · 글자 1.3배에서 일정 본문이 넘치지 않는다', (tester) async {
     await pump(tester, initial: ToolsSection.schedule);

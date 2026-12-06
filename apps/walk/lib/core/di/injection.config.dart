@@ -699,13 +699,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i830.SettingsBackupArea>(
-      () => registerModule.settingsBackupArea(
-        gh<_i460.SharedPreferences>(),
-        gh<_i716.ProfileRepository>(),
-        gh<_i920.TransitApiKey>(),
-      ),
-    );
     gh.lazySingleton<_i58.MapStyleCubit>(
       () => _i58.MapStyleCubit(gh<_i483.MapStylePreferences>()),
       dispose: (i) => i.close(),
@@ -715,6 +708,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1060.Workspace>(),
         gh<_i695.AttachmentLoader>(),
         changes: gh<_i155.WorkspaceChanges>(),
+      ),
+    );
+    gh.lazySingleton<_i830.SettingsBackupArea>(
+      () => registerModule.settingsBackupArea(
+        gh<_i460.SharedPreferences>(),
+        gh<_i716.ProfileRepository>(),
       ),
     );
     gh.lazySingleton<_i122.DiaryRepository>(

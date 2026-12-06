@@ -157,8 +157,7 @@ abstract class RegisterModule {
   SettingsBackupArea settingsBackupArea(
     SharedPreferences prefs,
     ProfileRepository profile,
-    TransitApiKey transitKey,
-  ) => SettingsBackupArea(prefs, profile, transitKey);
+  ) => SettingsBackupArea(prefs, profile);
 
   /// 길찾기 키 — 보안 저장소 다음에 빌드 주입(`CommuteApiKeys.odsay`)을 쓴다.
   @lazySingleton

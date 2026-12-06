@@ -10,7 +10,6 @@ import '../../../domain/backup/backup_failure.dart';
 import '../../../domain/backup/restore_notice.dart';
 import '../../../domain/profile/profile.dart';
 import '../../../domain/profile/profile_repository.dart';
-import '../../../domain/transit/usecase/transit_api_key.dart';
 import '../../commute/prefs_place_repository.dart';
 import '../../location/prefs_location_preferences.dart';
 import '../../location/prefs_map_style_preferences.dart';
@@ -44,13 +43,10 @@ const _prefKeys = {
 /// 프로필은 이름 · 소개 · 사진만 담는다. "물어보기에 이름 알려주기"는 외부 전송 동의 성격이라 담지 않고,
 /// 복원하면 꺼진다. `profile.json` 이 없는 옛 백업은 지금 프로필을 그대로 둔다.
 class SettingsBackupArea implements BackupAreaSource {
-  SettingsBackupArea(this._prefs, this._profile, this._transitKey);
+  SettingsBackupArea(this._prefs, this._profile);
 
   final SharedPreferences _prefs;
   final ProfileRepository _profile;
-
-  /// 길찾기 키는 백업에 담지 않으므로 복원 뒤 쓸 수 있는 키가 있는지만 본다.
-  final TransitApiKey _transitKey;
 
   Directory _areaDir(Directory root) => Directory('${root.path}/${id.name}');
 
@@ -162,9 +158,6 @@ class SettingsBackupArea implements BackupAreaSource {
   }
 
   @override
-  Future<Set<RestoreNotice>> afterRestore() async => {
-    if (_prefs.containsKey(SecureTransitKeyStore.statusKey) &&
-        await _transitKey.current() == null)
-      RestoreNotice.transitKeyNeeded,
-  };
+  // 길찾기 화면을 뺐으므로(2026-12-06) 키를 다시 넣으라는 안내도 내지 않는다.
+  Future<Set<RestoreNotice>> afterRestore() async => const {};
 }

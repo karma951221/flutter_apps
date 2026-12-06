@@ -2223,7 +2223,7 @@ void main() {
   });
 
   group('날씨 상단 탭', () {
-    testWidgets('도구 상단 탭은 알람 · 일정 · 날씨 · 길찾기', (tester) async {
+    testWidgets('도구 상단 탭은 알람 · 일정 · 날씨', (tester) async {
       await pump(tester);
       final labels = tester
           .widgetList<Text>(
@@ -2231,7 +2231,7 @@ void main() {
           )
           .map((t) => t.data)
           .toList();
-      expect(labels, ['알람', '일정', '날씨', '길찾기']);
+      expect(labels, ['알람', '일정', '날씨']);
     });
 
     testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {
