@@ -121,11 +121,11 @@ return needsConsent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  delta,TResult Function( String text)?  done,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult Function()?  needsConsent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String text)?  delta,TResult Function( String text,  List<String> tags)?  done,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult Function()?  needsConsent,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DraftDelta() when delta != null:
 return delta(_that.text);case DraftDone() when done != null:
-return done(_that.text);case DraftFailed() when failed != null:
+return done(_that.text,_that.tags);case DraftFailed() when failed != null:
 return failed(_that.failure,_that.detail);case DraftNeedsConsent() when needsConsent != null:
 return needsConsent();case _:
   return orElse();
@@ -145,11 +145,11 @@ return needsConsent();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  delta,required TResult Function( String text)  done,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,required TResult Function()  needsConsent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String text)  delta,required TResult Function( String text,  List<String> tags)  done,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,required TResult Function()  needsConsent,}) {final _that = this;
 switch (_that) {
 case DraftDelta():
 return delta(_that.text);case DraftDone():
-return done(_that.text);case DraftFailed():
+return done(_that.text,_that.tags);case DraftFailed():
 return failed(_that.failure,_that.detail);case DraftNeedsConsent():
 return needsConsent();}
 }
@@ -165,11 +165,11 @@ return needsConsent();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  delta,TResult? Function( String text)?  done,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult? Function()?  needsConsent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String text)?  delta,TResult? Function( String text,  List<String> tags)?  done,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,TResult? Function()?  needsConsent,}) {final _that = this;
 switch (_that) {
 case DraftDelta() when delta != null:
 return delta(_that.text);case DraftDone() when done != null:
-return done(_that.text);case DraftFailed() when failed != null:
+return done(_that.text,_that.tags);case DraftFailed() when failed != null:
 return failed(_that.failure,_that.detail);case DraftNeedsConsent() when needsConsent != null:
 return needsConsent();case _:
   return null;
@@ -245,10 +245,17 @@ as String,
 
 
 class DraftDone implements DraftEvent {
-  const DraftDone(this.text);
+  const DraftDone(this.text, {final  List<String> tags = const <String>[]}): _tags = tags;
   
 
  final  String text;
+ final  List<String> _tags;
+@JsonKey() List<String> get tags {
+  if (_tags is EqualUnmodifiableListView) return _tags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tags);
+}
+
 
 /// Create a copy of DraftEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -260,12 +267,12 @@ $DraftDoneCopyWith<DraftDone> get copyWith => _$DraftDoneCopyWithImpl<DraftDone>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftDone&&(identical(other.text, text) || other.text == text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftDone&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other._tags, _tags));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,text);
+int get hashCode => Object.hash(runtimeType,text,const DeepCollectionEquality().hash(_tags));
 
 
 
@@ -276,7 +283,7 @@ abstract mixin class $DraftDoneCopyWith<$Res> implements $DraftEventCopyWith<$Re
   factory $DraftDoneCopyWith(DraftDone value, $Res Function(DraftDone) _then) = _$DraftDoneCopyWithImpl;
 @useResult
 $Res call({
- String text
+ String text, List<String> tags
 });
 
 
@@ -293,10 +300,11 @@ class _$DraftDoneCopyWithImpl<$Res>
 
 /// Create a copy of DraftEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? text = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? text = null,Object? tags = null,}) {
   return _then(DraftDone(
 null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,
+as String,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

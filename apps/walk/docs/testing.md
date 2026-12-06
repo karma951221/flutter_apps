@@ -164,11 +164,12 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `data/diary/prefs_diary_preferences_test.dart` (4) | `PrefsDiaryPreferences` | 기본 7일 · 새 인스턴스로 왕복 · 타입이 다르거나 모르는 값은 기본값(보기 모드 저장은 화면 재기획으로 없어짐) |
 | `domain/chat/chat_model_rules_test.dart` 초안 모델 | `draftModelOf` · 생각 끄기 모양 | 최신 Haiku · `*-mini` / `*-terra`(nano · luna 제외) · 목록 없으면 상수 · 모델별 thinking/effort |
 | `domain/diary/draft/draft_length_test.dart` (7) | `DraftLength` | 기본 2~4 · 짧은 메모 1~2 · 경계 20/21자 · 사진 3/4장 · 99/100자 · 앞뒤 공백 |
-| `domain/diary/draft/draft_prompt_test.dart` (19) | 초안 프롬프트 | 맥락 줄 · 빈 값 생략 · 촬영 시각 범위 · **좌표 없음** · 공통 지시 · 문장 수 · 다듬기 · 문체별 지시 · 사진 지시 · 메모 언어 / 비면 앱 언어 · 촬영 시각이 3시간 넘게 다르고 자동 위치면 장소 빼기 · 직접 넣은 장소는 보냄 |
-| `domain/diary/draft/draft_writer_test.dart` (26) | `DraftWriter` | 가능 여부 · 키 없음 · 동의 없음 · 스트림 조각 → 끝 · 초안 모델(Haiku · mini) · 출력 상한 600 · 생각 끔 · fastMode 끔 · 빈 글 · 거절 · 오류 매핑 · invalidKey 기록 · 사용량 `diaryDraft` · 사진 끔 / 켬(4장까지) / 읽기 실패 · `canSeePhotos` · 구독을 끊으면 요청도 끊김 |
+| `domain/diary/draft/draft_prompt_test.dart` (21) | 초안 프롬프트 | 맥락 줄 · 빈 값 생략 · 촬영 시각 범위 · **좌표 없음** · 공통 지시 · 문장 수 · 다듬기 · 문체별 지시 · 사진 지시 · 메모 언어 / 비면 앱 언어 · 촬영 시각이 3시간 넘게 다르고 자동 위치면 장소 빼기 · 직접 넣은 장소는 보냄 · 해시태그 지시(켬 / 끔, 문체 지시 뒤) · 자주 쓴 태그 줄 |
+| `domain/diary/draft/draft_tags_test.dart` (10) | `DraftTags` | 끝 줄 태그 떼기 · 정규화 · 중복 · 쉼표 · 최대 5 · 태그 줄 없음 / 섞인 줄 / `# 제목` 은 무시 · 30자 초과 · 빈 태그 버림 · 태그 줄만 · 흘리는 중 끝 줄 가리기 |
+| `domain/diary/draft/draft_writer_test.dart` (26) | `DraftWriter` | 가능 여부 · 키 없음 · 동의 없음 · 스트림 조각 → 끝 · 초안 모델(Haiku · mini) · 출력 상한 600 · 생각 끔 · fastMode 끔 · 빈 글 · 거절 · 오류 매핑 · invalidKey 기록 · 사용량 `diaryDraft` · 사진 끔 / 켬(4장까지) / 읽기 실패 · `canSeePhotos` · 구독을 끊으면 요청도 끊김 · 해시태그 자동 달기: 끝 줄 태그를 `done.tags` 로 · 조각에 태그 줄 안 보임 · 태그 줄 없음 · `#`로 시작한 본문 줄은 늦게 흘림 · 태그만이면 실패 · 끄면 지시 · 떼기 · 자주 쓴 태그 조회 없음 · 자주 쓴 태그 10개까지 · 못 읽으면 없이 |
 | `domain/diary/draft/photo_meta_test.dart` (5) | `PhotoMeta` | 촬영 범위 · `takenFarFromNow`(3시간 경계) |
 | `data/diary/media/exif_photo_meta_reader_test.dart` (7) | `ExifPhotoMetaReader` | 테스트 안에서 만든 EXIF JPEG: 촬영 시각 · GPS 는 읽지 않음 · GPS 만 있으면 null · EXIF 없음 · 깨진 파일 · 없는 파일 · 0 시각 → null |
-| `data/diary/prefs_diary_preferences_test.dart` 자동 초안 (4) | `PrefsDiaryPreferences` | 기본값(일기체 · 꺼짐) · 왕복 · 키 이름 · 모르는 값 · 다른 타입 |
+| `data/diary/prefs_diary_preferences_test.dart` 자동 초안 (7) | `PrefsDiaryPreferences` | 기본값(일기체 · 꺼짐) · 왕복 · 키 이름 · 모르는 값 · 다른 타입 · 해시태그 자동 달기 기본 켬 · 왕복 · 다른 타입이면 켬 |
 | `data/diary/prefs_diary_preferences_test.dart` AI 스토리 (3) | `PrefsDiaryPreferences` | 기본(켬 · 동의 없음) · 왕복 · 다른 타입 · 모르는 벤더 → 기본값 |
 | `domain/diary/classify/story_classify_prompt_test.dart` (16) | `StoryClassifyPrompt` | 목록에 있는 `story_id` → existing · 기본 스토리 · **없는 id → null** · 코드 블록 · 앞뒤 말 · 이유 없음 / 숫자 · 이유 공백 정리 · 80자 자르기 · 두 키가 함께면 id 우선 · `new_story` → create · 기존 이름과 같으면(대소문자 · 공백 · '일상') existing · 이름 30자(이모지 단위) · 빈 이름 · **JSON 아님 · 배열 · 키 없음 → null** · user 글(스토리 id · 이름 · 최근 기록 · 시각 · 장소 · 태그 · 본문, 길이 자르기) · system(두 JSON 모양 · 언어) |
 | `domain/diary/classify/story_classifier_test.dart` (19) | `StoryClassifier` | 가능 여부: 키 없음 · 키 저장소 실패 · 설정 꺼짐 → unavailable, 동의 없음 → needsConsent, 이 기능 동의 또는 물어보기 동의 → ready · 동의 / 끄기 저장 · 고르기: 초안 모델 · 도구 없음 · 생각 끔 · 출력 200 · 열린 스토리만(닫힌 것 빼고) 최근 기록과 함께 · 새 스토리 · 사용량 `storyClassify` · **실패면 fallback**: 없는 id · 잘못된 답(주지 않으면 `defaultFor`) · 키 없음 · 동의 없음 · 꺼짐 · 빈 본문(부르지 않음) · 네트워크 · invalidKey(상태 기록) · 예외 · 거절 · 완료 없음 · 시간 초과 |
@@ -187,7 +188,7 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `presentation/diary/format/diary_format_test.dart` (10) | `DiaryFormat` | 오늘 · 어제 · 올해 · 지난해 날짜 머리 · 1월 1일의 어제 · 규칙 위반 문구 · 같은 날 · 1분 안이면 지금 · 스토리 기간 |
 | `presentation/diary/media_picker_test.dart` (2) | `MediaPicker` | 앨범 · 카메라 고르기가 잠금 예외(`MediaPickGuard`) 안에서 · 남은 칸만큼 · 취소면 빈 목록 |
 | `presentation/diary/page/diary_tab_test.dart` (22) | `DiaryTab` | **잠긴 동안 타임라인 · ＋ 가 트리에 없음 · 가려진 탭은 다른 탭 팝업을 안 닫음** · 동그라미 줄 없음 · 모든 스토리 피드 · 빈 상태 ＋ 안내 · 읽는 중 `AppLoading` · ＋ 가 바로 작성 화면 · 사진 탭 → 그 기록만 · 자동 넘김 없이 뷰어 · 카드 머리 스토리 이름 → 스토리 페이지(닫힌 스토리도) · 카드 ⋮ 팝업이 다시 잠기면 닫힘 · 피드 영상 자동재생 안 함 · 앱바 ⋮ · 🔍 · 잠긴 동안 앱 설정만 · 오류 · 정리 한 번 · 잠긴 동안 정리 안 함 · 정리 실패해도 화면 |
-| `presentation/diary/page/entry_editor_page_test.dart` (45) | `EntryEditorPage` | 배치(글 → 사진 줄 → 태그 · 장소 · 시각 → 스토리 행, 도구줄은 맨 아래) · **키보드가 올라와도 도구줄이 그 위에** · 새 기록은 글 칸 자동 포커스 · 앨범 → 썸네일 → ✕ · 한도면 꺼짐 · 스토리 행 → 시트 · ＋ 새 스토리 · 지난 스토리 · 저장 스낵바(일상 "올렸어요" / 다른 스토리면 이름) · ✨ 한 번에 글 칸 스트리밍 · 되돌리기 · 그대로 저장 · 실패면 원래 메모 · 멈추기 · 다시 쓰기 두 갈래 · 재료 없으면 ✨ 꺼짐 · 사진 토글 확인 · 기억 · 못 보는 모델 · 키 없음 · 동의 · **생성 중 다시 잠기면 취소, 풀면 그때까지의 글** · 찍은 시각 칩 · 장소 빼기 · 시각 행 · 태그 · 위치 · 규칙 위반 · 닫기 전 확인 · 고치기 · 잠금 · 임시 사본 정리 · AI 스토리: 추천 시트(이름 · 이유) → 한 번에 그 스토리로 저장 · 새 스토리 이름 고쳐 만들고 저장 · 빈 이름이면 버튼 꺼짐 · 다른 스토리 고르기 · 시트 내리면 저장 안 함 · fallback · unavailable 은 시트 없이 저장 · 직접 고르면 묻지 않음 · 첫 동의 안 함(끄고 저장) / 켜기 |
+| `presentation/diary/page/entry_editor_page_test.dart` (47) | `EntryEditorPage` | 배치(글 → 사진 줄 → 태그 · 장소 · 시각 → 스토리 행, 도구줄은 맨 아래) · **키보드가 올라와도 도구줄이 그 위에** · 새 기록은 글 칸 자동 포커스 · 앨범 → 썸네일 → ✕ · 한도면 꺼짐 · 스토리 행 → 시트 · ＋ 새 스토리 · 지난 스토리 · 저장 스낵바(일상 "올렸어요" / 다른 스토리면 이름) · ✨ 한 번에 글 칸 스트리밍 · 되돌리기 · 그대로 저장 · 실패면 원래 메모 · 멈추기 · 다시 쓰기 두 갈래 · 재료 없으면 ✨ 꺼짐 · 사진 토글 확인 · 기억 · 못 보는 모델 · 키 없음 · 동의 · **생성 중 다시 잠기면 취소, 풀면 그때까지의 글** · 찍은 시각 칩 · 장소 빼기 · 시각 행 · 태그 · 위치 · 규칙 위반 · 닫기 전 확인 · 고치기 · 잠금 · 임시 사본 정리 · AI 스토리: 추천 시트(이름 · 이유) → 한 번에 그 스토리로 저장 · 새 스토리 이름 고쳐 만들고 저장 · 빈 이름이면 버튼 꺼짐 · 다른 스토리 고르기 · 시트 내리면 저장 안 함 · fallback · unavailable 은 시트 없이 저장 · 직접 고르면 묻지 않음 · 첫 동의 안 함(끄고 저장) / 켜기 · 해시태그 자동 달기(초안 태그가 칩으로 · 되돌리면 빠짐 · 끄면 없이 요청) |
 | `presentation/diary/page/entry_actions_test.dart` (8) | `entry_actions` | 휴지통(확인 → 되돌리기 스낵바 · 실패 · `confirm: false` 면 바로 · 취소) · 스토리 옮기기(스낵바 · 되돌리기 · 같은 스토리 · 실패) · 고치기 화면 |
 | `presentation/diary/page/story_page_test.dart` (15) | `StoryPage` | 머리 통계 · 처음부터 보기 → 뷰어 · 칸 탭 → 그 기록 · 기록 없는 스토리 · ⋮ 메뉴(일상 · 열린 · 닫힌) · 이름 · 닫기 · 다시 열기 · 삭제 확인 · 규칙 위반 스낵바 · 표지 시트(그 스토리 사진만) · **다시 잠기면 표지 시트 · 삭제 다이얼로그가 닫히고 지우지 않음** |
 | `presentation/diary/page/all_stories_page_test.dart` (4) | `AllStoriesPage` | 진행 중 · 지난 구역 카드 → 스토리 페이지 · 지난 스토리 없으면 구역 없음 · ＋ 만들기 · 지난 기간이면 일상 옮기기 제안 · 오늘 시작이면 제안 없음 |
@@ -197,16 +198,16 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `presentation/diary/page/trash_page_test.dart` (10) | `TrashPage` | 남은 일수 · 안 함이면 없음 · 오늘 삭제 · 복원 · 영구 삭제 · 비우기 확인 · 복원 · 삭제 실패 문구 따로 · 빈 상태 |
 | `presentation/diary/viewer/viewer_model_test.dart` (9) | `buildViewerGroup` · `startPos` · `nextPos` · `prevPos` · `nextEntryPos` · `prevEntryPos` · `dayNumber` | 날짜별 묶음 · 기록 안 미디어마다 조각 · 휴지통 기록 제외 · 진행 중은 마지막 날 · 닫힘은 첫날 · entryId 시작 · 날 · 그룹 넘김 · 끝에서 null · 빈 그룹 건너뜀 · n일차 · 기록 단위 이동(같은 기록 다른 미디어 건너뜀 · 그룹 넘음 · 이전은 그 기록 첫 조각 · 맨 앞 · 끝 null) |
 | `presentation/diary/viewer/story_viewer_page_test.dart` (37) | `StoryViewerPage` | 머리(이름 · n일차 · 날짜) · 5초 자동 넘김(글 6초 · 영상은 끝에서) · 마지막이면 닫힘 · 영상 실패 · 길이 0 · 탭 이전 · 다음 · 길게 눌러 멈춤 · 가로 스와이프로 다음 스토리 · **그룹이 하나(지도 · 모아보기)면 좌우 스와이프가 앞뒤 기록, 끝에서 그대로** · **위로 넘기면 다음 기록** · **머리 ⋮ · ✕ 는 오른쪽 끝(✕ 끝 = 화면 폭 − sm = 진행 막대 끝), 글자 1.6배 · 긴 날짜에도 넘침 없음** · 아래로 끌어 닫기 · ✕ · ⋮ 휴지통 · 위에 화면이 얹히면 멈춤 · **다시 잠겼다 풀리면 이어 감** · 일상 · 모아보기 소스 · 머리 이름 → 스토리 페이지 · 기록이 모두 사라지면 닫힘 · 날이 바뀌면 새 날에서 찾음 · 읽기 실패 · 처음 영상에서 이전이면 다시 틂 · `autoAdvance: false` 면 기다려도 안 넘어가고 진행 막대 없음 · 영상이 끝나도 그대로 · 손으로 넘기기는 됨 |
-| `presentation/diary/widget/entry_grid_test.dart` (2) | `EntryGrid` | 최신 위 3열 · 영상 ▶ · 여러 장 아이콘 · 글 타일 · 탭 · 슬리버로도 사용 |
+| `presentation/diary/widget/entry_grid_test.dart` (5) | `EntryGrid` | 최신 위 3열 · 영상 ▶ · 글 타일 · 탭 · 슬리버로도 사용 · 칸에 미디어 3장까지: 2장 좌우 반반 · 3장 왼쪽 큰 칸 + 오른쪽 위아래(작은 칸 영상 ▶) · 4장 이상 앞 3장 + 겹침 아이콘 |
 | `presentation/diary/widget/feed_view_test.dart` (13) | `FeedView` | 머리(날짜 · 시각 + 장소 + 작은 스토리 이름, 일상은 이름 숨김) · 4:5 미디어 · 1/n · 영상은 자동재생 없이 ▶ · 사진 탭만 `onOpen` · 글 · 날짜 · 긴 글 탭은 뷰어 아님 · 태그 탭 · ⋮ · 3줄 접기 · 더 보기 · 모르는 스토리 |
 | `presentation/diary/widget/composer_toolbar_test.dart` (10) | `ComposerToolbar` | 앨범 · 사진 · 영상 · 한도 · 가져오는 중 꺼짐 · ✨ / 다시 쓰기 / ■ 멈추기 툴팁 · 재료 없으면 꺼짐과 안내 툴팁 · 사진 보여 주기 토글(사진 있을 때만) · 못 보는 모델이면 꺼짐과 이유 |
 | `presentation/diary/widget/time_row_test.dart` (3) | `TimeRow` | 찍은 시각 칩이 뜨는 조건 · 누르면 그 시각 |
 | `presentation/diary/widget/composer_media_strip_test.dart` (4) | `ComposerMediaStrip` | 썸네일과 ✕ 빼기 · 순서 바꾸기 인덱스 · 진행 표시 |
 | `presentation/diary/widget/story_picker_sheet_test.dart` (2) | `StoryPickerSheet` | `allowCreate` 면 ＋ 새 스토리 항목 · 누르면 `createNew` |
-| `presentation/diary/draft/draft_cubit_test.dart` (19) | `DraftCubit` | 생성 · 조각 누적 · 끝 · 실패면 원래 메모 · 멈추기는 그때까지의 글 · 다시 쓰기(그대로면 원래 메모 / 고쳤으면 다듬기) · 되돌리기 · 동의 · 키 없음 · 사진 보여 주기 기억 |
+| `presentation/diary/draft/draft_cubit_test.dart` (19) | `DraftCubit` | 생성 · 조각 누적 · 끝 · 실패면 원래 메모 · 멈추기는 그때까지의 글 · 다시 쓰기(그대로면 원래 메모 / 고쳤으면 다듬기) · 되돌리기 · 동의 · 키 없음 · 사진 보여 주기 기억 · 해시태그 자동 달기: 설정 켬이면 자주 쓴 태그와 요청 · 끄면 없이 · 붙일 곳 없으면 없이 · 새로 붙은 태그만 기억 · 되돌리기가 그것만 뗌 · 태그 없는 초안 |
 | `presentation/diary/widget/tag_chip_input_test.dart` (5) | `TagChipInput` | 완료 · 띄어쓰기로 칩 · 같은 태그 무시 · ✕ · 추천 |
 | `presentation/diary/widget/highlighted_text_test.dart` (7) | `matchRanges` · `matchSnippet` | 대소문자 무시 · 한글 · 이모지 · `%` · `_` · `\` · 겹치지 않게 · 긴 본문 자르기 · 이모지를 깨지 않음 · 굵게 |
-| `presentation/settings/cubit/diary_settings_cubit_test.dart` (10) | `DiarySettingsCubit` | 잠금 설정 · 보관 기간 · 저장 공간 읽기 · 용량을 못 읽어도 나머지 · 다시 잠기는 시간은 방금 읽은 설정에 얹어 저장 · 보관 기간 · 자동 초안 기본 문체 · 사진 기본값 읽기 · 저장 · AI 스토리 고르기 읽기 · 저장 |
+| `presentation/settings/cubit/diary_settings_cubit_test.dart` (10) | `DiarySettingsCubit` | 잠금 설정 · 보관 기간 · 저장 공간 읽기 · 용량을 못 읽어도 나머지 · 다시 잠기는 시간은 방금 읽은 설정에 얹어 저장 · 보관 기간 · 자동 초안 기본 문체 · 사진 기본값 읽기 · 저장 · 해시태그 자동 달기(처음 켬 · 읽기 · 저장) · AI 스토리 고르기 읽기 · 저장 |
 
 굵은 항목은 Review Focus(저장 도중 실패 · 같은 태그 · 이모지와 1만 자 · 휴지통 표지 · 잠금 우회)나 리뷰에서 고친 것의 회귀 테스트다
 ([기록](history.md#2026-10-13--일기)).
@@ -461,7 +462,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `domain/backup/backup_manifest_test.dart` | manifest | 버전 · 영역 목록 · 만든 시각 UTC · 깨진 값 |
 | `data/backup/crypto/backup_cipher_test.dart` | `BackupCipher` | `LLBK` 헤더 · 틀린 비밀번호 · 덩어리 순서 바꾸기 · 잘라내기 · 반복 횟수 제한 · 덩어리마다 진행 비율 · 빈 파일 |
 | `data/backup/archive/backup_archive_test.dart` | `BackupArchive` | zip 묶기 · 풀기 · 해시 · 파일별 진행 비율 |
-| `data/backup/area/diary_backup_area_test.dart` | 일기 영역 | DB · 미디어 내보내기 · 바꿔 넣기 · 기본 스토리(DB 시계) · 영역 밖 경로 차단 |
+| `data/backup/area/diary_backup_area_test.dart` | 일기 영역 | DB · 미디어 내보내기 · 바꿔 넣기 · 기본 스토리(DB 시계) · 영역 밖 경로 차단 · 일기 설정(문체 · 사진 · 해시태그 자동 달기) 왕복 |
 | `data/backup/area/chat_backup_area_test.dart` | 대화 영역 | 대화 · 턴 · 사용량 · 작업 폴더 · 위키 출처 연결 · 동의 제외 |
 | `data/backup/area/wiki_backup_area_test.dart` | 위키 영역 | 노트 · 색인 크기 |
 | `data/backup/area/alarm_backup_area_test.dart` | 알람 영역 | 목록 · 내 파일 알람음 경로 다시 맞추기 · 파일 없으면 기본음 · 울림 보관 |
@@ -631,6 +632,8 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | D26 | 실제 키로 새 기록 올리기(스토리 안 고름) — 물어보기 동의 없이 | 첫 동의 다이얼로그(켜기 / 안 함) · 켜면 진행 막대 뒤 추천 시트 · 여기에 올리기 한 번이면 그 스토리 · 사용량 "스토리 고르기" | 대기 |
 | D27 | 열린 스토리('제주 여행')가 있을 때 제주 이야기 · 평범한 하루 · 새 주제(예: 첫 출근) | 제주 → '제주 여행', 평범 → '일상', 새 주제 → 새 스토리 제안(이름 고쳐 만들기) · 이유 문구가 자연스러운지 · 새 스토리를 너무 자주 제안하지 않는지 | 대기 |
 | D28 | 비행기 모드 · 잘못된 키 · 일기 설정에서 끄기 · 스토리를 직접 고른 뒤 올리기 | 시트 없이 바로 저장(기본 스토리 · 고른 스토리), 오프라인은 최대 10초 진행 막대 뒤 저장 | 대기 |
+| D29 | 실제 키(Claude · GPT)로 ✨ — 해시태그 자동 달기 켬(기본) · 자주 쓴 태그가 있는 상태 · 끈 뒤 다시 | 흘리는 동안 `#` 줄이 글 칸에 비치지 않음 · 끝나면 태그 칩 2~4개(자주 쓴 것 우선) · 되돌리기로 칩도 빠짐 · 끄면 칩 없음 | 대기 |
+| D30 | 사진 2장 · 3장 · 5장(영상 섞어) 기록을 모아보기 · 스토리 페이지에서 보기 | 2장 좌우 · 3장 왼쪽 큰 칸 + 오른쪽 위아래 · 5장은 3장 + 겹침 아이콘 · 작은 칸 ▶ 가 너무 크지 않은지 | 대기 |
 
 ## 지도 · 위치 기록 기기 시나리오 — 대기
 

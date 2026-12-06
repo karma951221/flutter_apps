@@ -33,6 +33,7 @@ class PrefsDiaryPreferences implements DiaryPreferences {
 
   static const draftStyleKey = 'walk.diary.draft.style';
   static const draftIncludePhotosKey = 'walk.diary.draft.includePhotos';
+  static const draftAutoTagsKey = 'walk.diary.draft.autoTags';
 
   @override
   DraftStyle get draftStyle =>
@@ -52,6 +53,15 @@ class PrefsDiaryPreferences implements DiaryPreferences {
   @override
   Future<void> setDraftIncludePhotos(bool v) =>
       _prefs.setBool(draftIncludePhotosKey, v);
+
+  @override
+  bool get draftAutoTags => switch (_prefs.get(draftAutoTagsKey)) {
+    final bool value => value,
+    _ => true,
+  };
+
+  @override
+  Future<void> setDraftAutoTags(bool v) => _prefs.setBool(draftAutoTagsKey, v);
 
   static const storyAiOffKey = 'walk.diary.storyAi.off';
   static const storyAiVendorKey = 'walk.diary.storyAi.vendor';

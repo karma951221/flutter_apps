@@ -178,6 +178,8 @@ void main() {
     List<EntryMedia> photos = const [],
     bool includePhotos = false,
     bool polish = false,
+    bool autoTags = false,
+    Future<List<String>> Function()? frequentTags,
   }) => writerOf(model)
       .write(
         _context,
@@ -185,6 +187,8 @@ void main() {
         photos: photos,
         includePhotos: includePhotos,
         polish: polish,
+        autoTags: autoTags,
+        frequentTags: frequentTags,
       )
       .toList();
 
@@ -262,6 +266,110 @@ void main() {
       await catalog.markNoImages(_haiku);
 
       expect(writerOf(_FakeModel([])).canSeePhotos, isFalse);
+    });
+  });
+
+  group('해시태그 자동 달기', () {
+    List<Object> chunks(List<String> parts) => [
+      for (final p in parts) ModelEvent.textDelta(p),
+      ModelEvent.completed(
+        message: AssistantMessage(parts: [AssistantPart.text(parts.join())]),
+        stop: StopKind.endTurn,
+        usage: _usage,
+      ),
+    ];
+
+    test('끝 줄의 태그를 떼어 done.tags 로 — 조각에서도 태그 줄은 보이지 않는다', () async {
+      final model = _FakeModel(
+        chunks(['성수동 카페에서 ', '책을 읽었다.\n', '\n#카페', ' #독서 #성수동']),
+      );
+
+      final events = await write(model, autoTags: true);
+
+      final shown = events.whereType<DraftDelta>().map((e) => e.text).join();
+      expect(shown, isNot(contains('#')));
+      expect(shown.trim(), '성수동 카페에서 책을 읽었다.');
+      expect(
+        events.last,
+        const DraftEvent.done('성수동 카페에서 책을 읽었다.', tags: ['카페', '독서', '성수동']),
+      );
+    });
+
+    test('태그 줄이 없으면 글은 그대로 · 태그 없음', () async {
+      final model = _FakeModel(_answer('성수동 카페에서 책을 읽었다.'));
+
+      expect(
+        (await write(model, autoTags: true)).last,
+        const DraftEvent.done('성수동 카페에서 책을 읽었다.'),
+      );
+    });
+
+    test('#으로 시작했지만 본문인 줄은 가렸다가 다음 줄과 함께 흘린다', () async {
+      final model = _FakeModel(chunks(['#1 좋은 날', '이었다.\n다음 줄']));
+
+      final events = await write(model, autoTags: true);
+
+      expect(
+        events.whereType<DraftDelta>().map((e) => e.text).join(),
+        '#1 좋은 날이었다.\n다음 줄',
+      );
+      expect(events.last, const DraftEvent.done('#1 좋은 날이었다.\n다음 줄'));
+    });
+
+    test('태그만 오고 본문이 없으면 빈 답 실패', () async {
+      final model = _FakeModel(_answer('#카페 #독서'));
+
+      expect((await write(model, autoTags: true)).last, isA<DraftFailed>());
+    });
+
+    test('끄면 태그 지시 없이 보내고 끝 줄도 떼지 않는다', () async {
+      final model = _FakeModel(_answer('책을 읽었다.\n#독서'));
+      var asked = false;
+
+      final events = await write(
+        model,
+        frequentTags: () async {
+          asked = true;
+          return ['독서'];
+        },
+      );
+
+      expect(events.last, const DraftEvent.done('책을 읽었다.\n#독서'));
+      expect(model.requests.single.system, isNot(contains('해시태그 2~4개')));
+      expect(asked, isFalse);
+    });
+
+    test('켜면 태그 지시 · 자주 쓴 태그(상한까지)를 싣는다', () async {
+      final model = _FakeModel(_answer('글'));
+
+      await write(
+        model,
+        autoTags: true,
+        frequentTags: () async => [for (var i = 0; i < 15; i++) 't$i'],
+      );
+
+      final r = model.requests.single;
+      expect(r.system, contains('해시태그 2~4개'));
+      final text = (r.messages.single as UserMessage).text;
+      expect(text, contains('자주 쓰는 태그: t0, t1'));
+      expect(text, contains('t9'));
+      expect(text, isNot(contains('t10')));
+    });
+
+    test('자주 쓴 태그를 못 읽으면 없이 보낸다', () async {
+      final model = _FakeModel(_answer('글'));
+
+      final events = await write(
+        model,
+        autoTags: true,
+        frequentTags: () async => throw StateError('db'),
+      );
+
+      expect(events.last, const DraftEvent.done('글'));
+      expect(
+        (model.requests.single.messages.single as UserMessage).text,
+        isNot(contains('자주 쓰는 태그')),
+      );
     });
   });
 

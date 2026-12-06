@@ -5107,6 +5107,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '作成画面ツールバーの「写真を見せる」と同じ値です。オンの間は下書きを書くときに写真(最大4枚)がAIに送られます。';
 
   @override
+  String get walkDiaryDraftSettingsAutoTags => 'ハッシュタグを自動で付ける';
+
+  @override
+  String get walkDiaryDraftSettingsAutoTagsDescription =>
+      '下書きを書くとき、内容に合うハッシュタグ(最大5個)も付けます。よく使うタグを優先します。';
+
+  @override
   String get walkDiaryDraftIncludePhotos => '写真を見せる';
 
   @override

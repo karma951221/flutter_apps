@@ -266,5 +266,36 @@ void main() {
       expect(withPhotos, contains('붙인 사진'));
       expect(without, isNot(contains('붙인 사진')));
     });
+
+    test('해시태그 자동 달기면 끝 줄에만 태그를 달라고 한다', () {
+      final on = DraftPrompt.system(
+        style: DraftStyle.sns,
+        length: DraftLength.normal,
+        autoTags: true,
+      );
+      final off = DraftPrompt.system(
+        style: DraftStyle.sns,
+        length: DraftLength.normal,
+      );
+
+      expect(on, contains('마지막 줄에 글에 맞는 해시태그 2~4개'));
+      expect(on, contains('자주 쓰는 태그'));
+      // 문체 지시(본문엔 태그 없음) 뒤에 온다.
+      expect(
+        on.indexOf('해시태그 2~4개'),
+        greaterThan(on.indexOf(DraftStyle.sns.instruction)),
+      );
+      expect(off, isNot(contains('해시태그 2~4개')));
+    });
+  });
+
+  group('user — 자주 쓴 태그', () {
+    test('주면 한 줄로 싣고, 없으면 줄째 뺀다', () {
+      expect(
+        DraftPrompt.user(_full(), frequentTags: const ['산책', '카페']),
+        contains('자주 쓰는 태그: 산책, 카페'),
+      );
+      expect(DraftPrompt.user(_full()), isNot(contains('자주 쓰는 태그')));
+    });
   });
 }

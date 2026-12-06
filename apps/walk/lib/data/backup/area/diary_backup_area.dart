@@ -24,6 +24,7 @@ const _prefKeys = {
   PrefsDiaryPreferences.trashRetentionKey,
   PrefsDiaryPreferences.draftStyleKey,
   PrefsDiaryPreferences.draftIncludePhotosKey,
+  PrefsDiaryPreferences.draftAutoTagsKey,
 };
 
 /// 일기 영역. `diary/data.json`(여섯 테이블 행) · `diary/media/`(사진 · 동영상 · 썸네일) ·

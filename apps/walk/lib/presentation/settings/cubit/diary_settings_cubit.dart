@@ -59,6 +59,12 @@ class DiarySettingsCubit extends Cubit<DiarySettingsState> {
     if (!isClosed) emit(state.copyWith(draftIncludePhotos: on));
   }
 
+  /// 해시태그 자동 달기.
+  Future<void> setDraftAutoTags(bool on) async {
+    await _prefs.setDraftAutoTags(on);
+    if (!isClosed) emit(state.copyWith(draftAutoTags: on));
+  }
+
   /// 저장할 때 AI 스토리 고르기. 켜도 동의는 다음 저장 때 묻는다(이미 했으면 묻지 않는다).
   Future<void> setStoryAi(bool on) async {
     await _prefs.setStoryAiOff(!on);
@@ -71,6 +77,7 @@ class DiarySettingsCubit extends Cubit<DiarySettingsState> {
     usage: usage,
     draftStyle: _prefs.draftStyle,
     draftIncludePhotos: _prefs.draftIncludePhotos,
+    draftAutoTags: _prefs.draftAutoTags,
     storyAi: !_prefs.storyAiOff,
   );
 

@@ -63,15 +63,18 @@ void main() {
       expect(reader.draftIncludePhotos, isTrue);
     });
 
-    test('키는 walk.diary.draft.style · walk.diary.draft.includePhotos', () async {
-      final prefs = await _prefs({
-        'walk.diary.draft.style': 'sns',
-        'walk.diary.draft.includePhotos': true,
-      });
+    test(
+      '키는 walk.diary.draft.style · walk.diary.draft.includePhotos',
+      () async {
+        final prefs = await _prefs({
+          'walk.diary.draft.style': 'sns',
+          'walk.diary.draft.includePhotos': true,
+        });
 
-      expect(prefs.draftStyle, DraftStyle.sns);
-      expect(prefs.draftIncludePhotos, isTrue);
-    });
+        expect(prefs.draftStyle, DraftStyle.sns);
+        expect(prefs.draftIncludePhotos, isTrue);
+      },
+    );
 
     test('모르는 문체 · 타입이 다른 값이면 기본값', () async {
       final unknown = await _prefs({
@@ -83,6 +86,33 @@ void main() {
 
       final wrongType = await _prefs({PrefsDiaryPreferences.draftStyleKey: 3});
       expect(wrongType.draftStyle, DraftStyle.diary);
+    });
+  });
+
+  group('해시태그 자동 달기', () {
+    test('저장한 적이 없으면 켬', () async {
+      expect((await _prefs()).draftAutoTags, isTrue);
+    });
+
+    test('끄면 저장하고 새 인스턴스에서 다시 읽는다 — 키는 walk.diary.draft.autoTags', () async {
+      await (await _prefs()).setDraftAutoTags(false);
+
+      final reader = PrefsDiaryPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      expect(reader.draftAutoTags, isFalse);
+      expect(
+        PrefsDiaryPreferences.draftAutoTagsKey,
+        'walk.diary.draft.autoTags',
+      );
+    });
+
+    test('타입이 다른 값이면 기본값(켬)', () async {
+      final prefs = await _prefs({
+        PrefsDiaryPreferences.draftAutoTagsKey: 'no',
+      });
+
+      expect(prefs.draftAutoTags, isTrue);
     });
   });
 

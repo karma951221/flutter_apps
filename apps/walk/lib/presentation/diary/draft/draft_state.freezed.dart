@@ -362,7 +362,7 @@ $ChatErrorDetailCopyWith<$Res>? get detail {
 /// @nodoc
 mixin _$DraftState {
 
- DraftRun get run; String get text; String? get memo; bool get polish; String? get lastDraft; bool get includePhotos;
+ DraftRun get run; String get text; String? get memo; bool get polish; String? get lastDraft; bool get includePhotos; List<String> get addedTags;
 /// Create a copy of DraftState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -373,12 +373,12 @@ $DraftStateCopyWith<DraftState> get copyWith => _$DraftStateCopyWithImpl<DraftSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftState&&(identical(other.run, run) || other.run == run)&&(identical(other.text, text) || other.text == text)&&(identical(other.memo, memo) || other.memo == memo)&&(identical(other.polish, polish) || other.polish == polish)&&(identical(other.lastDraft, lastDraft) || other.lastDraft == lastDraft)&&(identical(other.includePhotos, includePhotos) || other.includePhotos == includePhotos));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DraftState&&(identical(other.run, run) || other.run == run)&&(identical(other.text, text) || other.text == text)&&(identical(other.memo, memo) || other.memo == memo)&&(identical(other.polish, polish) || other.polish == polish)&&(identical(other.lastDraft, lastDraft) || other.lastDraft == lastDraft)&&(identical(other.includePhotos, includePhotos) || other.includePhotos == includePhotos)&&const DeepCollectionEquality().equals(other.addedTags, addedTags));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,run,text,memo,polish,lastDraft,includePhotos);
+int get hashCode => Object.hash(runtimeType,run,text,memo,polish,lastDraft,includePhotos,const DeepCollectionEquality().hash(addedTags));
 
 
 
@@ -389,7 +389,7 @@ abstract mixin class $DraftStateCopyWith<$Res>  {
   factory $DraftStateCopyWith(DraftState value, $Res Function(DraftState) _then) = _$DraftStateCopyWithImpl;
 @useResult
 $Res call({
- DraftRun run, String text, String? memo, bool polish, String? lastDraft, bool includePhotos
+ DraftRun run, String text, String? memo, bool polish, String? lastDraft, bool includePhotos, List<String> addedTags
 });
 
 
@@ -406,7 +406,7 @@ class _$DraftStateCopyWithImpl<$Res>
 
 /// Create a copy of DraftState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? run = null,Object? text = null,Object? memo = freezed,Object? polish = null,Object? lastDraft = freezed,Object? includePhotos = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? run = null,Object? text = null,Object? memo = freezed,Object? polish = null,Object? lastDraft = freezed,Object? includePhotos = null,Object? addedTags = null,}) {
   return _then(DraftState(
 run: null == run ? _self.run : run // ignore: cast_nullable_to_non_nullable
 as DraftRun,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -414,7 +414,8 @@ as String,memo: freezed == memo ? _self.memo : memo // ignore: cast_nullable_to_
 as String?,polish: null == polish ? _self.polish : polish // ignore: cast_nullable_to_non_nullable
 as bool,lastDraft: freezed == lastDraft ? _self.lastDraft : lastDraft // ignore: cast_nullable_to_non_nullable
 as String?,includePhotos: null == includePhotos ? _self.includePhotos : includePhotos // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,addedTags: null == addedTags ? _self.addedTags : addedTags // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

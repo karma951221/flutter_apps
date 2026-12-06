@@ -9300,6 +9300,18 @@ abstract class AppLocalizations {
   /// **'작성 화면 도구줄의 사진 보여 주기와 같은 값이에요. 켜 두면 사진(최대 4장)이 초안을 쓸 때 AI로 보내져요.'**
   String get walkDiaryDraftSettingsIncludePhotosDescription;
 
+  /// 일기 설정: 해시태그 자동 달기 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'해시태그 자동 달기'**
+  String get walkDiaryDraftSettingsAutoTags;
+
+  /// 일기 설정: 해시태그 자동 달기 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'초안을 쓸 때 글에 맞는 해시태그(최대 5개)를 함께 붙여요. 자주 쓴 태그를 먼저 골라요.'**
+  String get walkDiaryDraftSettingsAutoTagsDescription;
+
   /// 작성 화면 도구줄 · 일기 설정: 사진을 초안 모델로 보낼지(같은 값)
   ///
   /// In ko, this message translates to:

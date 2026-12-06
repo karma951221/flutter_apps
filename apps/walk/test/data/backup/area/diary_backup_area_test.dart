@@ -18,6 +18,8 @@ const _diaryPrefs = {
   'walk.diary.trashRetention': 'day30',
   'walk.diary.draft.style': 'polite',
   'walk.diary.draft.includePhotos': true,
+  // 기본(켬)과 다른 값이어야 되살리기가 확인된다.
+  'walk.diary.draft.autoTags': false,
 };
 
 Future<Map<String, List<Map<String, Object?>>>> _dumpAll(

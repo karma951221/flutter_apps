@@ -49,6 +49,10 @@ class DraftState with _$DraftState {
   @override
   final bool includePhotos;
 
+  /// 마지막 초안이 새로 붙인 태그(해시태그 자동 달기) — [되돌리기] 가 이것만 뗀다.
+  @override
+  final List<String> addedTags;
+
   const DraftState({
     this.run = const DraftRun.idle(),
     this.text = '',
@@ -56,6 +60,7 @@ class DraftState with _$DraftState {
     this.polish = false,
     this.lastDraft,
     this.includePhotos = false,
+    this.addedTags = const [],
   });
 
   bool get writing => run is DraftRunWriting;
