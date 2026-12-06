@@ -9,7 +9,7 @@ import '../cubit/diary_settings_cubit.dart';
 import '../cubit/diary_settings_state.dart';
 import 'settings_widgets.dart';
 
-/// 일기 설정 › 자동 초안 — 문체 · "사진 보여 주기"(스펙 2026-11-15 §4 R-A2 · R-A4) ·
+/// 일기 설정 › 자동 초안 — 문체 · "사진 보여 주기"(스펙 2026-11-15 §4 R-A2 · R-A4) · 해시태그 자동 달기 ·
 /// 저장할 때 AI 스토리 고르기(2026-11-19).
 /// 문체는 여기서만 고른다. 사진 보여 주기는 작성 화면 도구줄의 토글과 같은 값이다.
 class DiaryDraftSection extends StatelessWidget {
@@ -44,6 +44,7 @@ class DiaryDraftSection extends StatelessWidget {
       buildWhen: (a, b) =>
           a.draftStyle != b.draftStyle ||
           a.draftIncludePhotos != b.draftIncludePhotos ||
+          a.draftAutoTags != b.draftAutoTags ||
           a.storyAi != b.storyAi,
       builder: (context, state) {
         final cubit = context.read<DiarySettingsCubit>();
@@ -67,6 +68,14 @@ class DiaryDraftSection extends StatelessWidget {
               ),
               value: state.draftIncludePhotos,
               onChanged: cubit.setDraftIncludePhotos,
+            ),
+            AppSwitchTile(
+              key: const Key('settings-diary-draft-tags'),
+              leading: const Icon(Icons.tag),
+              title: Text(l10n.walkDiaryDraftSettingsAutoTags),
+              subtitle: Text(l10n.walkDiaryDraftSettingsAutoTagsDescription),
+              value: state.draftAutoTags,
+              onChanged: cubit.setDraftAutoTags,
             ),
             AppSwitchTile(
               key: const Key('settings-diary-story-ai'),

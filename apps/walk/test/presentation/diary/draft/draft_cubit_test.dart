@@ -25,6 +25,8 @@ class _Writer implements DraftWriter {
           bool includePhotos,
           bool polish,
           List<EntryMedia> photos,
+          bool autoTags,
+          Future<List<String>> Function()? frequentTags,
         })
       >[];
   StreamController<DraftEvent>? _current;
@@ -47,6 +49,8 @@ class _Writer implements DraftWriter {
     List<EntryMedia> photos = const [],
     bool includePhotos = false,
     bool polish = false,
+    bool autoTags = false,
+    Future<List<String>> Function()? frequentTags,
   }) {
     calls.add((
       context: context,
@@ -54,6 +58,8 @@ class _Writer implements DraftWriter {
       includePhotos: includePhotos,
       polish: polish,
       photos: photos,
+      autoTags: autoTags,
+      frequentTags: frequentTags,
     ));
     final c = StreamController<DraftEvent>(onCancel: () => cancelled++);
     _current = c;
@@ -91,6 +97,12 @@ class _Prefs implements DiaryPreferences {
 
   @override
   Future<void> setDraftStyle(DraftStyle v) async => draftStyle = v;
+
+  @override
+  bool draftAutoTags = true;
+
+  @override
+  Future<void> setDraftAutoTags(bool v) async => draftAutoTags = v;
 
   @override
   TrashRetention get trashRetention => TrashRetention.fallback;
@@ -136,6 +148,100 @@ void main() {
         contextFor: contextFor,
         photos: photos ?? const [],
       );
+
+  group('해시태그 자동 달기', () {
+    late List<String> chips;
+    late List<List<String>> removed;
+
+    Future<List<String>> frequent() async => ['산책'];
+
+    DraftCubit taggingCubit() => DraftCubit(
+      writer,
+      prefs,
+      settings,
+      onBody: bodies.add,
+      onTags: (tags) {
+        final added = [
+          for (final t in tags)
+            if (!chips.contains(t)) t,
+        ];
+        chips.addAll(added);
+        return added;
+      },
+      onRemoveTags: (tags) {
+        removed.add(tags);
+        chips.removeWhere(tags.contains);
+      },
+      frequentTags: frequent,
+    );
+
+    setUp(() {
+      chips = ['카페'];
+      removed = [];
+    });
+
+    test('설정이 켜져 있으면(기본) 자동 달기 · 자주 쓴 태그로 요청한다', () {
+      final cubit = taggingCubit();
+
+      generate(cubit, '카페');
+
+      expect(writer.calls.single.autoTags, isTrue);
+      expect(writer.calls.single.frequentTags, same(frequent));
+    });
+
+    test('끄면 태그 없이 요청한다', () {
+      prefs.draftAutoTags = false;
+      final cubit = taggingCubit();
+
+      generate(cubit, '카페');
+
+      expect(writer.calls.single.autoTags, isFalse);
+      expect(writer.calls.single.frequentTags, isNull);
+    });
+
+    test('태그를 붙일 곳이 없으면(onTags 없음) 켜져 있어도 요청하지 않는다', () {
+      final cubit = cubitOf();
+
+      generate(cubit, '카페');
+
+      expect(writer.calls.single.autoTags, isFalse);
+    });
+
+    test('끝나면 태그를 붙이고 새로 붙은 것만 기억한다', () async {
+      final cubit = taggingCubit();
+      generate(cubit, '카페');
+
+      await writer.emit(const DraftEvent.done('글', tags: ['카페', '독서']));
+
+      expect(chips, ['카페', '독서']);
+      expect(cubit.state.addedTags, ['독서']);
+    });
+
+    test('되돌리기는 초안이 붙인 태그만 뗀다', () async {
+      final cubit = taggingCubit();
+      generate(cubit, '카페');
+      await writer.emit(const DraftEvent.done('글', tags: ['카페', '독서']));
+
+      cubit.undo();
+
+      expect(removed, [
+        ['독서'],
+      ]);
+      expect(chips, ['카페']);
+      expect(cubit.state.addedTags, isEmpty);
+    });
+
+    test('태그 없는 초안이면 붙이지도 떼지도 않는다', () async {
+      final cubit = taggingCubit();
+      generate(cubit, '카페');
+      await writer.emit(const DraftEvent.done('글'));
+
+      cubit.undo();
+
+      expect(chips, ['카페']);
+      expect(removed, isEmpty);
+    });
+  });
 
   test('사진 보여 주기는 설정에 기억된 값으로 시작한다', () {
     prefs.draftIncludePhotos = true;

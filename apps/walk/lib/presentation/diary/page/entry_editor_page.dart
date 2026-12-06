@@ -10,6 +10,7 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/diary/classify/story_classifier.dart';
 import '../../../domain/diary/classify/story_pick.dart';
+import '../../../domain/diary/draft/draft_tags.dart';
 import '../../../domain/diary/draft/draft_writer.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/diary/entity/media_limits.dart';
@@ -109,8 +110,20 @@ class _EntryEditorScopeState extends State<EntryEditorScope> {
           getIt<DiaryPreferences>(),
           getIt<ChatSettings>(),
           onBody: _cubit.setBody,
+          onTags: _cubit.addTags,
+          onRemoveTags: _cubit.removeTags,
+          frequentTags: _frequentTags,
         )
       : null;
+
+  /// 해시태그 자동 달기가 먼저 쓰게 할, 자주 쓴 태그.
+  static Future<List<String>> _frequentTags() async => [
+    for (final tag
+        in await getIt<DiaryRepository>()
+            .watchTagCounts(limit: DraftTags.frequentLimit)
+            .first)
+      tag.name,
+  ];
 
   @override
   void initState() {

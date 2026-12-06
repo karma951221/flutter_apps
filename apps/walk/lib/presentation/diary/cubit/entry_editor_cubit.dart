@@ -279,6 +279,44 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     );
   }
 
+  /// 초안이 단 태그를 붙인다([addTag] 와 같은 규칙). 새로 붙은 이름만 돌려준다.
+  List<String> addTags(List<String> raws) {
+    if (isClosed) return const [];
+    final added = <String>[];
+    for (final raw in raws) {
+      final name = TagName.normalize(raw);
+      if (name == null ||
+          state.draft.tags.contains(name) ||
+          added.contains(name)) {
+        continue;
+      }
+      added.add(name);
+    }
+    if (added.isNotEmpty) {
+      emit(
+        state.copyWith(
+          draft: state.draft.copyWith(tags: [...state.draft.tags, ...added]),
+        ),
+      );
+    }
+    return added;
+  }
+
+  /// [names] 를 한꺼번에 뗀다(초안 되돌리기).
+  void removeTags(List<String> names) {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(
+          tags: [
+            for (final t in state.draft.tags)
+              if (!names.contains(t)) t,
+          ],
+        ),
+      ),
+    );
+  }
+
   void removeTag(String name) => emit(
     state.copyWith(
       draft: state.draft.copyWith(

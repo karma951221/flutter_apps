@@ -24,6 +24,12 @@ class FakeDiaryPreferences implements DiaryPreferences {
   Future<void> setDraftIncludePhotos(bool v) async => draftIncludePhotos = v;
 
   @override
+  bool draftAutoTags = true;
+
+  @override
+  Future<void> setDraftAutoTags(bool v) async => draftAutoTags = v;
+
+  @override
   bool storyAiOff = false;
 
   @override

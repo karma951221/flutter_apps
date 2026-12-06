@@ -5560,6 +5560,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Same as Show photos in the composer toolbar. While on, photos (up to 4) are sent to the AI when writing a draft.';
 
   @override
+  String get walkDiaryDraftSettingsAutoTags => 'Add hashtags automatically';
+
+  @override
+  String get walkDiaryDraftSettingsAutoTagsDescription =>
+      'Adds hashtags that fit the draft (up to 5), preferring tags you use often.';
+
+  @override
   String get walkDiaryDraftIncludePhotos => 'Show photos';
 
   @override

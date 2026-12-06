@@ -1556,6 +1556,8 @@
   "walkDiaryDraftSettingsSection": "Auto draft",
   "walkDiaryDraftSettingsStyle": "Default style",
   "walkDiaryDraftSettingsIncludePhotosDescription": "Same as Show photos in the composer toolbar. While on, photos (up to 4) are sent to the AI when writing a draft.",
+  "walkDiaryDraftSettingsAutoTags": "Add hashtags automatically",
+  "walkDiaryDraftSettingsAutoTagsDescription": "Adds hashtags that fit the draft (up to 5), preferring tags you use often.",
   "walkDiaryDraftIncludePhotos": "Show photos",
   "walkDiaryDraftStyleDiary": "Diary",
   "walkDiaryDraftStylePolite": "Polite",

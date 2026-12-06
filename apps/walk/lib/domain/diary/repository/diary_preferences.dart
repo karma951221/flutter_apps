@@ -16,6 +16,10 @@ abstract interface class DiaryPreferences {
   bool get draftIncludePhotos;
   Future<void> setDraftIncludePhotos(bool v);
 
+  /// 해시태그 자동 달기 — 초안이 글에 맞는 태그를 함께 붙인다. 기본 true.
+  bool get draftAutoTags;
+  Future<void> setDraftAutoTags(bool v);
+
   /// 저장할 때 AI 스토리 고르기를 껐는가(일기 설정 · 첫 동의에서 '안 함'). 기본 false.
   bool get storyAiOff;
   Future<void> setStoryAiOff(bool v);

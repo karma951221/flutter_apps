@@ -67,7 +67,16 @@ class _MockPicker extends Mock implements MediaPicker {}
 
 /// 부를 때마다 새 스트림을 열고 받은 재료를 모은다. 테스트가 [emit] 으로 흘린다.
 class _Writer implements DraftWriter {
-  final calls = <({DraftContext context, bool includePhotos, bool polish})>[];
+  final calls =
+      <
+        ({
+          DraftContext context,
+          bool includePhotos,
+          bool polish,
+          bool autoTags,
+          Future<List<String>> Function()? frequentTags,
+        })
+      >[];
   StreamController<DraftEvent>? current;
   var cancelled = 0;
   DraftAvailability available = const DraftAvailability.ready(
@@ -90,8 +99,16 @@ class _Writer implements DraftWriter {
     List<EntryMedia> photos = const [],
     bool includePhotos = false,
     bool polish = false,
+    bool autoTags = false,
+    Future<List<String>> Function()? frequentTags,
   }) {
-    calls.add((context: context, includePhotos: includePhotos, polish: polish));
+    calls.add((
+      context: context,
+      includePhotos: includePhotos,
+      polish: polish,
+      autoTags: autoTags,
+      frequentTags: frequentTags,
+    ));
     final c = StreamController<DraftEvent>(onCancel: () => cancelled++);
     current = c;
     return c.stream;
@@ -565,6 +582,35 @@ void main() {
               ).captured.single
               as EntryDraft;
       expect(draft.body, '카페에서 책을 읽었다.');
+    });
+
+    testWidgets('해시태그 자동 달기(기본 켬) — 초안의 태그가 칩으로 붙고 되돌리면 빠진다', (tester) async {
+      await pump(tester);
+      await tester.enterText(bodyField(), '카페');
+      await tapDraft(tester);
+
+      expect(writer.calls.single.autoTags, isTrue);
+      expect(writer.calls.single.frequentTags, isNotNull);
+      writer.emit(const DraftEvent.done('카페에서 책을 읽었다.', tags: ['독서', '카페']));
+      await tester.pumpAndSettle();
+
+      expect(find.text('#독서'), findsOneWidget);
+      expect(find.text('#카페'), findsOneWidget);
+
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('#독서'), findsNothing);
+      expect(find.text('#카페'), findsNothing);
+    });
+
+    testWidgets('해시태그 자동 달기를 끄면 태그 없이 요청한다', (tester) async {
+      await getIt<DiaryPreferences>().setDraftAutoTags(false);
+      await pump(tester);
+      await tester.enterText(bodyField(), '카페');
+      await tapDraft(tester);
+
+      expect(writer.calls.single.autoTags, isFalse);
     });
 
     testWidgets('실패하면 원래 메모로 되돌리고 이유를 알린다', (tester) async {

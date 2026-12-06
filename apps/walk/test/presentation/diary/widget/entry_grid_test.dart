@@ -85,17 +85,17 @@ void main() {
     final size = tester.getSize(tile('many'));
     expect(size.width, closeTo(size.height, 0.01));
 
-    // 첫 미디어 썸네일 · 영상 ▶ · 여러 장 겹침 아이콘 · 글 타일.
+    // 2장은 나눠 그리고(겹침 아이콘 없음) · 영상 ▶ · 글 타일.
     expect(
       find.descendant(of: tile('many'), matching: find.byType(EntryMediaView)),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     expect(
       find.descendant(
         of: tile('many'),
         matching: find.byIcon(Icons.collections_outlined),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.descendant(
@@ -119,6 +119,104 @@ void main() {
     await tester.tap(tile('video'));
     await tester.tap(tile('old'));
     expect(opened, ['video', 'old']);
+  });
+
+  group('한 칸에 미디어 최대 3장', () {
+    Future<void> pumpGrid(WidgetTester tester, List<DiaryEntry> entries) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            locale: const Locale('ko'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: EntryGrid(entries: entries, onOpen: (_) {}),
+            ),
+          ),
+        );
+
+    Finder media(String id, int i) => find.descendant(
+      of: tile(id),
+      matching: find.byKey(ValueKey('cell-media-$i')),
+    );
+
+    testWidgets('2장은 좌우 반반', (tester) async {
+      await pumpGrid(tester, [
+        _entry(
+          'two',
+          DateTime(2026, 10, 1),
+          media: [photoMedia('a'), photoMedia('b')],
+        ),
+      ]);
+
+      final cell = tester.getRect(tile('two'));
+      final a = tester.getRect(media('two', 0));
+      final b = tester.getRect(media('two', 1));
+      expect(a.height, closeTo(cell.height, 0.01));
+      expect(b.height, closeTo(cell.height, 0.01));
+      expect(a.right, lessThan(b.left));
+      expect(a.width, closeTo(b.width, 0.01));
+    });
+
+    testWidgets('3장은 왼쪽 큰 칸 + 오른쪽 위아래', (tester) async {
+      await pumpGrid(tester, [
+        _entry(
+          'three',
+          DateTime(2026, 10, 1),
+          media: [photoMedia('a'), photoMedia('b'), videoMedia('c')],
+        ),
+      ]);
+
+      final cell = tester.getRect(tile('three'));
+      final a = tester.getRect(media('three', 0));
+      final b = tester.getRect(media('three', 1));
+      final c = tester.getRect(media('three', 2));
+      expect(a.height, closeTo(cell.height, 0.01));
+      expect(b.left, greaterThan(a.right));
+      expect(b.left, c.left);
+      expect(b.bottom, lessThan(c.top));
+      // 영상은 작은 칸에서도 ▶.
+      expect(
+        find.descendant(
+          of: media('three', 2),
+          matching: find.byIcon(Icons.play_arrow_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: tile('three'),
+          matching: find.byIcon(Icons.collections_outlined),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('4장 이상이면 앞 3장 + 겹침 아이콘', (tester) async {
+      await pumpGrid(tester, [
+        _entry(
+          'five',
+          DateTime(2026, 10, 1),
+          media: [for (var i = 0; i < 5; i++) photoMedia('p$i')],
+        ),
+      ]);
+
+      expect(
+        find.descendant(
+          of: tile('five'),
+          matching: find.byType(EntryMediaView),
+        ),
+        findsNWidgets(SliverEntryGrid.maxCellMedia),
+      );
+      expect(SliverEntryGrid.maxCellMedia, 3);
+      expect(
+        find.descendant(
+          of: tile('five'),
+          matching: find.byIcon(Icons.collections_outlined),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('슬리버로도 쓴다', (tester) async {

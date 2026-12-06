@@ -20,6 +20,7 @@ abstract final class DraftPrompt {
     required DraftLength length,
     bool withPhotos = false,
     bool polish = false,
+    bool autoTags = false,
     String memo = '',
     String? locale,
   }) {
@@ -34,11 +35,22 @@ abstract final class DraftPrompt {
       if (length.polishMemo) '메모가 길다 — 새 문장을 덧붙이기보다 메모를 자연스럽게 다듬는다.',
       if (withPhotos) '붙인 사진은 글의 재료로만 쓰고, 사진에 분명히 보이는 것만 적는다.',
       style.instruction,
+      if (autoTags) _tagsInstruction,
     ];
     return lines.join('\n');
   }
 
-  static String user(DraftContext context) {
+  /// 해시태그 자동 달기 — 본문은 문체 지시대로 태그 없이, 태그는 마지막 줄에만(`DraftTags.split` 이 뗀다).
+  static const _tagsInstruction =
+      '해시태그: 본문에는 쓰지 않고, 글을 다 쓴 뒤 빈 줄을 두고 마지막 줄에 글에 맞는 해시태그 2~4개만 '
+      "'#산책 #가을' 처럼 공백으로 나눠 적는다. 태그는 띄어쓰기 없는 짧은 낱말로, 글과 같은 언어로 쓴다. "
+      '자주 쓰는 태그 가운데 글에 맞는 것이 있으면 그것을 먼저 쓴다. 이미 붙은 태그는 다시 적지 않는다.';
+
+  /// [frequentTags] 는 사용자가 자주 쓴 태그(해시태그 자동 달기일 때만 싣는다).
+  static String user(
+    DraftContext context, {
+    List<String> frequentTags = const [],
+  }) {
     final memo = context.memo.trim();
     final place = _omitsPlace(context) ? '' : context.placeName?.trim() ?? '';
     final tags = [
@@ -57,6 +69,7 @@ abstract final class DraftPrompt {
       if (counts.isNotEmpty) counts.join(' · '),
       if (taken != null) '사진 촬영 시각: $taken',
       if (tags.isNotEmpty) '태그: ${tags.join(', ')}',
+      if (frequentTags.isNotEmpty) '자주 쓰는 태그: ${frequentTags.join(', ')}',
     ];
     return '${lines.join('\n')}\n';
   }

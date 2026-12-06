@@ -5127,6 +5127,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '작성 화면 도구줄의 사진 보여 주기와 같은 값이에요. 켜 두면 사진(최대 4장)이 초안을 쓸 때 AI로 보내져요.';
 
   @override
+  String get walkDiaryDraftSettingsAutoTags => '해시태그 자동 달기';
+
+  @override
+  String get walkDiaryDraftSettingsAutoTagsDescription =>
+      '초안을 쓸 때 글에 맞는 해시태그(최대 5개)를 함께 붙여요. 자주 쓴 태그를 먼저 골라요.';
+
+  @override
   String get walkDiaryDraftIncludePhotos => '사진 보여 주기';
 
   @override

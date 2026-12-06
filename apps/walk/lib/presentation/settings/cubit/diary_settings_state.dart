@@ -29,6 +29,10 @@ class DiarySettingsState with _$DiarySettingsState {
   @override
   final bool draftIncludePhotos;
 
+  /// 해시태그 자동 달기(기본 켬).
+  @override
+  final bool draftAutoTags;
+
   /// 저장할 때 AI 가 스토리를 고른다(기본 켬).
   @override
   final bool storyAi;
@@ -39,6 +43,7 @@ class DiarySettingsState with _$DiarySettingsState {
     this.usage,
     this.draftStyle = DraftStyle.fallback,
     this.draftIncludePhotos = false,
+    this.draftAutoTags = true,
     this.storyAi = true,
   });
 }

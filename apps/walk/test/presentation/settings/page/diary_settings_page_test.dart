@@ -158,6 +158,27 @@ void main() {
       expect(h.diaryPrefs.draftIncludePhotos, isTrue);
     });
 
+    testWidgets('해시태그 자동 달기: 기본 켬, 누르면 끄고 저장한다', (tester) async {
+      await showDraftSection(tester);
+      final row = find.byKey(const Key('settings-diary-draft-tags'));
+      await tester.scrollUntilVisible(row, 100);
+      await tester.pumpAndSettle();
+      expect(find.text('해시태그 자동 달기'), findsOneWidget);
+      expect(
+        tester
+            .widget<Switch>(
+              find.descendant(of: row, matching: find.byType(Switch)),
+            )
+            .value,
+        isTrue,
+      );
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+
+      expect(h.diaryPrefs.draftAutoTags, isFalse);
+    });
+
     testWidgets('저장된 값으로 시작한다', (tester) async {
       await h.diaryPrefs.setDraftStyle(DraftStyle.memo);
       await h.diaryPrefs.setDraftIncludePhotos(true);

@@ -14,19 +14,33 @@ import 'draft_state.dart';
 ///
 /// 글 칸을 바꿀 때마다 [onBody] 를 부른다 — 작성 화면이 잠겨 사라져도 쓰던 글([EntryEditorCubit])이
 /// 그 글로 남는다. 문체는 늘 일기 설정의 값, 사진 보여 주기는 설정에 기억한다.
+///
+/// 해시태그 자동 달기(일기 설정, 기본 켬)면 초안이 끝날 때 받은 태그를 [onTags] 로 붙이고,
+/// 새로 붙은 것만 기억해 [되돌리기] 때 [onRemoveTags] 로 뗀다. [frequentTags] 는 자주 쓴 태그.
 class DraftCubit extends Cubit<DraftState> {
   DraftCubit(
     this._writer,
     this._prefs,
     this._settings, {
     required void Function(String body) onBody,
+    List<String> Function(List<String> tags)? onTags,
+    void Function(List<String> tags)? onRemoveTags,
+    Future<List<String>> Function()? frequentTags,
   }) : _onBody = onBody,
+       _onTags = onTags,
+       _onRemoveTags = onRemoveTags,
+       _frequentTags = frequentTags,
        super(DraftState(includePhotos: _prefs.draftIncludePhotos));
 
   final DraftWriter _writer;
   final DiaryPreferences _prefs;
   final ChatSettings _settings;
   final void Function(String body) _onBody;
+
+  /// 태그를 붙이고 새로 붙은 것만 돌려준다(이미 있던 것은 빠진다).
+  final List<String> Function(List<String> tags)? _onTags;
+  final void Function(List<String> tags)? _onRemoveTags;
+  final Future<List<String>> Function()? _frequentTags;
 
   StreamSubscription<DraftEvent>? _run;
 
@@ -69,6 +83,7 @@ class DraftCubit extends Cubit<DraftState> {
       polish = last != null && body.trim().isNotEmpty;
     }
     final hasPhotos = photos.any((m) => m.kind == MediaKind.photo);
+    final autoTags = _prefs.draftAutoTags && _onTags != null;
     _setText(
       state.copyWith(
         run: const DraftRun.writing(),
@@ -84,6 +99,8 @@ class DraftCubit extends Cubit<DraftState> {
           photos: photos,
           includePhotos: state.includePhotos && hasPhotos,
           polish: polish,
+          autoTags: autoTags,
+          frequentTags: autoTags ? _frequentTags : null,
         )
         .listen(_onEvent);
   }
@@ -92,13 +109,15 @@ class DraftCubit extends Cubit<DraftState> {
     switch (event) {
       case DraftDelta(:final text):
         _setText(state.copyWith(text: state.text + text));
-      case DraftDone(:final text):
+      case DraftDone(:final text, :final tags):
         _run = null;
+        final added = tags.isEmpty ? const <String>[] : _onTags?.call(tags);
         _setText(
           state.copyWith(
             run: const DraftRun.done(),
             text: text,
             lastDraft: text,
+            addedTags: added ?? const [],
           ),
         );
       case DraftFailed(:final failure, :final detail):
@@ -133,14 +152,17 @@ class DraftCubit extends Cubit<DraftState> {
     await cancelling;
   }
 
-  /// [되돌리기] — 원래 메모로. 다음 ✨ 는 처음 쓰기다.
+  /// [되돌리기] — 원래 메모로, 마지막 초안이 붙인 태그도 뗀다. 다음 ✨ 는 처음 쓰기다.
   void undo() {
     if (state.writing) return;
+    final added = state.addedTags;
+    if (added.isNotEmpty) _onRemoveTags?.call(added);
     _setText(
       state.copyWith(
         run: const DraftRun.idle(),
         text: state.memo ?? state.text,
         lastDraft: null,
+        addedTags: const [],
       ),
     );
   }

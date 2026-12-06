@@ -38,6 +38,8 @@ void main() {
     when(() => prefs.setTrashRetention(any())).thenAnswer((_) async {});
     when(() => prefs.draftStyle).thenReturn(DraftStyle.diary);
     when(() => prefs.draftIncludePhotos).thenReturn(false);
+    when(() => prefs.draftAutoTags).thenReturn(true);
+    when(() => prefs.setDraftAutoTags(any())).thenAnswer((_) async {});
     when(() => prefs.setDraftStyle(any())).thenAnswer((_) async {});
     when(() => prefs.setDraftIncludePhotos(any())).thenAnswer((_) async {});
     when(() => prefs.storyAiOff).thenReturn(false);
@@ -145,6 +147,18 @@ void main() {
 
     verify(() => prefs.setDraftIncludePhotos(true)).called(1);
     expect(cubit.state.draftIncludePhotos, isTrue);
+  });
+
+  test('해시태그 자동 달기: 처음은 켬, 읽고 저장한다', () async {
+    expect(cubit.state.draftAutoTags, isTrue);
+    when(() => prefs.draftAutoTags).thenReturn(false);
+
+    await cubit.load();
+    expect(cubit.state.draftAutoTags, isFalse);
+
+    await cubit.setDraftAutoTags(true);
+    verify(() => prefs.setDraftAutoTags(true)).called(1);
+    expect(cubit.state.draftAutoTags, isTrue);
   });
 
   test('AI 스토리 고르기: 꺼 둔 값을 읽고, setStoryAi 는 반대로 저장한다', () async {
