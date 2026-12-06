@@ -106,6 +106,7 @@ import '../../data/weather/weather_location_source.dart' as _i1033;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
+import '../../domain/alarm/ai_fill/alarm_form_tools.dart' as _i198;
 import '../../domain/alarm/holiday/device_holiday_source.dart' as _i77;
 import '../../domain/alarm/holiday/holiday_calendar.dart' as _i961;
 import '../../domain/alarm/holiday/holiday_calendar_access.dart' as _i227;
@@ -287,6 +288,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
@@ -965,9 +967,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i1056.AiFillForms>(
-      () => _i1056.AiFillForms(gh<_i1072.EventFormTools>()),
-    );
     gh.lazySingleton<_i713.AlarmBackupArea>(
       () => registerModule.alarmBackupArea(
         gh<_i460.SharedPreferences>(),
@@ -998,6 +997,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i353.RingLogSource>(),
         gh<_i361.RingArchive>(),
         gh<_i873.AlarmUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(
+        gh<_i1072.EventFormTools>(),
+        gh<_i198.AlarmFormTools>(),
       ),
     );
     gh.factory<_i245.TransitCubit>(

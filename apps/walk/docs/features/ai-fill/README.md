@@ -86,13 +86,14 @@ presentation/ai_fill/
       모인다(지금 `SchedulePreferences.todoAiVendor/Enabled` 는 옮기거나 지운다). 확인 시트 흐름은 그대로
 - [ ] 테스트: `chat_cubit_todo_form_test` · `todo_form_chip_test` · `chat_session_test` 할 일 묶음을 새 이름으로
 
-### 알람 (새 세션)
+### 알람 (walk-alarm-ai-fill 세션, 붙임)
 
-- [ ] `AlarmFillDraft` — 알람 편집 화면이 받는 값(시각 · 반복 요일 · 이름 · 알람음은 빼기 권장)
-- [ ] `AlarmFormTools`(`fill_alarm_form`) — 시각 `HH:mm`, 요일 배열 `mon`…`sun`, 라벨. 검증: 시각 범위 · 요일 값
-- [ ] `chatRule`: "알람 · 기상 시각을 맞춰 달라고 하면" — 지금 읽기 도구 `list_alarms` 와 갈래를 적는다
-- [ ] `AlarmFillOpener` — 칩 "알람 만들기 열기 — 7:00 · 평일", `open` 은 알람 편집 화면(새 알람)
-- [ ] 알람 편집 화면(새 알람)에 `AiFillBar`
+- [x] `AlarmFillDraft` — 알람 편집 화면이 받는 값(시각 · 반복 요일 · 이름 · 알람음은 빼기 권장)
+- [x] `AlarmFormTools`(`fill_alarm_form`) — 시각 `HH:mm`, 요일 배열 `mon`…`sun`, 라벨. 검증: 시각 범위 · 요일 값
+- [x] `chatRule`: "알람 · 기상 시각을 맞춰 달라고 하면" — 지금 읽기 도구 `list_alarms` 와 갈래를 적는다
+- [x] `AlarmFillOpener` — 칩 "알람 만들기 열기 — 7:00 · 평일", `open` 은 알람 편집 화면(새 알람)
+- [x] 알람 편집 화면(새 알람)에 `AiFillBar`
+- 덧붙임: `after_minutes`(N분 뒤) · 화면 안 채우기는 종류(한 번 ↔ 반복)까지 바꾼다 — [기록](../../history.md#2026-12-06--알람-ai로-채우기)
 
 ### 일기 (walk-diary-draft 세션)
 

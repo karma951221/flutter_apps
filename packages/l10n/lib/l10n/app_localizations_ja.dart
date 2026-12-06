@@ -1995,6 +1995,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAlarmTitleHint => '例: 出勤';
 
   @override
+  String get walkAlarmAiFillHint => '例: 平日の朝7時に出勤';
+
+  @override
+  String walkChatAlarmFormOpen(String summary) {
+    return 'アラームの作成を開く — $summary';
+  }
+
+  @override
+  String walkChatAlarmFormSaved(String summary) {
+    return '保存済み — $summary';
+  }
+
+  @override
   String get walkAlarmSilentWhenMuted => 'マナー・サイレントモードでは振動のみ';
 
   @override
