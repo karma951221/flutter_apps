@@ -2114,7 +2114,10 @@ void main() {
 
     testWidgets('스토리 고르기를 연 채 다시 잠기면 시트가 닫힌다', (tester) async {
       await openMapUnlocked(tester);
-      await tester.tap(find.text('스토리'));
+      // 기간은 지도 위 알약 → 기간 시트에서 고른다(2026-12-06).
+      await tester.tap(find.byKey(const Key('map-period-label')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('map-period-story')));
       await tester.pumpAndSettle();
       expect(find.byType(StoryPickerSheet), findsOneWidget);
 
