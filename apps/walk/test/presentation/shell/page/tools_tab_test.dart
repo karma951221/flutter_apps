@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +29,7 @@ import 'package:walk/presentation/schedule/page/schedule_settings_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_trash_page.dart';
 import 'package:walk/presentation/schedule/widget/month_grid.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
+import 'package:walk/presentation/shell/widget/top_tabs.dart';
 import 'package:walk/domain/transit/entity/transit_point.dart';
 import 'package:walk/domain/transit/usecase/transit_point_suggestions.dart';
 import 'package:walk/presentation/transit/cubit/transit_cubit.dart';
@@ -43,6 +43,7 @@ import 'package:walk/presentation/walk/page/walk_home_page.dart';
 import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
+import '../widget/top_tabs_fit.dart';
 
 class _MockAlarmUseCase extends Mock implements AlarmUseCase {}
 
@@ -73,6 +74,7 @@ void main() {
   late _MockWeather weather;
   late ScheduleCubit schedule;
 
+  setUpAll(loadRobotoForTest);
   setUpAll(() {
     SettingsHarness.registerFallbacks();
     registerFallbackValue(
@@ -208,7 +210,8 @@ void main() {
   testWidgets('처음엔 알람 목록과 쉬기 아이콘', (tester) async {
     await pump(tester);
 
-    expect(find.text('도구'), findsOneWidget);
+    // 제목은 없다 — 하단 탭이 '도구' 를 말한다.
+    expect(find.text('도구'), findsNothing);
     expect(find.byType(AlarmListPage), findsOneWidget);
     expect(find.text('알람이 없어요'), findsOneWidget);
     expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
@@ -286,35 +289,21 @@ void main() {
     expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 상단 탭은 아이콘이 있는 알람 · 일정 · 날씨 — 지도 · 걷기는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
-    final tabs = tester.widgetList<Tab>(find.byType(Tab)).toList();
-    final labels = [
-      for (final t in find.byType(Tab).evaluate())
-        tester
-            .widget<Text>(
-              find.descendant(
-                of: find.byWidget(t.widget),
-                matching: find.byType(Text),
-              ),
-            )
-            .data,
-    ];
-    expect(labels, ['알람', '일정', '날씨']);
-    expect(tabs.every((t) => t.icon != null), isTrue);
-    // 넷 모두 테두리형, 크기는 탭 테마가 정한다.
-    final icons = [for (final t in tabs) t.icon! as Icon];
+    expect(topTabLabels(tester), ['알람', '일정', '날씨']);
+    // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
     expect(
-      [for (final i in icons) i.icon],
-      [
-        Icons.alarm_outlined,
-        Icons.calendar_month_outlined,
-        Icons.wb_sunny_outlined,
-      ],
+      find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
+      findsNothing,
     );
-    expect(icons.every((i) => i.size == null), isTrue);
+    expect(find.byType(TabBar), findsNothing);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.byType(TopTabs)),
+      findsOneWidget,
+    );
     expect(find.byType(MapTab, skipOffstage: false), findsNothing);
   });
 
@@ -345,25 +334,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
 
-      final tabs = find.byType(Tab);
-      expect(tabs, findsNWidgets(3));
-      for (var i = 0; i < 3; i++) {
-        final tab = tabs.at(i);
-        final label = find.descendant(of: tab, matching: find.byType(Text));
-        // 그려진(배율 적용된) 라벨이 탭 칸 안에 들어와야 한다.
-        final labelRect = tester.getRect(label);
-        final tabRect = tester.getRect(tab);
-        expect(labelRect.width, lessThanOrEqualTo(tabRect.width + 0.5));
-        final paragraph = tester.renderObject<RenderParagraph>(label);
-        expect(paragraph.didExceedMaxLines, isFalse);
-        expect(
-          paragraph.size.width,
-          greaterThanOrEqualTo(
-            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
-          ),
-          reason: 'label ${i + 1} is clipped',
-        );
-      }
+      expect(tester.takeException(), isNull);
+      expectTopTabsFit(tester);
     });
   }
 
@@ -435,23 +407,12 @@ void main() {
         ]) {
           expect(tester.getRect(f).right, lessThanOrEqualTo(bar.right));
         }
-        // 제목 · 두 동작이 겹치지 않는다.
+        // 상단 탭 · 두 동작이 겹치지 않는다.
         expect(
           tester.getRect(find.byIcon(Icons.search)).right,
           lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
         );
-        expect(
-          tester
-              .getRect(
-                find.text(switch (locale.languageCode) {
-                  'ko' => '도구',
-                  'en' => 'Tools',
-                  _ => 'ツール',
-                }).first,
-              )
-              .right,
-          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.search)).left),
-        );
+        expectTopTabsFit(tester);
       });
     }
   });

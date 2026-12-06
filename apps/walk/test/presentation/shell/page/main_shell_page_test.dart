@@ -99,6 +99,7 @@ import 'package:walk/presentation/shell/page/main_shell_page.dart';
 import 'package:walk/presentation/shell/widget/system_bar_bottom_padding.dart';
 import 'package:walk/presentation/shell/page/log_tab.dart';
 import 'package:walk/presentation/shell/page/tools_tab.dart';
+import 'package:walk/presentation/shell/widget/top_tabs.dart';
 import 'package:walk/presentation/walk/cubit/step_goal_cubit.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
@@ -430,7 +431,7 @@ void main() {
   /// 도구 탭의 상단 탭을 이름으로 누른다.
   Future<void> tapToolsTab(WidgetTester tester, String label) async {
     await tester.tap(
-      find.descendant(of: find.byType(TabBar), matching: find.text(label)),
+      find.descendant(of: find.byType(TopTabs), matching: find.text(label)),
     );
     await tester.pumpAndSettle();
   }
@@ -2227,7 +2228,10 @@ void main() {
       await pump(tester);
       final labels = tester
           .widgetList<Text>(
-            find.descendant(of: find.byType(Tab), matching: find.byType(Text)),
+            find.descendant(
+              of: find.byType(TopTabs),
+              matching: find.byType(Text),
+            ),
           )
           .map((t) => t.data)
           .toList();

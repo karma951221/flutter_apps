@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
@@ -11,12 +12,12 @@ import '../../schedule/page/schedule_trash_page.dart';
 import '../../settings/open_settings.dart';
 import '../../weather/page/weather_page.dart';
 import '../widget/feature_menu.dart';
-import '../widget/top_tab_label.dart';
+import '../widget/top_tabs.dart';
 
-/// 도구 탭의 상단 탭. 순서가 `TabBar` 순서다.
+/// 도구 탭의 상단 탭. 순서가 [TopTabs] 순서다.
 enum ToolsSection { alarm, schedule, weather }
 
-/// 도구 탭 — 알람 · 일정 · 날씨를 앱바 아래 상단 탭으로 묶는다. 앞으로 할 일에 쓰는 것이고,
+/// 도구 탭 — 알람 · 일정 · 날씨를 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다. 앞으로 할 일에 쓰는 것이고,
 /// 지나온 하루(일기 · 지도 · 걷기)는 기록 탭(`LogTab`)에 있다.
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
@@ -85,7 +86,16 @@ class _ToolsTabState extends State<ToolsTab>
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.walkShellTabTools),
+        // 제목은 두지 않는다 — 하단 탭이 '도구' 를 말한다. 그 자리에 상단 탭.
+        titleSpacing: AppSpacing.sm,
+        title: TopTabs(
+          controller: _controller,
+          labels: [
+            l10n.walkToolsTabAlarm,
+            l10n.walkToolsTabSchedule,
+            l10n.walkToolsTabWeather,
+          ],
+        ),
         actions: switch (widget.section) {
           ToolsSection.alarm => [
             const AlarmPauseAction(),
@@ -128,14 +138,6 @@ class _ToolsTabState extends State<ToolsTab>
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
           ToolsSection.weather => const [FeatureMenu()],
         },
-        bottom: TabBar(
-          controller: _controller,
-          tabs: [
-            _topTab(Icons.alarm_outlined, l10n.walkToolsTabAlarm),
-            _topTab(Icons.calendar_month_outlined, l10n.walkToolsTabSchedule),
-            _topTab(Icons.wb_sunny_outlined, l10n.walkToolsTabWeather),
-          ],
-        ),
       ),
       // 밀기로는 넘기지 않는다 — 일정 달력 넘기기처럼 화면 안 가로 동작이 겹친다.
       body: TabBarView(
@@ -159,10 +161,6 @@ class _ToolsTabState extends State<ToolsTab>
       ),
     );
   }
-
-  /// 아이콘 위, 라벨 아래의 상단 탭 하나.
-  Tab _topTab(IconData icon, String label) =>
-      Tab(icon: Icon(icon), child: TopTabLabel(label));
 }
 
 /// 상단 탭을 넘겨도 화면 상태(걷기 cubit · 스크롤 · 지도)를 버리지 않는다 — `TabBarView` 는
