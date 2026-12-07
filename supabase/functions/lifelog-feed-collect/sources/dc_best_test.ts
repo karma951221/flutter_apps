@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { loadConfig } from "../config.ts";
 import { DcBestSource } from "./dc_best.ts";
 import {
@@ -7,7 +7,8 @@ import {
   type FetchText,
   mobileUserAgent,
 } from "./http.ts";
-import { createSources, PostGoneError } from "./source.ts";
+import { createSources } from "./registry.ts";
+import { PostGoneError } from "./source.ts";
 
 const fixture = (name: string) =>
   Deno.readTextFileSync(new URL(`./testdata/${name}`, import.meta.url));
@@ -108,13 +109,11 @@ Deno.test("createSources: dc_best → DcBestSource, 모르는 id 는 던진다",
   const sources = createSources(cfg, fn);
   assertEquals(sources.map((s) => s.id), ["dc_best"]);
   assert(sources[0] instanceof DcBestSource);
-  let threw = false;
-  try {
-    createSources({ ...cfg, sources: ["nope"] }, fn);
-  } catch {
-    threw = true;
-  }
-  assert(threw);
+  assertThrows(
+    () => createSources({ ...cfg, sources: ["nope"] }, fn),
+    Error,
+    "unknown feed source",
+  );
 });
 
 // --- fetchText ---
@@ -164,6 +163,24 @@ Deno.test("fetchText: 연속 두 호출 사이 간격 ≥ requestGapMs (가짜 �
     `gap ${f.seen[1].at - f.seen[0].at}`,
   );
   assertEquals(clock.sleeps, [800]);
+});
+
+Deno.test("fetchText: gapMs 가 1000 보다 작아도 최소 1000ms 를 둔다", async () => {
+  const clock = fakeClock();
+  const f = fakeFetch();
+  const fetchText = createFetchText({
+    gapMs: 200,
+    fetch: f.make(clock),
+    now: clock.now,
+    sleep: clock.sleep,
+  });
+  await fetchText("https://a/1");
+  await fetchText("https://a/2");
+  assert(
+    f.seen[1].at - f.seen[0].at >= 1000,
+    `gap ${f.seen[1].at - f.seen[0].at}`,
+  );
+  assertEquals(clock.sleeps, [1000]);
 });
 
 Deno.test("fetchText: 동시에 불러도 순서대로 간격을 둔다", async () => {

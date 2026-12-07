@@ -21,6 +21,8 @@ export type FetchTextOptions = {
   sleep?: (ms: number) => Promise<void>;
 };
 
+export const minGapMs = 1000;
+
 const defaultSleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -29,6 +31,8 @@ export function createFetchText(opts: FetchTextOptions): FetchText {
   const now = opts.now ?? Date.now;
   const sleep = opts.sleep ?? defaultSleep;
   const timeoutMs = opts.timeoutMs ?? 10_000;
+  // 설정이 더 작게 와도 디시 요청 간격은 1초 밑으로 내리지 않는다.
+  const gapMs = Math.max(minGapMs, opts.gapMs);
 
   let lastStart: number | null = null;
   // 동시에 불려도 한 줄로 세워 간격을 지킨다.
@@ -36,7 +40,7 @@ export function createFetchText(opts: FetchTextOptions): FetchText {
 
   const run = async (url: string, init?: Parameters<FetchText>[1]) => {
     if (lastStart !== null) {
-      const wait = lastStart + opts.gapMs - now();
+      const wait = lastStart + gapMs - now();
       if (wait > 0) await sleep(wait);
     }
     lastStart = now();

@@ -1,8 +1,5 @@
-// 피드 소스 공통 타입. 소스마다 목록 한 쪽과 글 하나의 상세를 가져온다.
-
-import type { FeedConfig } from "../config.ts";
-import { DcBestSource } from "./dc_best.ts";
-import { createFetchText, type FetchText } from "./http.ts";
+// 피드 소스 공통 타입 · 오류. 소스마다 목록 한 쪽과 글 하나의 상세를 가져온다.
+// 구현을 고르는 createSources 는 registry.ts 에 있다(여기서 구현을 import 하지 않는다).
 
 export type ListItem = {
   sourceId: string;
@@ -16,7 +13,8 @@ export type ListItem = {
   thumbnailUrl: string | null;
 };
 
-export type BestComment = { text: string; upvotes: number };
+/** replies = 첫 댓글 쪽 안에서 센 답글 수. 디시 댓글에는 추천 수가 없다. */
+export type BestComment = { text: string; replies: number };
 
 export type PostDetail = {
   bodyText: string;
@@ -38,21 +36,4 @@ export interface FeedSource {
   readonly imageHeaders: Record<string, string>;
   fetchList(page: number): Promise<ListItem[]>;
   fetchDetail(postNo: number): Promise<PostDetail>;
-}
-
-const registry: Record<string, (fetchText: FetchText) => FeedSource> = {
-  dc_best: (fetchText) => new DcBestSource(fetchText),
-};
-
-/** cfg.sources 의 id 순서대로 소스를 만든다. 모르는 id 는 설정 실수라 던진다. */
-export function createSources(
-  cfg: FeedConfig,
-  fetchText?: FetchText,
-): FeedSource[] {
-  const ft = fetchText ?? createFetchText({ gapMs: cfg.requestGapMs });
-  return cfg.sources.map((id) => {
-    const make = registry[id];
-    if (!make) throw new Error(`unknown feed source: ${id}`);
-    return make(ft);
-  });
 }

@@ -15,7 +15,7 @@
 //     JSON 에도 추천 필드가 없다(no, memo, depth, rcnt, c_no …).
 //   - 모바일 본문 페이지에 첫 댓글 쪽(약 100개)이 ul.all-comment-lst 로 박혀 있다. li.comment 가 댓글,
 //     바로 뒤따르는 li.comment-add 가 그 댓글의 답글이다. 별도 요청 · 로그인 · 토큰이 필요 없다.
-//   → 경로: 상세와 같은 모바일 본문 한 장. "추천" 자리에는 그 쪽 안에서 센 답글 수를 쓴다(반응이 많은 댓글).
+//   → 경로: 상세와 같은 모바일 본문 한 장. BestComment.replies 에 그 쪽 안에서 센 답글 수를 넣는다(반응이 많은 댓글).
 //     쪽 맨 앞의 부모 없는 답글은 버린다. 디시콘 · 이미지 · 동영상 댓글과 빈 글은 빼고,
 //     답글 수 내림차순(같으면 페이지 순서) 5개. 멘션(@닉) 과 꼬리 "- dc App" 은 지운다.
 
@@ -85,7 +85,7 @@ function blockText(root: Element): string {
 }
 
 function normalizeText(raw: string): string {
-  const lines = raw.replace(/ /g, " ").split("\n").map((l) =>
+  const lines = raw.replace(/\u00a0/g, " ").split("\n").map((l) =>
     l.replace(/[ \t\r\f\v]+/g, " ").trim()
   );
   const kept: string[] = [];
@@ -167,17 +167,17 @@ export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {
 export function parseDcComments(raw: string): BestComment[] {
   const doc = parse(raw);
   if (!doc) return [];
-  type Entry = { text: string; upvotes: number; usable: boolean };
+  type Entry = { text: string; replies: number; usable: boolean };
   const entries: Entry[] = [];
   let current: Entry | null = null;
   for (const node of doc.querySelectorAll("ul.all-comment-lst > li")) {
     const li = node as Element;
     if (li.classList.contains("comment-add")) {
-      if (current) current.upvotes += 1;
+      if (current) current.replies += 1;
       continue;
     }
     if (!li.classList.contains("comment")) continue;
-    current = { text: "", upvotes: 0, usable: false };
+    current = { text: "", replies: 0, usable: false };
     entries.push(current);
     const txt = li.querySelector(".txt");
     if (
@@ -190,9 +190,9 @@ export function parseDcComments(raw: string): BestComment[] {
   return entries
     .filter((e) => e.usable)
     .map((e, i) => ({ e, i }))
-    .sort((a, b) => b.e.upvotes - a.e.upvotes || a.i - b.i)
+    .sort((a, b) => b.e.replies - a.e.replies || a.i - b.i)
     .slice(0, maxBestComments)
-    .map(({ e }) => ({ text: e.text, upvotes: e.upvotes }));
+    .map(({ e }) => ({ text: e.text, replies: e.replies }));
 }
 
 /** 지운 글 · 없는 글 안내 페이지인가 (모바일은 403 과 함께 온다). 본문 영역이 있으면 아니다(댓글에 같은 문구가 있어도). */

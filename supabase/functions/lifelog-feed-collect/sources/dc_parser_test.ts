@@ -79,10 +79,10 @@ Deno.test("parseDcDetail: 본문 영역이 없으면 빈 값", () => {
   assertEquals(parseDcDetail("<html></html>"), { bodyText: "", imageUrls: [] });
 });
 
-Deno.test("parseDcComments: 최대 5개, 추천(답글 수) 내림차순, 디시콘 · 이미지 · 빈 댓글 제외", () => {
+Deno.test("parseDcComments: 최대 5개, 답글 수 내림차순, 디시콘 · 이미지 · 빈 댓글 제외", () => {
   const comments = parseDcComments(fixture("dcbest_comments_m.html"));
   assertEquals(comments.length, 5);
-  assertEquals(comments.map((c) => c.upvotes), [5, 3, 2, 1, 1]);
+  assertEquals(comments.map((c) => c.replies), [5, 3, 2, 1, 1]);
   assertEquals(
     comments[0].text,
     "지능 낮으면 공장 or 메이플 쌀먹 같은 반복 노가다 최적화 인재 아니농?",
@@ -111,7 +111,7 @@ Deno.test("parseDcComments: 줄바꿈 유지 · 'dc App' 꼬리 · 멘션 제거
   </ul>`;
   assertEquals(parseDcComments(html), [{
     text: "첫 줄\n\n둘째 줄",
-    upvotes: 1,
+    replies: 1,
   }]);
 });
 
