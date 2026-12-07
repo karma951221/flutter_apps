@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../domain/diary/ai_fill/diary_form_tools.dart';
 import '../../../domain/diary/classify/story_classifier.dart';
 import '../../../domain/diary/classify/story_pick.dart';
 import '../../../domain/diary/diary_failure.dart';
@@ -313,6 +314,39 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
               if (!names.contains(t)) t,
           ],
         ),
+      ),
+    );
+  }
+
+  /// "AI로 채우기" 초안을 넣는다(새 기록). 시각([setTime] 규칙 — 미래면 무시) → 글 → 장소(직접 입력) →
+  /// 태그(이미 있는 칩은 둔다). 글 칸을 다시 채우게 [EntryEditorState.fills] 를 올린다.
+  void applyFill(DiaryFillDraft fill) {
+    if (isClosed || state.isEditing) return;
+    final at = fill.occurredAt;
+    if (at != null) setTime(at);
+    final place = fill.placeName?.trim() ?? '';
+    emit(
+      state.copyWith(
+        fills: state.fills + 1,
+        manualPlace: place.isEmpty ? state.manualPlace : true,
+        draft: state.draft.copyWith(
+          body: fill.body,
+          location: place.isEmpty
+              ? state.draft.location
+              : EntryLocation(placeName: place),
+        ),
+      ),
+    );
+    addTags(fill.tags);
+  }
+
+  /// "AI로 채우기"가 실패했을 때 — 글 칸이 비었으면 적은 글을 넣는다(✨ 메모로 이어 쓴다).
+  void applyFillFallback(String text) {
+    if (isClosed || state.draft.body.trim().isNotEmpty) return;
+    emit(
+      state.copyWith(
+        fills: state.fills + 1,
+        draft: state.draft.copyWith(body: DiaryFormTools.clipBody(text)),
       ),
     );
   }

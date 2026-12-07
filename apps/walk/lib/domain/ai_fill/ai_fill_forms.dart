@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../chat/tool/event_form_tools.dart';
+import '../diary/ai_fill/diary_form_tools.dart';
 import 'ai_fill_form.dart';
 
 /// "AI로 채우기" 폼 등록 목록(도메인). 기능을 붙이면 생성자 인자와 [all] 에 한 줄씩 넣는다 — 화면 쪽은
@@ -9,7 +10,8 @@ import 'ai_fill_form.dart';
 /// 순서가 물어보기 요청의 도구 · 시스템 줄 순서다. 캐시 접두부를 흔들지 않게 **뒤에 붙인다.**
 @lazySingleton
 class AiFillForms {
-  AiFillForms(EventFormTools event) : all = [event];
+  AiFillForms(EventFormTools event, DiaryFormTools diary)
+    : all = [event, diary];
 
   /// 테스트 · 직접 조립용.
   const AiFillForms.of(this.all);
