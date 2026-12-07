@@ -60,6 +60,7 @@ pawlog 의 `walk_posts` · `walk_post_likes`(§18)는 `profiles` 에서 1:N 으�
 갈래다 — 트레이더 테이블과 선이 없다.
 모닥의 `modak_*` 아홉 표(§19)도 `profiles` 에서 내려가는 별도 갈래다 — 트레이더 테이블과는
 `blocks`(§13 · `is_blocked_with()`)를 함께 쓰는 것 말고는 선이 없다. 모양은 §19 의 그림에 있다.
+Life Log(walk 앱) 피드의 `lifelog_feed_*` 세 표(§20)는 `profiles` 와 선이 없는 독립 표다 — 1단계는 계정 없이 쓴다.
 아직 없는 테이블의 계획은 [기획서](overview.md)에 있고, 여기에는 **실제로 존재하는 것만** 적는다.
 
 ---
@@ -2990,3 +2991,86 @@ Postgres Changes 는 구독자 권한으로 `modak_messages_select_member` 를 �
   reporter 위조 `403`, 내 신고만 보이고 anon 은 `401`
 - **탈퇴.** 모닥지기가 `delete_account` 하면 모닥은 남은 멤버에게 남고 `owner_id` null, 둘러보기에서 빠진다.
   그 사람의 메시지는 sender null 로 남고 `modak_profiles` · 멤버 행은 지워진다
+
+---
+
+## 20. Life Log 피드 — `lifelog_feed_posts` · `lifelog_feed_reactions` · `lifelog_feed_taste`
+
+walk(Life Log) 앱의 피드. Edge Function `lifelog-feed-collect` 가 디시인사이드 실베 글을 모아 AI 로
+"웃긴가" 를 판정해 넣고, 앱이 읽는다. pawlog 의 `walk_posts`(§18)와 섞이지 않게 `lifelog_feed_`
+접두사를 쓴다. 트레이더 · pawlog 테이블과 선이 없고 `profiles` 도 참조하지 않는다.
+설계는 [피드 설계](../../../docs/superpowers/specs/2026-12-08-walk-feed-design.md) 에 있다.
+([20261207171227](../../../supabase/migrations/20261207171227_lifelog_feed.sql))
+
+```sql
+create table public.lifelog_feed_posts (
+  source_id     text        not null,           -- 수집처 (예: 'dcbest')
+  post_no       bigint      not null,           -- 수집처의 글 번호
+  title         text        not null,
+  board         text,
+  url           text        not null,
+  posted_at     timestamptz,
+  upvotes       integer,
+  comment_count integer,
+  thumbnail_url text,
+  body_text     text,
+  image_urls    text[]      not null default '{}',   -- 주소만 둔다. 이미지는 저장하지 않는다
+  best_comments jsonb       not null default '[]',
+  status        text        not null default 'collected'
+                            check (status in ('collected', 'judged', 'judge_failed', 'gone')),
+  funny         real        check (funny between 0 and 1),
+  types         text[]      not null default '{}',
+  tags          text[]      not null default '{}',
+  reason        text,
+  judge         text,                                -- 판정기 (ollama · claude · rules)
+  attempts      integer     not null default 0,
+  judged_at     timestamptz,
+  created_at    timestamptz not null default now(),
+  primary key (source_id, post_no)
+);
+-- (status, created_at desc) · (funny desc) where status = 'judged'
+
+create table public.lifelog_feed_reactions (
+  source_id  text        not null,
+  post_no    bigint      not null,
+  liked      boolean     not null default false,
+  bookmarked boolean     not null default false,
+  seen_at    timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (source_id, post_no),
+  foreign key (source_id, post_no)
+    references public.lifelog_feed_posts (source_id, post_no) on delete cascade
+);
+
+create table public.lifelog_feed_taste (
+  id          integer     primary key default 1 check (id = 1),   -- 항상 한 행
+  summary     text,
+  liked_count integer     not null default 0,
+  updated_at  timestamptz not null default now()
+);
+```
+
+**상태 전이(`status`).** 수집되면 `collected`. 판정이 끝나면 `judged`(`funny` · `types` · `tags` ·
+`reason` · `judge` · `judged_at` 이 채워진다). 판정이 실패하면 `judge_failed` 로 두고 `attempts` 를
+올려 다시 시도한다. 원본이 지워진 글은 `gone`. 마이그레이션은 `taste` 에 `id = 1` 행을 하나 심는다.
+
+**권한(1단계).**
+
+| 표 | anon · authenticated | service_role |
+|---|---|---|
+| `lifelog_feed_posts` | `select` | 전부 |
+| `lifelog_feed_taste` | `select` | 전부 |
+| `lifelog_feed_reactions` | `select` · `insert` · `update` (`delete` 없음 — 취소는 `false` 로 되돌린다) | 전부 |
+
+세 표 모두 RLS 가 켜져 있다. 위 권한을 정책(`using (true)`)과 GRANT 양쪽에 명시했고, 기본 권한은 모두
+회수한 뒤 필요한 것만 다시 줬다. `posts` · `taste` 쓰기는 Edge Function(service_role)만 한다.
+이미 있는 글에만 반응을 달 수 있다(FK) — 글을 지우면 반응도 함께 지워진다.
+
+**TODO — 원격 반영 전.** 1단계는 계정 없이 개인 도구로 쓰는 로컬 전제라 anon 이 `reactions` 를 읽고
+쓴다. 원격 `db push` 는 하지 않는다. 원격에 올리기 전 첫 작업은 **인증 도입 + RLS 전환**이다 —
+`reactions` 에 `user_id`(→ `profiles`) 를 더해 기본키를 `(user_id, source_id, post_no)` 로 바꾸고 본인
+정책으로 좁히며, anon 쓰기를 닫는다.
+
+검증: `python3 supabase/tests/lifelog_feed_check.py` 15건(2026-12-08). service 삽입 · anon 읽기 ·
+anon 의 posts 삽입 · 수정 거부 · `funny = 1.5` CHECK 거부 · anon 의 reactions upsert · 읽기 ·
+없는 글 반응 FK 거부 · anon 의 taste 쓰기 거부.
