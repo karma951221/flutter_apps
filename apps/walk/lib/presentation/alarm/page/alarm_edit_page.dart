@@ -6,11 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/ai_fill/ai_filler.dart';
+import '../../../domain/alarm/ai_fill/alarm_form_tools.dart';
 import '../../../domain/alarm/entity/alarm.dart';
 import '../../../domain/alarm/entity/alarm_sound.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
+import '../../ai_fill/ai_fill_bar.dart';
 import '../cubit/alarm_edit_cubit.dart';
 import '../cubit/alarm_edit_state.dart';
 import '../cubit/alarm_edit_result.dart';
@@ -23,6 +26,8 @@ import 'alarm_sound_page.dart';
 /// 새 알람 · 알람 편집. 종류는 [initial] 로 정한다 — 한 번 알람이면 "얼마 뒤" 영역,
 /// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 알람음 · 무음 체크 · 접힌 울림 설정 ·
 /// 저장)은 같다.
+/// 새 알람이면 맨 위 "AI로 채우기" 줄로 짧게 적어 채울 수 있다 — 채운 값이 다른 종류면 그 종류로 바꿔 다시
+/// 시작한다(편집 중 종류가 바뀌는 유일한 길).
 /// 저장하면 울릴 때까지 남은 시간을, 삭제하면 되돌릴 값을 [AlarmEditResult] 로 돌려주며 닫힌다
 /// (목록이 스낵바를 띄운다). 그냥 닫으면 결과는 null.
 class AlarmEditPage extends StatefulWidget {
@@ -35,25 +40,25 @@ class AlarmEditPage extends StatefulWidget {
 }
 
 class _AlarmEditPageState extends State<AlarmEditPage> {
-  late final _cubit = AlarmEditCubit(
-    getIt<AlarmUseCase>(),
-    getIt<AlarmPermissions>(),
-    getIt<Clock>(),
-    widget.initial,
-    holidayCalendar: getIt<HolidayCalendarAccess>(),
-  );
+  /// 화면이 시작한 값. 처음엔 [AlarmEditPage.initial], AI로 채우면 채운 값.
+  late Alarm _initial = widget.initial;
+  late AlarmEditCubit _cubit = _cubitFor(_initial);
   late final _label = TextEditingController(text: widget.initial.label);
   final _clock = getIt<Clock>();
 
-  /// 종류는 처음 값으로 정하고 바꾸지 않는다 — 반복 알람의 요일을 다 꺼도 이 화면이다.
-  late final _oneShot = widget.initial.isOneShot;
+  /// 종류는 시작 값으로 정하고 바꾸지 않는다 — 반복 알람의 요일을 다 꺼도 이 화면이다. AI로 채워 다시
+  /// 시작할 때만 바뀐다([_applyFill]).
+  late bool _oneShot = _initial.isOneShot;
+
+  /// AI로 채워 다시 시작한 횟수 — 시각 휠 · 한 번 영역을 새 값으로 다시 그리게 키로 쓴다.
+  int _fills = 0;
 
   /// 남은 시간 · 울릴 시각 · 저장 가능 여부의 기준 시각. 매분 0초와, 고정 모드에서 남은 시간이
   /// 1분 밑으로 내려가는 순간에 새로 읽는다. 울릴 시각을 바꾸거나 저장할 때도 새로 읽는다.
   late DateTime _now = _clock.now();
   Timer? _refresh;
 
-  static const _labelMaxLength = 30;
+  static const _labelMaxLength = AlarmFormTools.labelMax;
 
   @override
   void initState() {
@@ -62,6 +67,37 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
   }
 
   /// 다음 분 0초, 고정 모드면 저장이 잠기는 순간 중 먼저 오는 때에 [_refreshNow] 를 건다.
+  AlarmEditCubit _cubitFor(Alarm initial) => AlarmEditCubit(
+    getIt<AlarmUseCase>(),
+    getIt<AlarmPermissions>(),
+    _clock,
+    initial,
+    holidayCalendar: getIt<HolidayCalendarAccess>(),
+  );
+
+  /// AI로 채운 [draft] 로 다시 시작한다 — 지금 고른 알람음 · 울림 설정은 두고 시각 · 반복 · 라벨만
+  /// 바꾼다. 종류가 다르면 그 종류가 된다.
+  void _applyFill(AlarmFillDraft draft) {
+    final next = draft.applyTo(_cubit.state.alarm, _clock.now());
+    final old = _cubit;
+    setState(() {
+      _initial = next;
+      _oneShot = next.isOneShot;
+      _cubit = _cubitFor(next);
+      _fills++;
+    });
+    _label.text = next.label;
+    unawaited(old.close());
+    _refreshNow();
+  }
+
+  /// 채우지 못했으면 적은 글을 제목 칸에 넣어 직접 입력으로 잇는다.
+  void _applyFallback(String text) {
+    final label = AlarmFormTools.clipLabel(text);
+    _label.text = label;
+    _cubit.setLabel(label);
+  }
+
   void _scheduleRefresh() {
     _refresh?.cancel();
     final now = _now;
@@ -189,8 +225,17 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
+                // 새 알람만 — 짧게 적으면 AI 가 채운다(저장은 사람이). 준비가 안 됐으면 그리지 않는다.
+                if (state.isNew && getIt.isRegistered<AiFiller>())
+                  AiFillBar<AlarmFillDraft>(
+                    form: getIt<AlarmFormTools>(),
+                    hintText: l10n.walkAlarmAiFillHint,
+                    onFilled: _applyFill,
+                    onFallback: _applyFallback,
+                  ),
                 if (_oneShot)
                   OneShotSection(
+                    key: ValueKey(('one-shot', _fills)),
                     draft: state.draft,
                     now: _now,
                     enabled: !state.busy,
@@ -200,8 +245,9 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                   )
                 else
                   RepeatSection(
-                    initialHour: widget.initial.hour,
-                    initialMinute: widget.initial.minute,
+                    key: ValueKey(('repeat', _fills)),
+                    initialHour: _initial.hour,
+                    initialMinute: _initial.minute,
                     repeat: state.alarm.repeat,
                     onTimeChanged: _cubit.setTime,
                     onToggleDay: _cubit.toggleDay,

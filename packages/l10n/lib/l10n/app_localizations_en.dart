@@ -2129,6 +2129,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkAlarmTitleHint => 'e.g. Work';
 
   @override
+  String get walkAlarmAiFillHint => 'e.g. Weekdays at 7am for work';
+
+  @override
+  String walkChatAlarmFormOpen(String summary) {
+    return 'Open new alarm — $summary';
+  }
+
+  @override
+  String walkChatAlarmFormSaved(String summary) {
+    return 'Saved — $summary';
+  }
+
+  @override
   String get walkAlarmSilentWhenMuted =>
       'Vibrate only in silent or vibrate mode';
 
