@@ -17,7 +17,7 @@
 - 1단계 권한: anon 은 `lifelog_feed_posts` 읽기, `lifelog_feed_reactions` 읽기 · 쓰기. 원격 `db push` 없음 — 원격 전 인증 + RLS 전환이 첫 작업이라고 schema.md 에 적는다.
 - cron 등록은 마이그레이션이 아니라 `supabase/scripts/lifelog_feed_cron.sql`.
 - 판단기 선택은 환경변수 `FEED_JUDGE=ollama|claude|rules`(기본 `rules`). 모델 `FEED_JUDGE_MODEL`. Ollama 주소 `OLLAMA_URL`(로컬 기본 `http://host.docker.internal:11434`).
-- 디시 요청: 모바일 UA, 요청 사이 최소 1000ms, 호출당 목록 1쪽, 이미지 요청에 `Referer: https://m.dcinside.com/`. 이미지는 저장하지 않는다.
+- 디시 요청: 모바일 UA(PC 목록 요청만 데스크톱 UA — 모바일 UA 는 302), 요청 사이 최소 1000ms, 호출당 목록 1쪽, 이미지 요청에 `Referer: https://m.dcinside.com/`. 이미지는 저장하지 않는다.
 - 유해 글 거르기 없음. 판단은 "웃긴가"만.
 - 진행 상태는 [walk status](../../../apps/walk/docs/status.md) 에만. feature 문서는 `apps/walk/docs/features/feed/`.
 
@@ -86,7 +86,7 @@
   ```ts
   export type ListItem = { sourceId: string; postNo: number; title: string; board: string | null; url: string;
     postedAt: string | null; upvotes: number; commentCount: number; thumbnailUrl: string | null };
-  export type BestComment = { text: string; upvotes: number };
+  export type BestComment = { text: string; replies: number };   // 디시 댓글엔 추천이 없어 답글 수
   export type PostDetail = { bodyText: string; imageUrls: string[]; bestComments: BestComment[] };
   export class PostGoneError extends Error {}
   export interface FeedSource { readonly id: string; readonly imageHeaders: Record<string, string>;
