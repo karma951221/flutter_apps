@@ -34,6 +34,8 @@ export interface FeedSource {
   readonly id: string;
   /** 이미지(목록 썸네일 · 본문 이미지)를 받을 때 붙일 헤더 */
   readonly imageHeaders: Record<string, string>;
+  /** 이미지를 받을 fetch. 목록 · 상세와 같은 요청 규칙(UA · 간격)을 지킨다. */
+  readonly imageFetch: typeof fetch;
   fetchList(page: number): Promise<ListItem[]>;
   fetchDetail(postNo: number): Promise<PostDetail>;
 }

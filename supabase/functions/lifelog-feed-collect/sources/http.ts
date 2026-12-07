@@ -26,7 +26,12 @@ export const minGapMs = 1000;
 const defaultSleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-export function createFetchText(opts: FetchTextOptions): FetchText {
+/**
+ * 디시 요청 규칙(모바일 UA 기본, 요청 시작 사이 최소 간격, 타임아웃)을 지키는
+ * fetch 호환 함수. 목록 · 상세(createFetchText)와 이미지가 같은 줄을 써야
+ * 간격이 지켜지므로 소스마다 하나를 만들어 나눠 쓴다.
+ */
+export function createPacedFetch(opts: FetchTextOptions): typeof fetch {
   const doFetch = opts.fetch ?? fetch;
   const now = opts.now ?? Date.now;
   const sleep = opts.sleep ?? defaultSleep;
@@ -38,7 +43,7 @@ export function createFetchText(opts: FetchTextOptions): FetchText {
   // 동시에 불려도 한 줄로 세워 간격을 지킨다.
   let queue: Promise<unknown> = Promise.resolve();
 
-  const run = async (url: string, init?: Parameters<FetchText>[1]) => {
+  const run = async (input: string | URL | Request, init?: RequestInit) => {
     if (lastStart !== null) {
       const wait = lastStart + gapMs - now();
       if (wait > 0) await sleep(wait);
@@ -46,18 +51,33 @@ export function createFetchText(opts: FetchTextOptions): FetchText {
     lastStart = now();
     const headers = new Headers(init?.headers);
     if (!headers.has("User-Agent")) headers.set("User-Agent", mobileUserAgent);
-    const res = await doFetch(url, {
-      method: init?.method ?? "GET",
+    const timeout = AbortSignal.timeout(timeoutMs);
+    return await doFetch(input, {
+      ...init,
       headers,
+      signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+    });
+  };
+
+  return ((input: string | URL | Request, init?: RequestInit) => {
+    const next = queue.then(() => run(input, init));
+    queue = next.catch(() => undefined);
+    return next;
+  }) as typeof fetch;
+}
+
+/** paced fetch 위에 상태 · 본문 글을 돌려주는 FetchText 를 얹는다. */
+export function fetchTextFrom(paced: typeof fetch): FetchText {
+  return async (url, init) => {
+    const res = await paced(url, {
+      method: init?.method ?? "GET",
+      headers: init?.headers,
       body: init?.body,
-      signal: AbortSignal.timeout(timeoutMs),
     });
     return { status: res.status, text: await res.text() };
   };
+}
 
-  return (url, init) => {
-    const next = queue.then(() => run(url, init));
-    queue = next.catch(() => undefined);
-    return next;
-  };
+export function createFetchText(opts: FetchTextOptions): FetchText {
+  return fetchTextFrom(createPacedFetch(opts));
 }

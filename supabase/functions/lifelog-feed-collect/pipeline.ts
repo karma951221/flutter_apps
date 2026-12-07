@@ -26,8 +26,6 @@ export type RunDeps = {
   judge: FeedJudge;
   store: FeedStore;
   now: () => number;
-  /** 판단용 이미지 요청(테스트용). 기본 fetch. */
-  http?: typeof fetch;
 };
 
 /** 취향 요약은 좋아요가 이만큼은 있어야 만든다. */
@@ -90,7 +88,7 @@ export async function runOnce(deps: RunDeps): Promise<RunReport> {
       if (now() - startedAt >= cfg.timeBudgetMs) break;
       const source = byId.get(post.sourceId);
       if (!source) continue; // 설정에서 빠진 소스의 글은 건드리지 않는다
-      const outcome = await judgeOne(post, source, judge, store, taste, deps);
+      const outcome = await judgeOne(post, source, judge, store, taste);
       if (typeof outcome === "object") {
         report.judgeError = outcome.unavailable;
         break; // 남은 글은 손대지 않는다
@@ -117,7 +115,6 @@ async function judgeOne(
   judge: FeedJudge,
   store: FeedStore,
   taste: string | null,
-  deps: RunDeps,
 ): Promise<Outcome> {
   let detail = post.detail;
   if (detail === null) {
@@ -128,6 +125,11 @@ async function judgeOne(
         await store.markGone(post);
         return "gone";
       }
+      console.error(
+        `lifelog-feed detail failed ${post.sourceId}:${post.postNo} (attempt ${
+          post.attempts + 1
+        }): ${message(e)}`,
+      );
       await store.markJudgeFailed(post);
       return "failed";
     }
@@ -144,7 +146,7 @@ async function judgeOne(
     images: await loadJudgeImages(
       detail.imageUrls,
       source.imageHeaders,
-      deps.http,
+      source.imageFetch,
     ),
     upvotes: post.upvotes,
     commentCount: post.commentCount,
@@ -157,7 +159,13 @@ async function judgeOne(
     if (e instanceof JudgeUnavailableError) {
       return { unavailable: message(e) };
     }
-    result = null; // 그 밖의 오류는 이 글만 실패로 본다
+    // 그 밖의 오류는 이 글만 실패로 본다
+    console.error(
+      `lifelog-feed judge threw on ${key} (attempt ${post.attempts + 1}): ${
+        message(e)
+      }`,
+    );
+    result = null;
   }
   if (result === null) {
     await store.markJudgeFailed(post);

@@ -267,26 +267,29 @@ export class SupabaseFeedStore implements FeedStore {
       "cleanup(old)",
     ) as { source_id: string; post_no: number }[];
     if (old.length === 0) return 0;
-    const kept = check(
-      await this.db.from(reactions)
-        .select("source_id,post_no")
-        .or("liked.eq.true,bookmarked.eq.true"),
-      "cleanup(kept)",
-    ) as { source_id: string; post_no: number }[];
-    const keep = new Set(kept.map((r) => keyOf(r.source_id, r.post_no)));
 
-    const bySource = new Map<string, number[]>();
+    const oldBySource = new Map<string, number[]>();
     for (const r of old) {
-      if (keep.has(keyOf(r.source_id, r.post_no))) continue;
-      const list = bySource.get(r.source_id) ?? [];
+      const list = oldBySource.get(r.source_id) ?? [];
       list.push(r.post_no);
-      bySource.set(r.source_id, list);
+      oldBySource.set(r.source_id, list);
     }
     let n = 0;
-    for (const [sourceId, nos] of bySource) {
-      // URL 길이를 넘지 않게 나눠 지운다
-      for (let i = 0; i < nos.length; i += 200) {
-        const chunk = nos.slice(i, i + 200);
+    for (const [sourceId, oldNos] of oldBySource) {
+      // URL 길이를 넘지 않게 나눠 본다 · 지운다
+      for (let i = 0; i < oldNos.length; i += 200) {
+        const candidates = oldNos.slice(i, i + 200);
+        const kept = check(
+          await this.db.from(reactions)
+            .select("post_no")
+            .eq("source_id", sourceId)
+            .in("post_no", candidates)
+            .or("liked.eq.true,bookmarked.eq.true"),
+          "cleanup(kept)",
+        ) as { post_no: number }[];
+        const keep = new Set(kept.map((r) => r.post_no));
+        const chunk = candidates.filter((no) => !keep.has(no));
+        if (chunk.length === 0) continue;
         check(
           await this.db.from(posts)
             .delete()

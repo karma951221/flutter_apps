@@ -77,3 +77,44 @@ Deno.test("loadJudgeImages: 빈 목록이면 요청 없음", async () => {
   assertEquals(await loadJudgeImages([], {}, fn), []);
   assertEquals(calls.length, 0);
 });
+
+// 디시 viewimage.php 는 실제 이미지를 application/octet-stream 으로 준다.
+const enc = (s: string) => [...new TextEncoder().encode(s)];
+const sigs: [string, number[], string][] = [
+  ["jpeg", [0xff, 0xd8, 0xff, 0xe0, 1, 2], "image/jpeg"],
+  ["png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], "image/png"],
+  ["gif", [...enc("GIF89a"), 1, 0], "image/gif"],
+  ["webp", [...enc("RIFF"), 4, 0, 0, 0, ...enc("WEBPVP8 ")], "image/webp"],
+];
+
+for (const [name, bytes, mime] of sigs) {
+  Deno.test(`loadJudgeImages: octet-stream ${name} 는 바이트로 알아본다`, async () => {
+    const { fn } = fakeFetch(() => img(bytes, "application/octet-stream"));
+    const out = await loadJudgeImages(["https://i/1"], {}, fn);
+    assertEquals(out.length, 1);
+    assertEquals(out[0].mime, mime);
+  });
+}
+
+Deno.test("loadJudgeImages: content-type 이 없어도 바이트로 알아본다", async () => {
+  const { fn } = fakeFetch(() =>
+    new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xdb]), { status: 200 })
+  );
+  const out = await loadJudgeImages(["https://i/1"], {}, fn);
+  assertEquals(out.map((i) => i.mime), ["image/jpeg"]);
+});
+
+Deno.test("loadJudgeImages: octet-stream 이지만 이미지 바이트가 아니면 건너뛴다", async () => {
+  const { fn } = fakeFetch(() =>
+    img(enc("<html>hi"), "application/octet-stream")
+  );
+  assertEquals(await loadJudgeImages(["https://i/1"], {}, fn), []);
+});
+
+Deno.test("loadJudgeImages: 헤더와 바이트 형식이 다르면 바이트 쪽을 믿는다", async () => {
+  const { fn } = fakeFetch(() =>
+    img([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a], "image/jpeg")
+  );
+  const out = await loadJudgeImages(["https://i/1"], {}, fn);
+  assertEquals(out[0].mime, "image/png");
+});

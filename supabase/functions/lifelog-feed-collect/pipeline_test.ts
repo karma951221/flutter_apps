@@ -18,6 +18,8 @@ import { FakeFeedStore, keyOf } from "./testing/fake_store.ts";
 
 const dayMs = 24 * 60 * 60 * 1000;
 
+const noHttp = fakeFetch(() => new Response("no", { status: 404 })).fn;
+
 const cfg = (over: Partial<FeedConfig> = {}): FeedConfig => ({
   ...loadConfig(() => undefined),
   ...over,
@@ -46,6 +48,7 @@ const detail = (over: Partial<PostDetail> = {}): PostDetail => ({
 class FakeSource implements FeedSource {
   readonly id = "fake";
   readonly imageHeaders = { Referer: "https://fake.example/" };
+  imageFetch: typeof fetch = noHttp;
   listCalls = 0;
   detailCalls: number[] = [];
   constructor(
@@ -106,8 +109,6 @@ class FakeJudge implements FeedJudge {
   }
 }
 
-const noHttp = fakeFetch(() => new Response("no", { status: 404 })).fn;
-
 function setup(opts: {
   list?: ListItem[] | (() => ListItem[]);
   details?: (postNo: number) => PostDetail;
@@ -130,7 +131,6 @@ function setup(opts: {
       judge,
       store,
       now,
-      http: noHttp,
     });
   return {
     source,
@@ -183,7 +183,7 @@ Deno.test("runOnce: 판단기에 목록 추천 · 댓글 수와 상세를 넘긴
   assertEquals(input.bestComments, [{ text: "ㅋㅋ", replies: 2 }]);
 });
 
-Deno.test("runOnce: 이미지는 소스의 imageHeaders 로 받는다", async () => {
+Deno.test("runOnce: 이미지는 소스의 imageFetch · imageHeaders 로 받는다", async () => {
   const png = new Uint8Array([137, 80, 78, 71]);
   const http = fakeFetch(() =>
     new Response(png, { headers: { "content-type": "image/png" } })
@@ -192,6 +192,7 @@ Deno.test("runOnce: 이미지는 소스의 imageHeaders 로 받는다", async ()
     [item(1)],
     () => detail({ imageUrls: ["https://img.example/a.png"] }),
   );
+  source.imageFetch = http.fn;
   const judge = new FakeJudge();
   const store = new FakeFeedStore();
   await runOnce({
@@ -200,7 +201,6 @@ Deno.test("runOnce: 이미지는 소스의 imageHeaders 로 받는다", async ()
     judge,
     store,
     now: () => 0,
-    http: http.fn,
   });
   assertEquals(http.calls.length, 1);
   assertEquals(http.calls[0].url, "https://img.example/a.png");

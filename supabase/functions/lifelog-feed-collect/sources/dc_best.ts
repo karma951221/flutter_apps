@@ -6,7 +6,12 @@ import {
   parseDcDetail,
   parseDcList,
 } from "./dc_parser.ts";
-import { desktopUserAgent, type FetchText } from "./http.ts";
+import {
+  createPacedFetch,
+  desktopUserAgent,
+  type FetchText,
+  minGapMs,
+} from "./http.ts";
 import {
   type FeedSource,
   type ListItem,
@@ -22,7 +27,11 @@ export class DcBestSource implements FeedSource {
     Referer: "https://m.dcinside.com/",
   };
 
-  constructor(private readonly fetchText: FetchText) {}
+  /** imageFetch 는 fetchText 와 같은 간격 줄이어야 한다(createSources 가 맞춰 준다). */
+  constructor(
+    private readonly fetchText: FetchText,
+    readonly imageFetch: typeof fetch = createPacedFetch({ gapMs: minGapMs }),
+  ) {}
 
   async fetchList(page: number): Promise<ListItem[]> {
     const url =

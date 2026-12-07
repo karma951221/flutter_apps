@@ -1,10 +1,13 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { loadConfig } from "../config.ts";
 import { DcBestSource } from "./dc_best.ts";
+import { loadJudgeImages } from "../judges/images.ts";
 import {
   createFetchText,
+  createPacedFetch,
   desktopUserAgent,
   type FetchText,
+  fetchTextFrom,
   mobileUserAgent,
 } from "./http.ts";
 import { createSources } from "./registry.ts";
@@ -114,6 +117,14 @@ Deno.test("createSources: dc_best → DcBestSource, 모르는 id 는 던진다",
     Error,
     "unknown feed source",
   );
+});
+
+Deno.test("createSources: 이미지 fetch 는 넘긴 paced fetch 를 쓴다", () => {
+  const cfg = loadConfig(() => undefined);
+  const { fn } = fakeFetchText(() => ({ status: 200, text: "" }));
+  const paced = (() => Promise.reject(new Error("unused"))) as typeof fetch;
+  const sources = createSources(cfg, fn, paced);
+  assert(sources[0].imageFetch === paced);
 });
 
 // --- fetchText ---
@@ -230,4 +241,49 @@ Deno.test("fetchText: 기본 모바일 UA, 헤더로 덮어쓸 수 있고 상태
   assertEquals(f.seen[1].init?.method, "POST");
   assertEquals(f.seen[1].init?.body, "a=1");
   assert(f.seen[0].init?.signal instanceof AbortSignal, "타임아웃 신호");
+});
+
+Deno.test("pacedFetch: 이미지 요청도 모바일 UA, 목록 · 상세와 같은 간격 줄을 쓴다", async () => {
+  const clock = fakeClock();
+  const seen: { url: string; at: number; headers: Headers }[] = [];
+  const raw = ((input: string | URL | Request, init?: RequestInit) => {
+    seen.push({
+      url: String(input),
+      at: clock.now(),
+      headers: new Headers(init?.headers),
+    });
+    const isImg = String(input).startsWith("https://img/");
+    return Promise.resolve(
+      isImg
+        ? new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), {
+          headers: { "content-type": "application/octet-stream" },
+        })
+        : new Response("ok"),
+    );
+  }) as typeof fetch;
+  const paced = createPacedFetch({
+    gapMs: 1000,
+    fetch: raw,
+    now: clock.now,
+    sleep: clock.sleep,
+  });
+  const fetchText = fetchTextFrom(paced);
+  await fetchText("https://a/detail");
+  const images = await loadJudgeImages(
+    ["https://img/1", "https://img/2"],
+    { Referer: "https://m.dcinside.com/" },
+    paced,
+  );
+  assertEquals(images.length, 2);
+  assertEquals(seen.map((s) => s.url), [
+    "https://a/detail",
+    "https://img/1",
+    "https://img/2",
+  ]);
+  for (const s of seen.slice(1)) {
+    assertEquals(s.headers.get("User-Agent"), mobileUserAgent);
+    assertEquals(s.headers.get("Referer"), "https://m.dcinside.com/");
+  }
+  assert(seen[1].at - seen[0].at >= 1000);
+  assert(seen[2].at - seen[1].at >= 1000);
 });
