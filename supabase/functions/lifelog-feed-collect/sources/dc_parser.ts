@@ -1,0 +1,202 @@
+// 디시인사이드 마크업 파서. 갤러리 id 를 받지 않는 순수 함수라 다른 갤러리 소스도 그대로 쓴다.
+// 마크업은 바뀐다 — testdata/ 의 fixture(2026-12-08 실제 페이지를 줄인 것)로 고정해 테스트한다.
+//
+// 목록 (PC, gall.dcinside.com/board/lists/?id=dcbest)
+//   행 tr.ub-content[data-no]. 공지(data-type="icon_notice") · 설문 · 광고 행은 번호 칸이 숫자가 아니라 뺀다.
+//   제목 td.gall_tit 첫 <a> 안 `<strong>[부갤]</strong> 제목` — strong 이 원 갤러리 약칭.
+//   td.gall_date[title] "YYYY-MM-DD HH:MM:SS"(KST), td.gall_recommend 추천, span.reply_num "[댓글/보이스]", div.thumimg img 썸네일.
+//
+// 본문 (모바일, m.dcinside.com/board/dcbest/<no>)
+//   .thum-txtin 안. 이미지는 img[data-original](lazy). 그 안에 광고 슬롯(.adv-groupin · script) 과
+//   "출처: … [원본 보기]"(.original-gall-go) 가 섞여 있어 지운다. 디시콘(.written_dccon) 은 이미지에서 뺀다.
+//
+// 베스트 댓글 — 조사 결과 (2026-12-08)
+//   - 디시 댓글에는 추천 수가 없다. PC 댓글 요청(POST gall.dcinside.com/board/comment/, 본문의 e_s_n_o 토큰 필요)
+//     JSON 에도 추천 필드가 없다(no, memo, depth, rcnt, c_no …).
+//   - 모바일 본문 페이지에 첫 댓글 쪽(약 100개)이 ul.all-comment-lst 로 박혀 있다. li.comment 가 댓글,
+//     바로 뒤따르는 li.comment-add 가 그 댓글의 답글이다. 별도 요청 · 로그인 · 토큰이 필요 없다.
+//   → 경로: 상세와 같은 모바일 본문 한 장. "추천" 자리에는 그 쪽 안에서 센 답글 수를 쓴다(반응이 많은 댓글).
+//     쪽 맨 앞의 부모 없는 답글은 버린다. 디시콘 · 이미지 · 동영상 댓글과 빈 글은 빼고,
+//     답글 수 내림차순(같으면 페이지 순서) 5개. 멘션(@닉) 과 꼬리 "- dc App" 은 지운다.
+
+import { DOMParser, type Element, type Node } from "deno-dom";
+import type { BestComment, ListItem, PostDetail } from "./source.ts";
+
+const maxBestComments = 5;
+
+function parse(html: string) {
+  try {
+    return new DOMParser().parseFromString(html, "text/html");
+  } catch {
+    return null;
+  }
+}
+
+function toInt(raw: string | null | undefined): number {
+  const m = raw?.replace(/,/g, "").match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+function kstIso(raw: string | null): string | null {
+  const m = raw?.trim().match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/);
+  return m ? `${m[1]}T${m[2]}+09:00` : null;
+}
+
+const elementNode = 1;
+const textNode = 3;
+const blockTags = new Set([
+  "P",
+  "DIV",
+  "LI",
+  "UL",
+  "OL",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "BLOCKQUOTE",
+  "TABLE",
+  "TR",
+]);
+
+/** 블록 · <br> 을 줄바꿈으로 바꾼 글. 줄마다 공백을 접고, 빈 줄이 이어지면 하나로. */
+function blockText(root: Element): string {
+  let out = "";
+  const walk = (node: Node) => {
+    if (node.nodeType === textNode) {
+      out += node.textContent;
+      return;
+    }
+    if (node.nodeType !== elementNode) return;
+    const tag = (node as Element).tagName;
+    if (tag === "BR") {
+      out += "\n";
+      return;
+    }
+    const block = blockTags.has(tag);
+    if (block) out += "\n";
+    for (const child of node.childNodes) walk(child);
+    if (block) out += "\n";
+  };
+  for (const child of root.childNodes) walk(child);
+  return normalizeText(out);
+}
+
+function normalizeText(raw: string): string {
+  const lines = raw.replace(/ /g, " ").split("\n").map((l) =>
+    l.replace(/[ \t\r\f\v]+/g, " ").trim()
+  );
+  const kept: string[] = [];
+  for (const line of lines) {
+    if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) {
+      continue;
+    }
+    kept.push(line);
+  }
+  while (kept.length > 0 && kept[kept.length - 1] === "") kept.pop();
+  return kept.join("\n");
+}
+
+function removeAll(root: Element, selector: string) {
+  for (const el of [...root.querySelectorAll(selector)]) {
+    (el as Element).remove();
+  }
+}
+
+export function parseDcList(html: string, sourceId: string): ListItem[] {
+  const doc = parse(html);
+  if (!doc) return [];
+  const items: ListItem[] = [];
+  for (const node of doc.querySelectorAll("tr.ub-content[data-no]")) {
+    const row = node as Element;
+    if (row.getAttribute("data-type") === "icon_notice") continue;
+    const numText = row.querySelector("td.gall_num")?.textContent.trim() ?? "";
+    const postNo = Number(row.getAttribute("data-no"));
+    if (
+      !/^\d+$/.test(numText) || !Number.isSafeInteger(postNo) || postNo <= 0
+    ) continue;
+
+    const link = row.querySelector("td.gall_tit a:not(.reply_numbox)");
+    if (!link) continue;
+    const boardRaw = link.querySelector("strong")?.textContent.trim() ?? "";
+    const board = boardRaw.replace(/^\[|\]$/g, "").trim() || null;
+    const titleEl = link.cloneNode(true) as Element;
+    removeAll(titleEl, "strong, em, div.thumimg");
+    const title = titleEl.textContent.replace(/\s+/g, " ").trim();
+    if (!title) continue;
+
+    items.push({
+      sourceId,
+      postNo,
+      title,
+      board,
+      url: `https://m.dcinside.com/board/dcbest/${postNo}`,
+      postedAt: kstIso(
+        row.querySelector("td.gall_date")?.getAttribute("title") ?? null,
+      ),
+      upvotes: toInt(row.querySelector("td.gall_recommend")?.textContent),
+      commentCount: toInt(row.querySelector("span.reply_num")?.textContent),
+      thumbnailUrl: row.querySelector("div.thumimg img")?.getAttribute("src") ||
+        null,
+    });
+  }
+  return items;
+}
+
+export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {
+  const box = parse(html)?.querySelector(".thum-txtin");
+  if (!box) return { bodyText: "", imageUrls: [] };
+  removeAll(
+    box,
+    "script, style, template, noscript, iframe, ins, .adv-groupin, .original-gall-go, [data-dcads-link]",
+  );
+  const imageUrls: string[] = [];
+  for (const node of box.querySelectorAll("img[data-original]")) {
+    const img = node as Element;
+    if (img.classList.contains("written_dccon")) continue;
+    const url = img.getAttribute("data-original")?.trim();
+    if (url && /^https?:\/\//.test(url) && !imageUrls.includes(url)) {
+      imageUrls.push(url);
+    }
+  }
+  return { bodyText: blockText(box), imageUrls };
+}
+
+export function parseDcComments(raw: string): BestComment[] {
+  const doc = parse(raw);
+  if (!doc) return [];
+  type Entry = { text: string; upvotes: number; usable: boolean };
+  const entries: Entry[] = [];
+  let current: Entry | null = null;
+  for (const node of doc.querySelectorAll("ul.all-comment-lst > li")) {
+    const li = node as Element;
+    if (li.classList.contains("comment-add")) {
+      if (current) current.upvotes += 1;
+      continue;
+    }
+    if (!li.classList.contains("comment")) continue;
+    current = { text: "", upvotes: 0, usable: false };
+    entries.push(current);
+    const txt = li.querySelector(".txt");
+    if (
+      !txt || txt.querySelector(".written_dccon, .dccon-view-box, img, video")
+    ) continue;
+    removeAll(txt, ".mention");
+    current.text = blockText(txt).replace(/\s*-\s*dc App$/, "").trim();
+    current.usable = current.text.length > 0;
+  }
+  return entries
+    .filter((e) => e.usable)
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => b.e.upvotes - a.e.upvotes || a.i - b.i)
+    .slice(0, maxBestComments)
+    .map(({ e }) => ({ text: e.text, upvotes: e.upvotes }));
+}
+
+/** 지운 글 · 없는 글 안내 페이지인가 (모바일은 403 과 함께 온다). 본문 영역이 있으면 아니다(댓글에 같은 문구가 있어도). */
+export function isDcGonePage(html: string): boolean {
+  return html.includes("삭제했거나 존재하지 않는 페이지") &&
+    !html.includes("thum-txtin");
+}

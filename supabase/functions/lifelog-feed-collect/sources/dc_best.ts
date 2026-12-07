@@ -1,0 +1,55 @@
+// 디시 실시간 베스트(dcbest) 소스. 목록은 PC, 상세는 모바일 본문 한 장(본문 · 이미지 · 첫 댓글 쪽).
+
+import {
+  isDcGonePage,
+  parseDcComments,
+  parseDcDetail,
+  parseDcList,
+} from "./dc_parser.ts";
+import { desktopUserAgent, type FetchText } from "./http.ts";
+import {
+  type FeedSource,
+  type ListItem,
+  type PostDetail,
+  PostGoneError,
+} from "./source.ts";
+
+const galleryId = "dcbest";
+
+export class DcBestSource implements FeedSource {
+  readonly id = "dc_best";
+  readonly imageHeaders: Record<string, string> = {
+    Referer: "https://m.dcinside.com/",
+  };
+
+  constructor(private readonly fetchText: FetchText) {}
+
+  async fetchList(page: number): Promise<ListItem[]> {
+    const url =
+      `https://gall.dcinside.com/board/lists/?id=${galleryId}&page=${page}`;
+    // 모바일 UA 로는 PC 목록이 m.dcinside.com 으로 302 되므로 이 요청만 데스크톱 UA.
+    const res = await this.fetchText(url, {
+      headers: { "User-Agent": desktopUserAgent },
+    });
+    if (res.status !== 200) {
+      throw new Error(`dc_best list page ${page}: HTTP ${res.status}`);
+    }
+    return parseDcList(res.text, this.id);
+  }
+
+  async fetchDetail(postNo: number): Promise<PostDetail> {
+    const url = `https://m.dcinside.com/board/${galleryId}/${postNo}`;
+    const res = await this.fetchText(url);
+    // 지운 글은 403(+ 삭제 안내 페이지)으로 온다. 404 · 410 · 안내 문구도 같이 본다.
+    if (res.status === 404 || res.status === 410 || isDcGonePage(res.text)) {
+      throw new PostGoneError(`dc_best ${postNo}: gone (HTTP ${res.status})`);
+    }
+    if (res.status !== 200) {
+      throw new Error(`dc_best ${postNo}: HTTP ${res.status}`);
+    }
+    return {
+      ...parseDcDetail(res.text),
+      bestComments: parseDcComments(res.text),
+    };
+  }
+}
