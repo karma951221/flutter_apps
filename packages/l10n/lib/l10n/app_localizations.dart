@@ -10542,6 +10542,24 @@ abstract class AppLocalizations {
   /// **'저장함 — {title} · {when}'**
   String walkChatEventFormSaved(String title, String when);
 
+  /// 답 말풍선 아래 칩: 채운 일기 작성 화면을 연다 — first 는 글 첫 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 쓰기 열기 — {first}'**
+  String walkChatDiaryFormOpen(String first);
+
+  /// 답 말풍선 아래 칩: 채운 일기를 올렸다(누를 수 없음)
+  ///
+  /// In ko, this message translates to:
+  /// **'올림 — {first}'**
+  String walkChatDiaryFormSaved(String first);
+
+  /// 일기 작성 화면 AI로 채우기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 오늘 한강에서 친구랑 자전거 탔어'**
+  String get walkDiaryAiFillHint;
+
   /// 채팅에서 연 일정 작성 화면에서 저장한 뒤 스낵바
   ///
   /// In ko, this message translates to:

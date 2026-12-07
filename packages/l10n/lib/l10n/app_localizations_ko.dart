@@ -5873,6 +5873,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkChatDiaryFormOpen(String first) {
+    return '일기 쓰기 열기 — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return '올림 — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint => '예: 오늘 한강에서 친구랑 자전거 탔어';
+
+  @override
   String get walkChatEventSaved => '일정에 저장했어요';
 
   @override

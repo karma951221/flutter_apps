@@ -52,8 +52,14 @@ class _PlaceInputState extends State<PlaceInput> {
   void didUpdateWidget(PlaceInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 직접 입력으로 바뀌면 그때의 이름(지금 위치를 뺐으면 빈칸)에서 시작한다.
+    final name = widget.location?.placeName ?? '';
     if (!oldWidget.manualPlace && widget.manualPlace) {
-      _controller.text = widget.location?.placeName ?? '';
+      _controller.text = name;
+    } else if (widget.manualPlace &&
+        oldWidget.location?.placeName != widget.location?.placeName &&
+        name != _controller.text) {
+      // 밖에서 이름을 바꿨다(AI로 채우기) — 입력 중 글자는 이미 같아 건드리지 않는다.
+      _controller.text = name;
     }
   }
 

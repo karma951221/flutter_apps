@@ -6360,6 +6360,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkChatDiaryFormOpen(String first) {
+    return 'Open diary entry — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return 'Posted — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint =>
+      'e.g. Rode bikes by the river with a friend today';
+
+  @override
   String get walkChatEventSaved => 'Saved to your schedule';
 
   @override

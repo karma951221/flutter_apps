@@ -170,6 +170,7 @@ import '../../domain/commute/repository/route_preference_repository.dart'
     as _i130;
 import '../../domain/commute/repository/subway_arrival_source.dart' as _i960;
 import '../../domain/commute/usecase/commute_use_case.dart' as _i453;
+import '../../domain/diary/ai_fill/diary_form_tools.dart' as _i239;
 import '../../domain/diary/classify/story_classifier.dart' as _i470;
 import '../../domain/diary/draft/draft_writer.dart' as _i856;
 import '../../domain/diary/location/place_source.dart' as _i693;
@@ -466,6 +467,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i880.ChatModelCatalog>(
       () => _i878.PrefsChatModelCatalog(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i239.DiaryFormTools>(
+      () =>
+          _i239.DiaryFormTools(gh<_i300.DiaryPreferences>(), gh<_i494.Clock>()),
     );
     gh.lazySingleton<_i693.PlaceSource>(
       () => registerModule.placeSource(
@@ -944,13 +949,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i122.DiaryRepository>(),
       ),
     );
-    gh.lazySingleton<_i1056.AiFillForms>(
-      () => _i1056.AiFillForms(
-        gh<_i1072.EventFormTools>(),
-        gh<_i465.TodoFormTools>(),
-        gh<_i198.AlarmFormTools>(),
-      ),
-    );
     gh.lazySingleton<_i470.StoryClassifier>(
       () => _i470.StoryClassifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -1001,6 +999,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceSource>(),
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
+      ),
+    );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(
+        gh<_i1072.EventFormTools>(),
+        gh<_i465.TodoFormTools>(),
+        gh<_i198.AlarmFormTools>(),
+        gh<_i239.DiaryFormTools>(),
       ),
     );
     gh.lazySingleton<List<_i355.BackupAreaSource>>(

@@ -43,6 +43,9 @@ import 'package:walk/domain/diary/location/place_source.dart';
 import 'package:walk/domain/diary/media/media_store.dart';
 import 'package:walk/domain/diary/repository/diary_repository.dart';
 import 'package:walk/domain/diary/usecase/diary_use_case.dart';
+import 'package:walk/domain/ai_fill/ai_filler.dart';
+import 'package:walk/domain/diary/ai_fill/diary_form_tools.dart';
+import 'package:walk/presentation/diary/ai_fill/diary_fill_opener.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/diary/page/entry_editor_page.dart';
 import 'package:walk/presentation/diary/widget/composer_media_strip.dart';
@@ -53,6 +56,7 @@ import 'package:walk/presentation/diary/widget/story_suggestion_sheet.dart';
 import 'package:walk/presentation/diary/widget/tag_chip_input.dart';
 import 'package:walk/presentation/diary/widget/time_row.dart';
 
+import '../../../support/ai_fill_fakes.dart';
 import '../../../support/diary_fixtures.dart';
 import '../../../support/fake_chat_settings.dart';
 import '../../../support/fake_device_auth.dart';
@@ -517,6 +521,165 @@ void main() {
     await tester.tap(find.byTooltip(tooltip));
     await tester.pumpAndSettle();
   }
+
+  group('AI로 채우기(새 기록)', () {
+    void registerFiller(ScriptedFillModel model, {String? key = 'sk-ant-k'}) {
+      getIt
+        ..registerSingleton(
+          DiaryFormTools(getIt<DiaryPreferences>(), clock),
+        )
+        ..registerSingleton<AiFiller>(
+          fakeAiFiller(
+            model: model,
+            settings: FakeChatSettings(key)
+              ..consentedVendor = ChatVendor.anthropic,
+            fill: FakeAiFillSettings(),
+            clock: clock,
+          ),
+        );
+    }
+
+    Future<void> fill(WidgetTester tester, String text) async {
+      await tester.enterText(find.byKey(const Key('ai-fill-input')), text);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('ai-fill-send')));
+      await tester.pumpAndSettle();
+    }
+
+    String body(WidgetTester tester) => tester
+        .widget<TextField>(
+          find.byWidgetPredicate((w) => w is TextField && w.minLines == 4),
+        )
+        .controller!
+        .text;
+
+    testWidgets('채우면 글 · 태그 · 시각 · 장소가 바뀌고, 올리기는 사람이 누른다', (tester) async {
+      registerFiller(
+        ScriptedFillModel(DiaryFormTools.toolName, {
+          'body': '친구랑 한강에서 자전거를 탔다.',
+          'tags': ['#자전거', '한강'],
+          'date': '2026-10-09',
+          'time': '18:30',
+          'place': '반포 한강공원',
+        }),
+      );
+      when(
+        () => useCase.save(any(), editingId: any(named: 'editingId')),
+      ).thenAnswer((_) async => savedEntry(Story.dailyId));
+      await pump(tester);
+
+      await fill(tester, '어제 저녁 한강에서 친구랑 자전거');
+
+      expect(body(tester), '친구랑 한강에서 자전거를 탔다.');
+      expect(find.text('#자전거'), findsOneWidget);
+      expect(find.text('#한강'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PlaceInput),
+          matching: find.text('반포 한강공원'),
+        ),
+        findsOneWidget,
+      );
+      verifyNever(() => useCase.save(any(), editingId: any(named: 'editingId')));
+
+      await tester.tap(find.text('올리기'));
+      await tester.pumpAndSettle();
+      final draft =
+          verify(
+                () => useCase.save(
+                  captureAny(),
+                  editingId: any(named: 'editingId'),
+                ),
+              ).captured.single
+              as EntryDraft;
+      expect(draft.body, '친구랑 한강에서 자전거를 탔다.');
+      expect(draft.tags, ['자전거', '한강']);
+      expect(draft.occurredAt, DateTime(2026, 10, 9, 18, 30));
+      expect(draft.location?.placeName, '반포 한강공원');
+    });
+
+    testWidgets('해시태그 자동 달기를 끄면 태그 없이 채운다', (tester) async {
+      await getIt<DiaryPreferences>().setDraftAutoTags(false);
+      registerFiller(
+        ScriptedFillModel(DiaryFormTools.toolName, {
+          'body': '산책했다.',
+          'tags': ['산책'],
+        }),
+      );
+      await pump(tester);
+
+      await fill(tester, '산책');
+
+      expect(body(tester), '산책했다.');
+      expect(find.text('#산책'), findsNothing);
+    });
+
+    testWidgets('실패하면 오류 없이 적은 글이 글 칸으로', (tester) async {
+      registerFiller(ScriptedFillModel(DiaryFormTools.toolName, null));
+      await pump(tester);
+
+      await fill(tester, '한강 자전거');
+
+      expect(body(tester), '한강 자전거');
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('키가 없으면 줄이 없다 · 고치기에도 없다', (tester) async {
+      registerFiller(ScriptedFillModel(DiaryFormTools.toolName, {}), key: null);
+      await pump(tester);
+
+      expect(find.byKey(const Key('ai-fill-input')), findsNothing);
+      expect(bodyField(), findsOneWidget);
+    });
+  });
+
+  group('AI로 채우기 — 물어보기 칩으로 열기', () {
+    testWidgets('초안으로 채워 열고, 올리면 true', (tester) async {
+      when(
+        () => useCase.save(any(), editingId: any(named: 'editingId')),
+      ).thenAnswer((_) async => savedEntry(Story.dailyId));
+      bool? saved;
+      tester.view
+        ..physicalSize = const Size(800, 2000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      lock.start();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider.value(
+            value: lock,
+            child: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () async => saved = await const DiaryFillOpener()
+                      .open(
+                        context,
+                        const DiaryFillDraft(body: '바다를 봤다.', tags: ['바다']),
+                      ),
+                  child: const Text('chip'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('chip'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('바다를 봤다.'), findsOneWidget);
+      expect(find.text('#바다'), findsOneWidget);
+
+      await tester.tap(find.text('올리기'));
+      await tester.pumpAndSettle();
+
+      expect(saved, isTrue);
+      expect(find.text('chip'), findsOneWidget);
+    });
+  });
 
   group('자동 초안(스펙 2026-11-15 §4)', () {
     testWidgets('✨ 한 번에 글 칸의 글을 메모로 바로 쓰고, 글 칸에 흘려 넣는다', (tester) async {

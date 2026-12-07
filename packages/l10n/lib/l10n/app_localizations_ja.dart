@@ -5864,6 +5864,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkChatDiaryFormOpen(String first) {
+    return '日記を開く — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return '投稿済み — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint => '例: 今日は友だちと川沿いを自転車で走った';
+
+  @override
   String get walkChatEventSaved => '予定に保存しました';
 
   @override

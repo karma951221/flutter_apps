@@ -1,5 +1,6 @@
 import '../../domain/ai_fill/ai_fill_draft.dart';
 import '../alarm/ai_fill/alarm_fill_opener.dart';
+import '../diary/ai_fill/diary_fill_opener.dart';
 import '../schedule/ai_fill/event_fill_opener.dart';
 import '../schedule/ai_fill/todo_fill_opener.dart';
 import 'ai_fill_opener.dart';
@@ -9,6 +10,7 @@ const List<AiFillOpener> aiFillOpeners = [
   EventFillOpener(),
   TodoFillOpener(),
   AlarmFillOpener(),
+  DiaryFillOpener(),
 ];
 
 /// [draft] 의 opener. 등록되지 않았으면 null — 칩은 누를 수 없게 그린다.

@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/ai_fill/ai_filler.dart';
 import '../../../domain/chat/chat_settings.dart';
+import '../../../domain/diary/ai_fill/diary_form_tools.dart';
 import '../../../domain/diary/classify/story_classifier.dart';
 import '../../../domain/diary/classify/story_pick.dart';
 import '../../../domain/diary/draft/draft_tags.dart';
@@ -23,6 +25,7 @@ import '../../../domain/diary/repository/diary_preferences.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
 import '../../../domain/diary/usecase/diary_use_case.dart';
 import '../../../domain/diary/usecase/story_order.dart';
+import '../../ai_fill/ai_fill_bar.dart';
 import '../../chat/widget/chat_failure_text.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
@@ -50,24 +53,31 @@ import 'diary_route.dart';
 /// 새 기록은 글 칸에 자동 포커스로 열린다. 사진은 작성 화면 도구줄에서 붙인다.
 ///
 /// [onOpenChatSettings] 를 주지 않으면 셸의 물어보기 설정 열기를 쓴다(테스트가 바꿔 넣는다).
-Future<void> openEntryEditor(
+///
+/// [fill] 을 주면 새 기록을 그 "AI로 채우기" 초안으로 채워 연다(물어보기 칩). 올렸으면 true.
+Future<bool> openEntryEditor(
   BuildContext context, {
   String? editingId,
   VoidCallback? onOpenChatSettings,
-}) {
+  DiaryFillDraft? fill,
+}) async {
   // 키 없음 다이얼로그의 "설정 열기" — 작성 화면 라우트에는 셸 cubit 이 없어 연 자리에서 미리 잡는다.
   final chatSettings =
       onOpenChatSettings ??
       settingsOpener(context, SettingsTarget.chat, highlight: true);
-  return pushDiaryRoute<void>(
+  final saved = await pushDiaryRoute<bool>(
     context,
-    scope: (context, gated) =>
-        EntryEditorScope(editingId: editingId, child: gated),
+    scope: (context, gated) => EntryEditorScope(
+      editingId: editingId,
+      fill: editingId == null ? fill : null,
+      child: gated,
+    ),
     page: (_) => EntryEditorPage(
-      autofocusBody: editingId == null,
+      autofocusBody: editingId == null && fill == null,
       onOpenChatSettings: chatSettings,
     ),
   );
+  return saved ?? false;
 }
 
 /// [EntryEditorCubit] · [DraftCubit] 의 주인 — 잠금 게이트 **바깥**에 있어 잠겼다 풀려도 쓰던 기록이 남는다.
@@ -77,9 +87,17 @@ Future<void> openEntryEditor(
 /// 초안을 쓰는 중에 일기가 다시 잠기면 초안을 멈춘다(R-A9) — 그때까지의 글이 쓰던 기록에 남는다.
 /// 초안에 필요한 것([DraftWriter] 등)이 등록돼 있지 않으면 [DraftCubit] 없이 연다(✨ 없음).
 class EntryEditorScope extends StatefulWidget {
-  const EntryEditorScope({required this.child, this.editingId, super.key});
+  const EntryEditorScope({
+    required this.child,
+    this.editingId,
+    this.fill,
+    super.key,
+  });
 
   final String? editingId;
+
+  /// 새 기록을 이 "AI로 채우기" 초안으로 채운다.
+  final DiaryFillDraft? fill;
   final Widget child;
 
   @override
@@ -129,7 +147,14 @@ class _EntryEditorScopeState extends State<EntryEditorScope> {
   void initState() {
     super.initState();
     final id = widget.editingId;
-    unawaited(id == null ? _cubit.startNew() : _cubit.startEdit(id));
+    final fill = widget.fill;
+    unawaited(
+      id != null
+          ? _cubit.startEdit(id)
+          : _cubit.startNew().then((_) {
+              if (fill != null) _cubit.applyFill(fill);
+            }),
+    );
   }
 
   @override
@@ -212,6 +237,9 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
 
   /// 본문 입력칸을 채운 기록 id.
   String? _bodyFilledFor;
+
+  /// 본문 입력칸에 반영한 "AI로 채우기" 횟수([EntryEditorState.fills]).
+  late int _bodyFills;
 
   /// 앨범 · 카메라가 열려 있는 동안 다시 열지 않는다.
   bool _picking = false;
@@ -400,6 +428,8 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   void initState() {
     super.initState();
     _bodyFilledFor = _cubit.state.editingId;
+    // 글 칸과 같은 때의 값으로 맞춘다(그 뒤 채우기는 [_onState] 가 받는다).
+    _bodyFills = _cubit.state.fills;
   }
 
   @override
@@ -501,6 +531,11 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
       _bodyFilledFor = state.editingId;
       _body.text = state.draft.body;
     }
+    // AI로 채우기: 채운 글로 글 칸을 다시 채운다.
+    if (state.fills != _bodyFills) {
+      _bodyFills = state.fills;
+      _body.text = state.draft.body;
+    }
     final l10n = AppLocalizations.of(context);
     if (state.saved) {
       if (!state.isEditing) {
@@ -512,7 +547,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
           type: AppSnackBarType.success,
         );
       }
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
       return;
     }
     final message = switch (state) {
@@ -530,6 +565,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     return BlocConsumer<EntryEditorCubit, EntryEditorState>(
       listenWhen: (a, b) =>
           a.editingId != b.editingId ||
+          a.fills != b.fills ||
           (!a.saved && b.saved) ||
           (a.error == null && b.error != null) ||
           (!a.failed && b.failed),
@@ -607,6 +643,15 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 children: [
+                  // 새 기록만 — 짧게 말하면 AI 가 글 · 태그 · 시각 · 장소를 채운다(올리기는 사람이).
+                  // 준비가 안 됐으면 그리지 않는다. ✨(메모로 초안)는 그대로 둔다.
+                  if (!state.isEditing && getIt.isRegistered<AiFiller>())
+                    AiFillBar<DiaryFillDraft>(
+                      form: getIt<DiaryFormTools>(),
+                      hintText: l10n.walkDiaryAiFillHint,
+                      onFilled: _cubit.applyFill,
+                      onFallback: _cubit.applyFillFallback,
+                    ),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: TextField(
