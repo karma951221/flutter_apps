@@ -19,3 +19,32 @@
 앱 화면에 들어가기 전에 **실베 50개 판단 결과 표**(제목 · 갤러리 · funny · 유형 · 이유 · 링크)를 사용자에게 보여
 "잘 고른다"는 확인을 받는다. 핵심 가치는 넘기기 UI 가 아니라 고르기의 품질이라, 직접 실베를 보는 것보다 낫지
 않으면 실패다. 통과하지 못하면 모델 · 프롬프트를 바꾸거나 Claude 판단기를 먼저 붙인다.
+
+## 로컬 실행 절차
+
+수집기는 로컬 Supabase 에서만 돈다(원격 반영 없음). 판단기는 Mac 에서 직접 도는 Ollama 의 `gemma4`
+(8B · 이미지 지원)를 쓴다. 측정(짤 있는 글 3개): 생각 끔(`think: false`) 글당 약 6초 · JSON 3/3,
+생각 켬 약 34초. 그래서 Ollama 요청은 늘 생각을 끈다. `qwen3.5` 는 생각 끔으로도 약 19초 · JSON 2/3 이었다.
+
+1. **Docker · Ollama** — Docker Desktop 을 켜고, `ollama serve` 가 떠 있는지(`ollama list` 에 `gemma4`) 확인한다.
+   edge runtime 컨테이너에서 Ollama 는 `http://host.docker.internal:11434` 다.
+2. **로컬 Supabase** — 프로젝트 루트에서 `supabase start`.
+3. **설정** — `cp supabase/functions/lifelog-feed-collect/.env.example supabase/functions/lifelog-feed-collect/.env`
+   (`FEED_JUDGE=ollama` · `FEED_JUDGE_MODEL=gemma4`). `.env` 는 커밋하지 않는다. 판단기를 빼고 수집만 볼 때는
+   `FEED_JUDGE=rules`.
+4. **함수 띄우기** — `supabase functions serve lifelog-feed-collect --env-file supabase/functions/lifelog-feed-collect/.env`.
+   한 번 부르기: `curl -X POST -H "Authorization: Bearer <service_role 키>" http://127.0.0.1:54321/functions/v1/lifelog-feed-collect`
+   → `RunReport` JSON(`collected` · `judged` · `failed` · `gone` · `listError` · `judgeError` · `tasteUpdated`).
+   호출당 판단은 `FEED_JUDGE_BATCH`(기본 5)개, `FEED_TIME_BUDGET_MS`(기본 120초) 안에서 끊는다.
+5. **품질 리포트** — `python3 supabase/scripts/lifelog_feed_report.py --until 50 > feed_report.md`.
+   판단된 글이 50개가 될 때까지 함수를 부르고(호출 사이 5초, 최대 60번) funny 내림차순 표를 쓴다.
+   표에는 `--judge`(기본 `ollama:gemma4`, `lifelog_feed_posts.judge` 값)가 판단한 글만 나온다. 판단기가 멈추면
+   (판단 0개 + `judgeError`) 그 오류를 찍고 멈춘다.
+6. **cron 켜고 끄기** — 10분마다 부르는 등록:
+   `docker exec -i supabase_db_socialapp psql -U postgres < supabase/scripts/lifelog_feed_cron.sql`
+   (`pg_cron` · `pg_net` 을 켜고 `net.http_post('http://kong:8000/functions/v1/lifelog-feed-collect')`, 다시 돌려도 덮어쓴다).
+   실행 기록은 `cron.job_run_details`, HTTP 결과는 `net._http_response` 에서 본다. 개발 중에는 켜 두지 않는다 —
+   확인이 끝나면 `select cron.unschedule('lifelog-feed-collect');`.
+
+다른 판단기로 다시 매기려면 해당 행을 `status='collected', attempts=0` 으로 돌리고 판단 열(`funny` · `types` ·
+`tags` · `reason` · `judge` · `judged_at`)을 비운 뒤 리포트를 다시 돌린다(로컬 데이터만).

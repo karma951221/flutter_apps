@@ -62,6 +62,8 @@ export class OllamaJudge implements FeedJudge {
       body: {
         model: this.model,
         stream: false,
+        // gemma4 같은 thinking 모델은 생각을 켜면 글당 ~30초, 끄면 ~6초다(짤 3개 측정).
+        think: false,
         ...(jsonFormat ? { format: "json" } : {}),
         messages: [{ role: "user", content, images }],
       },

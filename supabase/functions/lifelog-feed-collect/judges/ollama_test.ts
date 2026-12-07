@@ -30,6 +30,7 @@ type Body = {
   model: string;
   stream: boolean;
   format: string;
+  think: boolean;
   messages: { role: string; content: string; images: string[] }[];
 };
 
@@ -52,6 +53,8 @@ Deno.test("OllamaJudge.judge: 글마다 /api/chat 한 번, 바디 모양", async
   assertEquals(body.model, "gemma4");
   assertEquals(body.stream, false);
   assertEquals(body.format, "json");
+  // thinking 모델(gemma4 등)은 생각을 끄지 않으면 글당 5배쯤 느리다
+  assertEquals(body.think, false);
   assertEquals(body.messages.length, 1);
   assertEquals(body.messages[0].role, "user");
   assertEquals(body.messages[0].images, ["QUJD"]);
@@ -131,6 +134,7 @@ Deno.test("OllamaJudge.summarizeTaste: 한 번 요청, 모델 글을 다듬어 �
   const body = calls[0].body as Body;
   assertEquals(body.stream, false);
   assertEquals(body.format, undefined);
+  assertEquals(body.think, false);
   assert(body.messages[0].content.includes("고양이 출근함"));
   assert(body.messages[0].content.includes("고양이"));
 });
