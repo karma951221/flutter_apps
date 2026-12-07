@@ -1,0 +1,49 @@
+import { assertEquals } from "@std/assert";
+import { loadConfig } from "./config.ts";
+
+const envOf = (m: Record<string, string>) => (k: string) => m[k];
+
+Deno.test("빈 env 는 기본값", () => {
+  assertEquals(loadConfig(envOf({})), {
+    judge: "rules",
+    judgeModel: null,
+    ollamaUrl: "http://host.docker.internal:11434",
+    anthropicKey: null,
+    sources: ["dc_best"],
+    judgeBatch: 5,
+    timeBudgetMs: 120000,
+    maxAttempts: 3,
+    requestGapMs: 1000,
+  });
+});
+
+Deno.test("claude 인데 키가 없으면 rules 로 내려간다", () => {
+  assertEquals(loadConfig(envOf({ FEED_JUDGE: "claude" })).judge, "rules");
+  const c = loadConfig(envOf({ FEED_JUDGE: "claude", ANTHROPIC_API_KEY: "k" }));
+  assertEquals(c.judge, "claude");
+  assertEquals(c.anthropicKey, "k");
+});
+
+Deno.test("모르는 FEED_JUDGE 는 rules", () => {
+  assertEquals(loadConfig(envOf({ FEED_JUDGE: "bogus" })).judge, "rules");
+});
+
+Deno.test("FEED_SOURCES 는 쉼표로 나누고 공백을 자른다", () => {
+  assertEquals(
+    loadConfig(envOf({ FEED_SOURCES: "dc_best, x" })).sources,
+    ["dc_best", "x"],
+  );
+});
+
+Deno.test("숫자 env 는 양의 정수가 아니면 기본값", () => {
+  const c = loadConfig(envOf({
+    FEED_JUDGE_BATCH: "0",
+    FEED_TIME_BUDGET_MS: "abc",
+    FEED_MAX_ATTEMPTS: "-2",
+    FEED_REQUEST_GAP_MS: "2500",
+  }));
+  assertEquals(c.judgeBatch, 5);
+  assertEquals(c.timeBudgetMs, 120000);
+  assertEquals(c.maxAttempts, 3);
+  assertEquals(c.requestGapMs, 2500);
+});
