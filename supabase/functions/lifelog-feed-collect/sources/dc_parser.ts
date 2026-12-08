@@ -11,7 +11,7 @@
 //   "출처: … [원본 보기]"(.original-gall-go) 가 섞여 있어 지운다. 디시콘(.written_dccon) 은 이미지에서 뺀다.
 //   자리표시(조사 2026-12-09): 움짤은 data-original 이 nstatic.dcinside.com/dc/m/img/dccon_loading_nobg200.png 이고
 //   진짜 주소는 data-gif(data-mp4 만 있으면 버린다). 일부 사진은 data-original 이 m_webp.png 이고
-//   진짜 주소가 마크업 어디에도 없다 → 버린다. nstatic.dcinside.com/dc/m/img/ 아래 주소는 이미지로 치지 않는다.
+//   진짜 주소가 모바일 마크업에 없다 → 모바일 파서는 버리고, dc_best 가 PC 본문(.write_div img 의 src / data-original)에서 받는다. nstatic.dcinside.com/dc/m/img/ 아래 주소는 이미지로 치지 않는다.
 //
 // 베스트 댓글 — 조사 결과 (2026-12-08)
 //   - 디시 댓글에는 추천 수가 없다. PC 댓글 요청(POST gall.dcinside.com/board/comment/, 본문의 e_s_n_o 토큰 필요)
@@ -152,6 +152,41 @@ export function parseDcList(html: string, sourceId: string): ListItem[] {
 function isRealImage(url: string): boolean {
   return /^https?:\/\//.test(url) &&
     !/^https?:\/\/nstatic\.dcinside\.com\/dc\/m\/img\//.test(url);
+}
+
+/** 모바일 본문에 진짜 주소 없는 사진 자리표시(m_webp.png)가 있는가 — 있으면 PC 본문에서 주소를 얻어야 한다. */
+export function hasUnresolvedPhotos(html: string): boolean {
+  const box = parse(html)?.querySelector(".thum-txtin");
+  if (!box) return false;
+  for (const node of box.querySelectorAll("img[data-original]")) {
+    const img = node as Element;
+    if (img.classList.contains("written_dccon")) continue;
+    if (img.getAttribute("data-gif") || img.getAttribute("data-mp4")) continue;
+    if (!isRealImage(img.getAttribute("data-original")?.trim() ?? "")) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** PC 본문(gall.dcinside.com/board/view) 의 `.write_div` 이미지. 처음 몇 장은 src, 나머지는 data-original(lazy). */
+export function parseDcPcImages(html: string): string[] {
+  const box = parse(html)?.querySelector(".write_div");
+  if (!box) return [];
+  removeAll(box, "script, style, template, noscript, iframe, ins");
+  const urls: string[] = [];
+  for (const node of box.querySelectorAll("img")) {
+    const img = node as Element;
+    if (img.classList.contains("written_dccon")) continue;
+    for (const attr of ["data-original", "src"]) {
+      const url = img.getAttribute(attr)?.trim();
+      if (url && isRealImage(url)) {
+        if (!urls.includes(url)) urls.push(url);
+        break;
+      }
+    }
+  }
+  return urls;
 }
 
 export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {

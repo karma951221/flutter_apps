@@ -1,10 +1,12 @@
 // 디시 실시간 베스트(dcbest) 소스. 목록은 PC, 상세는 모바일 본문 한 장(본문 · 이미지 · 첫 댓글 쪽).
 
 import {
+  hasUnresolvedPhotos,
   isDcGonePage,
   parseDcComments,
   parseDcDetail,
   parseDcList,
+  parseDcPcImages,
 } from "./dc_parser.ts";
 import {
   createPacedFetch,
@@ -56,8 +58,22 @@ export class DcBestSource implements FeedSource {
     if (res.status !== 200) {
       throw new Error(`dc_best ${postNo}: HTTP ${res.status}`);
     }
+    const detail = parseDcDetail(res.text);
+    let imageUrls = detail.imageUrls;
+    // 모바일 본문의 일부 사진은 진짜 주소가 없는 자리표시다. PC 본문에는 주소가 있다.
+    if (hasUnresolvedPhotos(res.text)) {
+      const pc = await this.fetchText(
+        `https://gall.dcinside.com/board/view/?id=${galleryId}&no=${postNo}`,
+        { headers: { "User-Agent": desktopUserAgent } },
+      );
+      if (pc.status === 200) {
+        const pcUrls = parseDcPcImages(pc.text);
+        if (pcUrls.length > 0) imageUrls = pcUrls;
+      }
+    }
     return {
-      ...parseDcDetail(res.text),
+      bodyText: detail.bodyText,
+      imageUrls,
       bestComments: parseDcComments(res.text),
     };
   }

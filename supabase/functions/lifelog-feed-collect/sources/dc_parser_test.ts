@@ -1,9 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
 import {
+  hasUnresolvedPhotos,
   isDcGonePage,
   parseDcComments,
   parseDcDetail,
   parseDcList,
+  parseDcPcImages,
 } from "./dc_parser.ts";
 
 const fixture = (name: string) =>
@@ -139,4 +141,18 @@ Deno.test("isDcGonePage: 삭제 안내 페이지를 알아본다", () => {
     ),
   );
   assert(!isDcGonePage(fixture("dcbest_post_m.html")));
+});
+
+Deno.test("hasUnresolvedPhotos: m_webp 사진이 있으면 true, 움짤 · 일반 사진만이면 false", () => {
+  assert(hasUnresolvedPhotos(fixture("dcbest_post_placeholder_m.html")));
+  assert(!hasUnresolvedPhotos(fixture("dcbest_post_m.html")));
+  assert(!hasUnresolvedPhotos("<html></html>"));
+});
+
+Deno.test("parseDcPcImages: src · data-original 의 진짜 주소만, 디시콘 · 자리표시 제외", () => {
+  assertEquals(parseDcPcImages(fixture("dcbest_post_pc.html")), [
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=pcphoto1",
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=pcphoto2",
+  ]);
+  assertEquals(parseDcPcImages("<html></html>"), []);
 });

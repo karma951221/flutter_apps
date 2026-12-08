@@ -287,3 +287,43 @@ Deno.test("pacedFetch: 이미지 요청도 모바일 UA, 목록 · 상세와 같
   assert(seen[1].at - seen[0].at >= 1000);
   assert(seen[2].at - seen[1].at >= 1000);
 });
+
+Deno.test("DcBestSource.fetchDetail: 자리표시 사진이 있으면 PC 본문에서 주소를 받는다", async () => {
+  const { fn, calls } = fakeFetchText((url) => ({
+    status: 200,
+    text: url.includes("gall.dcinside.com")
+      ? fixture("dcbest_post_pc.html")
+      : fixture("dcbest_post_placeholder_m.html"),
+  }));
+  const d = await new DcBestSource(fn).fetchDetail(1);
+  assertEquals(calls.length, 2);
+  assertEquals(
+    calls[1].url,
+    "https://gall.dcinside.com/board/view/?id=dcbest&no=1",
+  );
+  assertEquals(calls[1].headers["User-Agent"], desktopUserAgent);
+  assertEquals(d.imageUrls, [
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=pcphoto1",
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=pcphoto2",
+  ]);
+});
+
+Deno.test("DcBestSource.fetchDetail: 자리표시 사진이 없으면 모바일 한 장만 받는다", async () => {
+  const { fn, calls } = fakeFetchText(() => ({
+    status: 200,
+    text: fixture("dcbest_post_m.html"),
+  }));
+  const d = await new DcBestSource(fn).fetchDetail(1);
+  assertEquals(calls.length, 1);
+  assertEquals(d.imageUrls.length, 2);
+});
+
+Deno.test("DcBestSource.fetchDetail: PC 본문이 실패하면 모바일 결과(자리표시 제외)로", async () => {
+  const { fn } = fakeFetchText((url) =>
+    url.includes("gall.dcinside.com")
+      ? { status: 503, text: "" }
+      : { status: 200, text: fixture("dcbest_post_placeholder_m.html") }
+  );
+  const d = await new DcBestSource(fn).fetchDetail(1);
+  assertEquals(d.imageUrls.length, 2);
+});
