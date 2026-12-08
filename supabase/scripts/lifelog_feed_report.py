@@ -3,17 +3,20 @@
 
 판단된 글이 --until 개가 될 때까지 수집 함수를 부르고(호출 사이 5초, 최대 60번),
 그 판단기가 매긴 글 전부를 funny 내림차순 마크다운 표로 stdout 에 쓴다.
-진행 상황은 stderr 로 나간다.
+진행 상황은 stderr 로 나간다. 함수는 service_role 만 받아서 키를 SERVICE_ROLE_KEY 환경변수나
+`supabase status -o env` 에서 읽는다.
 
     supabase start
     supabase functions serve lifelog-feed-collect \\
-        --env-file supabase/functions/lifelog-feed-collect/.env
+        --env-file supabase/functions/lifelog-feed-collect/.env.local
     python3 supabase/scripts/lifelog_feed_report.py --until 50 > feed_report.md
 
 표에는 --judge(기본 ollama:gemma4, lifelog_feed_posts.judge 값)로 판단된 행만 나온다.
 """
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -21,8 +24,24 @@ import urllib.parse
 import urllib.request
 
 BASE = "http://127.0.0.1:54321"
-# 로컬 데모 service_role 키(supabase/tests 스크립트와 같다). 원격에는 쓰지 않는다.
-SERVICE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU"
+
+
+def load_service_key():
+    """함수는 service_role 만 받는다. 키는 저장소에 적지 않는다: 환경변수 SERVICE_ROLE_KEY 또는 `supabase status -o env`."""
+    key = os.environ.get("SERVICE_ROLE_KEY", "").strip()
+    if key:
+        return key
+    try:
+        out = subprocess.run(["supabase", "status", "-o", "env"], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    for line in out.splitlines():
+        if line.startswith("SERVICE_ROLE_KEY="):
+            return line.split("=", 1)[1].strip().strip('"')
+    raise SystemExit("service_role 키가 없다: SERVICE_ROLE_KEY 환경변수를 주거나 supabase start 를 먼저 한다")
+
+
+SERVICE = load_service_key()
 FUNCTION = "/functions/v1/lifelog-feed-collect"
 MAX_CALLS = 60
 GAP_SECONDS = 5

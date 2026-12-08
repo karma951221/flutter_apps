@@ -3,9 +3,11 @@
 
 1단계: anon 은 posts · taste 읽기, reactions 읽기 · 쓰기. posts · taste 쓰기는 service_role 만.
 api_usage(Claude 비용 장부)와 reserve/settle 함수는 anon · authenticated 접근 없음, service_role 만.
+실행 임대(run_lease · acquire/release_run)도 service_role 만. 함수가 떠 있으면 anon 키 호출이 401/403 인지도 본다.
 apps/trader/docs/schema.md §20 이 말하는 것을 DB 로 판정한다.
 """
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -20,7 +22,8 @@ def call(method, path, token, body=None, headers=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{BASE}{path}", data=data, method=method)
     req.add_header("apikey", ANON)
-    req.add_header("Authorization", f"Bearer {token}")
+    if token is not None:
+        req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Content-Type", "application/json")
     for k, v in (headers or {}).items():
         req.add_header(k, v)
@@ -189,6 +192,44 @@ else:
     st, body = reserve("claude-haiku-5-5", RKEY, 0.008, base + 0.012)
     check("정산으로 줄어든 만큼 다시 예약된다", st == 200 and isinstance(body, int), f"{st} {body}")
 call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{RK}", SERVICE)
+
+# --- 실행 임대: service_role 만, 겹치면 두 번째는 못 잡는다 ---------------------------
+st, _ = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", ANON, {"p_ttl_seconds": 60})
+check("anon 은 acquire_run 거부", st in (401, 403), f"{st}")
+st, _ = call("POST", "/rest/v1/rpc/lifelog_feed_release_run", ANON,
+             {"p_holder": "00000000-0000-0000-0000-000000000000"})
+check("anon 은 release_run 거부", st in (401, 403), f"{st}")
+st, body = call("GET", "/rest/v1/lifelog_feed_run_lease?select=*", ANON)
+check("anon 은 run_lease 표 읽기 거부", st in (401, 403), f"{st}")
+
+# 지난 실행이 남긴 임대를 만료시킨다
+call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 1})
+time.sleep(1.2)
+st, tok1 = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 60})
+check("service 는 임대를 잡는다", st == 200 and isinstance(tok1, str) and len(tok1) == 36, f"{st} {tok1}")
+st, tok2 = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 60})
+check("쥐고 있는 동안 두 번째는 null", st == 200 and tok2 is None, f"{st} {tok2}")
+st, _ = call("POST", "/rest/v1/rpc/lifelog_feed_release_run", SERVICE,
+             {"p_holder": "00000000-0000-0000-0000-000000000000"})
+st2, tok3 = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 60})
+check("남의 토큰으로 놓아도 임대는 그대로", st in (200, 204) and tok3 is None, f"{st} {tok3}")
+st, _ = call("POST", "/rest/v1/rpc/lifelog_feed_release_run", SERVICE, {"p_holder": tok1})
+st2, tok4 = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 1})
+check("놓으면 다시 잡힌다", st in (200, 204) and isinstance(tok4, str), f"{st} {tok4}")
+time.sleep(1.2)
+st, tok5 = call("POST", "/rest/v1/rpc/lifelog_feed_acquire_run", SERVICE, {"p_ttl_seconds": 60})
+check("ttl 이 지나면 저절로 풀린다", st == 200 and isinstance(tok5, str), f"{st} {tok5}")
+call("POST", "/rest/v1/rpc/lifelog_feed_release_run", SERVICE, {"p_holder": tok5})
+
+# --- 함수 호출 권한: anon 키는 거부(함수가 떠 있어야 한다) --------------------------------
+FN = "/functions/v1/lifelog-feed-collect"
+st, body = call("POST", FN, ANON, {})
+if st == 404 or st >= 500:
+    print(f"SKIP  함수가 떠 있지 않아 호출 권한 확인을 건너뜀 ({st})")
+else:
+    check("anon 키로 함수를 부르면 401/403", st in (401, 403), f"{st} {str(body)[:60]}")
+    st, body = call("POST", FN, None)
+    check("키 없이 함수를 부르면 401/403", st in (401, 403), f"{st} {str(body)[:60]}")
 
 # --- 정리 (reactions 는 posts 삭제 cascade) -----------------------------------------
 st, _ = call("DELETE", f"/rest/v1/lifelog_feed_posts?{key}", SERVICE)

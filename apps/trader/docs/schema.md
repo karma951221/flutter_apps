@@ -3004,7 +3004,7 @@ walk(Life Log) 앱의 피드. Edge Function `lifelog-feed-collect` 가 디시인
 
 ```sql
 create table public.lifelog_feed_posts (
-  source_id     text        not null,           -- 수집처 (예: 'dcbest')
+  source_id     text        not null,           -- 수집처 (예: 'dc_best')
   post_no       bigint      not null,           -- 수집처의 글 번호
   title         text        not null,
   board         text,
@@ -3103,11 +3103,37 @@ Edge Function 은 표를 직접 쓰지 않고 아래 함수로만 비용을 잡�
 시간 초과 · 읽을 수 없는 본문 · settle 실패면 예약(최악 비용)이 그대로 남아 보수적으로 센다. 확인과 삽입이 한
 트랜잭션이라 동시에 불러도 예산을 넘지 못한다.
 
+### `lifelog_feed_run_lease` — 수집 실행 임대
+
+([20261208171011](../../../supabase/migrations/20261208171011_lifelog_feed_run_lease.sql))
+수집 실행이 겹치면 DC 요청 간격이 깨지고 같은 글을 두 번 판단해 비용이 두 번 든다. 한 번에 한 실행만
+돌도록 한 행짜리 표를 임대로 쓴다. 연결 풀에서 세션 advisory lock 이 새는 문제를 피하려 락 대신 만료
+시각을 쓴다.
+
+```sql
+create table public.lifelog_feed_run_lease (
+  id           int         primary key check (id = 1),  -- 한 행
+  holder       uuid        not null,                    -- 쥔 실행의 토큰
+  locked_until timestamptz not null                     -- 이 시각이 지나면 누구나 가져간다
+);
+```
+
+RLS 를 켜고 정책 없음, anon · authenticated 권한은 모두 회수했다(표는 함수로만 만진다).
+
+| 함수 (`security definer` · `search_path = ''` · EXECUTE 는 `service_role` 만) | 하는 일 |
+|---|---|
+| `lifelog_feed_acquire_run(p_ttl_seconds) → uuid` | 행이 없거나 만료됐으면 토큰을 넣고 돌려준다(ttl 은 1초–1시간으로 잘림). 남이 쥐고 있으면 `null` |
+| `lifelog_feed_release_run(p_holder) → void` | 그 토큰의 임대를 바로 만료시킨다. 다른 토큰이면 아무것도 안 한다 |
+
+함수 진입점은 먼저 `Authorization: Bearer` 가 `SUPABASE_SERVICE_ROLE_KEY` 와 같은지 본다(아니면 403 —
+`verify_jwt` 는 anon 키도 통과시키기 때문). 그다음 임대를 600초로 잡고 못 잡으면 `{"skipped":"running"}`(200)
+을 돌려주고 끝낸다. 실행이 끝나면 놓고, 비정상 종료면 ttl 뒤 풀린다.
+
 **TODO — 원격 반영 전.** 1단계는 계정 없이 개인 도구로 쓰는 로컬 전제라 anon 이 `reactions` 를 읽고
 쓴다. 원격 `db push` 는 하지 않는다. 원격에 올리기 전 첫 작업은 **인증 도입 + RLS 전환**이다 —
 `reactions` 에 `user_id`(→ `profiles`) 를 더해 기본키를 `(user_id, source_id, post_no)` 로 바꾸고 본인
 정책으로 좁히며, anon 쓰기를 닫는다.
 
-검증: `python3 supabase/tests/lifelog_feed_check.py` 35건(2026-12-08, api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가, reserve/settle 의 anon 거부 · 30 상한 · 예산 0 · 동시 예약 10건 중 1건만 통과 · 정산 포함). 처음 15건: service 삽입 · anon 읽기 ·
+검증: `python3 supabase/tests/lifelog_feed_check.py` 45건(2026-12-09, 실행 임대의 anon 거부 · 두 번째 획득 null · 남의 토큰 해제 무시 · ttl 만료 · 함수가 떠 있으면 anon 키 호출 403 포함. 그 전 35건: api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가, reserve/settle 의 anon 거부 · 30 상한 · 예산 0 · 동시 예약 10건 중 1건만 통과 · 정산 포함). 처음 15건: service 삽입 · anon 읽기 ·
 anon 의 posts 삽입 · 수정 거부 · `funny = 1.5` CHECK 거부 · anon 의 reactions upsert · 읽기 ·
 없는 글 반응 FK 거부 · anon 의 taste 쓰기 거부.

@@ -33,15 +33,18 @@
    (`FEED_JUDGE=ollama` · `FEED_JUDGE_MODEL=gemma4`). `.env` 는 커밋하지 않는다. 판단기를 빼고 수집만 볼 때는
    `FEED_JUDGE=rules`.
 4. **함수 띄우기** — `supabase functions serve lifelog-feed-collect --env-file supabase/functions/lifelog-feed-collect/.env`.
-   한 번 부르기: `curl -X POST -H "Authorization: Bearer <service_role 키>" http://127.0.0.1:54321/functions/v1/lifelog-feed-collect`
+   함수는 **service_role 키만** 받는다(anon 키는 403). 한 번 부르기:
+   `curl -X POST -H "Authorization: Bearer $(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')" http://127.0.0.1:54321/functions/v1/lifelog-feed-collect`
+   (이미 다른 실행이 돌고 있으면 `{"skipped":"running"}` 을 돌려주고 끝낸다 — 실행 임대, [schema §20](../../../../trader/docs/schema.md)).
    → `RunReport` JSON(`collected` · `judged` · `failed` · `gone` · `listError` · `judgeError` · `tasteUpdated`).
    호출당 판단은 `FEED_JUDGE_BATCH`(기본 2)개, `FEED_TIME_BUDGET_MS`(기본 120초) 안에서 끊는다.
-5. **품질 리포트** — `python3 supabase/scripts/lifelog_feed_report.py --until 50 > feed_report.md`.
+5. **품질 리포트** — (키는 `SERVICE_ROLE_KEY` 환경변수나 `supabase status -o env` 에서 읽는다) `python3 supabase/scripts/lifelog_feed_report.py --until 50 > feed_report.md`.
    판단된 글이 50개가 될 때까지 함수를 부르고(호출 사이 5초, 최대 60번) funny 내림차순 표를 쓴다.
    표에는 `--judge`(기본 `ollama:gemma4`, `lifelog_feed_posts.judge` 값)가 판단한 글만 나온다. 판단기가 멈추면
    (판단 0개 + `judgeError`) 그 오류를 찍고 멈춘다.
 6. **cron 켜고 끄기** — 10분마다 부르는 등록:
-   `docker exec -i supabase_db_socialapp psql -U postgres < supabase/scripts/lifelog_feed_cron.sql`
+   `KEY=$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')` 로 키를 읽어 설치할 때만 넘긴다(파일에 적지 않는다):
+   `docker exec -i supabase_db_socialapp psql -U postgres -v service_key="$KEY" < supabase/scripts/lifelog_feed_cron.sql`
    (`pg_cron` · `pg_net` 을 켜고 `net.http_post('http://kong:8000/functions/v1/lifelog-feed-collect')`, 다시 돌려도 덮어쓴다).
    실행 기록은 `cron.job_run_details`, HTTP 결과는 `net._http_response` 에서 본다. 개발 중에는 켜 두지 않는다 —
    확인이 끝나면 `select cron.unschedule('lifelog-feed-collect');`.

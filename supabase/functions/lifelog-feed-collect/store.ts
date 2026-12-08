@@ -2,6 +2,7 @@
 // SupabaseFeedStore 는 service_role 키로 lifelog_feed_* 테이블을 얇게 옮긴다.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RunLease } from "./guard.ts";
 import type { Judgement } from "./judges/judge.ts";
 import type { Settlement, UsageLedger } from "./judges/usage.ts";
 import type { BestComment, ListItem, PostDetail } from "./sources/source.ts";
@@ -69,7 +70,7 @@ function check<T>(
   return res.data;
 }
 
-export class SupabaseFeedStore implements FeedStore {
+export class SupabaseFeedStore implements FeedStore, RunLease {
   constructor(private readonly db: SupabaseClient) {}
 
   async insertNew(items: ListItem[]): Promise<number> {
@@ -286,6 +287,23 @@ export class SupabaseFeedStore implements FeedStore {
         p_actual_cost: s.costUsd,
       }),
       "settleUsage",
+    );
+  }
+
+  async acquireRun(ttlSeconds: number): Promise<string | null> {
+    const token = check(
+      await this.db.rpc("lifelog_feed_acquire_run", {
+        p_ttl_seconds: ttlSeconds,
+      }),
+      "acquireRun",
+    ) as string | null;
+    return token ?? null;
+  }
+
+  async releaseRun(token: string): Promise<void> {
+    check(
+      await this.db.rpc("lifelog_feed_release_run", { p_holder: token }),
+      "releaseRun",
     );
   }
 
