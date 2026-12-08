@@ -2026,5 +2026,8 @@
   "walkFunFeedBookmarksEmpty": "ブックマークした投稿はありません",
   "walkFunFeedBookmarksLoadFailed": "ブックマークを読み込めませんでした",
   "walkFunFeedBookmarkRemove": "ブックマークを解除",
-  "walkFunFeedBookmarksFootnote": "長押しでブックマークを解除できます"
+  "walkFunFeedBookmarksFootnote": "長押しでブックマークを解除できます",
+  "walkFunFeedEnd": "新しい投稿はすべて見ました",
+  "walkFunFeedEndHint": "再読み込みするとその間に集まった投稿を表示します",
+  "walkFunFeedReload": "再読み込み"
 }

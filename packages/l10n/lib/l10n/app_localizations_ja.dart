@@ -6801,4 +6801,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkFunFeedBookmarksFootnote => '長押しでブックマークを解除できます';
+
+  @override
+  String get walkFunFeedEnd => '新しい投稿はすべて見ました';
+
+  @override
+  String get walkFunFeedEndHint => '再読み込みするとその間に集まった投稿を表示します';
+
+  @override
+  String get walkFunFeedReload => '再読み込み';
 }

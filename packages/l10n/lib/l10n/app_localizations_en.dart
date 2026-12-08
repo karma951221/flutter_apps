@@ -7390,4 +7390,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkFunFeedBookmarksFootnote =>
       'Long-press a post to remove its bookmark';
+
+  @override
+  String get walkFunFeedEnd => 'You\'re all caught up';
+
+  @override
+  String get walkFunFeedEndHint => 'Reload to see posts collected since';
+
+  @override
+  String get walkFunFeedReload => 'Reload';
 }

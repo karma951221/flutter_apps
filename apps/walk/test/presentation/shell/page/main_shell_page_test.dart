@@ -533,9 +533,11 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(feedRepo.seen, isEmpty);
 
-    // 돌아오면 다시 읽지 않고, 지금 장을 처음부터 다시 잰다.
+    // 돌아오면 처음부터 다시 읽지 않고(카드 그대로 · 이어 붙이기 확인만 한 번), 지금 장을 처음부터 다시 잰다.
     await select('피드');
-    expect(feedRepo.loadCalls, 1);
+    expect(feedRepo.loadCalls, 2);
+    expect(find.byType(AppLoading), findsNothing);
+    expect(find.text('글 1'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 900));
     expect(feedRepo.seen, isEmpty);
     await tester.pump(const Duration(milliseconds: 100));

@@ -62,7 +62,13 @@ class FeedCubit extends Cubit<FeedState> {
       unawaited(load());
       return;
     }
-    if (!state.loading) _scheduleSeen(state.index);
+    if (state.loading) return;
+    _scheduleSeen(state.index);
+    // 떠나 있던 사이 새 글이 모였을 수 있다 — 다 봤다는 판단을 풀고, 끝 가까이면 바로 확인한다.
+    _exhausted = false;
+    if (state.queue.length - 1 - state.index <= prefetchRemaining) {
+      unawaited(_loadMore());
+    }
   }
 
   Future<void> load() async {

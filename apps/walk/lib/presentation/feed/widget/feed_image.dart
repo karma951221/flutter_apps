@@ -12,7 +12,8 @@ Widget buildFeedImage(BuildContext context, String url) => FeedImage(url: url);
 
 /// 피드 글의 이미지(움짤 포함). 디시 이미지는 `Referer` 가 없으면 403 이라 헤더를 단다.
 ///
-/// 디코드 폭은 화면 폭 × 기기 배율로 묶는다 — 원본이 커도 메모리에는 화면만큼만 올린다.
+/// 디코드 크기는 폭(화면 폭 × 기기 배율)과 높이([maxDecodeHeight]) 둘 다로 묶고 비율은 지킨다
+/// (`ResizeImage` · `fit`) — 세로로 아주 긴 짤도 메모리 · GPU 텍스처 한도 안에서만 올린다.
 /// 받는 중에는 고정 비율 자리, 실패(403 · 깨진 주소)하면 같은 자리에 아이콘만 그려 카드는 그대로 둔다.
 class FeedImage extends StatelessWidget {
   const FeedImage({required this.url, this.cacheManager, super.key});
@@ -24,6 +25,9 @@ class FeedImage extends StatelessWidget {
 
   static const headers = {'Referer': 'https://m.dcinside.com/'};
 
+  /// 디코드 높이 · 폭 상한(물리 픽셀). 흔한 GPU 텍스처 한도이고, 화면 폭 1440 이면 약 24 MB 다.
+  static const maxDecodeHeight = 4096;
+
   /// 받는 중 · 실패 자리의 가로세로 비율.
   static const slotAspectRatio = 4 / 3;
 
@@ -31,17 +35,26 @@ class FeedImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final ratio = MediaQuery.devicePixelRatioOf(context);
+    final decodeWidth = (width * ratio).round().clamp(1, maxDecodeHeight);
     return ClipRRect(
       borderRadius: AppRadius.smAll,
-      child: CachedNetworkImage(
-        imageUrl: url,
-        httpHeaders: headers,
-        cacheManager: cacheManager,
-        memCacheWidth: (width * ratio).round(),
+      child: Image(
+        image: ResizeImage(
+          CachedNetworkImageProvider(
+            url,
+            headers: headers,
+            cacheManager: cacheManager,
+          ),
+          width: decodeWidth,
+          height: maxDecodeHeight,
+          policy: ResizeImagePolicy.fit,
+        ),
         width: double.infinity,
         fit: BoxFit.fitWidth,
-        placeholder: (context, _) => const FeedImageSlot(),
-        errorWidget: (context, _, _) => const FeedImageSlot(failed: true),
+        gaplessPlayback: true,
+        frameBuilder: (context, child, frame, sync) =>
+            frame == null && !sync ? const FeedImageSlot() : child,
+        errorBuilder: (context, _, _) => const FeedImageSlot(failed: true),
       ),
     );
   }

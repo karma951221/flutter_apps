@@ -2026,5 +2026,8 @@
   "walkFunFeedBookmarksEmpty": "No bookmarks yet",
   "walkFunFeedBookmarksLoadFailed": "Couldn't load bookmarks",
   "walkFunFeedBookmarkRemove": "Remove bookmark",
-  "walkFunFeedBookmarksFootnote": "Long-press a post to remove its bookmark"
+  "walkFunFeedBookmarksFootnote": "Long-press a post to remove its bookmark",
+  "walkFunFeedEnd": "You're all caught up",
+  "walkFunFeedEndHint": "Reload to see posts collected since",
+  "walkFunFeedReload": "Reload"
 }

@@ -6813,4 +6813,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkFunFeedBookmarksFootnote => '길게 누르면 북마크를 해제해요';
+
+  @override
+  String get walkFunFeedEnd => '새 글을 다 봤어요';
+
+  @override
+  String get walkFunFeedEndHint => '다시 불러오면 그 사이 모인 글을 보여 줘요';
+
+  @override
+  String get walkFunFeedReload => '다시 불러오기';
 }

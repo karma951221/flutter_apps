@@ -296,6 +296,31 @@ void main() {
     expect(find.text('고양이가 이불 뺏어감 2').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('마지막 글 다음은 끝 카드, 다시 불러오면 처음부터 새로 읽는다', (tester) async {
+    await pump(tester);
+    expect(find.byKey(const Key('feed-end')), findsNothing);
+
+    for (var i = 0; i < 2; i++) {
+      await tester.fling(find.byType(PageView), const Offset(0, -400), 1000);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('feed-end')).hitTestable(), findsOneWidget);
+    expect(find.text('새 글을 다 봤어요'), findsOneWidget);
+
+    repo.posts = [_funny(7), ...repo.posts];
+    final before = repo.loadCalls;
+    await tester.tap(find.byKey(const Key('feed-reload')));
+    await tester.pumpAndSettle();
+    // 다시 읽기 1 + 첫 장으로 돌아와 이어 붙이기 확인이 따라올 수 있다.
+    expect(repo.loadCalls, greaterThan(before));
+    expect(find.byKey(const Key('feed-end')).hitTestable(), findsNothing);
+    final shown = tester
+        .widget<FeedCard>(find.byType(FeedCard).hitTestable().first)
+        .post;
+    expect(shown.postNo, isIn(['1', '2', '7']));
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 0);
+  });
+
   testWidgets('위로 밀면 다음 글로 넘어간다', (tester) async {
     await pump(tester);
     expect(find.text('고양이가 이불 뺏어감 1'), findsOneWidget);

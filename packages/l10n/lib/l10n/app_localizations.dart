@@ -12137,6 +12137,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'길게 누르면 북마크를 해제해요'**
   String get walkFunFeedBookmarksFootnote;
+
+  /// 피드 탭: 마지막 글 다음의 끝 카드
+  ///
+  /// In ko, this message translates to:
+  /// **'새 글을 다 봤어요'**
+  String get walkFunFeedEnd;
+
+  /// 피드 끝 카드: 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오면 그 사이 모인 글을 보여 줘요'**
+  String get walkFunFeedEndHint;
+
+  /// 피드 끝 카드: 처음부터 다시 읽는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오기'**
+  String get walkFunFeedReload;
 }
 
 class _AppLocalizationsDelegate

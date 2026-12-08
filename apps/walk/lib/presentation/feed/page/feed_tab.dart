@@ -145,49 +145,58 @@ class _FeedTabState extends State<FeedTab> {
             ),
           ],
         ),
-        body: BlocBuilder<FeedCubit, FeedState>(
-          builder: (context, state) => switch (state) {
-            // 숨은 탭에서는 돌지 않게 — IndexedStack 은 가린 탭의 애니메이션도 돌린다.
-            FeedState(loading: true) =>
-              widget.active ? const AppLoading() : const SizedBox.shrink(),
-            FeedState(failure: FeedNotConfigured()) => _notice(
-              AppPlaceholder(
-                icon: Icons.settings_outlined,
-                message: l10n.walkFunFeedNotConfigured,
-                description: l10n.walkFunFeedNotConfiguredHint,
-              ),
-            ),
-            FeedState(failure: FeedUnreachable()) => _notice(
-              AppPlaceholder(
-                icon: Icons.cloud_off_outlined,
-                message: l10n.walkFunFeedUnreachable,
-                description: l10n.walkFunFeedUnreachableHint,
-                actionLabel: l10n.commonRetry,
-                actionKey: const Key('feed-retry'),
-                onAction: _retry,
-              ),
-            ),
-            FeedState(failure: FeedServerError(:final status)) => _notice(
-              AppPlaceholder(
-                icon: Icons.error_outline,
-                message: l10n.walkFunFeedServerError(status),
-                actionLabel: l10n.commonRetry,
-                actionKey: const Key('feed-retry'),
-                onAction: _retry,
-              ),
-            ),
-            FeedState(queue: []) => _notice(
-              AppPlaceholder(
-                icon: Icons.sentiment_satisfied_outlined,
-                message: l10n.walkFunFeedEmpty,
-                description: l10n.walkFunFeedEmptyHint,
-                actionLabel: l10n.commonRetry,
-                actionKey: const Key('feed-retry'),
-                onAction: _retry,
-              ),
-            ),
-            _ => _pager(state),
+        // 새로 읽으면(다시 시도 · 끝 카드의 다시 불러오기) 첫 장부터. 읽기가 한 프레임 안에 끝나면
+        // PageView 가 내려가지 않아 위치가 남으므로 직접 되돌린다.
+        body: BlocListener<FeedCubit, FeedState>(
+          listenWhen: (previous, current) =>
+              previous.loading && !current.loading,
+          listener: (context, state) {
+            if (_pages.hasClients) _pages.jumpToPage(0);
           },
+          child: BlocBuilder<FeedCubit, FeedState>(
+            builder: (context, state) => switch (state) {
+              // 숨은 탭에서는 돌지 않게 — IndexedStack 은 가린 탭의 애니메이션도 돌린다.
+              FeedState(loading: true) =>
+                widget.active ? const AppLoading() : const SizedBox.shrink(),
+              FeedState(failure: FeedNotConfigured()) => _notice(
+                AppPlaceholder(
+                  icon: Icons.settings_outlined,
+                  message: l10n.walkFunFeedNotConfigured,
+                  description: l10n.walkFunFeedNotConfiguredHint,
+                ),
+              ),
+              FeedState(failure: FeedUnreachable()) => _notice(
+                AppPlaceholder(
+                  icon: Icons.cloud_off_outlined,
+                  message: l10n.walkFunFeedUnreachable,
+                  description: l10n.walkFunFeedUnreachableHint,
+                  actionLabel: l10n.commonRetry,
+                  actionKey: const Key('feed-retry'),
+                  onAction: _retry,
+                ),
+              ),
+              FeedState(failure: FeedServerError(:final status)) => _notice(
+                AppPlaceholder(
+                  icon: Icons.error_outline,
+                  message: l10n.walkFunFeedServerError(status),
+                  actionLabel: l10n.commonRetry,
+                  actionKey: const Key('feed-retry'),
+                  onAction: _retry,
+                ),
+              ),
+              FeedState(queue: []) => _notice(
+                AppPlaceholder(
+                  icon: Icons.sentiment_satisfied_outlined,
+                  message: l10n.walkFunFeedEmpty,
+                  description: l10n.walkFunFeedEmptyHint,
+                  actionLabel: l10n.commonRetry,
+                  actionKey: const Key('feed-retry'),
+                  onAction: _retry,
+                ),
+              ),
+              _ => _pager(state),
+            },
+          ),
         ),
       ),
     );
@@ -203,9 +212,11 @@ class _FeedTabState extends State<FeedTab> {
     child: PageView.builder(
       controller: _pages,
       scrollDirection: Axis.vertical,
-      itemCount: state.queue.length,
+      // 마지막 글 다음에 끝 카드 한 장. 그 사이 이어 붙인 글이 오면 그 자리를 글이 차지한다.
+      itemCount: state.queue.length + 1,
       onPageChanged: _cubit.onPageChanged,
       itemBuilder: (context, index) {
+        if (index == state.queue.length) return _endCard();
         final post = state.queue[index];
         final reaction = state.reactions[post.key];
         final liked = reaction?.liked ?? false;
@@ -224,6 +235,22 @@ class _FeedTabState extends State<FeedTab> {
       },
     ),
   );
+
+  /// 새 글을 다 봤다는 끝 카드. 다시 불러오면 처음부터 새로 고른다.
+  Widget _endCard() {
+    final l10n = AppLocalizations.of(context);
+    return _notice(
+      AppPlaceholder(
+        key: const Key('feed-end'),
+        icon: Icons.done_all,
+        message: l10n.walkFunFeedEnd,
+        description: l10n.walkFunFeedEndHint,
+        actionLabel: l10n.walkFunFeedReload,
+        actionKey: const Key('feed-reload'),
+        onAction: _retry,
+      ),
+    );
+  }
 
   /// 두 번 톡은 켜기만 한다 — 이미 좋아요면 그대로.
   void _likeOnce(FeedPost post) {

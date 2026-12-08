@@ -110,10 +110,15 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(repo.loadCalls, 1);
       expect(cubit.state.queue, hasLength(1));
+      final states = <bool>[];
+      final sub = cubit.stream.listen((s) => states.add(s.loading));
       cubit.setVisible(false);
       cubit.setVisible(true);
       await Future<void>.delayed(Duration.zero);
-      expect(repo.loadCalls, 1);
+      // 다시 load 하지는 않고(로딩 없음), 끝 가까이라 이어 붙이기만 한 번 확인한다.
+      expect(states, isNot(contains(true)));
+      expect(repo.loadCalls, 2);
+      await sub.cancel();
       await cubit.close();
     });
 
@@ -139,6 +144,32 @@ void main() {
         expect(repo.seen.map((p) => p.postNo), [cubit.state.queue[1].postNo]);
         unawaited(cubit.close());
       });
+    });
+
+    test('다 본 뒤 숨었다 돌아오면 이어 붙이기를 다시 확인한다', () async {
+      final repo = FakeFeedRepository(
+        posts: [for (var i = 1; i <= 3; i++) fakeFeedPost(i)],
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      cubit.onPageChanged(2);
+      await Future<void>.delayed(Duration.zero);
+      cubit.onPageChanged(2);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 2); // load 1 + 확인 1, 그 뒤로는 막힘
+
+      repo.posts = [...repo.posts, fakeFeedPost(4)];
+      cubit
+        ..setVisible(false)
+        ..setVisible(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 3);
+      expect(cubit.state.queue.map((p) => p.postNo), contains('4'));
+
+      cubit.onPageChanged(3);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 4); // 다시 막히기 전까지 넘길 때 확인한다
+      await cubit.close();
     });
 
     test('숨은 채 load 가 끝나면 첫 장을 기록하지 않는다', () {

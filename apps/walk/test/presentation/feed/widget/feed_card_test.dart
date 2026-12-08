@@ -79,20 +79,43 @@ void main() {
     expect(cache.requested.first.$2, {'Referer': 'https://m.dcinside.com/'});
   });
 
-  testWidgets('이미지는 Referer 헤더와 화면 폭만큼의 디코드 폭으로 받는다', (tester) async {
+  testWidgets('이미지는 Referer 헤더로 받고, 디코드는 폭 · 높이 둘 다 묶어 비율대로 줄인다', (
+    tester,
+  ) async {
     final cache = _FailingCacheManager();
     await pumpCard(
       tester,
-      fakeFeedPost(1).copyWith(imageUrls: ['https://dcimg.example/a.jpg']),
+      fakeFeedPost(1).copyWith(imageUrls: ['https://dcimg.example/long.jpg']),
       imageBuilder: (_, url) => FeedImage(url: url, cacheManager: cache),
     );
-    final image = tester.widget<CachedNetworkImage>(
-      find.byType(CachedNetworkImage),
+    final image = tester.widget<Image>(
+      find.descendant(of: find.byType(FeedImage), matching: find.byType(Image)),
     );
-    final view = tester.view;
-    expect(image.httpHeaders, {'Referer': 'https://m.dcinside.com/'});
-    // 논리 폭 × 배율 = 물리 폭.
-    expect(image.memCacheWidth, view.physicalSize.width.round());
+    final resize = image.image as ResizeImage;
+    // 논리 폭 × 배율 = 물리 폭. 세로로 긴 짤도 높이 상한 안에서 비율대로 줄인다.
+    expect(resize.width, tester.view.physicalSize.width.round());
+    expect(resize.height, FeedImage.maxDecodeHeight);
+    expect(resize.policy, ResizeImagePolicy.fit);
+    final source = resize.imageProvider as CachedNetworkImageProvider;
+    expect(source.url, 'https://dcimg.example/long.jpg');
+    expect(source.headers, {'Referer': 'https://m.dcinside.com/'});
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('아주 넓은 화면에서도 디코드 폭은 상한을 넘지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(9000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpCard(
+      tester,
+      fakeFeedPost(1).copyWith(imageUrls: ['https://dcimg.example/wide.jpg']),
+      imageBuilder: (_, url) =>
+          FeedImage(url: url, cacheManager: _FailingCacheManager()),
+    );
+    final image = tester.widget<Image>(
+      find.descendant(of: find.byType(FeedImage), matching: find.byType(Image)),
+    );
+    expect((image.image as ResizeImage).width, FeedImage.maxDecodeHeight);
     await tester.pumpAndSettle();
   });
 
