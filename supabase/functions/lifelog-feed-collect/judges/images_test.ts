@@ -16,7 +16,7 @@ const img = (bytes: number[], type = "image/jpeg", extra = {}) =>
 const referer = { Referer: "https://m.dcinside.com/" };
 
 Deno.test("loadJudgeImages: 앞 3장만, 헤더 붙여 받아 base64", async () => {
-  const { fn, calls } = fakeFetch(() => img([65, 66, 67]));
+  const { fn, calls } = fakeFetch(() => img([0xff, 0xd8, 0xff]));
   const out = await loadJudgeImages(
     ["https://i/1", "https://i/2", "https://i/3", "https://i/4"],
     referer,
@@ -29,11 +29,13 @@ Deno.test("loadJudgeImages: 앞 3장만, 헤더 붙여 받아 base64", async () 
   ]);
   assertEquals(calls[0].headers.get("Referer"), "https://m.dcinside.com/");
   assertEquals(out.length, 3);
-  assertEquals(out[0], { mime: "image/jpeg", base64: "QUJD" });
+  assertEquals(out[0], { mime: "image/jpeg", base64: "/9j/" });
 });
 
 Deno.test("loadJudgeImages: content-type 의 매개변수는 떼고 소문자", async () => {
-  const { fn } = fakeFetch(() => img([1], "Image/PNG; charset=binary"));
+  const { fn } = fakeFetch(() =>
+    img([0x89, 0x50, 0x4e, 0x47], "Image/PNG; charset=binary")
+  );
   const out = await loadJudgeImages(["https://i/1"], {}, fn);
   assertEquals(out[0].mime, "image/png");
 });
@@ -56,7 +58,7 @@ Deno.test("loadJudgeImages: 실패 · 비이미지 · 5MB 초과는 건너뛴다
       case "https://i/big-body":
         return img(new Array(maxImageBytes + 1).fill(0));
       default:
-        return img([65, 66, 67]);
+        return img([0xff, 0xd8, 0xff]);
     }
   });
   assertEquals(
@@ -73,7 +75,7 @@ Deno.test("loadJudgeImages: 실패 · 비이미지 · 5MB 초과는 건너뛴다
       {},
       fn,
     ),
-    [{ mime: "image/jpeg", base64: "QUJD" }],
+    [{ mime: "image/jpeg", base64: "/9j/" }],
   );
 });
 
@@ -122,6 +124,20 @@ Deno.test("loadJudgeImages: 헤더와 바이트 형식이 다르면 바이트 �
   );
   const out = await loadJudgeImages(["https://i/1"], {}, fn);
   assertEquals(out[0].mime, "image/png");
+});
+
+Deno.test("loadJudgeImages: image/* 로 선언해도 바이트를 못 알아보면(svg · avif) 건너뛴다", async () => {
+  const svg = enc("<svg xmlns='http://www.w3.org/2000/svg'/>");
+  const avif = [0, 0, 0, 0x1c, ...enc("ftypavif")];
+  for (
+    const [type, bytes] of [["image/svg+xml", svg], [
+      "image/avif",
+      avif,
+    ]] as const
+  ) {
+    const { fn } = fakeFetch(() => img([...bytes], type));
+    assertEquals(await loadJudgeImages(["https://i/1"], {}, fn), []);
+  }
 });
 
 /** 1MB 조각을 chunks 개까지 내보내는 스트림. pulled 로 실제 읽힌 조각 수를 센다. */

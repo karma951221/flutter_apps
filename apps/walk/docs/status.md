@@ -22,7 +22,7 @@
 | UI 조립 통일 | 시트 · 섹션 머리 · 선택/스위치 행 · 안내 띠 · 카드 · 로딩 · 다이얼로그 버튼 · ⋮ 중복 · 아이콘 기준([UI 가이드](ui-guide.md)) | **코드 완료(2026-11-20) · 실제 폰 대기** |
 | 상단 탭 정리 | **2026-12-06 QA** — 도구 · 기록 탭의 앱바 제목을 없애고 그 자리에 공통 텍스트 상단 탭 `TopTabs`(아이콘 · 밑줄 · 구분선 없음, 고른 칸만 옅은 알약). 탭바 줄이 빠져 360×640dp 에서 크롬 216/192dp → 144dp. 360dp · 글자 1.3배 · ko/en/ja 폭 검사를 두 탭에 붙임(테스트는 SDK Roboto 로 잼). 에뮬레이터(360dp · 1.3배) ko · en · ja 확인, en 도구 탭이 가장 빠듯하나 줄임 없이 들어감 | **코드 완료 · 에뮬레이터 확인(2026-12-06) · 실제 폰 대기** |
 | 길찾기 | **2026-12-06 QA 로 화면에서 뺌** — 도구 탭 상단 탭 · 설정 탭 키 행 · 복원 뒤 키 안내를 없앴다. 코드는 남음(일정 장소 고르기가 `PointPickerPage` 를 쓴다). 예전 범위: 도구 탭 넷째 상단 탭 · 출발/도착 고르기(현재 위치 · 집/회사 · 자주 간 곳 · 최근 · 역/정류장 검색 · 주소) · ODsay 대중교통 경로(지하철 · 버스 · 환승) · 총 시간 순 정렬 · 경로 상세 타임라인 · 같은 쌍 10분 캐시 · 새로고침 · 길찾기 키 설정(앱 안 입력 · 보안 저장 · 백업 제외) | **화면에서 뺌(2026-12-06) · 코드 남음** |
-| 피드 | 웃긴 글 쇼츠 탭. 1단계 = 로컬 Supabase Edge Function 수집기(실베 크롤링 · Ollama 웃김 판단). 품질 관문(실베 50개 판단 결과 표 확인) 뒤 앱 화면 | **착수(2026-12-08) · 1단계 수집기 코드 완료 · 품질 관문 대기** |
+| 피드 | 웃긴 글 쇼츠 탭. 1단계 = 로컬 Supabase Edge Function 수집기(실베 크롤링 · Claude Haiku 웃김 판단 · 월 $30 상한). 품질 관문 통과 뒤 앱 화면 | **착수(2026-12-08) · 1단계 수집기 완료 · 품질 관문 통과(2026-12-09) · 앱 피드 탭 대기** |
 
 ## v1
 
@@ -703,17 +703,22 @@ QA 정리 중 받은 요청(2026-11-29 착수).
 
 [계획](features/feed/plan.md) · [설계](../../../docs/superpowers/specs/2026-12-08-walk-feed-design.md) · [1단계 실행 계획](../../../docs/superpowers/plans/2026-12-08-walk-feed-collector.md)
 
-- [x] **1단계 수집기** — 로컬 Supabase Edge Function `lifelog-feed-collect`(실베 크롤링 → Ollama 판단 → 저장)
+- [x] **1단계 수집기** — 로컬 Supabase Edge Function `lifelog-feed-collect`(실베 크롤링 → Claude Haiku 판단 → 저장)
   - [x] 함수 뼈대 · 설정(`config.ts`)
   - [x] `lifelog_feed_*` 테이블 · 권한 검사(`supabase/tests/lifelog_feed_check.py`)
   - [x] 실베 소스 · 파서(목록 · 본문 · 베스트 댓글)
   - [x] 판단기 rules · ollama · claude
   - [x] 수집 파이프라인 · 함수 진입점(`RunReport`)
   - [x] 로컬 실행 도구 — 품질 리포트(`supabase/scripts/lifelog_feed_report.py`) · cron 등록(`supabase/scripts/lifelog_feed_cron.sql`) ·
-    [실행 절차](features/feed/plan.md#로컬-실행-절차). 모델 `gemma4`(생각 끔): 짤 3개 측정 글당 약 6초 · JSON 3/3, 50개 실행 글당 7.0초
-    (본문 · 짤 받기 포함) · 실패 0. cron 은 성공 1건 확인 뒤 해제해 두었다
-- [ ] **품질 관문** — 실베 50개 판단 결과 표를 사용자에게 보여 "잘 고른다" 확인. 통과 전에는 앱 화면을 만들지 않는다
-- [ ] 앱 피드 탭(별도 계획, 관문 통과 뒤)
+    [실행 절차](features/feed/plan.md#로컬-실행-절차). cron 은 성공 1건 확인 뒤 해제해 두었다
+  - [x] 비용 상한 — 월 $30 을 넘을 수 없는 예약 · 정산 장부(`lifelog_feed_reserve` · `settle`), 모델 허용 목록(Haiku 5.5 · Sonnet 5.5 · Sonnet 5)
+  - [x] 마무리(최종 리뷰) — 호출자는 service_role 만(anon 키는 403) · 실행 임대로 겹침 방지(`lifelog_feed_run_lease`) ·
+    이미지는 바이트로 알아본 jpeg · png · gif · webp 만 Claude 에 보냄 · 파서 캐시 문서를 고치지 않음
+- [x] **품질 관문** — 통과(2026-12-09). 판단기는 **`claude-haiku-5-5`** 로 정했다(50개 판단 $0.036, 글당 약 $0.0007).
+  gemma4(Ollama) [v2](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v2.md) 와
+  Haiku [v3](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v3-haiku.md) 를 견줘 골랐다.
+  코드 기본값은 아직 `FEED_JUDGE=rules` 라 선택은 `.env.local`(`FEED_JUDGE=claude` · `FEED_JUDGE_MODEL=claude-haiku-5-5`)에 있다
+- [ ] 앱 피드 탭 — 다음 단계. [계획](../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md)
 
 ## 다음 할 일
 

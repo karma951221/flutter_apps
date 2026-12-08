@@ -66,8 +66,9 @@ async function loadOne(
       warnSkip(url, `empty body type=${type || "-"}`);
       return null;
     }
-    const sniffed = sniffImageMime(bytes);
-    const mime = sniffed ?? (type.startsWith("image/") ? type : null);
+    // 선언한 형식은 믿지 않는다. Claude 는 jpeg · png · gif · webp 만 받으므로 바이트로 알아본 것만 쓴다
+    // (svg · avif 같은 선언은 400 으로 글 전체를 실패시킨다).
+    const mime = sniffImageMime(bytes);
     if (mime === null) {
       warnSkip(
         url,

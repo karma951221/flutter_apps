@@ -29,7 +29,8 @@ const maxBestComments = 5;
 
 // 같은 모바일 본문을 hasUnresolvedPhotos · parseDcDetail · parseDcComments 가 연달아 읽는다.
 // deno-dom(wasm) 파싱이 호출당 CPU 의 큰 몫이라 마지막 한 장은 다시 파싱하지 않는다.
-// 읽는 쪽이 문서를 고치지 않아야 한다(parseDcDetail 은 복제본을 고친다).
+// 읽는 쪽은 캐시된 문서를 고치지 않는다. 요소를 지워야 하는 함수(parseDcDetail ·
+// parseDcPcImages · parseDcComments)는 복제본을 고친다.
 let lastParsed: { html: string; doc: Document | null } | null = null;
 
 function parse(html: string): Document | null {
@@ -192,8 +193,9 @@ function pcWriteDivRegion(html: string): string {
 
 /** PC 본문(gall.dcinside.com/board/view) 의 `.write_div` 이미지. 처음 몇 장은 src, 나머지는 data-original(lazy). */
 export function parseDcPcImages(html: string): string[] {
-  const box = parse(pcWriteDivRegion(html))?.querySelector(".write_div");
-  if (!box) return [];
+  const found = parse(pcWriteDivRegion(html))?.querySelector(".write_div");
+  if (!found) return [];
+  const box = found.cloneNode(true) as Element; // 캐시된 문서를 고치지 않도록 복제본을 고친다
   removeAll(box, "script, style, template, noscript, iframe, ins");
   const urls: string[] = [];
   for (const node of box.querySelectorAll("img")) {
@@ -250,10 +252,12 @@ export function parseDcComments(raw: string): BestComment[] {
     if (!li.classList.contains("comment")) continue;
     current = { text: "", replies: 0, usable: false };
     entries.push(current);
-    const txt = li.querySelector(".txt");
+    const foundTxt = li.querySelector(".txt");
     if (
-      !txt || txt.querySelector(".written_dccon, .dccon-view-box, img, video")
+      !foundTxt ||
+      foundTxt.querySelector(".written_dccon, .dccon-view-box, img, video")
     ) continue;
+    const txt = foundTxt.cloneNode(true) as Element; // 캐시된 문서를 고치지 않도록 복제본을 고친다
     removeAll(txt, ".mention");
     current.text = blockText(txt).replace(/\s*-\s*dc App$/, "").trim();
     current.usable = current.text.length > 0;
