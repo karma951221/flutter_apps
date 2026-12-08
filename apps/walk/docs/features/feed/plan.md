@@ -1,7 +1,8 @@
 # 피드 — 착수 계획
 
 > [걷기 허브](../../README.md) · [진행 현황](../../status.md) · [설계](../../../../../docs/superpowers/specs/2026-12-08-walk-feed-design.md) ·
-> [1단계 실행 계획](../../../../../docs/superpowers/plans/2026-12-08-walk-feed-collector.md)
+> [1단계 실행 계획](../../../../../docs/superpowers/plans/2026-12-08-walk-feed-collector.md) ·
+> [앱 계획](../../../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md) · [기록](history.md) · [테스트](testing.md)
 
 "웃긴 글 찾기 귀찮음"을 없앤다. 서버 쪽 수집기가 디시인사이드 실시간 베스트(실베)를 가져와 AI 로 웃긴 글만
 고르고, 앱은 그것을 쇼츠처럼 한 장씩 넘겨 보여 준다. 설계 근거와 결정은 위 설계 문서가 기준이다.
@@ -12,7 +13,7 @@
 - 호출마다 "목록 수집 한 번 + 판단 몇 개"만 하고 끝난다. 진행은 `lifelog_feed_posts.status` 로 이어진다.
 - 소스(`FeedSource`) · 판단기(`FeedJudge`) · 저장(`FeedStore`)은 인터페이스 뒤에 둔다.
 - 판단기는 `FEED_JUDGE=ollama|claude|rules`(기본 `rules`)로 고른다. 원격 반영은 하지 않는다.
-- 이 단계에는 앱 화면이 없다. 피드 탭은 품질 관문 통과 뒤 별도 계획으로 진행한다.
+- 이 단계에는 앱 화면이 없다. 피드 탭은 품질 관문 통과 뒤 [앱 계획](../../../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md)으로 만들었다([앱 실행](#앱-실행)).
 
 ## 품질 관문
 
@@ -82,3 +83,20 @@ PC 본문은 `.write_div` 부분만 파싱한다. rules 판단기는 이미지�
 
 다른 판단기로 다시 매기려면 해당 행을 `status='collected', attempts=0` 으로 돌리고 판단 열(`funny` · `types` ·
 `tags` · `reason` · `judge` · `judged_at`)을 비운 뒤 리포트를 다시 돌린다(로컬 데이터만).
+
+## 앱 실행
+
+앱 피드 탭은 로컬 Supabase 의 PostgREST 를 anon 키로 직접 읽고 쓴다(`http` 사용 — walk 는 `supabase_flutter` 를 쓰지 않는다).
+수집기를 돌려 `status='judged'` 글이 쌓여 있어야 카드가 보인다([로컬 실행 절차](#로컬-실행-절차)).
+기록 · 설계는 [history](history.md), 확인 결과는 [testing](testing.md).
+
+1. **로컬 Supabase** 가 켜져 있어야 한다(`supabase start`). anon 키는 `supabase status -o env` 의 `ANON_KEY`.
+2. **접속 설정** — `apps/walk/config/feed.example.json` 을 `config/feed.json` 으로 복사해 키를 채운다. `config/feed.json` 은
+   gitignore 이므로 커밋하지 않는다.
+   - 에뮬레이터: `FEED_SUPABASE_URL` = `http://10.0.2.2:54321`(에뮬레이터에서 본 맥). 이 값이 안드로이드 기본이다.
+   - 실기기: 맥의 LAN 주소(`http://<맥 IP>:54321`)로 바꾸고 폰과 같은 와이파이에 둔다.
+3. **실행** — `cd apps/walk && flutter run -d <기기> --dart-define-from-file=config/feed.json`. 키가 없으면 피드 탭이
+   "config/feed.json" 안내를 보이고(재시도 없음), 서버가 꺼져 있으면 "맥에서 Supabase 가 켜져 있나요?" 와 다시 시도를 보인다.
+4. 디버그 빌드만 `10.0.2.2` · `localhost` · `127.0.0.1` 평문 HTTP 를 허용한다(`android/app/src/debug/res/xml/network_security_config.xml`).
+   릴리스 빌드는 평문을 막으므로 원격 배포 때는 https 주소를 쓴다.
+5. 이미지는 디시가 `Referer: https://m.dcinside.com/` 가 있어야 내려주므로 앱이 그 헤더를 붙인다.

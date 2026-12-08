@@ -22,7 +22,7 @@
 | UI 조립 통일 | 시트 · 섹션 머리 · 선택/스위치 행 · 안내 띠 · 카드 · 로딩 · 다이얼로그 버튼 · ⋮ 중복 · 아이콘 기준([UI 가이드](ui-guide.md)) | **코드 완료(2026-11-20) · 실제 폰 대기** |
 | 상단 탭 정리 | **2026-12-06 QA** — 도구 · 기록 탭의 앱바 제목을 없애고 그 자리에 공통 텍스트 상단 탭 `TopTabs`(아이콘 · 밑줄 · 구분선 없음, 고른 칸만 옅은 알약). 탭바 줄이 빠져 360×640dp 에서 크롬 216/192dp → 144dp. 360dp · 글자 1.3배 · ko/en/ja 폭 검사를 두 탭에 붙임(테스트는 SDK Roboto 로 잼). 에뮬레이터(360dp · 1.3배) ko · en · ja 확인, en 도구 탭이 가장 빠듯하나 줄임 없이 들어감 | **코드 완료 · 에뮬레이터 확인(2026-12-06) · 실제 폰 대기** |
 | 길찾기 | **2026-12-06 QA 로 화면에서 뺌** — 도구 탭 상단 탭 · 설정 탭 키 행 · 복원 뒤 키 안내를 없앴다. 코드는 남음(일정 장소 고르기가 `PointPickerPage` 를 쓴다). 예전 범위: 도구 탭 넷째 상단 탭 · 출발/도착 고르기(현재 위치 · 집/회사 · 자주 간 곳 · 최근 · 역/정류장 검색 · 주소) · ODsay 대중교통 경로(지하철 · 버스 · 환승) · 총 시간 순 정렬 · 경로 상세 타임라인 · 같은 쌍 10분 캐시 · 새로고침 · 길찾기 키 설정(앱 안 입력 · 보안 저장 · 백업 제외) | **화면에서 뺌(2026-12-06) · 코드 남음** |
-| 피드 | 웃긴 글 쇼츠 탭. 1단계 = 로컬 Supabase Edge Function 수집기(실베 크롤링 · Claude Haiku 웃김 판단 · 월 $30 상한). 품질 관문 통과 뒤 앱 화면 | **착수(2026-12-08) · 1단계 수집기 완료 · 품질 관문 통과(2026-12-09) · 앱 피드 탭 대기** |
+| 피드 | 웃긴 글 쇼츠 탭. 1단계 = 로컬 Supabase Edge Function 수집기(실베 크롤링 · Claude Haiku 웃김 판단 · 월 $30 상한). 품질 관문 통과 뒤 앱 화면 | **수집기 · 앱 피드 탭 코드 완료(2026-12-09) · 로컬 Supabase 에서 확인 · 원격 배포 대기** |
 
 ## v1
 
@@ -718,7 +718,18 @@ QA 정리 중 받은 요청(2026-11-29 착수).
   gemma4(Ollama) [v2](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v2.md) 와
   Haiku [v3](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v3-haiku.md) 를 견줘 골랐다.
   코드 기본값은 아직 `FEED_JUDGE=rules` 라 선택은 `.env.local`(`FEED_JUDGE=claude` · `FEED_JUDGE_MODEL=claude-haiku-5-5`)에 있다
-- [ ] 앱 피드 탭 — 다음 단계. [계획](../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md)
+- [x] **앱 피드 탭** (2026-12-09) — 도구 · 기록 · **피드** · 물어보기 · 설정. [계획](../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md) ·
+  [기록](features/feed/history.md) · [테스트](features/feed/testing.md) · [앱 실행](features/feed/plan.md#앱-실행)
+  - [x] 도메인 · REST 저장소(`http` + PostgREST, `supabase_flutter` 안 씀) · 접속 설정(`config/feed.json`)
+  - [x] 취향 순서 `FeedRanker` · `FeedCubit` · `BookmarksCubit`
+  - [x] 피드 탭 · 카드(세로 넘기기 · 좋아요 · 북마크 · 원문 열기) · 북마크 화면
+  - 검증: walk `flutter test` · `flutter analyze` 통과, 로컬 anon 으로 반응 upsert 실제 확인, 에뮬레이터에서 카드 확인([테스트](features/feed/testing.md))
+  - [ ] **남은 것**
+    - 원격 Supabase 에 마이그레이션 · 수집 함수 배포(지금은 로컬 전용이라 앱도 맥의 로컬 스택에서만 돈다)
+    - 인증 · RLS 전환 — 지금은 anon 이 반응 표를 함께 쓴다(기기 한 대 · 한 사람 전제). 계정별 반응이 필요하면 `user_id` 열과 정책이 필요하다
+    - cron 주기 · 켜 두기 결정(지금은 해제 상태) 과 코드 기본 판단기(`FEED_JUDGE`)를 `claude` 로 바꿀지
+    - 실기기에서 손으로 넘겨 보며 긴 카드 겹침 넘기기(overscroll) 감 확인
+    - 북마크 화면에서 해제해도 열린 카드는 다음 load 까지 북마크로 보임 · 탭 복귀 시 끝 근처 추가 load
 
 ## 다음 할 일
 
