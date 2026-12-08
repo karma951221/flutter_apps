@@ -30,6 +30,7 @@ import '../../data/chat/dev_chat_trace.dart';
 import '../../data/diary/database/diary_database.dart';
 import '../../data/diary/location/current_place_source.dart';
 import '../../data/diary/location/geocoding_place_namer.dart';
+import '../../data/feed/feed_config.dart';
 import '../../data/location/database/location_database.dart';
 import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
@@ -250,6 +251,10 @@ abstract class RegisterModule {
   /// `--dart-define-from-file=config/commute_keys.json` 으로 주입한 키. 비면 "키 없음".
   @lazySingleton
   CommuteApiKeys get commuteApiKeys => CommuteApiKeys.fromEnvironment();
+
+  /// `--dart-define-from-file=config/feed.json` 으로 주입한 피드 서버 접속 설정.
+  @lazySingleton
+  FeedConfig get feedConfig => FeedConfig.fromEnvironment();
 
   /// 채팅용 Anthropic API 키를 두는 보안 저장소.
   @lazySingleton

@@ -77,6 +77,8 @@ import '../../data/diary/media/exif_photo_meta_reader.dart' as _i797;
 import '../../data/diary/media/file_media_store.dart' as _i928;
 import '../../data/diary/media/plugin_media_processor.dart' as _i17;
 import '../../data/diary/prefs_diary_preferences.dart' as _i383;
+import '../../data/feed/feed_config.dart' as _i690;
+import '../../data/feed/rest_feed_repository.dart' as _i320;
 import '../../data/location/background_location_access.dart' as _i159;
 import '../../data/location/channel_location_recorder.dart' as _i620;
 import '../../data/location/database/location_database.dart' as _i121;
@@ -178,6 +180,7 @@ import '../../domain/diary/media/photo_meta_reader.dart' as _i733;
 import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
+import '../../domain/feed/feed_repository.dart' as _i540;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
 import '../../domain/location/repository/location_preferences.dart' as _i279;
 import '../../domain/location/repository/location_repository.dart' as _i379;
@@ -262,6 +265,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i693.PlaceNamer>(() => registerModule.placeNamer);
     gh.lazySingleton<_i519.Client>(() => registerModule.httpClient);
     gh.lazySingleton<_i546.CommuteApiKeys>(() => registerModule.commuteApiKeys);
+    gh.lazySingleton<_i690.FeedConfig>(() => registerModule.feedConfig);
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
     );
@@ -502,6 +506,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.SharedPreferences>(),
         gh<_i497.Directory>(instanceName: 'appDocs'),
       ),
+    );
+    gh.lazySingleton<_i540.FeedRepository>(
+      () =>
+          _i320.RestFeedRepository(gh<_i519.Client>(), gh<_i690.FeedConfig>()),
     );
     gh.lazySingleton<_i903.WeatherRepository>(
       () => _i850.OpenMeteoWeatherRepository(gh<_i519.Client>()),
