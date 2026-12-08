@@ -100,6 +100,60 @@ void main() {
     });
   });
 
+  group('보임', () {
+    test('처음 보일 때 한 번만 load 하고, 숨으면 load 하지 않는다', () async {
+      final repo = FakeFeedRepository(posts: [fakeFeedPost(1)]);
+      final cubit = _cubit(repo);
+      cubit.setVisible(false);
+      expect(repo.loadCalls, 0);
+      cubit.setVisible(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 1);
+      expect(cubit.state.queue, hasLength(1));
+      cubit.setVisible(false);
+      cubit.setVisible(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 1);
+      await cubit.close();
+    });
+
+    test('숨은 동안에는 본 글 타이머가 멈추고, 돌아오면 지금 장부터 다시 잰다', () {
+      fakeAsync((async) {
+        final repo = FakeFeedRepository(
+          posts: [for (var i = 1; i <= 3; i++) fakeFeedPost(i)],
+        );
+        final cubit = _cubit(repo);
+        unawaited(cubit.load());
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 500));
+        cubit.setVisible(false);
+        async.elapse(const Duration(seconds: 5));
+        expect(repo.seen, isEmpty);
+        cubit.onPageChanged(1);
+        async.elapse(const Duration(seconds: 5));
+        expect(repo.seen, isEmpty);
+        cubit.setVisible(true);
+        async.elapse(const Duration(milliseconds: 999));
+        expect(repo.seen, isEmpty);
+        async.elapse(const Duration(milliseconds: 1));
+        expect(repo.seen.map((p) => p.postNo), [cubit.state.queue[1].postNo]);
+        unawaited(cubit.close());
+      });
+    });
+
+    test('숨은 채 load 가 끝나면 첫 장을 기록하지 않는다', () {
+      fakeAsync((async) {
+        final repo = FakeFeedRepository(posts: [fakeFeedPost(1)]);
+        final cubit = _cubit(repo)..setVisible(false);
+        unawaited(cubit.load());
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 5));
+        expect(repo.seen, isEmpty);
+        unawaited(cubit.close());
+      });
+    });
+  });
+
   group('이어 붙이기', () {
     test('남은 장이 5 이하이면 새 후보만 뒤에 붙고 중복은 없다', () async {
       final repo = FakeFeedRepository(

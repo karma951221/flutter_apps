@@ -1,3 +1,4 @@
+import '../support/fake_feed_repository.dart';
 import '../support/schedule_fakes.dart';
 import '../support/fake_profile_repository.dart';
 import 'package:core/core.dart';
@@ -26,6 +27,7 @@ import 'package:walk/domain/diary/entity/entry_filter.dart';
 import 'package:walk/domain/diary/repository/diary_preferences.dart';
 import 'package:walk/domain/diary/repository/diary_repository.dart';
 import 'package:walk/domain/diary/usecase/diary_use_case.dart';
+import 'package:walk/domain/feed/feed_repository.dart';
 import 'package:walk/data/location/background_location_access.dart';
 import 'package:walk/domain/location/entity/record_retention.dart';
 import 'package:walk/domain/location/recorder/location_recorder.dart';
@@ -173,6 +175,7 @@ void main() {
         ..registerSingleton<DiaryUseCase>(diary)
         ..registerSingleton<ChatSettings>(chatSettings)
         ..registerSingleton<ProfileRepository>(FakeProfileRepository())
+        ..registerSingleton<FeedRepository>(FakeFeedRepository())
         ..registerSingleton<ChatKeyVerifier>(chatVerifier)
         ..registerSingleton<ChatModelCatalog>(chatCatalog)
         ..registerSingleton<ChatModelChoice>(

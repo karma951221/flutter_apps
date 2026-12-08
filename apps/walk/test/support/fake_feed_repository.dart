@@ -80,6 +80,12 @@ class FakeFeedRepository implements FeedRepository {
     bookmarkCalls.add((post, value));
     await gate;
     if (writeFailure != null) throw writeFailure!;
+    // 성공한 쓰기는 `bookmarks()` 에 반영된다(최신이 앞).
+    bookmarked = [
+      if (value) post,
+      for (final p in bookmarked)
+        if (p.key != post.key) p,
+    ];
   }
 
   @override

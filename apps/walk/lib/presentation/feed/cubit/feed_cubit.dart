@@ -40,10 +40,33 @@ class FeedCubit extends Cubit<FeedState> {
   /// `load` 마다 올라간다. 늦게 돌아온 이전 세대의 결과는 버린다.
   int _generation = 0;
 
+  /// 탭이 화면에 보이는지. 셸이 탭을 살려 두므로(IndexedStack) 숨은 탭은 "봤다" 를 남기지 않는다.
+  bool _visible = true;
+
+  /// `load` 를 한 번이라도 불렀는지. 처음 보일 때만 스스로 읽는다.
+  bool _started = false;
+
   /// 좋아요 · 북마크 실패 같은 일회성 안내.
   Stream<FeedMessage> get messages => _messages.stream;
 
+  /// 탭이 보이거나 숨을 때 셸이 부른다. 처음 보이면 읽고, 숨으면 본 글 타이머를 멈추며,
+  /// 다시 보이면 지금 장의 타이머를 처음부터 다시 잰다.
+  void setVisible(bool visible) {
+    if (_visible == visible && (_started || !visible)) return;
+    _visible = visible;
+    if (!visible) {
+      _seenTimer?.cancel();
+      return;
+    }
+    if (!_started) {
+      unawaited(load());
+      return;
+    }
+    if (!state.loading) _scheduleSeen(state.index);
+  }
+
   Future<void> load() async {
+    _started = true;
     _seenTimer?.cancel();
     _exhausted = false;
     _loadingMore = false;
@@ -98,7 +121,7 @@ class FeedCubit extends Cubit<FeedState> {
 
   void _scheduleSeen(int index) {
     _seenTimer?.cancel();
-    if (index < 0 || index >= state.queue.length) return;
+    if (!_visible || index < 0 || index >= state.queue.length) return;
     final post = state.queue[index];
     _seenTimer = Timer(seenDelay, () async {
       try {

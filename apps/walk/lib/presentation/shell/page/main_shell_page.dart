@@ -34,6 +34,7 @@ import '../../alarm/cubit/alarm_list_cubit.dart';
 import '../../chat/chat_back_controller.dart';
 import '../../chat/page/chat_tab.dart';
 import '../../diary/page/diary_tab.dart';
+import '../../feed/page/feed_tab.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../map/cubit/map_record_cubit.dart';
@@ -61,10 +62,11 @@ import 'tools_tab.dart';
 
 /// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 앞으로 할 일에 쓰는 알람 · 일정 · 날씨를
 /// 상단 탭([ToolsSection])으로 묶는다. [log] 는 지나온 하루 — 일기 · 지도 · 걷기를
-/// 상단 탭([LogSection])으로 묶는다. 물어보기는 덜 써서 그 뒤, 앱 전역 설정([SettingsTab])이 맨 끝이다.
-enum ShellTab { tools, log, chat, settings }
+/// 상단 탭([LogSection])으로 묶는다. [feed] 는 웃긴 글을 세로로 넘겨 보는 피드([FeedTab]).
+/// 물어보기는 덜 써서 그 뒤, 앱 전역 설정([SettingsTab])이 맨 끝이다.
+enum ShellTab { tools, log, feed, chat, settings }
 
-/// 하단 탭 셸. 탭마다 자기 `Scaffold` · `AppBar` 를 둔다. 앱 전역 설정은 넷째 탭([SettingsTab])이고,
+/// 하단 탭 셸. 탭마다 자기 `Scaffold` · `AppBar` 를 둔다. 앱 전역 설정은 마지막 탭([SettingsTab])이고,
 /// 기능 설정은 각 탭 앱바 ⋮ 가 여는 화면([openSettings])이다 — 설정 탭에도 바로가기가 있다.
 ///
 /// 알람 예약 동기화(`AlarmUseCase.sync`)는 여기 한 곳에서 한다 — 시작과 복귀(resumed),
@@ -548,6 +550,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                     onSectionChanged: (section) =>
                         setState(() => _logSection = section),
                   ),
+                  // 숨은 동안 · 위에 화면이 얹힌 동안은 읽지 않고 '본 글' 도 남기지 않는다.
+                  FeedTab(active: _tab == ShellTab.feed && !_covered),
                   ChatTab(
                     active: _tab == ShellTab.chat,
                     back: _chatBack,
@@ -587,6 +591,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   icon: const Icon(Icons.auto_stories_outlined),
                   selectedIcon: const Icon(Icons.auto_stories),
                   label: l10n.walkShellTabLog,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.dynamic_feed_outlined),
+                  selectedIcon: const Icon(Icons.dynamic_feed),
+                  label: l10n.walkShellTabFeed,
                 ),
                 NavigationDestination(
                   icon: const Icon(Icons.chat_bubble_outline),
