@@ -1,0 +1,229 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/feed/feed_failure.dart';
+import 'package:walk/domain/feed/feed_reaction.dart';
+import 'package:walk/presentation/feed/cubit/feed_cubit.dart';
+import 'package:walk/presentation/feed/cubit/feed_message.dart';
+
+import '../../../support/fake_feed_repository.dart';
+
+FeedCubit _cubit(FakeFeedRepository repo) => FeedCubit(repo, seed: () => 1);
+
+FeedReaction _reaction(
+  int no, {
+  bool liked = false,
+  bool bookmarked = false,
+  DateTime? seenAt,
+}) => FeedReaction(
+  key: 'dc_best:$no',
+  liked: liked,
+  bookmarked: bookmarked,
+  seenAt: seenAt,
+);
+
+void main() {
+  group('load', () {
+    test('성공하면 판정 점수 순으로 queue 가 찬다', () async {
+      final repo = FakeFeedRepository(
+        posts: [fakeFeedPost(1, funny: 0.7), fakeFeedPost(2, funny: 0.9)],
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      expect(cubit.state.loading, isFalse);
+      expect(cubit.state.failure, isNull);
+      expect(cubit.state.queue.map((p) => p.postNo), ['2', '1']);
+      await cubit.close();
+    });
+
+    test('unreachable · notConfigured 는 failure 로 남는다', () async {
+      for (final f in <FeedFailure>[
+        const FeedFailure.unreachable(),
+        const FeedFailure.notConfigured(),
+      ]) {
+        final repo = FakeFeedRepository()..failure = f;
+        final cubit = _cubit(repo);
+        await cubit.load();
+        expect(cubit.state.loading, isFalse);
+        expect(cubit.state.failure, f);
+        expect(cubit.state.queue, isEmpty);
+        await cubit.close();
+      }
+    });
+
+    test('좋아요한 글은 후보가 아니고, 최근 목록 밖의 좋아요도 취향에 쓰인다', () async {
+      // 최근 목록에는 없는 좋아요 3개(태그 "고양이") → 후보 중 같은 태그가 앞선다.
+      final liked = [
+        for (var i = 100; i < 103; i++)
+          fakeFeedPost(i, funny: 0.8, tags: ['고양이']),
+      ];
+      final repo = FakeFeedRepository(
+        posts: [
+          fakeFeedPost(1, funny: 0.8, tags: ['음식']),
+          fakeFeedPost(2, funny: 0.78, tags: ['고양이']),
+        ],
+        reactions: {
+          for (var i = 100; i < 103; i++)
+            'dc_best:$i': _reaction(i, liked: true),
+        },
+        liked: liked,
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      expect(cubit.state.queue.map((p) => p.postNo), ['2', '1']);
+      await cubit.close();
+    });
+  });
+
+  group('본 글 기록', () {
+    test('0.5초 만에 넘기면 기록하지 않고, 1초 머물면 한 번 기록한다', () {
+      fakeAsync((async) {
+        final repo = FakeFeedRepository(
+          posts: [for (var i = 1; i <= 20; i++) fakeFeedPost(i)],
+        );
+        final cubit = _cubit(repo);
+        unawaited(cubit.load());
+        async.flushMicrotasks();
+        // 첫 장 타이머는 넘기면서 취소된다.
+        async.elapse(const Duration(milliseconds: 500));
+        cubit.onPageChanged(1);
+        async.elapse(const Duration(milliseconds: 500));
+        cubit.onPageChanged(2);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(repo.seen, isEmpty);
+        async.elapse(const Duration(milliseconds: 500));
+        expect(repo.seen.map((p) => p.postNo), [cubit.state.queue[2].postNo]);
+        unawaited(cubit.close());
+      });
+    });
+  });
+
+  group('이어 붙이기', () {
+    test('남은 장이 5 이하이면 새 후보만 뒤에 붙고 중복은 없다', () async {
+      final repo = FakeFeedRepository(
+        posts: [for (var i = 1; i <= 10; i++) fakeFeedPost(i)],
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      expect(repo.loadCalls, 1);
+      // 새 글 두 편이 서버에 생겼다.
+      repo.posts = [...repo.posts, fakeFeedPost(11), fakeFeedPost(12)];
+
+      cubit.onPageChanged(1); // 남은 장 8 → 호출 없음
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 1);
+
+      cubit.onPageChanged(5); // 남은 장 4 → 호출
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.loadCalls, 2);
+      final keys = cubit.state.queue.map((p) => p.key).toList();
+      expect(keys, hasLength(12));
+      expect(keys.toSet(), hasLength(12));
+      expect(keys.sublist(10).toSet(), {'dc_best:11', 'dc_best:12'});
+      await cubit.close();
+    });
+
+    test('새 글이 없으면 한 번 확인한 뒤로는 더 부르지 않는다', () async {
+      final repo = FakeFeedRepository(
+        posts: [for (var i = 1; i <= 3; i++) fakeFeedPost(i)],
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      for (final i in [0, 1, 2, 1, 2]) {
+        cubit.onPageChanged(i);
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(repo.loadCalls, 2); // load 1 + 확인 1
+      expect(cubit.state.queue, hasLength(3));
+      await cubit.close();
+    });
+
+    test('전부 본 상태면 queue 가 비고 무한히 load 하지 않는다', () async {
+      final repo = FakeFeedRepository(
+        posts: [fakeFeedPost(1), fakeFeedPost(2)],
+        reactions: {
+          'dc_best:1': _reaction(1, seenAt: DateTime.utc(2026, 12, 8)),
+          'dc_best:2': _reaction(2, liked: true),
+        },
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      expect(cubit.state.queue, isEmpty);
+      expect(cubit.state.loading, isFalse);
+      expect(cubit.state.failure, isNull);
+      expect(repo.loadCalls, 1);
+      await cubit.close();
+    });
+  });
+
+  group('반응', () {
+    test('좋아요 성공은 낙관적으로 켜지고 queue 순서는 그대로다', () async {
+      final repo = FakeFeedRepository(
+        posts: [fakeFeedPost(1, funny: 0.9), fakeFeedPost(2, funny: 0.7)],
+      );
+      final cubit = _cubit(repo);
+      await cubit.load();
+      final before = cubit.state.queue.map((p) => p.key).toList();
+      await cubit.toggleLike(cubit.state.queue[1]);
+      expect(cubit.state.reactions['dc_best:2']!.liked, isTrue);
+      expect(cubit.state.queue.map((p) => p.key), before);
+      expect(repo.likedCalls.single.$2, isTrue);
+      await cubit.close();
+    });
+
+    test('좋아요 실패는 되돌리고 오류를 알린다', () async {
+      final repo = FakeFeedRepository(posts: [fakeFeedPost(1)])
+        ..writeFailure = const FeedFailure.unreachable();
+      final cubit = _cubit(repo);
+      await cubit.load();
+      final messages = <FeedMessage>[];
+      final sub = cubit.messages.listen(messages.add);
+      await cubit.toggleLike(cubit.state.queue.first);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.reactions['dc_best:1']!.liked, isFalse);
+      expect(messages, [FeedMessage.likeFailed]);
+      await sub.cancel();
+      await cubit.close();
+    });
+
+    test('북마크 실패도 되돌리고 알린다', () async {
+      final repo = FakeFeedRepository(
+        posts: [fakeFeedPost(1)],
+        reactions: {'dc_best:1': _reaction(1, bookmarked: true)},
+      )..writeFailure = const FeedFailure.server(500);
+      final cubit = _cubit(repo);
+      // 북마크한 글도 후보(보지도 좋아요도 안 함)다.
+      await cubit.load();
+      final messages = <FeedMessage>[];
+      final sub = cubit.messages.listen(messages.add);
+      await cubit.toggleBookmark(cubit.state.queue.first);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.reactions['dc_best:1']!.bookmarked, isTrue);
+      expect(messages, [FeedMessage.bookmarkFailed]);
+      await sub.cancel();
+      await cubit.close();
+    });
+
+    test('연타하면 저장소 호출은 한 번이다', () async {
+      final gate = Completer<void>();
+      final repo = FakeFeedRepository(posts: [fakeFeedPost(1)])
+        ..gate = gate.future;
+      final cubit = _cubit(repo);
+      await cubit.load();
+      final post = cubit.state.queue.first;
+      final first = cubit.toggleLike(post);
+      await cubit.toggleLike(post);
+      await cubit.toggleLike(post);
+      expect(repo.likedCalls, hasLength(1));
+      gate.complete();
+      await first;
+      expect(cubit.state.reactions['dc_best:1']!.liked, isTrue);
+      // 끝난 뒤에는 다시 누를 수 있다(해제).
+      await cubit.toggleLike(post);
+      expect(repo.likedCalls, hasLength(2));
+      expect(cubit.state.reactions['dc_best:1']!.liked, isFalse);
+      await cubit.close();
+    });
+  });
+}

@@ -63,12 +63,24 @@ class RestFeedRepository implements FeedRepository {
       _upsert(post, {'seen_at': DateTime.now().toUtc().toIso8601String()});
 
   @override
-  Future<List<FeedPost>> bookmarks() async {
-    final rows = await _get('lifelog_feed_reactions', {
+  Future<List<FeedPost>> bookmarks() async => _embeddedPosts(
+    await _get('lifelog_feed_reactions', {
       'bookmarked': 'is.true',
       'select': '*,lifelog_feed_posts(*)',
       'order': 'updated_at.desc',
-    });
+    }),
+  );
+
+  @override
+  Future<List<FeedPost>> likedPosts() async => _embeddedPosts(
+    await _get('lifelog_feed_reactions', {
+      'liked': 'is.true',
+      'select': '*,lifelog_feed_posts(*)',
+    }),
+  );
+
+  /// 반응 행에 끼워 온 글만 모은다(글이 없는 행은 건너뛴다).
+  List<FeedPost> _embeddedPosts(List<dynamic> rows) {
     final posts = <FeedPost>[];
     for (final r in rows) {
       if (r is! Map<String, dynamic>) continue;

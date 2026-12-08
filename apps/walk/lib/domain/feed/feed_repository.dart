@@ -24,4 +24,7 @@ abstract interface class FeedRepository {
 
   /// 북마크한 글, 북마크 최신 순.
   Future<List<FeedPost>> bookmarks();
+
+  /// 좋아요한 글 전부. `load` 가 최근 글만 주므로 취향 계산에 쓴다.
+  Future<List<FeedPost>> likedPosts();
 }

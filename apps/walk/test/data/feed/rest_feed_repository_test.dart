@@ -205,6 +205,32 @@ void main() {
     });
   });
 
+  group('likedPosts', () {
+    test('좋아요한 반응에 끼워 온 글을 돌려준다', () async {
+      late http.Request sent;
+      final repo = RestFeedRepository(
+        MockClient((req) async {
+          sent = req;
+          return _json([
+            {'source_id': 'dc_best', 'post_no': 5, 'lifelog_feed_posts': null},
+            {
+              'source_id': 'dc_best',
+              'post_no': 100,
+              'liked': true,
+              'lifelog_feed_posts': _row(postNo: 100),
+            },
+          ]);
+        }),
+        _ok,
+      );
+      final posts = await repo.likedPosts();
+      expect(posts.map((p) => p.postNo), ['100']);
+      expect(sent.url.path, '/rest/v1/lifelog_feed_reactions');
+      expect(sent.url.queryParameters['liked'], 'is.true');
+      expect(sent.url.queryParameters['select'], '*,lifelog_feed_posts(*)');
+    });
+  });
+
   group('실패', () {
     test('설정이 없으면 요청 없이 notConfigured', () async {
       var calls = 0;
