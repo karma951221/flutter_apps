@@ -9,6 +9,7 @@ Deno.test("빈 env 는 기본값", () => {
     judgeModel: null,
     ollamaUrl: "http://host.docker.internal:11434",
     anthropicKey: null,
+    monthlyBudgetUsd: 30,
     sources: ["dc_best"],
     judgeBatch: 5,
     timeBudgetMs: 120000,
@@ -46,4 +47,16 @@ Deno.test("숫자 env 는 양의 정수가 아니면 기본값", () => {
   assertEquals(c.timeBudgetMs, 120000);
   assertEquals(c.maxAttempts, 3);
   assertEquals(c.requestGapMs, 2500);
+});
+
+Deno.test("FEED_MONTHLY_BUDGET_USD: 기본 30, 30 초과는 30, 잘못된 값은 0", () => {
+  const b = (v?: string) =>
+    loadConfig(envOf(v === undefined ? {} : { FEED_MONTHLY_BUDGET_USD: v }))
+      .monthlyBudgetUsd;
+  assertEquals(b(), 30);
+  assertEquals(b("12.5"), 12.5);
+  assertEquals(b("500"), 30);
+  assertEquals(b("abc"), 0);
+  assertEquals(b("-1"), 0);
+  assertEquals(b("0"), 0);
 });

@@ -1,6 +1,7 @@
 // 테스트 전용 메모리 FeedStore. SupabaseFeedStore 와 같은 규칙을 흉내 낸다.
 
 import type { Judgement } from "../judges/judge.ts";
+import type { UsageEntry } from "../judges/usage.ts";
 import type { ListItem, PostDetail } from "../sources/source.ts";
 import type { FeedStore, QueuedPost } from "../store.ts";
 
@@ -33,6 +34,11 @@ export class FakeFeedStore implements FeedStore {
     likedCount: 0,
     updatedAt: 0,
   };
+  /** 사용량 장부. at 은 record 시점의 now(). */
+  readonly usage: (UsageEntry & { at: number })[] = [];
+  /** 테스트가 장부 실패를 흉내 낼 때 켠다. */
+  failSpendRead = false;
+  failRecord = false;
   /** createdAt 순서를 가르는 증가 값(같은 now 에서도 나중 것이 최신). */
   private seq = 0;
 
@@ -139,6 +145,20 @@ export class FakeFeedStore implements FeedStore {
 
   tasteSummary(): Promise<string | null> {
     return Promise.resolve(this.taste.summary);
+  }
+
+  spendSince(since: Date): Promise<number> {
+    if (this.failSpendRead) return Promise.reject(new Error("spend read down"));
+    const total = this.usage
+      .filter((u) => u.at >= since.getTime())
+      .reduce((sum, u) => sum + u.costUsd, 0);
+    return Promise.resolve(total);
+  }
+
+  record(e: UsageEntry): Promise<void> {
+    if (this.failRecord) return Promise.reject(new Error("record down"));
+    this.usage.push({ ...e, at: this.now() });
+    return Promise.resolve();
   }
 
   cleanup(olderThanDays: number): Promise<number> {

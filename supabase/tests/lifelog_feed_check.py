@@ -2,6 +2,7 @@
 """lifelog_feed_* 스키마의 1단계 권한 경계를 실제 JWT + REST 로 확인한다.
 
 1단계: anon 은 posts · taste 읽기, reactions 읽기 · 쓰기. posts · taste 쓰기는 service_role 만.
+api_usage(Claude 비용 장부)는 anon · authenticated 접근 없음, service_role 만.
 apps/trader/docs/schema.md §20 이 말하는 것을 DB 로 판정한다.
 """
 import json
@@ -91,6 +92,37 @@ st, body = call("PATCH", "/rest/v1/lifelog_feed_taste?id=eq.1", ANON, {"summary"
 check("anon 으로 taste 수정 거부", st in (401, 403) or body == [], f"{st} {str(body)[:60]}")
 st, body = call("GET", "/rest/v1/lifelog_feed_taste?select=id,summary,liked_count", ANON)
 check("anon 으로 taste 읽기", st == 200 and isinstance(body, list), f"{st} {str(body)[:60]}")
+
+# --- lifelog_feed_api_usage: service_role 만 ------------------------------------------
+USAGE_KEY = "post_key=eq.dcbest-test:987654321"
+usage_row = {"model": "claude-haiku-5-5", "input_tokens": 10, "output_tokens": 5,
+             "cost_usd": 0.000004, "post_key": "dcbest-test:987654321"}
+call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", SERVICE)
+
+st, body = call("POST", "/rest/v1/lifelog_feed_api_usage", SERVICE, usage_row, {"Prefer": "return=minimal"})
+check("service 로 api_usage 삽입", st in (200, 201, 204), f"{st} {str(body)[:80]}")
+st, rows = call("GET", f"/rest/v1/lifelog_feed_api_usage?select=model,cost_usd&{USAGE_KEY}", SERVICE)
+check("service 로 api_usage 읽기", st == 200 and isinstance(rows, list) and len(rows) == 1
+      and float(rows[0]["cost_usd"]) == 0.000004, f"{st} {str(rows)[:80]}")
+st, body = call("POST", "/rest/v1/lifelog_feed_api_usage", SERVICE, {**usage_row, "cost_usd": -1})
+check("음수 cost_usd 는 CHECK 로 거부", st == 400, f"{st} {str(body)[:80]}")
+st, body = call("PATCH", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", SERVICE, {"cost_usd": 0})
+check("service 도 api_usage 수정 못 한다(덧붙이기만)", st in (401, 403), f"{st}")
+
+st, body = call("GET", "/rest/v1/lifelog_feed_api_usage?select=id", ANON)
+check("anon 으로 api_usage 읽기 거부", st in (401, 403), f"{st} {str(body)[:60]}")
+st, body = call("POST", "/rest/v1/lifelog_feed_api_usage", ANON, usage_row)
+check("anon 으로 api_usage 삽입 거부", st in (401, 403), f"{st}")
+st, body = call("PATCH", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", ANON, {"cost_usd": 0},
+                {"Prefer": "return=representation"})
+check("anon 으로 api_usage 수정 거부", st in (401, 403), f"{st}")
+st, body = call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", ANON)
+check("anon 으로 api_usage 삭제 거부", st in (401, 403), f"{st}")
+
+st, _ = call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", SERVICE)
+check("테스트 api_usage 행을 지운다", st in (200, 204), f"{st}")
+st, rows = call("GET", f"/rest/v1/lifelog_feed_api_usage?select=id&{USAGE_KEY}", SERVICE)
+check("api_usage 행이 사라졌다", rows == [], str(rows)[:60])
 
 # --- 정리 (reactions 는 posts 삭제 cascade) -----------------------------------------
 st, _ = call("DELETE", f"/rest/v1/lifelog_feed_posts?{key}", SERVICE)

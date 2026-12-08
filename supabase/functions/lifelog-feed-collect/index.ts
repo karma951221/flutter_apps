@@ -25,11 +25,14 @@ Deno.serve(async (req) => {
     const db = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const store = new SupabaseFeedStore(db);
+    // 설정 오류(허용 안 되는 claude 모델 등)는 여기서 던져 아래 catch 가 500 + console.error 로 드러낸다
+    const judge = createJudge(cfg, undefined, store);
     const report = await runOnce({
       cfg,
       sources: createSources(cfg),
-      judge: createJudge(cfg),
-      store: new SupabaseFeedStore(db),
+      judge,
+      store,
       now: () => Date.now(),
     });
     return Response.json(report);

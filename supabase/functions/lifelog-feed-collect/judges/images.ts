@@ -6,7 +6,11 @@ import { encodeBase64 } from "@std/encoding/base64";
 import type { JudgeImage } from "./types.ts";
 
 export const maxJudgeImages = 3;
-export const maxImageBytes = 5 * 1024 * 1024;
+/**
+ * 이미지 한 장의 바이트 상한. Claude 는 base64 문자열 5MB 까지 받으므로 원본은 그 3/4 로 둔다.
+ * 선언된 content-length 로 먼저 거르고, 본문은 상한을 넘는 즉시 읽기를 멈춘다.
+ */
+export const maxImageBytes = Math.floor(5 * 1024 * 1024 * 3 / 4);
 const timeoutMs = 10_000;
 
 /**

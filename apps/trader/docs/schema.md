@@ -3066,11 +3066,34 @@ create table public.lifelog_feed_taste (
 회수한 뒤 필요한 것만 다시 줬다. `posts` · `taste` 쓰기는 Edge Function(service_role)만 한다.
 이미 있는 글에만 반응을 달 수 있다(FK) — 글을 지우면 반응도 함께 지워진다.
 
+### `lifelog_feed_api_usage` — Claude 비용 장부
+
+([20261208160919](../../../supabase/migrations/20261208160919_lifelog_feed_api_usage.sql))
+Claude 판단기 호출 한 건당 한 행. 함수가 호출 전에 이번 달(Asia/Seoul) 누적 `cost_usd` 를 읽어 월 예산(최대 30)
+을 넘지 않게 하고, 호출 뒤 응답 `usage` 로 계산한 비용을 적는다.
+
+```sql
+create table public.lifelog_feed_api_usage (
+  id            bigint        generated always as identity primary key,
+  created_at    timestamptz   not null default now(),
+  model         text          not null,
+  input_tokens  integer       not null default 0 check (input_tokens >= 0),
+  output_tokens integer       not null default 0 check (output_tokens >= 0),
+  cost_usd      numeric(14,8) not null check (cost_usd >= 0),
+  post_key      text          -- 'source_id:post_no'. 취향 요약 호출은 null
+);
+-- (created_at)
+```
+
+RLS 를 켜고 정책을 두지 않으며 anon · authenticated 권한은 모두 회수했다(읽기도 쓰기도 불가).
+service_role 만 `select` · `insert` · `delete`(`update` 없음 — 장부는 덧붙이기만, 지우기는 정리용)와
+id 시퀀스 `usage`.
+
 **TODO — 원격 반영 전.** 1단계는 계정 없이 개인 도구로 쓰는 로컬 전제라 anon 이 `reactions` 를 읽고
 쓴다. 원격 `db push` 는 하지 않는다. 원격에 올리기 전 첫 작업은 **인증 도입 + RLS 전환**이다 —
 `reactions` 에 `user_id`(→ `profiles`) 를 더해 기본키를 `(user_id, source_id, post_no)` 로 바꾸고 본인
 정책으로 좁히며, anon 쓰기를 닫는다.
 
-검증: `python3 supabase/tests/lifelog_feed_check.py` 15건(2026-12-08). service 삽입 · anon 읽기 ·
+검증: `python3 supabase/tests/lifelog_feed_check.py` 25건(2026-12-08, api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가 포함). 처음 15건: service 삽입 · anon 읽기 ·
 anon 의 posts 삽입 · 수정 거부 · `funny = 1.5` CHECK 거부 · anon 의 reactions upsert · 읽기 ·
 없는 글 반응 FK 거부 · anon 의 taste 쓰기 거부.

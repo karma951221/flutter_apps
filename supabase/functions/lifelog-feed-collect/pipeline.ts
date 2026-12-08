@@ -168,6 +168,11 @@ async function judgeOne(
     result = null;
   }
   if (result === null) {
+    console.warn(
+      `lifelog-feed judge gave no result key=${key} attempt=${
+        post.attempts + 1
+      }`,
+    );
     await store.markJudgeFailed(post);
     return "failed";
   }

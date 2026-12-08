@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Judgement } from "./judges/judge.ts";
+import type { UsageEntry, UsageLedger } from "./judges/usage.ts";
 import type { BestComment, ListItem, PostDetail } from "./sources/source.ts";
 
 export type QueuedPost = {
@@ -17,7 +18,7 @@ export type QueuedPost = {
   detail: PostDetail | null;
 };
 
-export interface FeedStore {
+export interface FeedStore extends UsageLedger {
   /** 이미 있으면 무시한다. 새로 넣은 수. */
   insertNew(items: ListItem[]): Promise<number>;
   /** collected · judge_failed(attempts < maxAttempts), 최신 먼저 */
@@ -43,6 +44,8 @@ export interface FeedStore {
 const posts = "lifelog_feed_posts";
 const reactions = "lifelog_feed_reactions";
 const taste = "lifelog_feed_taste";
+const usage = "lifelog_feed_api_usage";
+const usagePage = 1000;
 const dayMs = 24 * 60 * 60 * 1000;
 
 type PostRow = {
@@ -256,6 +259,36 @@ export class SupabaseFeedStore implements FeedStore {
       "tasteSummary",
     ) as { summary: string | null } | null;
     return t?.summary ?? null;
+  }
+
+  async spendSince(since: Date): Promise<number> {
+    // PostgREST 는 한 번에 1000행까지라 쪽을 나눠 더한다
+    let total = 0;
+    for (let from = 0;; from += usagePage) {
+      const rows = check(
+        await this.db.from(usage)
+          .select("cost_usd")
+          .gte("created_at", since.toISOString())
+          .order("id", { ascending: true })
+          .range(from, from + usagePage - 1),
+        "spendSince",
+      ) as { cost_usd: number | string }[];
+      for (const r of rows) total += Number(r.cost_usd);
+      if (rows.length < usagePage) return total;
+    }
+  }
+
+  async record(e: UsageEntry): Promise<void> {
+    check(
+      await this.db.from(usage).insert({
+        model: e.model,
+        input_tokens: e.inputTokens,
+        output_tokens: e.outputTokens,
+        cost_usd: e.costUsd,
+        post_key: e.postKey,
+      }),
+      "recordUsage",
+    );
   }
 
   async cleanup(olderThanDays: number): Promise<number> {

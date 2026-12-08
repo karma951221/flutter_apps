@@ -3,6 +3,21 @@ import { ClaudeJudge } from "./claude.ts";
 import type { JudgeInput, Judgement } from "./judge.ts";
 import { JudgeUnavailableError } from "./judge.ts";
 import { fakeFetch, json } from "./test_helpers.ts";
+import { FakeFeedStore } from "../testing/fake_store.ts";
+import type { ClaudeBudget } from "./claude.ts";
+
+const M = "claude-haiku-5-5";
+const t0 = Date.parse("2026-12-15T03:00:00Z");
+
+const budget = (
+  over: Partial<ClaudeBudget> = {},
+  store = new FakeFeedStore(() => t0),
+): ClaudeBudget => ({
+  ledger: store,
+  monthlyBudgetUsd: 30,
+  now: () => t0,
+  ...over,
+});
 
 const post = (key: string, over: Partial<JudgeInput> = {}): JudgeInput => ({
   key,
@@ -33,17 +48,19 @@ type Block =
   };
 type Body = {
   model: string;
+  thinking: unknown;
+  output_config: unknown;
   max_tokens: number;
   messages: { role: string; content: Block[] }[];
 };
 
 Deno.test("ClaudeJudge: 이름에 모델", () => {
-  assertEquals(new ClaudeJudge("key", "claude-x").name, "claude:claude-x");
+  assertEquals(new ClaudeJudge("key", M, budget()).name, `claude:${M}`);
 });
 
 Deno.test("ClaudeJudge.judge: messages API · 헤더 · 이미지 블록", async () => {
   const { fn, calls } = fakeFetch(() => answer(good));
-  const res = await new ClaudeJudge("sk-test", "claude-x", fn).judge([
+  const res = await new ClaudeJudge("sk-test", M, budget(), fn).judge([
     post("a", { images: [{ mime: "image/png", base64: "QUJD" }] }),
     post("b"),
   ], null);
@@ -55,7 +72,9 @@ Deno.test("ClaudeJudge.judge: messages API · 헤더 · 이미지 블록", async
   assertEquals(calls[0].headers.get("anthropic-version"), "2023-06-01");
   assertEquals(calls[0].headers.get("content-type"), "application/json");
   const body = calls[0].body as Body;
-  assertEquals(body.model, "claude-x");
+  assertEquals(body.model, M);
+  assertEquals(body.thinking, { type: "disabled" });
+  assertEquals(body.output_config, { effort: "low" });
   assert(body.max_tokens > 0 && body.max_tokens <= 1024);
   assertEquals(body.messages.length, 1);
   assertEquals(body.messages[0].role, "user");
@@ -85,13 +104,13 @@ Deno.test("ClaudeJudge.judge: 401 · 403 · 5xx · 연결 실패 → JudgeUnavai
   for (const status of [401, 403, 500, 529]) {
     const { fn } = fakeFetch(() => json({ type: "error" }, status));
     await assertRejects(
-      () => new ClaudeJudge("bad", "claude-x", fn).judge([post("a")], null),
+      () => new ClaudeJudge("bad", M, budget(), fn).judge([post("a")], null),
       JudgeUnavailableError,
     );
   }
   const refused = (() => Promise.reject(new TypeError("dns"))) as typeof fetch;
   await assertRejects(
-    () => new ClaudeJudge("k", "claude-x", refused).judge([post("a")], null),
+    () => new ClaudeJudge("k", M, budget(), refused).judge([post("a")], null),
     JudgeUnavailableError,
   );
 });
@@ -104,7 +123,7 @@ Deno.test("ClaudeJudge.judge: 엉망 응답 · 400 은 그 키만 null", async (
       ? json({ type: "error" }, 400)
       : answer(good)
   );
-  const res = await new ClaudeJudge("k", "claude-x", fn).judge(
+  const res = await new ClaudeJudge("k", M, budget(), fn).judge(
     [post("a"), post("b"), post("c")],
     "이 사용자는 강아지를 좋아함",
   );
@@ -118,7 +137,7 @@ Deno.test("ClaudeJudge.summarizeTaste: 한 번 요청, 모델 글을 다듬어 �
   const liked: Judgement[] = [
     { key: "1", funny: 0.9, types: ["짤"], tags: ["강아지"], reason: "" },
   ];
-  const s = await new ClaudeJudge("k", "claude-x", fn).summarizeTaste(liked, [
+  const s = await new ClaudeJudge("k", M, budget(), fn).summarizeTaste(liked, [
     "강아지 산책 거부",
   ]);
   assertEquals(s, "강아지 짤을 좋아한다.");

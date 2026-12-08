@@ -1,5 +1,7 @@
 // 수집 함수 설정. env 는 getter 로 받아 테스트가 Deno.env 를 건드리지 않게 한다.
 
+import { parseMonthlyBudget } from "./judges/usage.ts";
+
 export type FeedJudgeKind = "ollama" | "claude" | "rules";
 
 export type FeedConfig = {
@@ -7,6 +9,8 @@ export type FeedConfig = {
   judgeModel: string | null;
   ollamaUrl: string;
   anthropicKey: string | null;
+  /** Claude 월 예산(USD). 0 이면 호출하지 않는다. 30 이 상한. */
+  monthlyBudgetUsd: number;
   sources: string[];
   judgeBatch: number;
   timeBudgetMs: number;
@@ -45,6 +49,7 @@ export function loadConfig(env: (k: string) => string | undefined): FeedConfig {
     judgeModel: nonEmpty(env("FEED_JUDGE_MODEL")),
     ollamaUrl: nonEmpty(env("OLLAMA_URL")) ?? defaultOllamaUrl,
     anthropicKey,
+    monthlyBudgetUsd: parseMonthlyBudget(env("FEED_MONTHLY_BUDGET_USD")),
     sources: sources.length > 0 ? sources : ["dc_best"],
     judgeBatch: positiveInt(env("FEED_JUDGE_BATCH"), 5),
     timeBudgetMs: positiveInt(env("FEED_TIME_BUDGET_MS"), 120000),

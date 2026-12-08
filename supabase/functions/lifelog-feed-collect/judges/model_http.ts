@@ -11,6 +11,13 @@ export type PostModelOptions = {
   timeoutMs: number;
   /** 이 상태 코드면 서버 · 모델 · 키 문제로 본다(5xx 는 항상). */
   unavailableStatuses: number[];
+  /**
+   * 응답을 받은 직후(오류 응답 포함) 상태와 읽은 JSON(못 읽으면 null)을 본다.
+   * claude 가 오류 응답에 usage 가 있으면 비용을 기록하는 데 쓴다. 던지면 호출이 던진다.
+   */
+  inspect?: (status: number, data: unknown | null) => void | Promise<void>;
+  /** 글 탓 실패(null 반환)의 이유를 로그 한 줄로 남기는 데 쓴다. 키 · 본문은 넘기지 않는다. */
+  onUnusable?: (reason: string) => void;
 };
 
 export async function postModel(
@@ -30,17 +37,29 @@ export async function postModel(
       { cause: e },
     );
   }
+  let text = "";
+  try {
+    text = await res.text();
+  } catch {
+    // 본문을 못 읽으면 빈 본문으로 본다
+  }
+  let data: unknown | null = null;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // JSON 이 아니다
+  }
+  if (opts.inspect) await opts.inspect(res.status, data);
+
   if (res.status >= 500 || opts.unavailableStatuses.includes(res.status)) {
-    const detail = (await res.text().catch(() => "")).slice(0, 200);
-    throw new JudgeUnavailableError(`model returned ${res.status}: ${detail}`);
+    throw new JudgeUnavailableError(
+      `model returned ${res.status}: ${text.slice(0, 200)}`,
+    );
   }
   if (!res.ok) {
-    await res.body?.cancel();
+    opts.onUnusable?.(`http ${res.status}`);
     return null;
   }
-  try {
-    return await res.json();
-  } catch {
-    return null;
-  }
+  if (data === null) opts.onUnusable?.("response not json");
+  return data;
 }
