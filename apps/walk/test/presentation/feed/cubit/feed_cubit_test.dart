@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/feed/feed_failure.dart';
 import 'package:walk/domain/feed/feed_reaction.dart';
+import 'package:walk/domain/feed/feed_repository.dart';
 import 'package:walk/presentation/feed/cubit/feed_cubit.dart';
 import 'package:walk/presentation/feed/cubit/feed_message.dart';
 
@@ -153,6 +154,71 @@ void main() {
       expect(cubit.state.loading, isFalse);
       expect(cubit.state.failure, isNull);
       expect(repo.loadCalls, 1);
+      await cubit.close();
+    });
+  });
+
+  group('세대', () {
+    FeedSnapshot snap(List<int> nos, [Map<String, FeedReaction>? r]) =>
+        FeedSnapshot(
+          posts: [for (final n in nos) fakeFeedPost(n)],
+          reactions: r ?? const {},
+        );
+
+    test('겹친 load 는 나중에 시작한 것이 이긴다', () async {
+      final repo = FakeFeedRepository();
+      final older = Completer<FeedSnapshot>();
+      final newer = Completer<FeedSnapshot>();
+      repo.loadGates.addAll([older, newer]);
+      final cubit = _cubit(repo);
+      final first = cubit.load();
+      final second = cubit.load();
+      newer.complete(snap([2]));
+      await second;
+      older.complete(snap([1]));
+      await first;
+      expect(cubit.state.queue.map((p) => p.postNo), ['2']);
+      expect(cubit.state.loading, isFalse);
+      await cubit.close();
+    });
+
+    test('먼저 시작한 load 가 늦게 실패해도 새 결과를 덮지 않는다', () async {
+      final repo = FakeFeedRepository();
+      final older = Completer<FeedSnapshot>();
+      final newer = Completer<FeedSnapshot>();
+      repo.loadGates.addAll([older, newer]);
+      final cubit = _cubit(repo);
+      final first = cubit.load();
+      final second = cubit.load();
+      newer.complete(snap([2]));
+      await second;
+      older.completeError(const FeedFailure.unreachable());
+      await first;
+      expect(cubit.state.failure, isNull);
+      expect(cubit.state.queue.map((p) => p.postNo), ['2']);
+      await cubit.close();
+    });
+
+    test('load 가 끝나기 전에 도착한 이어 붙이기 결과는 버린다', () async {
+      final repo = FakeFeedRepository(posts: [fakeFeedPost(1)]);
+      final cubit = _cubit(repo);
+      await cubit.load();
+      final more = Completer<FeedSnapshot>();
+      repo.loadGates.add(more);
+      cubit.onPageChanged(0); // 이어 붙이기가 more 에서 멈춘다.
+      await Future<void>.delayed(Duration.zero);
+      // 새로 고침: 1 은 이미 봤다.
+      repo.posts = [fakeFeedPost(1), fakeFeedPost(2)];
+      repo.reactions = {
+        'dc_best:1': _reaction(1, seenAt: DateTime.utc(2026, 12, 8)),
+      };
+      await cubit.load();
+      expect(cubit.state.queue.map((p) => p.postNo), ['2']);
+      // 낡은 응답(1 이 안 본 상태)이 뒤늦게 도착한다.
+      more.complete(snap([1, 3]));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.queue.map((p) => p.postNo), ['2']);
+      expect(cubit.state.reactions.keys, ['dc_best:1']);
       await cubit.close();
     });
   });

@@ -52,6 +52,9 @@ class FakeFeedRepository implements FeedRepository {
   /// 설정되어 있으면 쓰기 응답이 이 future 가 끝날 때까지 미뤄진다.
   Future<void>? gate;
 
+  /// 설정되어 있으면 `load` 가 이 목록의 첫 completer 를 소비해 그 결과를 기다린다.
+  final loadGates = <Completer<FeedSnapshot>>[];
+
   int loadCalls = 0;
   final likedCalls = <(FeedPost, bool)>[];
   final bookmarkCalls = <(FeedPost, bool)>[];
@@ -60,6 +63,7 @@ class FakeFeedRepository implements FeedRepository {
   @override
   Future<FeedSnapshot> load({int limit = 200}) async {
     loadCalls++;
+    if (loadGates.isNotEmpty) return loadGates.removeAt(0).future;
     if (failure != null) throw failure!;
     return FeedSnapshot(posts: posts, reactions: reactions);
   }

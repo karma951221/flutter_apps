@@ -37,22 +37,27 @@ class FeedCubit extends Cubit<FeedState> {
   bool _loadingMore = false;
   bool _exhausted = false;
 
+  /// `load` 마다 올라간다. 늦게 돌아온 이전 세대의 결과는 버린다.
+  int _generation = 0;
+
   /// 좋아요 · 북마크 실패 같은 일회성 안내.
   Stream<FeedMessage> get messages => _messages.stream;
 
   Future<void> load() async {
     _seenTimer?.cancel();
     _exhausted = false;
+    _loadingMore = false;
+    final generation = ++_generation;
     emit(state.copyWith(loading: true, failure: null));
     try {
       final (queue, reactions) = await _fetch();
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       emit(
         FeedState(queue: queue, reactions: reactions, loading: false, index: 0),
       );
       _scheduleSeen(0);
     } on FeedFailure catch (f) {
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       emit(state.copyWith(loading: false, failure: f));
     }
   }
@@ -107,9 +112,10 @@ class FeedCubit extends Cubit<FeedState> {
   Future<void> _loadMore() async {
     if (_loadingMore || _exhausted || state.loading) return;
     _loadingMore = true;
+    final generation = _generation;
     try {
       final (queue, reactions) = await _fetch();
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       final have = {for (final p in state.queue) p.key};
       final fresh = [
         for (final p in queue)
@@ -132,7 +138,7 @@ class FeedCubit extends Cubit<FeedState> {
     } on FeedFailure {
       // 다음에 넘길 때 다시 시도한다.
     } finally {
-      _loadingMore = false;
+      if (generation == _generation) _loadingMore = false;
     }
   }
 
