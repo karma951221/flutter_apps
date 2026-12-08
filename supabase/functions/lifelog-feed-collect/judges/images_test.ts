@@ -118,3 +118,44 @@ Deno.test("loadJudgeImages: 헤더와 바이트 형식이 다르면 바이트 �
   const out = await loadJudgeImages(["https://i/1"], {}, fn);
   assertEquals(out[0].mime, "image/png");
 });
+
+/** 1MB 조각을 chunks 개까지 내보내는 스트림. pulled 로 실제 읽힌 조각 수를 센다. */
+function chunkedBody(chunks: number, state: { pulled: number }) {
+  const chunk = new Uint8Array(1024 * 1024);
+  chunk[0] = 0xff;
+  chunk[1] = 0xd8;
+  chunk[2] = 0xff;
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (state.pulled >= chunks) return controller.close();
+      state.pulled++;
+      controller.enqueue(chunk);
+    },
+  }, { highWaterMark: 0 });
+}
+
+Deno.test("loadJudgeImages: 상한을 넘는 본문은 끝까지 읽지 않고 멈춘다", async () => {
+  const state = { pulled: 0 };
+  const { fn } = fakeFetch(() =>
+    new Response(chunkedBody(18, state), {
+      headers: { "content-type": "image/jpeg" }, // content-length 없음
+    })
+  );
+  assertEquals(await loadJudgeImages(["https://i/huge"], {}, fn), []);
+  // 상한 약 3.75MB: 4조각 안팎에서 멈추고 18조각까지 가지 않는다
+  assertEquals(state.pulled <= 5, true, `pulled ${state.pulled}`);
+});
+
+Deno.test("loadJudgeImages: content-length 가 상한을 넘으면 본문을 읽지 않는다", async () => {
+  const state = { pulled: 0 };
+  const { fn } = fakeFetch(() =>
+    new Response(chunkedBody(18, state), {
+      headers: {
+        "content-type": "image/jpeg",
+        "content-length": String(18 * 1024 * 1024),
+      },
+    })
+  );
+  assertEquals(await loadJudgeImages(["https://i/huge"], {}, fn), []);
+  assertEquals(state.pulled, 0);
+});

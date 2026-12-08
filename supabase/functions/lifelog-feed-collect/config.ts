@@ -1,6 +1,9 @@
 // 수집 함수 설정. env 는 getter 로 받아 테스트가 Deno.env 를 건드리지 않게 한다.
 
-import { parseMonthlyBudget } from "./judges/usage.ts";
+import {
+  assertAllowedClaudeModel,
+  parseMonthlyBudget,
+} from "./judges/usage.ts";
 
 export type FeedJudgeKind = "ollama" | "claude" | "rules";
 
@@ -35,6 +38,12 @@ export function loadConfig(env: (k: string) => string | undefined): FeedConfig {
   const anthropicKey = nonEmpty(env("ANTHROPIC_API_KEY"));
   const requested = env("FEED_JUDGE")?.trim();
 
+  const judgeModel = nonEmpty(env("FEED_JUDGE_MODEL"));
+  // 키가 없어 rules 로 내려가더라도 허용 밖 Claude 모델은 조용히 넘기지 않는다
+  if (requested === "claude" && judgeModel !== null) {
+    assertAllowedClaudeModel(judgeModel);
+  }
+
   let judge: FeedJudgeKind = "rules";
   if (requested === "ollama") judge = "ollama";
   if (requested === "claude" && anthropicKey !== null) judge = "claude";
@@ -46,7 +55,7 @@ export function loadConfig(env: (k: string) => string | undefined): FeedConfig {
 
   return {
     judge,
-    judgeModel: nonEmpty(env("FEED_JUDGE_MODEL")),
+    judgeModel,
     ollamaUrl: nonEmpty(env("OLLAMA_URL")) ?? defaultOllamaUrl,
     anthropicKey,
     monthlyBudgetUsd: parseMonthlyBudget(env("FEED_MONTHLY_BUDGET_USD")),

@@ -3,7 +3,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Judgement } from "./judges/judge.ts";
-import type { UsageEntry, UsageLedger } from "./judges/usage.ts";
+import type { Settlement, UsageLedger } from "./judges/usage.ts";
 import type { BestComment, ListItem, PostDetail } from "./sources/source.ts";
 
 export type QueuedPost = {
@@ -44,8 +44,6 @@ export interface FeedStore extends UsageLedger {
 const posts = "lifelog_feed_posts";
 const reactions = "lifelog_feed_reactions";
 const taste = "lifelog_feed_taste";
-const usage = "lifelog_feed_api_usage";
-const usagePage = 1000;
 const dayMs = 24 * 60 * 60 * 1000;
 
 type PostRow = {
@@ -261,33 +259,33 @@ export class SupabaseFeedStore implements FeedStore {
     return t?.summary ?? null;
   }
 
-  async spendSince(since: Date): Promise<number> {
-    // PostgREST 는 한 번에 1000행까지라 쪽을 나눠 더한다
-    let total = 0;
-    for (let from = 0;; from += usagePage) {
-      const rows = check(
-        await this.db.from(usage)
-          .select("cost_usd")
-          .gte("created_at", since.toISOString())
-          .order("id", { ascending: true })
-          .range(from, from + usagePage - 1),
-        "spendSince",
-      ) as { cost_usd: number | string }[];
-      for (const r of rows) total += Number(r.cost_usd);
-      if (rows.length < usagePage) return total;
-    }
+  async reserve(
+    model: string,
+    postKey: string | null,
+    worstCostUsd: number,
+    budgetUsd: number,
+  ): Promise<number | null> {
+    const id = check(
+      await this.db.rpc("lifelog_feed_reserve", {
+        p_model: model,
+        p_post_key: postKey,
+        p_worst_cost: worstCostUsd,
+        p_budget: budgetUsd,
+      }),
+      "reserveUsage",
+    ) as number | string | null;
+    return id === null ? null : Number(id);
   }
 
-  async record(e: UsageEntry): Promise<void> {
+  async settle(id: number, s: Settlement): Promise<void> {
     check(
-      await this.db.from(usage).insert({
-        model: e.model,
-        input_tokens: e.inputTokens,
-        output_tokens: e.outputTokens,
-        cost_usd: e.costUsd,
-        post_key: e.postKey,
+      await this.db.rpc("lifelog_feed_settle", {
+        p_id: id,
+        p_input_tokens: s.inputTokens,
+        p_output_tokens: s.outputTokens,
+        p_actual_cost: s.costUsd,
       }),
-      "recordUsage",
+      "settleUsage",
     );
   }
 

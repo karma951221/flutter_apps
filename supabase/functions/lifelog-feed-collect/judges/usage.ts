@@ -99,18 +99,28 @@ export function seoulMonthStart(nowMs: number): Date {
   );
 }
 
-export type UsageEntry = {
-  model: string;
+/** 호출 뒤 정산 값: 응답 usage 로 계산한 실제 토큰 · 비용. */
+export type Settlement = {
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
-  /** 글 key(`source:no`). 취향 요약처럼 글이 없으면 null. */
-  postKey: string | null;
 };
 
-/** 판단기가 아는 사용량 장부. 구현은 FeedStore, 테스트는 가짜. */
+/**
+ * 판단기가 아는 사용량 장부. 쓰기 전에 예약하고 쓴 뒤에 정산한다.
+ * 구현은 FeedStore(DB 함수), 테스트는 가짜.
+ */
 export interface UsageLedger {
-  /** since 이후 누적 비용(USD). 읽지 못하면 던진다. */
-  spendSince(since: Date): Promise<number>;
-  record(entry: UsageEntry): Promise<void>;
+  /**
+   * 이번 달(Asia/Seoul) 누적 + worstCostUsd 가 budgetUsd 이하일 때만 최악 비용으로 예약하고
+   * 예약 id 를 돌려준다. 넘으면 null. 확인과 예약은 원자적이다. 실패하면 던진다.
+   */
+  reserve(
+    model: string,
+    postKey: string | null,
+    worstCostUsd: number,
+    budgetUsd: number,
+  ): Promise<number | null>;
+  /** 예약을 실제 비용으로 바꾼다. 하지 못해도 예약(최악 비용)이 남아 보수적이다. */
+  settle(id: number, s: Settlement): Promise<void>;
 }

@@ -1,4 +1,5 @@
-import { assertEquals } from "@std/assert";
+import { assertEquals, assertThrows } from "@std/assert";
+import { FeedConfigError } from "./judges/usage.ts";
 import { loadConfig } from "./config.ts";
 
 const envOf = (m: Record<string, string>) => (k: string) => m[k];
@@ -59,4 +60,20 @@ Deno.test("FEED_MONTHLY_BUDGET_USD: 기본 30, 30 초과는 30, 잘못된 값은
   assertEquals(b("abc"), 0);
   assertEquals(b("-1"), 0);
   assertEquals(b("0"), 0);
+});
+
+Deno.test("FEED_JUDGE=claude 인데 모델이 허용 밖이면 키가 없어도 설정 오류", () => {
+  assertThrows(
+    () =>
+      loadConfig(
+        envOf({ FEED_JUDGE: "claude", FEED_JUDGE_MODEL: "claude-opus-5-5" }),
+      ),
+    FeedConfigError,
+  );
+  // ollama 의 모델 이름은 자유
+  assertEquals(
+    loadConfig(envOf({ FEED_JUDGE: "ollama", FEED_JUDGE_MODEL: "qwen3" }))
+      .judgeModel,
+    "qwen3",
+  );
 });

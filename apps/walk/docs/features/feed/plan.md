@@ -54,9 +54,10 @@
 (`.env` 의 `FEED_JUDGE` · `FEED_JUDGE_MODEL` 이 ollama 를 가리키니 claude 로 고쳐 둔다).
 허용 모델은 정확히 `claude-haiku-5-5`(비우면 기본) · `claude-sonnet-5-5` · `claude-sonnet-5` 셋이고, Opus · Fable ·
 그 밖의 값은 함수가 시작 단계에서 오류(HTTP 500 + `console.error`)로 멈춘다 — rules 로 몰래 내려가지 않는다.
-월 예산은 `FEED_MONTHLY_BUDGET_USD`(기본 30, 30 초과는 30, 잘못된 값은 0 = 호출 안 함). 호출 전에 이번 달
-(Asia/Seoul) 누적 비용 + 이번 호출의 최악 비용이 예산을 넘으면 호출하지 않고 `judgeError` 로 멈추며(글은 collected
-로 남는다), 호출 뒤 응답 `usage` 로 비용을 `lifelog_feed_api_usage` 에 적는다. 요청은 `thinking` 끔 · `effort: low`.
+월 예산은 `FEED_MONTHLY_BUDGET_USD`(기본 30, 30 초과는 30, 잘못된 값은 0 = 호출 안 함). 호출 전에 DB 함수
+`lifelog_feed_reserve` 가 이번 달(Asia/Seoul) 누적 비용 + 이번 호출의 최악 비용이 예산을 넘는지 보고 안이면 최악
+비용을 원자적으로 예약하며(동시 실행도 못 넘긴다), 넘거나 예약이 실패하면 호출하지 않고 `judgeError` 로 멈추며(글은 collected
+로 남는다), 호출 뒤 응답 `usage` 로 예약을 실제 비용으로 정산한다(시간 초과 · 정산 실패면 최악 비용이 남는다). 요청은 `thinking` 끔 · `effort: low`.
 
 다른 판단기로 다시 매기려면 해당 행을 `status='collected', attempts=0` 으로 돌리고 판단 열(`funny` · `types` ·
 `tags` · `reason` · `judge` · `judged_at`)을 비운 뒤 리포트를 다시 돌린다(로컬 데이터만).

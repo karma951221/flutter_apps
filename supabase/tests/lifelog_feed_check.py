@@ -2,7 +2,7 @@
 """lifelog_feed_* 스키마의 1단계 권한 경계를 실제 JWT + REST 로 확인한다.
 
 1단계: anon 은 posts · taste 읽기, reactions 읽기 · 쓰기. posts · taste 쓰기는 service_role 만.
-api_usage(Claude 비용 장부)는 anon · authenticated 접근 없음, service_role 만.
+api_usage(Claude 비용 장부)와 reserve/settle 함수는 anon · authenticated 접근 없음, service_role 만.
 apps/trader/docs/schema.md §20 이 말하는 것을 DB 로 판정한다.
 """
 import json
@@ -123,6 +123,72 @@ st, _ = call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{USAGE_KEY}", SERVICE)
 check("테스트 api_usage 행을 지운다", st in (200, 204), f"{st}")
 st, rows = call("GET", f"/rest/v1/lifelog_feed_api_usage?select=id&{USAGE_KEY}", SERVICE)
 check("api_usage 행이 사라졌다", rows == [], str(rows)[:60])
+
+# --- 예약 · 정산 함수(lifelog_feed_reserve / settle): service_role 만, 동시 예약도 예산을 못 넘긴다 ----------
+import threading
+
+RKEY = "dcbest-test:reserve-check"
+RK = f"post_key=eq.{RKEY}"
+call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{RK}", SERVICE)
+
+
+def month_spend():
+    st, rows = call("GET", "/rest/v1/lifelog_feed_api_usage?select=cost_usd&limit=100000", SERVICE)
+    return sum(float(r["cost_usd"]) for r in rows) if st == 200 else None
+
+
+def reserve(model, key, worst, budget, token=SERVICE):
+    return call("POST", "/rest/v1/rpc/lifelog_feed_reserve", token,
+                {"p_model": model, "p_post_key": key, "p_worst_cost": worst, "p_budget": budget})
+
+
+# 테스트 행 때문에 달 누적이 바뀌므로 현재 누적을 기준으로 예산을 잡는다(30 한도 안일 때)
+base = month_spend() or 0.0
+st, body = reserve("claude-haiku-5-5", RKEY, 0.5, 100)
+check("anon 은 reserve 를 못 부른다", reserve("m", RKEY, 0.1, 1, ANON)[0] in (401, 403), "")
+check("authenticated 가 아닌 anon 키로 settle 도 거부",
+      call("POST", "/rest/v1/rpc/lifelog_feed_settle", ANON,
+           {"p_id": 1, "p_input_tokens": 0, "p_output_tokens": 0, "p_actual_cost": 0})[0] in (401, 403), "")
+check("service 로 reserve → id", st == 200 and isinstance(body, int), f"{st} {body}")
+rid = body
+call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{RK}", SERVICE)
+
+# 월 예산 30 상한: 예산을 1000 으로 줘도 30 으로 잘린다
+st, body = reserve("claude-haiku-5-5", RKEY, 31, 1000)
+check("예산 인자가 30 을 넘어도 30 으로 잘려 31 은 거부", st == 200 and body is None, f"{st} {body}")
+st, body = reserve("claude-haiku-5-5", RKEY, 0.1, 0)
+check("예산 0 이면 예약 없음", st == 200 and body is None, f"{st} {body}")
+st, body = reserve("claude-haiku-5-5", RKEY, -1, 10)
+check("음수 최악 비용은 예약 없음", st == 200 and body is None, f"{st} {body}")
+
+# 동시 예약: 예산 = 현재 누적 + 0.012, 각 0.008 → 열 개가 동시에 와도 하나만 통과
+base = month_spend() or 0.0
+if base + 0.012 > 30:
+    check("동시 예약 검사는 월 누적이 30 에 가까워 건너뜀", False, f"base={base}")
+else:
+    out = []
+
+    def worker():
+        out.append(reserve("claude-haiku-5-5", RKEY, 0.008, base + 0.012))
+
+    threads = [threading.Thread(target=worker) for _ in range(10)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    ids = [b for st, b in out if st == 200 and b is not None]
+    check("동시 예약 10건 중 예산 안에는 하나만 통과", len(ids) == 1 and len(out) == 10, f"ids={ids}")
+    st, rows = call("GET", f"/rest/v1/lifelog_feed_api_usage?select=id,cost_usd&{RK}", SERVICE)
+    check("예약 행은 정확히 한 개, 비용은 최악 비용", st == 200 and len(rows) == 1
+          and abs(float(rows[0]["cost_usd"]) - 0.008) < 1e-9, str(rows)[:80])
+    # 정산: 최악 비용이 실제 비용으로 바뀐다
+    st, _ = call("POST", "/rest/v1/rpc/lifelog_feed_settle", SERVICE,
+                 {"p_id": ids[0], "p_input_tokens": 1234, "p_output_tokens": 56, "p_actual_cost": 0.0003})
+    st2, rows = call("GET", f"/rest/v1/lifelog_feed_api_usage?select=input_tokens,output_tokens,cost_usd&{RK}", SERVICE)
+    check("settle 이 예약을 실제 비용으로 바꾼다", st in (200, 204) and len(rows) == 1
+          and rows[0]["input_tokens"] == 1234 and abs(float(rows[0]["cost_usd"]) - 0.0003) < 1e-9, f"{st} {rows}")
+    # 정산 뒤엔 여유가 생겨 다시 예약된다
+    st, body = reserve("claude-haiku-5-5", RKEY, 0.008, base + 0.012)
+    check("정산으로 줄어든 만큼 다시 예약된다", st == 200 and isinstance(body, int), f"{st} {body}")
+call("DELETE", f"/rest/v1/lifelog_feed_api_usage?{RK}", SERVICE)
 
 # --- 정리 (reactions 는 posts 삭제 cascade) -----------------------------------------
 st, _ = call("DELETE", f"/rest/v1/lifelog_feed_posts?{key}", SERVICE)

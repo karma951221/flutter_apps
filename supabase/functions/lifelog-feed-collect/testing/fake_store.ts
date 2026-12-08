@@ -1,7 +1,11 @@
 // 테스트 전용 메모리 FeedStore. SupabaseFeedStore 와 같은 규칙을 흉내 낸다.
 
 import type { Judgement } from "../judges/judge.ts";
-import type { UsageEntry } from "../judges/usage.ts";
+import {
+  maxMonthlyBudgetUsd,
+  seoulMonthStart,
+  type Settlement,
+} from "../judges/usage.ts";
 import type { ListItem, PostDetail } from "../sources/source.ts";
 import type { FeedStore, QueuedPost } from "../store.ts";
 
@@ -13,6 +17,13 @@ export type FakeRow = {
   judgement: Judgement | null;
   judge: string | null;
   createdAt: number;
+};
+
+export type FakeUsage = Settlement & {
+  id: number;
+  model: string;
+  postKey: string | null;
+  at: number;
 };
 
 export type FakeReaction = {
@@ -34,11 +45,12 @@ export class FakeFeedStore implements FeedStore {
     likedCount: 0,
     updatedAt: 0,
   };
-  /** 사용량 장부. at 은 record 시점의 now(). */
-  readonly usage: (UsageEntry & { at: number })[] = [];
+  /** 사용량 장부(예약 · 정산 행). at 은 예약 시점의 now(). */
+  readonly usage: FakeUsage[] = [];
   /** 테스트가 장부 실패를 흉내 낼 때 켠다. */
-  failSpendRead = false;
-  failRecord = false;
+  failReserve = false;
+  failSettle = false;
+  private usageSeq = 0;
   /** createdAt 순서를 가르는 증가 값(같은 now 에서도 나중 것이 최신). */
   private seq = 0;
 
@@ -147,17 +159,37 @@ export class FakeFeedStore implements FeedStore {
     return Promise.resolve(this.taste.summary);
   }
 
-  spendSince(since: Date): Promise<number> {
-    if (this.failSpendRead) return Promise.reject(new Error("spend read down"));
-    const total = this.usage
-      .filter((u) => u.at >= since.getTime())
+  reserve(
+    model: string,
+    postKey: string | null,
+    worstCostUsd: number,
+    budgetUsd: number,
+  ): Promise<number | null> {
+    if (this.failReserve) return Promise.reject(new Error("reserve down"));
+    const budget = Math.min(budgetUsd, maxMonthlyBudgetUsd);
+    if (!(budget > 0) || worstCostUsd < 0) return Promise.resolve(null);
+    const since = seoulMonthStart(this.now()).getTime();
+    const spent = this.usage
+      .filter((u) => u.at >= since)
       .reduce((sum, u) => sum + u.costUsd, 0);
-    return Promise.resolve(total);
+    if (spent + worstCostUsd > budget) return Promise.resolve(null);
+    const id = ++this.usageSeq;
+    this.usage.push({
+      id,
+      model,
+      postKey,
+      inputTokens: 0,
+      outputTokens: 0,
+      costUsd: worstCostUsd,
+      at: this.now(),
+    });
+    return Promise.resolve(id);
   }
 
-  record(e: UsageEntry): Promise<void> {
-    if (this.failRecord) return Promise.reject(new Error("record down"));
-    this.usage.push({ ...e, at: this.now() });
+  settle(id: number, s: Settlement): Promise<void> {
+    if (this.failSettle) return Promise.reject(new Error("settle down"));
+    const row = this.usage.find((u) => u.id === id);
+    if (row) Object.assign(row, s);
     return Promise.resolve();
   }
 

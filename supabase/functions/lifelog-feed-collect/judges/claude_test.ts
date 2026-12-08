@@ -15,7 +15,6 @@ const budget = (
 ): ClaudeBudget => ({
   ledger: store,
   monthlyBudgetUsd: 30,
-  now: () => t0,
   ...over,
 });
 

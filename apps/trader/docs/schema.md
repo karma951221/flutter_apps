@@ -3089,11 +3089,25 @@ RLS 를 켜고 정책을 두지 않으며 anon · authenticated 권한은 모두
 service_role 만 `select` · `insert` · `delete`(`update` 없음 — 장부는 덧붙이기만, 지우기는 정리용)와
 id 시퀀스 `usage`.
 
+**예약 → 정산 (함수 둘).**
+([20261208161738](../../../supabase/migrations/20261208161738_lifelog_feed_usage_reserve.sql))
+Edge Function 은 표를 직접 쓰지 않고 아래 함수로만 비용을 잡는다. 둘 다 `security definer` ·
+`set search_path = ''` 이고 EXECUTE 는 `service_role` 에만 있다(public · anon · authenticated 회수).
+
+| 함수 | 하는 일 |
+|---|---|
+| `lifelog_feed_reserve(p_model, p_post_key, p_worst_cost, p_budget) → bigint` | `pg_advisory_xact_lock` 을 잡고 이번 달(Asia/Seoul) `cost_usd` 합 + 최악 비용이 `least(p_budget, 30)` 이하일 때만 `cost_usd = 최악 비용` 행을 넣어 id 를 돌려준다. 넘거나 예산 ≤ 0 · 최악 비용 < 0 이면 `null`(행 없음) |
+| `lifelog_feed_settle(p_id, p_input_tokens, p_output_tokens, p_actual_cost) → void` | 그 행의 토큰 · 비용을 실제 값으로 바꾼다 |
+
+호출 순서: reserve 가 `null` 이거나 오류면 Claude 를 부르지 않는다 → 호출 → 응답에 `usage` 가 있으면 settle.
+시간 초과 · 읽을 수 없는 본문 · settle 실패면 예약(최악 비용)이 그대로 남아 보수적으로 센다. 확인과 삽입이 한
+트랜잭션이라 동시에 불러도 예산을 넘지 못한다.
+
 **TODO — 원격 반영 전.** 1단계는 계정 없이 개인 도구로 쓰는 로컬 전제라 anon 이 `reactions` 를 읽고
 쓴다. 원격 `db push` 는 하지 않는다. 원격에 올리기 전 첫 작업은 **인증 도입 + RLS 전환**이다 —
 `reactions` 에 `user_id`(→ `profiles`) 를 더해 기본키를 `(user_id, source_id, post_no)` 로 바꾸고 본인
 정책으로 좁히며, anon 쓰기를 닫는다.
 
-검증: `python3 supabase/tests/lifelog_feed_check.py` 25건(2026-12-08, api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가 포함). 처음 15건: service 삽입 · anon 읽기 ·
+검증: `python3 supabase/tests/lifelog_feed_check.py` 35건(2026-12-08, api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가, reserve/settle 의 anon 거부 · 30 상한 · 예산 0 · 동시 예약 10건 중 1건만 통과 · 정산 포함). 처음 15건: service 삽입 · anon 읽기 ·
 anon 의 posts 삽입 · 수정 거부 · `funny = 1.5` CHECK 거부 · anon 의 reactions upsert · 읽기 ·
 없는 글 반응 FK 거부 · anon 의 taste 쓰기 거부.

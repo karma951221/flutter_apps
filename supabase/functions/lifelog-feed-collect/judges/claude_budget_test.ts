@@ -1,4 +1,4 @@
-// ClaudeJudge 의 모델 제한 · 요청 모양 · 비용 기록 · 월 예산 상한.
+// ClaudeJudge 의 모델 제한 · 요청 모양 · 예약/정산 · 월 예산 상한.
 
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { FakeFeedStore } from "../testing/fake_store.ts";
@@ -39,14 +39,15 @@ const budget = (
 ): ClaudeBudget => ({
   ledger: store,
   monthlyBudgetUsd: 30,
-  now: () => t0,
   ...over,
 });
 
 type Body = { thinking: unknown; output_config: unknown };
 
+/** 이미 쓴 돈(다른 호출의 정산된 행). */
 const spend = (store: FakeFeedStore, usd: number, at = t0) =>
   store.usage.push({
+    id: 1000 + store.usage.length,
     model: M,
     inputTokens: 0,
     outputTokens: 0,
@@ -54,6 +55,12 @@ const spend = (store: FakeFeedStore, usd: number, at = t0) =>
     postKey: null,
     at,
   });
+
+/** 프롬프트 글자 수 * 2 + 500 입력 추정(haiku)과 max_tokens 400 의 최악 비용. */
+const worstOf = (p: JudgeInput) => {
+  const text = buildJudgePrompt(p, null);
+  return ((text.length * 2 + 500) * 0.10 + 400 * 0.50) / 1_000_000;
+};
 
 Deno.test("ClaudeJudge: 허용 밖 모델은 만들 때 거부", () => {
   for (
@@ -79,7 +86,7 @@ Deno.test("ClaudeJudge: sonnet-5-5 는 thinking between_tools 만, 그 밖은 di
   }
 });
 
-Deno.test("ClaudeJudge: 호출 뒤 usage 로 비용을 기록한다(캐시 토큰은 입력 단가)", async () => {
+Deno.test("정산: 예약 행이 실제 비용으로 바뀐다(캐시 토큰은 입력 단가)", async () => {
   const store = new FakeFeedStore(() => t0);
   const { fn } = fakeFetch(() =>
     json({
@@ -94,7 +101,7 @@ Deno.test("ClaudeJudge: 호출 뒤 usage 로 비용을 기록한다(캐시 토�
   );
   await new ClaudeJudge("k", "claude-sonnet-5", budget({}, store), fn)
     .judge([post("a")], null);
-  assertEquals(store.usage.length, 1);
+  assertEquals(store.usage.length, 1); // 예약 한 행이 정산됐다(새 행이 아니다)
   const u = store.usage[0];
   assertEquals(
     [u.model, u.inputTokens, u.outputTokens, u.postKey],
@@ -104,7 +111,7 @@ Deno.test("ClaudeJudge: 호출 뒤 usage 로 비용을 기록한다(캐시 토�
   assert(Math.abs(u.costUsd - 0.006) < 1e-12);
 });
 
-Deno.test("ClaudeJudge: HTTP 오류여도 usage 가 있으면 기록, 없으면 기록 없음", async () => {
+Deno.test("HTTP 오류여도 usage 가 있으면 정산, 없으면 예약이 최악 비용으로 남는다", async () => {
   const store = new FakeFeedStore(() => t0);
   const { fn } = fakeFetch((_r, n) =>
     n === 0
@@ -117,11 +124,14 @@ Deno.test("ClaudeJudge: HTTP 오류여도 usage 가 있으면 기록, 없으면 
   const res = await new ClaudeJudge("k", M, budget({}, store), fn)
     .judge([post("a"), post("b")], null);
   assertEquals(res.get("a"), null);
-  assertEquals(store.usage.length, 1);
+  assertEquals(store.usage.length, 2);
   assertEquals(store.usage[0].inputTokens, 10);
+  assert(store.usage[0].costUsd < 1e-5); // 실제 비용
+  assertEquals(store.usage[1].inputTokens, 0); // 정산 안 됨
+  assert(Math.abs(store.usage[1].costUsd - worstOf(post("b"))) < 1e-12);
 });
 
-Deno.test("ClaudeJudge: refusal 은 예외 없이 그 글만 null, usage 는 기록", async () => {
+Deno.test("refusal 은 예외 없이 그 글만 null, usage 는 정산", async () => {
   const store = new FakeFeedStore(() => t0);
   const { fn } = fakeFetch(() =>
     json({
@@ -134,9 +144,10 @@ Deno.test("ClaudeJudge: refusal 은 예외 없이 그 글만 null, usage 는 기
     .judge([post("a")], null);
   assertEquals(res.get("a"), null);
   assertEquals(store.usage.length, 1);
+  assertEquals(store.usage[0].inputTokens, 100);
 });
 
-Deno.test("ClaudeJudge: 판단 실패는 글 key 와 이유를 warn 한 줄로(키 · 이미지 없이)", async () => {
+Deno.test("판단 실패는 글 key 와 이유를 warn 한 줄로(키 · 이미지 없이)", async () => {
   const lines: string[] = [];
   const orig = console.warn;
   console.warn = (...a: unknown[]) => lines.push(a.join(" "));
@@ -159,13 +170,10 @@ Deno.test("ClaudeJudge: 판단 실패는 글 key 와 이유를 warn 한 줄로(�
   );
 });
 
-Deno.test("예산 경계: 직전은 통과, 넘으면 호출 없이 JudgeUnavailableError", async () => {
+Deno.test("예산 경계: 예산 = 누적 + 최악이면 통과, 조금이라도 모자라면 호출 없이 거부", async () => {
   const p = post("a");
-  // 최악 비용(haiku) = (프롬프트 글자 수 + 500) * 0.10/1M + 400 * 0.50/1M
-  const text = buildJudgePrompt(p, null);
-  const worst = ((text.length + 500) * 0.10 + 400 * 0.50) / 1_000_000;
+  const worst = worstOf(p);
 
-  // 예산 = 누적 + 최악 → 통과(경계 포함)
   const ok = new FakeFeedStore(() => t0);
   spend(ok, 1);
   const pass = fakeFetch(() => withUsage(1, 1));
@@ -177,7 +185,6 @@ Deno.test("예산 경계: 직전은 통과, 넘으면 호출 없이 JudgeUnavail
   ).judge([p], null);
   assertEquals(pass.calls.length, 1);
 
-  // 예산이 그보다 조금이라도 작으면 거부, 호출 없음
   const over = new FakeFeedStore(() => t0);
   spend(over, 1);
   const none = fakeFetch(() => withUsage(1, 1));
@@ -193,9 +200,55 @@ Deno.test("예산 경계: 직전은 통과, 넘으면 호출 없이 JudgeUnavail
     "budget",
   );
   assertEquals(none.calls.length, 0);
+  assertEquals(over.usage.length, 1); // 예약도 안 남는다
 });
 
-Deno.test("예산: 호출이 쌓이다 소진되면 멈춘다", async () => {
+Deno.test("예약이 null(예산 초과)이면 fetch 하지 않는다", async () => {
+  const store = new FakeFeedStore(() => t0);
+  spend(store, 29.9999999);
+  const none = fakeFetch(() => answer(good));
+  await assertRejects(
+    () =>
+      new ClaudeJudge("k", M, budget({}, store), none.fn).judge(
+        [post("a")],
+        null,
+      ),
+    JudgeUnavailableError,
+    "budget",
+  );
+  assertEquals(none.calls.length, 0);
+});
+
+Deno.test("예약이 오류면 fetch 하지 않는다", async () => {
+  const store = new FakeFeedStore(() => t0);
+  store.failReserve = true;
+  const none = fakeFetch(() => answer(good));
+  await assertRejects(
+    () =>
+      new ClaudeJudge("k", M, budget({}, store), none.fn).judge(
+        [post("a")],
+        null,
+      ),
+    JudgeUnavailableError,
+    "reserve failed",
+  );
+  assertEquals(none.calls.length, 0);
+});
+
+Deno.test("예산 0 이면 예약 시도 없이 호출 없음", async () => {
+  const store = new FakeFeedStore(() => t0);
+  const none = fakeFetch(() => answer(good));
+  await assertRejects(
+    () =>
+      new ClaudeJudge("k", M, budget({ monthlyBudgetUsd: 0 }, store), none.fn)
+        .judge([post("a")], null),
+    JudgeUnavailableError,
+  );
+  assertEquals(none.calls.length, 0);
+  assertEquals(store.usage.length, 0);
+});
+
+Deno.test("호출이 쌓이다 소진되면 멈춘다", async () => {
   const store = new FakeFeedStore(() => t0);
   const { fn, calls } = fakeFetch(() => withUsage(1_000_000, 0)); // 호출당 $0.10
   const judge = new ClaudeJudge(
@@ -206,8 +259,7 @@ Deno.test("예산: 호출이 쌓이다 소진되면 멈춘다", async () => {
   );
   await judge.judge([post("a")], null);
   await judge.judge([post("b")], null);
-  // 누적 0.20 + 최악(약 0.0002) 은 0.25 안: 셋째도 나간다
-  await judge.judge([post("c")], null);
+  await judge.judge([post("c")], null); // 누적 0.20 + 최악(약 0.0003) 은 0.25 안
   await assertRejects(
     () => judge.judge([post("d")], null),
     JudgeUnavailableError,
@@ -216,16 +268,7 @@ Deno.test("예산: 호출이 쌓이다 소진되면 멈춘다", async () => {
   assertEquals(calls.length, 3);
 });
 
-Deno.test("예산 0 이면 호출 없음, 월 경계는 Asia/Seoul", async () => {
-  const none = fakeFetch(() => answer(good));
-  await assertRejects(
-    () =>
-      new ClaudeJudge("k", M, budget({ monthlyBudgetUsd: 0 }), none.fn)
-        .judge([post("a")], null),
-    JudgeUnavailableError,
-  );
-  assertEquals(none.calls.length, 0);
-
+Deno.test("월 경계는 Asia/Seoul", async () => {
   // 2026-12-15 기준 월 시작은 2026-11-30T15:00:00Z(KST 12월 1일 0시). 그 전 지출은 안 센다.
   const store = new FakeFeedStore(() => t0);
   spend(store, 100, Date.parse("2026-11-30T14:59:59Z"));
@@ -233,7 +276,6 @@ Deno.test("예산 0 이면 호출 없음, 월 경계는 Asia/Seoul", async () =>
   await new ClaudeJudge("k", M, budget({ monthlyBudgetUsd: 1 }, store), fn)
     .judge([post("a")], null);
   assertEquals(calls.length, 1);
-  // 그 시각 이후 지출은 센다
   spend(store, 1, Date.parse("2026-11-30T15:00:00Z"));
   await assertRejects(
     () =>
@@ -244,41 +286,87 @@ Deno.test("예산 0 이면 호출 없음, 월 경계는 Asia/Seoul", async () =>
   assertEquals(calls.length, 1);
 });
 
-Deno.test("누적을 못 읽으면 호출하지 않는다", async () => {
+Deno.test("시간 초과 · 연결 실패: 예약이 최악 비용으로 남고 정산하지 않는다", async () => {
   const store = new FakeFeedStore(() => t0);
-  store.failSpendRead = true;
-  const { fn, calls } = fakeFetch(() => answer(good));
+  const timedOut = (() =>
+    Promise.reject(
+      new DOMException("timeout", "TimeoutError"),
+    )) as typeof fetch;
   await assertRejects(
     () =>
-      new ClaudeJudge("k", M, budget({}, store), fn).judge([post("a")], null),
+      new ClaudeJudge("k", M, budget({}, store), timedOut).judge(
+        [post("a")],
+        null,
+      ),
     JudgeUnavailableError,
-    "usage read failed",
   );
-  assertEquals(calls.length, 0);
+  assertEquals(store.usage.length, 1);
+  assertEquals(store.usage[0].inputTokens, 0);
+  assert(Math.abs(store.usage[0].costUsd - worstOf(post("a"))) < 1e-12);
 });
 
-Deno.test("기록이 실패하면 이 결과는 살리고 다음 호출은 막는다", async () => {
+Deno.test("읽을 수 없는 본문(200): 정산 없이 예약이 남고 그 글만 null", async () => {
   const store = new FakeFeedStore(() => t0);
-  store.failRecord = true;
-  const { fn, calls } = fakeFetch(() => withUsage(100, 10));
-  const judge = new ClaudeJudge("k", M, budget({}, store), fn);
+  const { fn } = fakeFetch(() => new Response("<<garbage>>", { status: 200 }));
+  const res = await new ClaudeJudge("k", M, budget({}, store), fn)
+    .judge([post("a")], null);
+  assertEquals(res.get("a"), null);
+  assertEquals(store.usage.length, 1);
+  assertEquals(store.usage[0].inputTokens, 0);
+  assert(store.usage[0].costUsd > 0);
+});
+
+Deno.test("정산이 실패해도 판단은 버리지 않고 예약이 남는다", async () => {
+  const store = new FakeFeedStore(() => t0);
+  store.failSettle = true;
+  const { fn } = fakeFetch(() => withUsage(100, 10));
   const err = console.error;
   console.error = () => {};
   try {
-    const res = await judge.judge([post("a")], null);
+    const res = await new ClaudeJudge("k", M, budget({}, store), fn)
+      .judge([post("a")], null);
     assertEquals(res.get("a")?.funny, 0.9);
+  } finally {
+    console.error = err;
+  }
+  assertEquals(store.usage.length, 1);
+  assertEquals(store.usage[0].inputTokens, 0); // 정산 안 됨
+  assert(Math.abs(store.usage[0].costUsd - worstOf(post("a"))) < 1e-12);
+});
+
+Deno.test("정산 실패가 새 인스턴스(다음 cron)의 예산 계산에 최악 비용으로 남는다", async () => {
+  const store = new FakeFeedStore(() => t0);
+  store.failSettle = true;
+  const { fn } = fakeFetch(() => withUsage(100, 10));
+  const err = console.error;
+  console.error = () => {};
+  const worst = worstOf(post("a"));
+  try {
+    // 예산이 최악 비용 1.5배: 첫 호출은 되고, 새 인스턴스의 둘째 호출은 예약이 남아 거부된다
+    await new ClaudeJudge(
+      "k",
+      M,
+      budget({ monthlyBudgetUsd: worst * 1.5 }, store),
+      fn,
+    )
+      .judge([post("a")], null);
     await assertRejects(
-      () => judge.judge([post("b")], null),
+      () =>
+        new ClaudeJudge(
+          "k",
+          M,
+          budget({ monthlyBudgetUsd: worst * 1.5 }, store),
+          fn,
+        ).judge([post("a")], null),
       JudgeUnavailableError,
-      "ledger broken",
+      "budget",
     );
   } finally {
     console.error = err;
   }
-  assertEquals(calls.length, 1);
 });
 
-Deno.test("summarizeTaste 도 같은 예산 검사를 거친다", async () => {
+Deno.test("summarizeTaste 도 같은 예약을 거친다", async () => {
   const none = fakeFetch(() => answer("요약"));
   await assertRejects(
     () =>

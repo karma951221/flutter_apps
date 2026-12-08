@@ -1,6 +1,6 @@
 // Claude(Messages API) 판단기. 글마다 한 번 부른다. 이미지는 base64 image 블록으로.
-// 비용 상한: 호출 전에 이번 달 누적 + 최악 비용이 예산을 넘는지 보고(넘으면 호출하지 않는다),
-// 호출 후에 응답 usage 로 실제 비용을 장부에 적는다.
+// 비용 상한: 호출 전에 최악 비용을 DB 에 원자적으로 예약하고(예산을 넘거나 예약이 실패하면 호출하지 않는다),
+// 응답 usage 가 오면 실제 비용으로 정산한다. 시간 초과 · 정산 실패면 예약(최악 비용)이 그대로 남는다.
 
 import { postModel } from "./model_http.ts";
 import { parseJudgement } from "./parse.ts";
@@ -16,7 +16,6 @@ import {
   assertAllowedClaudeModel,
   inputTokensOf,
   outputTokensOf,
-  seoulMonthStart,
   type TokenUsage,
   usageCostUsd,
   type UsageLedger,
@@ -27,7 +26,8 @@ const endpoint = "https://api.anthropic.com/v1/messages";
 const apiVersion = "2023-06-01";
 const maxTokens = 400;
 const timeoutMs = 60_000;
-/** 호출 전 입력 토큰 추정: 글자 하나 = 토큰 하나(한글 기준 넉넉히) + 이미지 한 장 6000 + 고정 여유. */
+/** 호출 전 입력 토큰 추정(상한 쪽): 글자 하나 = 토큰 둘 + 이미지 한 장 6000 + 고정 여유. */
+const textTokensPerChar = 2;
 const imageTokenEstimate = 6000;
 const overheadTokens = 500;
 
@@ -35,7 +35,6 @@ export type ClaudeBudget = {
   ledger: UsageLedger;
   /** 월 예산(USD). 0 이하면 호출하지 않는다. */
   monthlyBudgetUsd: number;
-  now?: () => number;
 };
 
 type ContentBlock =
@@ -58,9 +57,6 @@ export function thinkingFor(model: string): { type: string } {
 export class ClaudeJudge implements FeedJudge {
   readonly name: string;
   private readonly http: typeof fetch;
-  private readonly now: () => number;
-  /** 사용량 기록이 실패하면 이유를 담는다. 이후 호출은 모두 막는다(비용을 모르는 채 쓰지 않는다). */
-  private ledgerBroken: string | null = null;
   private lastReason = "unknown";
 
   constructor(
@@ -72,7 +68,6 @@ export class ClaudeJudge implements FeedJudge {
     assertAllowedClaudeModel(model);
     this.name = `claude:${model}`;
     this.http = http ?? fetch;
-    this.now = budget.now ?? (() => Date.now());
   }
 
   async judge(
@@ -116,53 +111,56 @@ export class ClaudeJudge implements FeedJudge {
     );
   }
 
-  /** 호출 전 예산 확인. 못 부르면 JudgeUnavailableError. */
-  private async assertBudget(
+  /**
+   * 호출 전 예약: 이번 달 누적 + 최악 비용이 예산 안일 때만 DB 가 최악 비용 행을 넣고 id 를 준다.
+   * 예산 초과 · 예약 실패(DB 오류)면 호출하지 않는다.
+   */
+  private async reserve(
     prompt: string,
     images: JudgeImage[],
-  ): Promise<void> {
-    if (this.ledgerBroken !== null) {
+    postKey: string | null,
+  ): Promise<number> {
+    const limit = this.budget.monthlyBudgetUsd;
+    if (!(limit > 0)) {
       throw new JudgeUnavailableError(
-        `claude usage ledger broken: ${this.ledgerBroken}`,
+        "claude monthly budget exhausted: budget is 0",
       );
     }
-    const estimate = prompt.length + images.length * imageTokenEstimate +
-      overheadTokens;
+    const estimate = prompt.length * textTokensPerChar +
+      images.length * imageTokenEstimate + overheadTokens;
     const worst = worstCaseCostUsd(this.model, estimate, maxTokens);
-    let spent: number;
+    let id: number | null;
     try {
-      spent = await this.budget.ledger.spendSince(
-        seoulMonthStart(this.now()),
-      );
+      id = await this.budget.ledger.reserve(this.model, postKey, worst, limit);
     } catch (e) {
       throw new JudgeUnavailableError(
-        `claude usage read failed: ${e instanceof Error ? e.message : e}`,
+        `claude usage reserve failed: ${e instanceof Error ? e.message : e}`,
         { cause: e },
       );
     }
-    const limit = this.budget.monthlyBudgetUsd;
-    if (!(limit > 0) || spent + worst > limit + 1e-9) {
+    if (id === null) {
       throw new JudgeUnavailableError(
-        `claude monthly budget exhausted: spent $${
-          spent.toFixed(4)
-        } + next up to $${worst.toFixed(4)} > $${limit}`,
+        `claude monthly budget exhausted: next call up to $${
+          worst.toFixed(4)
+        } does not fit in $${limit}`,
       );
     }
+    return id;
   }
 
-  private async record(usage: TokenUsage, postKey: string | null) {
+  /** 응답 usage 로 예약을 정산한다. 실패해도 예약(최악 비용)이 남아 보수적이므로 던지지 않는다. */
+  private async settle(id: number, usage: TokenUsage): Promise<void> {
     try {
-      await this.budget.ledger.record({
-        model: this.model,
+      await this.budget.ledger.settle(id, {
         inputTokens: inputTokensOf(usage),
         outputTokens: outputTokensOf(usage),
         costUsd: usageCostUsd(this.model, usage),
-        postKey,
       });
     } catch (e) {
-      this.ledgerBroken = e instanceof Error ? e.message : String(e);
       console.error(
-        `lifelog-feed claude usage record failed: ${this.ledgerBroken}`,
+        `lifelog-feed claude usage settle failed (reservation stays): ${
+          e instanceof Error ? e.message : e
+        }`,
       );
     }
   }
@@ -173,7 +171,7 @@ export class ClaudeJudge implements FeedJudge {
     images: JudgeImage[],
     postKey: string | null,
   ): Promise<string | null> {
-    await this.assertBudget(prompt, images);
+    const reservation = await this.reserve(prompt, images, postKey);
     this.lastReason = "unknown";
     const content: ContentBlock[] = [
       ...images.map((i): ContentBlock => ({
@@ -196,11 +194,11 @@ export class ClaudeJudge implements FeedJudge {
       timeoutMs,
       // 키 오류 · 권한 · 모델 없음 · 한도 초과는 글 탓이 아니다
       unavailableStatuses: [401, 403, 404, 429],
-      // HTTP 오류여도 usage 가 있으면 기록한다
+      // HTTP 오류여도 usage 가 있으면 정산한다. 시간 초과 · 읽을 수 없는 본문은 예약이 그대로 남는다
       inspect: async (_status, body) => {
         const usage = (body as { usage?: unknown } | null)?.usage;
         if (usage && typeof usage === "object") {
-          await this.record(usage as TokenUsage, postKey);
+          await this.settle(reservation, usage as TokenUsage);
         }
       },
       onUnusable: (reason) => this.lastReason = reason,

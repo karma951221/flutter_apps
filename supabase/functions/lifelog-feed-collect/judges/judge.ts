@@ -34,7 +34,6 @@ export function createJudge(
   cfg: FeedConfig,
   http?: typeof fetch,
   ledger?: UsageLedger,
-  now?: () => number,
 ): FeedJudge {
   switch (cfg.judge) {
     case "ollama":
@@ -51,7 +50,7 @@ export function createJudge(
       return new ClaudeJudge(
         cfg.anthropicKey,
         cfg.judgeModel ?? defaultClaudeModel, // 허용 목록 검사는 ClaudeJudge 가 한다
-        { ledger, monthlyBudgetUsd: cfg.monthlyBudgetUsd, now },
+        { ledger, monthlyBudgetUsd: cfg.monthlyBudgetUsd },
         http,
       );
     case "rules":
