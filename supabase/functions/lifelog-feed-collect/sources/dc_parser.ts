@@ -22,17 +22,26 @@
 //     쪽 맨 앞의 부모 없는 답글은 버린다. 디시콘 · 이미지 · 동영상 댓글과 빈 글은 빼고,
 //     답글 수 내림차순(같으면 페이지 순서) 5개. 멘션(@닉) 과 꼬리 "- dc App" 은 지운다.
 
-import { DOMParser, type Element, type Node } from "deno-dom";
+import { type Document, DOMParser, type Element, type Node } from "deno-dom";
 import type { BestComment, ListItem, PostDetail } from "./source.ts";
 
 const maxBestComments = 5;
 
-function parse(html: string) {
+// 같은 모바일 본문을 hasUnresolvedPhotos · parseDcDetail · parseDcComments 가 연달아 읽는다.
+// deno-dom(wasm) 파싱이 호출당 CPU 의 큰 몫이라 마지막 한 장은 다시 파싱하지 않는다.
+// 읽는 쪽이 문서를 고치지 않아야 한다(parseDcDetail 은 복제본을 고친다).
+let lastParsed: { html: string; doc: Document | null } | null = null;
+
+function parse(html: string): Document | null {
+  if (lastParsed !== null && lastParsed.html === html) return lastParsed.doc;
+  let doc: Document | null = null;
   try {
-    return new DOMParser().parseFromString(html, "text/html");
+    doc = new DOMParser().parseFromString(html, "text/html");
   } catch {
-    return null;
+    doc = null;
   }
+  lastParsed = { html, doc };
+  return doc;
 }
 
 function toInt(raw: string | null | undefined): number {
@@ -169,9 +178,21 @@ export function hasUnresolvedPhotos(html: string): boolean {
   return false;
 }
 
+/**
+ * PC 본문 페이지(약 330KB)에서 `.write_div` 부터 추천 버튼 영역 앞까지만 잘라 파싱 비용을 줄인다.
+ * 표지가 없으면 원문 그대로.
+ */
+function pcWriteDivRegion(html: string): string {
+  const start = html.indexOf('class="write_div"');
+  if (start === -1) return html;
+  const from = html.lastIndexOf("<", start);
+  const end = html.indexOf("btn_recommend_box", start);
+  return html.slice(from === -1 ? start : from, end === -1 ? undefined : end);
+}
+
 /** PC 본문(gall.dcinside.com/board/view) 의 `.write_div` 이미지. 처음 몇 장은 src, 나머지는 data-original(lazy). */
 export function parseDcPcImages(html: string): string[] {
-  const box = parse(html)?.querySelector(".write_div");
+  const box = parse(pcWriteDivRegion(html))?.querySelector(".write_div");
   if (!box) return [];
   removeAll(box, "script, style, template, noscript, iframe, ins");
   const urls: string[] = [];
@@ -190,8 +211,9 @@ export function parseDcPcImages(html: string): string[] {
 }
 
 export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {
-  const box = parse(html)?.querySelector(".thum-txtin");
-  if (!box) return { bodyText: "", imageUrls: [] };
+  const found = parse(html)?.querySelector(".thum-txtin");
+  if (!found) return { bodyText: "", imageUrls: [] };
+  const box = found.cloneNode(true) as Element; // 파싱 결과를 다른 함수와 나눠 쓰므로 복제본을 고친다
   removeAll(
     box,
     "script, style, template, noscript, iframe, ins, .adv-groupin, .original-gall-go, [data-dcads-link]",

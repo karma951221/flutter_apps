@@ -48,6 +48,8 @@ export class JudgeUnavailableError extends Error {
 
 export interface FeedJudge {
   readonly name: string;
+  /** false 면 이미지를 받지 않는다(rules). 없으면 받는다. */
+  readonly usesImages?: boolean;
   /** 키마다 결과. null = 그 글만 실패(응답이 엉망 등). */
   judge(
     posts: JudgeInput[],

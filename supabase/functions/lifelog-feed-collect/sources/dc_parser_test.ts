@@ -156,3 +156,31 @@ Deno.test("parseDcPcImages: src · data-original 의 진짜 주소만, 디시콘
   ]);
   assertEquals(parseDcPcImages("<html></html>"), []);
 });
+
+Deno.test("같은 모바일 본문을 연달아 읽어도(파싱 재사용) 따로 읽은 것과 같다", () => {
+  const html = fixture("dcbest_post_m.html");
+  const alone = {
+    detail: parseDcDetail(html),
+    comments: parseDcComments(html),
+    unresolved: hasUnresolvedPhotos(html),
+  };
+  // 다른 본문을 사이에 끼워 캐시를 비운 뒤, 같은 순서로 연달아 읽는다
+  parseDcDetail(fixture("dcbest_post_placeholder_m.html"));
+  assertEquals(hasUnresolvedPhotos(html), alone.unresolved);
+  assertEquals(parseDcDetail(html), alone.detail);
+  assertEquals(parseDcDetail(html), alone.detail); // 복제본을 고치므로 되풀이해도 같다
+  assertEquals(parseDcComments(html), alone.comments);
+  assertEquals(hasUnresolvedPhotos(html), alone.unresolved);
+});
+
+Deno.test("parseDcPcImages: 추천 영역 뒤의 이미지는 보지 않는다", () => {
+  const pc = fixture("dcbest_post_pc.html");
+  const before = parseDcPcImages(pc);
+  const tail =
+    '<div class="btn_recommend_box"></div><img src="https://dcimg.example/after.jpg">';
+  const marker = pc.lastIndexOf("</body>");
+  const withTail = marker === -1
+    ? pc + tail
+    : pc.slice(0, marker) + tail + pc.slice(marker);
+  assertEquals(parseDcPcImages(withTail), before);
+});

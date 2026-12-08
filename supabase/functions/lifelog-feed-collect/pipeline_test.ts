@@ -22,6 +22,7 @@ const noHttp = fakeFetch(() => new Response("no", { status: 404 })).fn;
 
 const cfg = (over: Partial<FeedConfig> = {}): FeedConfig => ({
   ...loadConfig(() => undefined),
+  judgeBatch: 5, // 기본값(2)과 무관하게 테스트는 5개씩
   ...over,
 });
 
@@ -387,4 +388,28 @@ Deno.test("runOnce: 14일 지난 글 중 북마크한 것만 남는다", async (
   await s.run();
   assert(s.store.rows.has(keyOf("fake", 1)));
   assert(!s.store.rows.has(keyOf("fake", 2)));
+});
+
+Deno.test("runOnce: 이미지를 안 쓰는 판단기(rules)면 이미지를 받지 않는다", async () => {
+  const http = fakeFetch(() =>
+    new Response(new Uint8Array([137, 80, 78, 71]), {
+      headers: { "content-type": "image/png" },
+    })
+  );
+  const source = new FakeSource(
+    [item(1)],
+    () => detail({ imageUrls: ["https://img.example/a.png"] }),
+  );
+  source.imageFetch = http.fn;
+  const judge = new FakeJudge();
+  (judge as { usesImages?: boolean }).usesImages = false;
+  await runOnce({
+    cfg: cfg(),
+    sources: [source],
+    judge,
+    store: new FakeFeedStore(),
+    now: () => 0,
+  });
+  assertEquals(http.calls.length, 0);
+  assertEquals(judge.calls[0].posts[0].images, []);
 });

@@ -376,3 +376,32 @@ Deno.test("summarizeTaste 도 같은 예약을 거친다", async () => {
   );
   assertEquals(none.calls.length, 0);
 });
+
+Deno.test("4xx 는 오류 본문의 type · message 를 300자까지 warn 에 남긴다(키 · 헤더 없이)", async () => {
+  const lines: string[] = [];
+  const orig = console.warn;
+  console.warn = (...a: unknown[]) => lines.push(a.join(" "));
+  try {
+    const { fn } = fakeFetch(() =>
+      json({
+        type: "error",
+        error: {
+          type: "invalid_request_error",
+          message: "image dimensions exceed max allowed size: 8000 pixels " +
+            "x".repeat(600),
+        },
+      }, 400)
+    );
+    await new ClaudeJudge("sk-secret", M, budget(), fn).judge(
+      [post("a")],
+      null,
+    );
+  } finally {
+    console.warn = orig;
+  }
+  assertEquals(lines.length, 1);
+  assert(lines[0].includes("http 400 type=invalid_request_error"));
+  assert(lines[0].includes("8000 pixels"));
+  assert(lines[0].length < 450);
+  assert(!lines[0].includes("sk-secret"));
+});

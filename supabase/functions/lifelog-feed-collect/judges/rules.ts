@@ -10,6 +10,7 @@ const topN = 3;
 
 export class RulesJudge implements FeedJudge {
   readonly name = "rules";
+  readonly usesImages = false;
 
   judge(
     posts: JudgeInput[],

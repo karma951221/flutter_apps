@@ -57,9 +57,26 @@ export async function postModel(
     );
   }
   if (!res.ok) {
-    opts.onUnusable?.(`http ${res.status}`);
+    opts.onUnusable?.(`http ${res.status}${errorDetail(data, text)}`);
     return null;
   }
   if (data === null) opts.onUnusable?.("response not json");
   return data;
+}
+
+const maxDetailChars = 300;
+
+/** 오류 본문의 type · message 를 " type=… message=…"(최대 300자)로. 헤더 · 요청은 담지 않는다. */
+export function errorDetail(data: unknown | null, text: string): string {
+  const err = (data as { error?: unknown } | null)?.error;
+  let detail = "";
+  if (err && typeof err === "object") {
+    const e = err as { type?: unknown; message?: unknown };
+    const type = typeof e.type === "string" ? e.type : "";
+    const msg = typeof e.message === "string" ? e.message : "";
+    detail = `${type ? ` type=${type}` : ""}${msg ? ` message=${msg}` : ""}`;
+  } else if (text.trim()) {
+    detail = ` body=${text.trim()}`;
+  }
+  return detail.replace(/\s+/g, " ").slice(0, maxDetailChars);
 }

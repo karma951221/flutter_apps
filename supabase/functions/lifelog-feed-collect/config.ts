@@ -60,7 +60,7 @@ export function loadConfig(env: (k: string) => string | undefined): FeedConfig {
     anthropicKey,
     monthlyBudgetUsd: parseMonthlyBudget(env("FEED_MONTHLY_BUDGET_USD")),
     sources: sources.length > 0 ? sources : ["dc_best"],
-    judgeBatch: positiveInt(env("FEED_JUDGE_BATCH"), 5),
+    judgeBatch: positiveInt(env("FEED_JUDGE_BATCH"), 2),
     timeBudgetMs: positiveInt(env("FEED_TIME_BUDGET_MS"), 120000),
     maxAttempts: positiveInt(env("FEED_MAX_ATTEMPTS"), 3),
     requestGapMs: positiveInt(env("FEED_REQUEST_GAP_MS"), 1000),

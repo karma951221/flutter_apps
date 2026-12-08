@@ -143,7 +143,7 @@ async function judgeOne(
     board: post.board,
     bodyText: detail.bodyText,
     bestComments: detail.bestComments,
-    images: await loadJudgeImages(
+    images: judge.usesImages === false ? [] : await loadJudgeImages(
       detail.imageUrls,
       source.imageHeaders,
       source.imageFetch,

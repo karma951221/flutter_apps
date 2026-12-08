@@ -12,7 +12,7 @@ Deno.test("빈 env 는 기본값", () => {
     anthropicKey: null,
     monthlyBudgetUsd: 30,
     sources: ["dc_best"],
-    judgeBatch: 5,
+    judgeBatch: 2,
     timeBudgetMs: 120000,
     maxAttempts: 3,
     requestGapMs: 1000,
@@ -44,7 +44,7 @@ Deno.test("숫자 env 는 양의 정수가 아니면 기본값", () => {
     FEED_MAX_ATTEMPTS: "-2",
     FEED_REQUEST_GAP_MS: "2500",
   }));
-  assertEquals(c.judgeBatch, 5);
+  assertEquals(c.judgeBatch, 2);
   assertEquals(c.timeBudgetMs, 120000);
   assertEquals(c.maxAttempts, 3);
   assertEquals(c.requestGapMs, 2500);

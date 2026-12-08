@@ -6,6 +6,8 @@ import { encodeBase64 } from "@std/encoding/base64";
 import type { JudgeImage } from "./types.ts";
 
 export const maxJudgeImages = 3;
+/** Claude 는 한 변이 8000px 를 넘는 이미지를 400 으로 거부한다(긴 웹툰형 짤). */
+export const maxImageSide = 8000;
 /**
  * 이미지 한 장의 바이트 상한. Claude 는 base64 문자열 5MB 까지 받으므로 원본은 그 3/4 로 둔다.
  * 선언된 content-length 로 먼저 거르고, 본문은 상한을 넘는 즉시 읽기를 멈춘다.
@@ -73,6 +75,11 @@ async function loadOne(
       );
       return null;
     }
+    const size = imageSize(bytes, mime);
+    if (size !== null && Math.max(size.width, size.height) > maxImageSide) {
+      warnSkip(url, `too many pixels ${size.width}x${size.height}`);
+      return null;
+    }
     return { mime, base64: encodeBase64(bytes) };
   } catch (e) {
     warnSkip(url, `error ${e instanceof Error ? e.message : String(e)}`);
@@ -137,4 +144,78 @@ async function readCapped(
     off += c.length;
   }
   return out;
+}
+
+const u16be = (b: Uint8Array, i: number) => (b[i] << 8) | b[i + 1];
+const u16le = (b: Uint8Array, i: number) => b[i] | (b[i + 1] << 8);
+const u24le = (b: Uint8Array, i: number) =>
+  b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+
+/** 헤더만 읽어 가로 · 세로(px)를 알아본다. 모르면 null(그대로 보낸다). */
+export function imageSize(
+  b: Uint8Array,
+  mime: string,
+): { width: number; height: number } | null {
+  try {
+    switch (mime) {
+      case "image/png":
+        if (b.length < 24) return null;
+        return {
+          width: ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0,
+          height: ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0,
+        };
+      case "image/gif":
+        if (b.length < 10) return null;
+        return { width: u16le(b, 6), height: u16le(b, 8) };
+      case "image/jpeg":
+        return jpegSize(b);
+      case "image/webp":
+        return webpSize(b);
+    }
+  } catch {
+    // 이상한 헤더면 모른다고 본다
+  }
+  return null;
+}
+
+function jpegSize(b: Uint8Array): { width: number; height: number } | null {
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) {
+      i++;
+      continue;
+    }
+    const m = b[i + 1];
+    if (m === 0xff) {
+      i++;
+      continue;
+    }
+    // 길이 없는 표지: SOI · TEM · RSTn
+    if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) {
+      i += 2;
+      continue;
+    }
+    // SOF0–15 (DHT 0xC4 · JPG 0xC8 · DAC 0xCC 제외): 높이 · 너비
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+      return { height: u16be(b, i + 5), width: u16be(b, i + 7) };
+    }
+    i += 2 + u16be(b, i + 2);
+  }
+  return null;
+}
+
+function webpSize(b: Uint8Array): { width: number; height: number } | null {
+  if (b.length < 30) return null;
+  const fourcc = String.fromCharCode(b[12], b[13], b[14], b[15]);
+  if (fourcc === "VP8X") {
+    return { width: u24le(b, 24) + 1, height: u24le(b, 27) + 1 };
+  }
+  if (fourcc === "VP8 ") {
+    return { width: u16le(b, 26) & 0x3fff, height: u16le(b, 28) & 0x3fff };
+  }
+  if (fourcc === "VP8L" && b[20] === 0x2f) {
+    const v = (b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24)) >>> 0;
+    return { width: (v & 0x3fff) + 1, height: ((v >>> 14) & 0x3fff) + 1 };
+  }
+  return null;
 }
