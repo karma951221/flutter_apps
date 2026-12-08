@@ -61,7 +61,7 @@
 - **겹친 load 방지** — load · 이어 붙이기마다 세대를 매겨 낡은 결과를 버린다(리뷰에서 낡은 글이 붙는 경합을 잡았다).
 - **카드** — 세로 `PageView`. 긴 카드는 안에서 스크롤하고 가장자리를 `AppSpacing.xl * 2` 넘겨 당기면 다음 장으로 넘어간다.
   더블탭 = 좋아요(이미 좋아요면 그대로). 좋아요 숫자는 디시 추천 수다. 북마크 · 원문 열기는 개수가 없어 `AppCountAction` 대신 tooltip `IconButton`.
-- **이미지** — `CachedNetworkImage` + `Referer` 헤더, 폭 기준 `memCacheWidth`, 긴 짤은 디코드 높이 상한. 실패해도 카드는 남고 깨진 이미지 아이콘.
+- **이미지** — `CachedNetworkImage` + `Referer` 헤더, `ResizeImage`(폭 · 높이 각 4096 상한, `policy: fit` 이라 키우지 않는다)로 디코드 크기를 묶는다. 실패해도 카드는 남고 깨진 이미지 아이콘.
 - **디버그 전용 평문 HTTP** — `src/debug/res/xml/network_security_config.xml` 이 같은 이름으로 main 을 덮어 `10.0.2.2` · `localhost` · `127.0.0.1` 만 허용한다
   (통근 지하철 도메인은 유지). main 설정은 건드리지 않아 `commute_network_config_test` 가 그대로 통과한다.
 - **l10n 접두어 `walkFunFeed*`** — `walkFeed*` 는 pawlog 가 쓴다.
@@ -71,3 +71,5 @@
 
 - 북마크 화면에서 해제해도 열린 피드 카드는 다음 load 까지 북마크로 보인다(다시 누르면 `false` 로 맞춘다).
 - 반응 표는 anon 이 함께 쓴다 — 계정 구분 없음. 인증 · RLS 전환은 [status](../../status.md#피드-2026-12-08) 의 남은 것.
+
+- **좋아요 반영 시점(스펙 §8 과 차이)** — 스펙은 좋아요가 안 본 글 순서를 바로 바꾼다고 했지만, 지금 카드 순서는 그대로 두고 좋아요는 다음 load(와 이어 붙이기)부터 반영한다. 손가락 아래에서 카드가 튀지 않게 하려는 결정이다.

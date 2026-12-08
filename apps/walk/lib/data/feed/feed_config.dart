@@ -23,5 +23,10 @@ class FeedConfig {
     );
   }
 
-  bool get isConfigured => baseUrl != null && anonKey != null;
+  bool get isConfigured {
+    final u = baseUrl;
+    if (u == null || anonKey == null) return false;
+    // scheme 없는 주소(localhost:54321)는 dart:io 가 ArgumentError 를 던진다.
+    return (u.scheme == 'http' || u.scheme == 'https') && u.host.isNotEmpty;
+  }
 }

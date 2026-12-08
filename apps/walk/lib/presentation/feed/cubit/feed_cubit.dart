@@ -161,9 +161,12 @@ class FeedCubit extends Cubit<FeedState> {
           merged[e.key] = e.value;
         }
       }
+      final oldLength = state.queue.length;
       emit(
         state.copyWith(queue: [...state.queue, ...fresh], reactions: merged),
       );
+      // 끝 카드 자리에 붙은 글은 onPageChanged 가 불리지 않으니 여기서 잰다.
+      if (state.index == oldLength) _scheduleSeen(state.index);
     } on FeedFailure {
       // 다음에 넘길 때 다시 시도한다.
     } finally {

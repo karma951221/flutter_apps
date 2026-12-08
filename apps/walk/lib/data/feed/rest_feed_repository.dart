@@ -146,6 +146,8 @@ class RestFeedRepository implements FeedRepository {
     } on Exception {
       // SocketException · ClientException · TimeoutException.
       throw const FeedFailure.unreachable();
+    } on ArgumentError {
+      throw const FeedFailure.unreachable();
     }
     if (res.statusCode >= 400) throw FeedFailure.server(res.statusCode);
     return res;

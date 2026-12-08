@@ -19,8 +19,8 @@ python3 supabase/tests/lifelog_feed_check.py                                    
 | 도메인 · 저장소 | `test/domain/feed` · `test/data/feed` | 행 파싱(`post_no` 숫자), 설정 없음 → `notConfigured`, 연결 실패 → `unreachable`, 4xx/5xx → `server`, upsert 본문 · 헤더, 북마크 · 좋아요 끼워 읽기 |
 | 랭커 | `test/domain/feed/feed_ranker_test.dart` | 취향 점수(유형 · 태그 비율), 탐색 섞기, 시드 재현 |
 | cubit | `test/presentation/feed/cubit` | 불러오기 · 이어 붙이기 · 겹친 load 의 낡은 결과 버림, 낙관적 좋아요 · 실패 되돌림, seen 타이머(보일 때만 · 숨으면 멈춤 · 돌아오면 0부터), 북마크 해제 |
-| 화면 | `test/presentation/feed/page` · `widget` | 서버 꺼짐 · 키 없음 · 서버 오류 · 빈 큐 안내, 더블탭 좋아요, 북마크 목록, 원문 열기 실패 스낵바, 긴 카드 넘기기, 이미지 실패 · `Referer` · `memCacheWidth`, 끝 카드 |
-| 셸 | `test/presentation/shell/page/main_shell_page_test.dart` | 탭 순서(도구 · 기록 · 피드 · 물어보기 · 설정), 처음 선택할 때만 load |
+| 화면 | `test/presentation/feed/page` · `widget` | 서버 꺼짐 · 키 없음 · 서버 오류 · 빈 큐 안내, 더블탭 좋아요, 북마크 목록, 원문 열기 실패 스낵바, 긴 카드 넘기기, 이미지 실패 · `Referer` · `ResizeImage` 디코드 상한, 끝 카드 |
+| 셸 | `test/presentation/shell/page/main_shell_page_test.dart` | 탭 순서(도구 · 기록 · 피드 · 물어보기 · 설정), cubit `load` 는 처음 한 번, 복귀 시에는 끝 근처면 이어 붙이기 확인(저장소 `load` 2회) |
 | 컨벤션 | `test/convention` (walk · trader) | `supabase_flutter` 금지 유지, 통근 네트워크 설정, 문서 링크 |
 
 ## 수동 확인 (2026-12-09)

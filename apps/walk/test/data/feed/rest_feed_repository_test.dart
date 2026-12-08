@@ -301,5 +301,36 @@ void main() {
       expect(FeedConfig.parse(url: '', anonKey: 'k').isConfigured, isFalse);
       expect(const FeedConfig().isConfigured, isFalse);
     });
+
+    test('http · https 가 아닌 주소(scheme 없음)는 설정 안 됨', () {
+      expect(
+        FeedConfig.parse(url: 'localhost:54321', anonKey: 'k').isConfigured,
+        isFalse,
+      );
+      expect(
+        FeedConfig.parse(url: 'ftp://h', anonKey: 'k').isConfigured,
+        isFalse,
+      );
+      expect(
+        FeedConfig.parse(url: 'http://', anonKey: 'k').isConfigured,
+        isFalse,
+      );
+    });
+
+    test('scheme 없는 주소는 notConfigured 로 떨어진다', () async {
+      final repo = RestFeedRepository(
+        MockClient((req) async => _json([])),
+        FeedConfig.parse(url: 'localhost:54321', anonKey: 'k'),
+      );
+      await expectLater(repo.load(), throwsA(isA<FeedNotConfigured>()));
+    });
+
+    test('클라이언트가 ArgumentError 를 던져도 FeedFailure 가 된다', () async {
+      final repo = RestFeedRepository(
+        MockClient((req) async => throw ArgumentError('bad')),
+        _ok,
+      );
+      await expectLater(repo.load(), throwsA(isA<FeedUnreachable>()));
+    });
   });
 }

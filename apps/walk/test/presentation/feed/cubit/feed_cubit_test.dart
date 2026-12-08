@@ -210,6 +210,32 @@ void main() {
       await cubit.close();
     });
 
+    test('끝 카드 자리에 붙은 글도 1초 머물면 본 것으로 기록한다', () {
+      fakeAsync((async) {
+        final repo = FakeFeedRepository(
+          posts: [for (var i = 1; i <= 3; i++) fakeFeedPost(i)],
+        );
+        final cubit = _cubit(repo);
+        unawaited(cubit.load());
+        async.flushMicrotasks();
+        cubit.onPageChanged(2);
+        async.flushMicrotasks();
+        cubit.onPageChanged(3); // 끝 카드
+        async.flushMicrotasks();
+        repo.seen.clear();
+        repo.posts = [...repo.posts, fakeFeedPost(4)];
+        cubit
+          ..setVisible(false)
+          ..setVisible(true);
+        async.flushMicrotasks();
+        expect(cubit.state.queue, hasLength(4));
+        expect(cubit.state.index, 3);
+        async.elapse(const Duration(seconds: 1));
+        expect(repo.seen.map((p) => p.postNo), ['4']);
+        unawaited(cubit.close());
+      });
+    });
+
     test('새 글이 없으면 한 번 확인한 뒤로는 더 부르지 않는다', () async {
       final repo = FakeFeedRepository(
         posts: [for (var i = 1; i <= 3; i++) fakeFeedPost(i)],
