@@ -75,6 +75,19 @@ Deno.test("parseDcDetail: 본문 글에 스크립트 · 광고 · 출처 줄 없
   }
 });
 
+Deno.test("parseDcDetail: 자리표시 이미지는 버리고 움짤은 data-gif 를 쓴다", () => {
+  const { imageUrls } = parseDcDetail(
+    fixture("dcbest_post_placeholder_m.html"),
+  );
+  assertEquals(imageUrls, [
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=gifreal1",
+    "https://dcimg6.dcinside.co.kr/viewimage.php?id=anon&no=photo4",
+  ]);
+  for (const url of imageUrls) {
+    assert(!url.includes("nstatic.dcinside.com"), url);
+  }
+});
+
 Deno.test("parseDcDetail: 본문 영역이 없으면 빈 값", () => {
   assertEquals(parseDcDetail("<html></html>"), { bodyText: "", imageUrls: [] });
 });

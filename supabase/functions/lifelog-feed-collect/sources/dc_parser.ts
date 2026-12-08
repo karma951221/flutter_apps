@@ -9,6 +9,9 @@
 // 본문 (모바일, m.dcinside.com/board/dcbest/<no>)
 //   .thum-txtin 안. 이미지는 img[data-original](lazy). 그 안에 광고 슬롯(.adv-groupin · script) 과
 //   "출처: … [원본 보기]"(.original-gall-go) 가 섞여 있어 지운다. 디시콘(.written_dccon) 은 이미지에서 뺀다.
+//   자리표시(조사 2026-12-09): 움짤은 data-original 이 nstatic.dcinside.com/dc/m/img/dccon_loading_nobg200.png 이고
+//   진짜 주소는 data-gif(data-mp4 만 있으면 버린다). 일부 사진은 data-original 이 m_webp.png 이고
+//   진짜 주소가 마크업 어디에도 없다 → 버린다. nstatic.dcinside.com/dc/m/img/ 아래 주소는 이미지로 치지 않는다.
 //
 // 베스트 댓글 — 조사 결과 (2026-12-08)
 //   - 디시 댓글에는 추천 수가 없다. PC 댓글 요청(POST gall.dcinside.com/board/comment/, 본문의 e_s_n_o 토큰 필요)
@@ -145,6 +148,12 @@ export function parseDcList(html: string, sourceId: string): ListItem[] {
   return items;
 }
 
+/** http(s) 주소이면서 디시 lazy-load 자리표시(nstatic 의 /dc/m/img/ 아래)가 아닌 것. */
+function isRealImage(url: string): boolean {
+  return /^https?:\/\//.test(url) &&
+    !/^https?:\/\/nstatic\.dcinside\.com\/dc\/m\/img\//.test(url);
+}
+
 export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {
   const box = parse(html)?.querySelector(".thum-txtin");
   if (!box) return { bodyText: "", imageUrls: [] };
@@ -153,11 +162,16 @@ export function parseDcDetail(html: string): Omit<PostDetail, "bestComments"> {
     "script, style, template, noscript, iframe, ins, .adv-groupin, .original-gall-go, [data-dcads-link]",
   );
   const imageUrls: string[] = [];
-  for (const node of box.querySelectorAll("img[data-original]")) {
+  for (
+    const node of box.querySelectorAll("img[data-original], img[data-gif]")
+  ) {
     const img = node as Element;
     if (img.classList.contains("written_dccon")) continue;
-    const url = img.getAttribute("data-original")?.trim();
-    if (url && /^https?:\/\//.test(url) && !imageUrls.includes(url)) {
+    const gif = img.getAttribute("data-gif")?.trim();
+    const url = gif && isRealImage(gif)
+      ? gif
+      : img.getAttribute("data-original")?.trim();
+    if (url && isRealImage(url) && !imageUrls.includes(url)) {
       imageUrls.push(url);
     }
   }
