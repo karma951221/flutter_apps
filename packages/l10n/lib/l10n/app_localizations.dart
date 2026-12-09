@@ -12041,6 +12041,156 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'넣음 — 할 일 {count}개'**
   String walkChatTodoFormSaved(int count);
+
+  /// 하단 탭: 웃긴 글을 세로로 넘겨 보는 피드
+  ///
+  /// In ko, this message translates to:
+  /// **'피드'**
+  String get walkShellTabFeed;
+
+  /// 피드 탭: 접속 주소 · 키 없이 빌드됐을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'피드 서버 설정이 없어요'**
+  String get walkFunFeedNotConfigured;
+
+  /// 피드 탭: 설정 없음 안내의 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'config/feed.json 에 주소와 키를 넣고 --dart-define-from-file=config/feed.json 으로 빌드해 주세요'**
+  String get walkFunFeedNotConfiguredHint;
+
+  /// 피드 탭: 피드 서버에 닿지 못했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'맥에서 Supabase 가 켜져 있나요?'**
+  String get walkFunFeedUnreachable;
+
+  /// 피드 탭: 서버에 닿지 못함 안내의 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'피드 서버에 닿지 못했어요'**
+  String get walkFunFeedUnreachableHint;
+
+  /// 피드 탭: 서버가 오류 코드로 답했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'피드를 불러오지 못했어요 ({status})'**
+  String walkFunFeedServerError(int status);
+
+  /// 피드 탭: 볼 글이 하나도 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'새 글이 없어요'**
+  String get walkFunFeedEmpty;
+
+  /// 피드 탭: 빈 상태 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'새 글이 모이면 여기에 보여요'**
+  String get walkFunFeedEmptyHint;
+
+  /// 피드 탭 ⋮ 항목 · 북마크 목록 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크'**
+  String get walkFunFeedBookmarks;
+
+  /// 피드 카드: 좋아요 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아요'**
+  String get walkFunFeedLike;
+
+  /// 피드 카드: 북마크 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크'**
+  String get walkFunFeedBookmark;
+
+  /// 피드 카드: 원문을 브라우저로 여는 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 보기'**
+  String get walkFunFeedOpenOriginal;
+
+  /// 피드 카드: 베스트 댓글 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'베스트 댓글'**
+  String get walkFunFeedBestComments;
+
+  /// 피드 카드: 베스트 댓글 옆 답글 수
+  ///
+  /// In ko, this message translates to:
+  /// **'답글 {count}'**
+  String walkFunFeedReplies(int count);
+
+  /// 피드: 좋아요 저장 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아요를 저장하지 못했어요'**
+  String get walkFunFeedLikeFailed;
+
+  /// 피드: 북마크 저장 · 해제 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크를 저장하지 못했어요'**
+  String get walkFunFeedBookmarkFailed;
+
+  /// 피드: 원문 링크를 열지 못했을 때 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'원문을 열지 못했어요'**
+  String get walkFunFeedOpenFailed;
+
+  /// 피드 카드: 이미지 오류 자리의 접근성 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'이미지를 불러오지 못했어요'**
+  String get walkFunFeedImageFailed;
+
+  /// 북마크 목록: 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크한 글이 없어요'**
+  String get walkFunFeedBookmarksEmpty;
+
+  /// 북마크 목록: 읽기 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크를 불러오지 못했어요'**
+  String get walkFunFeedBookmarksLoadFailed;
+
+  /// 북마크 목록: 길게 누르기 시트의 해제 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'북마크 해제'**
+  String get walkFunFeedBookmarkRemove;
+
+  /// 북마크 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'길게 누르면 북마크를 해제해요'**
+  String get walkFunFeedBookmarksFootnote;
+
+  /// 피드 탭: 마지막 글 다음의 끝 카드
+  ///
+  /// In ko, this message translates to:
+  /// **'새 글을 다 봤어요'**
+  String get walkFunFeedEnd;
+
+  /// 피드 끝 카드: 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오면 그 사이 모인 글을 보여 줘요'**
+  String get walkFunFeedEndHint;
+
+  /// 피드 끝 카드: 처음부터 다시 읽는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오기'**
+  String get walkFunFeedReload;
 }
 
 class _AppLocalizationsDelegate

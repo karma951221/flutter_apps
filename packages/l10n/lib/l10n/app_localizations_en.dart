@@ -7345,4 +7345,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String walkChatTodoFormSaved(int count) {
     return 'Added — $count to-dos';
   }
+
+  @override
+  String get walkShellTabFeed => 'Feed';
+
+  @override
+  String get walkFunFeedNotConfigured => 'No feed server is set up';
+
+  @override
+  String get walkFunFeedNotConfiguredHint =>
+      'Put the URL and key in config/feed.json and build with --dart-define-from-file=config/feed.json';
+
+  @override
+  String get walkFunFeedUnreachable => 'Is Supabase running on your Mac?';
+
+  @override
+  String get walkFunFeedUnreachableHint => 'Couldn\'t reach the feed server';
+
+  @override
+  String walkFunFeedServerError(int status) {
+    return 'Couldn\'t load the feed ($status)';
+  }
+
+  @override
+  String get walkFunFeedEmpty => 'No new posts';
+
+  @override
+  String get walkFunFeedEmptyHint => 'New posts will show up here';
+
+  @override
+  String get walkFunFeedBookmarks => 'Bookmarks';
+
+  @override
+  String get walkFunFeedLike => 'Like';
+
+  @override
+  String get walkFunFeedBookmark => 'Bookmark';
+
+  @override
+  String get walkFunFeedOpenOriginal => 'Open original';
+
+  @override
+  String get walkFunFeedBestComments => 'Top comments';
+
+  @override
+  String walkFunFeedReplies(int count) {
+    return '$count replies';
+  }
+
+  @override
+  String get walkFunFeedLikeFailed => 'Couldn\'t save your like';
+
+  @override
+  String get walkFunFeedBookmarkFailed => 'Couldn\'t save the bookmark';
+
+  @override
+  String get walkFunFeedOpenFailed => 'Couldn\'t open the original post';
+
+  @override
+  String get walkFunFeedImageFailed => 'Couldn\'t load the image';
+
+  @override
+  String get walkFunFeedBookmarksEmpty => 'No bookmarks yet';
+
+  @override
+  String get walkFunFeedBookmarksLoadFailed => 'Couldn\'t load bookmarks';
+
+  @override
+  String get walkFunFeedBookmarkRemove => 'Remove bookmark';
+
+  @override
+  String get walkFunFeedBookmarksFootnote =>
+      'Long-press a post to remove its bookmark';
+
+  @override
+  String get walkFunFeedEnd => 'You\'re all caught up';
+
+  @override
+  String get walkFunFeedEndHint => 'Reload to see posts collected since';
+
+  @override
+  String get walkFunFeedReload => 'Reload';
 }

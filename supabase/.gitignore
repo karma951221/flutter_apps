@@ -4,3 +4,5 @@
 
 # 로컬 전용 비밀값
 .env
+.env.local
+.env.*.local

@@ -6768,4 +6768,84 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkChatTodoFormSaved(int count) {
     return '넣음 — 할 일 $count개';
   }
+
+  @override
+  String get walkShellTabFeed => '피드';
+
+  @override
+  String get walkFunFeedNotConfigured => '피드 서버 설정이 없어요';
+
+  @override
+  String get walkFunFeedNotConfiguredHint =>
+      'config/feed.json 에 주소와 키를 넣고 --dart-define-from-file=config/feed.json 으로 빌드해 주세요';
+
+  @override
+  String get walkFunFeedUnreachable => '맥에서 Supabase 가 켜져 있나요?';
+
+  @override
+  String get walkFunFeedUnreachableHint => '피드 서버에 닿지 못했어요';
+
+  @override
+  String walkFunFeedServerError(int status) {
+    return '피드를 불러오지 못했어요 ($status)';
+  }
+
+  @override
+  String get walkFunFeedEmpty => '새 글이 없어요';
+
+  @override
+  String get walkFunFeedEmptyHint => '새 글이 모이면 여기에 보여요';
+
+  @override
+  String get walkFunFeedBookmarks => '북마크';
+
+  @override
+  String get walkFunFeedLike => '좋아요';
+
+  @override
+  String get walkFunFeedBookmark => '북마크';
+
+  @override
+  String get walkFunFeedOpenOriginal => '원문 보기';
+
+  @override
+  String get walkFunFeedBestComments => '베스트 댓글';
+
+  @override
+  String walkFunFeedReplies(int count) {
+    return '답글 $count';
+  }
+
+  @override
+  String get walkFunFeedLikeFailed => '좋아요를 저장하지 못했어요';
+
+  @override
+  String get walkFunFeedBookmarkFailed => '북마크를 저장하지 못했어요';
+
+  @override
+  String get walkFunFeedOpenFailed => '원문을 열지 못했어요';
+
+  @override
+  String get walkFunFeedImageFailed => '이미지를 불러오지 못했어요';
+
+  @override
+  String get walkFunFeedBookmarksEmpty => '북마크한 글이 없어요';
+
+  @override
+  String get walkFunFeedBookmarksLoadFailed => '북마크를 불러오지 못했어요';
+
+  @override
+  String get walkFunFeedBookmarkRemove => '북마크 해제';
+
+  @override
+  String get walkFunFeedBookmarksFootnote => '길게 누르면 북마크를 해제해요';
+
+  @override
+  String get walkFunFeedEnd => '새 글을 다 봤어요';
+
+  @override
+  String get walkFunFeedEndHint => '다시 불러오면 그 사이 모인 글을 보여 줘요';
+
+  @override
+  String get walkFunFeedReload => '다시 불러오기';
 }

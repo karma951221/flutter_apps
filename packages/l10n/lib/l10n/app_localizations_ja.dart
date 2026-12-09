@@ -6756,4 +6756,84 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkChatTodoFormSaved(int count) {
     return '追加済み — $count件';
   }
+
+  @override
+  String get walkShellTabFeed => 'フィード';
+
+  @override
+  String get walkFunFeedNotConfigured => 'フィードサーバーが設定されていません';
+
+  @override
+  String get walkFunFeedNotConfiguredHint =>
+      'config/feed.json にURLとキーを入れ、--dart-define-from-file=config/feed.json でビルドしてください';
+
+  @override
+  String get walkFunFeedUnreachable => 'MacでSupabaseは起動していますか?';
+
+  @override
+  String get walkFunFeedUnreachableHint => 'フィードサーバーに接続できませんでした';
+
+  @override
+  String walkFunFeedServerError(int status) {
+    return 'フィードを読み込めませんでした ($status)';
+  }
+
+  @override
+  String get walkFunFeedEmpty => '新しい投稿はありません';
+
+  @override
+  String get walkFunFeedEmptyHint => '新しい投稿が集まるとここに表示されます';
+
+  @override
+  String get walkFunFeedBookmarks => 'ブックマーク';
+
+  @override
+  String get walkFunFeedLike => 'いいね';
+
+  @override
+  String get walkFunFeedBookmark => 'ブックマーク';
+
+  @override
+  String get walkFunFeedOpenOriginal => '元の投稿を開く';
+
+  @override
+  String get walkFunFeedBestComments => 'ベストコメント';
+
+  @override
+  String walkFunFeedReplies(int count) {
+    return '返信 $count';
+  }
+
+  @override
+  String get walkFunFeedLikeFailed => 'いいねを保存できませんでした';
+
+  @override
+  String get walkFunFeedBookmarkFailed => 'ブックマークを保存できませんでした';
+
+  @override
+  String get walkFunFeedOpenFailed => '元の投稿を開けませんでした';
+
+  @override
+  String get walkFunFeedImageFailed => '画像を読み込めませんでした';
+
+  @override
+  String get walkFunFeedBookmarksEmpty => 'ブックマークした投稿はありません';
+
+  @override
+  String get walkFunFeedBookmarksLoadFailed => 'ブックマークを読み込めませんでした';
+
+  @override
+  String get walkFunFeedBookmarkRemove => 'ブックマークを解除';
+
+  @override
+  String get walkFunFeedBookmarksFootnote => '長押しでブックマークを解除できます';
+
+  @override
+  String get walkFunFeedEnd => '新しい投稿はすべて見ました';
+
+  @override
+  String get walkFunFeedEndHint => '再読み込みするとその間に集まった投稿を表示します';
+
+  @override
+  String get walkFunFeedReload => '再読み込み';
 }

@@ -22,6 +22,7 @@
 | UI 조립 통일 | 시트 · 섹션 머리 · 선택/스위치 행 · 안내 띠 · 카드 · 로딩 · 다이얼로그 버튼 · ⋮ 중복 · 아이콘 기준([UI 가이드](ui-guide.md)) | **코드 완료(2026-11-20) · 실제 폰 대기** |
 | 상단 탭 정리 | **2026-12-06 QA** — 도구 · 기록 탭의 앱바 제목을 없애고 그 자리에 공통 텍스트 상단 탭 `TopTabs`(아이콘 · 밑줄 · 구분선 없음, 고른 칸만 옅은 알약). 탭바 줄이 빠져 360×640dp 에서 크롬 216/192dp → 144dp. 360dp · 글자 1.3배 · ko/en/ja 폭 검사를 두 탭에 붙임(테스트는 SDK Roboto 로 잼). 에뮬레이터(360dp · 1.3배) ko · en · ja 확인, en 도구 탭이 가장 빠듯하나 줄임 없이 들어감 | **코드 완료 · 에뮬레이터 확인(2026-12-06) · 실제 폰 대기** |
 | 길찾기 | **2026-12-06 QA 로 화면에서 뺌** — 도구 탭 상단 탭 · 설정 탭 키 행 · 복원 뒤 키 안내를 없앴다. 코드는 남음(일정 장소 고르기가 `PointPickerPage` 를 쓴다). 예전 범위: 도구 탭 넷째 상단 탭 · 출발/도착 고르기(현재 위치 · 집/회사 · 자주 간 곳 · 최근 · 역/정류장 검색 · 주소) · ODsay 대중교통 경로(지하철 · 버스 · 환승) · 총 시간 순 정렬 · 경로 상세 타임라인 · 같은 쌍 10분 캐시 · 새로고침 · 길찾기 키 설정(앱 안 입력 · 보안 저장 · 백업 제외) | **화면에서 뺌(2026-12-06) · 코드 남음** |
+| 피드 | 웃긴 글 쇼츠 탭. 1단계 = 로컬 Supabase Edge Function 수집기(실베 크롤링 · Claude Haiku 웃김 판단 · 월 $30 상한). 품질 관문 통과 뒤 앱 화면 | **수집기 · 앱 피드 탭 코드 완료(2026-12-09) · 로컬 Supabase 에서 확인 · 원격 배포 대기** |
 
 ## v1
 
@@ -710,6 +711,39 @@ QA 정리 중 받은 요청(2026-11-29 착수).
 - [x] **일기 검색 한 화면 결과** (2026-12-06) — QA: 빈 상태 아이콘이 가운데가 아님 · 결과 행끼리 잘 안 갈림 · 글/스토리/해시태그/장소 탭이 과함. 시안 3안(그룹 섹션 · 필터 칩 · 섞기) 중 **그룹 섹션형**으로. 탭을 없애고 입력 하나로 네 묶음을 함께 조회(첫 결과가 다 모이면 한 번에 표시), 해시태그 · 장소는 칩(8개 + 머리 '더 보기'로 펼침) · 스토리 `StoryRow` 3개 + 더 보기 · 글은 카드(날짜 시각 · 일치 강조 3줄 · 사진 썸네일). 묶음 머리 `AppSectionHeader` '이름 개수', 빈 묶음은 숨김. 검색 전 · 결과 없음 · 오류 안내는 남은 영역(키보드 위) 정중앙, 넘치면 스크롤. 앱바에 지우기 버튼. 검색 전 태그 · 장소 상위 추천은 뺐다
   - 검증: `flutter analyze` 0(walk · l10n) · 일기 테스트 381건 통과(검색 화면 16 — 정중앙 · 키보드 · 360dp · 글자 1.3배 · ko/en/ja 넘침 포함). walk 전체 6262건 중 `backup_page_test` tearDownAll 1건 실패 — 단독 실행은 17건 통과라 부하 때 흔들림으로 보고 따로 둠
   - [ ] 에뮬레이터 · 실기기에서 모양 확인(이번엔 `adb` 가 PATH 에 없어 위젯 테스트로만 봤다)
+
+## 피드 (2026-12-08)
+
+[계획](features/feed/plan.md) · [설계](../../../docs/superpowers/specs/2026-12-08-walk-feed-design.md) · [1단계 실행 계획](../../../docs/superpowers/plans/2026-12-08-walk-feed-collector.md)
+
+- [x] **1단계 수집기** — 로컬 Supabase Edge Function `lifelog-feed-collect`(실베 크롤링 → Claude Haiku 판단 → 저장)
+  - [x] 함수 뼈대 · 설정(`config.ts`)
+  - [x] `lifelog_feed_*` 테이블 · 권한 검사(`supabase/tests/lifelog_feed_check.py`)
+  - [x] 실베 소스 · 파서(목록 · 본문 · 베스트 댓글)
+  - [x] 판단기 rules · ollama · claude
+  - [x] 수집 파이프라인 · 함수 진입점(`RunReport`)
+  - [x] 로컬 실행 도구 — 품질 리포트(`supabase/scripts/lifelog_feed_report.py`) · cron 등록(`supabase/scripts/lifelog_feed_cron.sql`) ·
+    [실행 절차](features/feed/plan.md#로컬-실행-절차). cron 은 성공 1건 확인 뒤 해제해 두었다
+  - [x] 비용 상한 — 월 $30 을 넘을 수 없는 예약 · 정산 장부(`lifelog_feed_reserve` · `settle`), 모델 허용 목록(Haiku 5.5 · Sonnet 5.5 · Sonnet 5)
+  - [x] 마무리(최종 리뷰) — 호출자는 service_role 만(anon 키는 403) · 실행 임대로 겹침 방지(`lifelog_feed_run_lease`) ·
+    이미지는 바이트로 알아본 jpeg · png · gif · webp 만 Claude 에 보냄 · 파서 캐시 문서를 고치지 않음
+- [x] **품질 관문** — 통과(2026-12-09). 판단기는 **`claude-haiku-5-5`** 로 정했다(50개 판단 $0.036, 글당 약 $0.0007).
+  gemma4(Ollama) [v2](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v2.md) 와
+  Haiku [v3](../../../docs/superpowers/specs/2026-12-08-walk-feed-quality-report-v3-haiku.md) 를 견줘 골랐다.
+  코드 기본값은 아직 `FEED_JUDGE=rules` 라 선택은 `.env.local`(`FEED_JUDGE=claude` · `FEED_JUDGE_MODEL=claude-haiku-5-5`)에 있다
+- [x] **앱 피드 탭** (2026-12-09) — 도구 · 기록 · **피드** · 물어보기 · 설정. [계획](../../../docs/superpowers/plans/2026-12-09-walk-feed-app.md) ·
+  [기록](features/feed/history.md) · [테스트](features/feed/testing.md) · [앱 실행](features/feed/plan.md#앱-실행)
+  - [x] 도메인 · REST 저장소(`http` + PostgREST, `supabase_flutter` 안 씀) · 접속 설정(`config/feed.json`)
+  - [x] 취향 순서 `FeedRanker` · `FeedCubit` · `BookmarksCubit`
+  - [x] 피드 탭 · 카드(세로 넘기기 · 좋아요 · 북마크 · 원문 열기) · 북마크 화면
+  - 검증: walk `flutter test` · `flutter analyze` 통과, 로컬 anon 으로 반응 upsert 실제 확인, 에뮬레이터에서 카드 확인([테스트](features/feed/testing.md))
+  - [ ] **남은 것**
+    - 원격 Supabase 에 마이그레이션 · 수집 함수 배포 — **미룸(2026-12-10 결정)**. 당분간 맥의 로컬 Supabase 에서 Claude(또는 Ollama) 판단기로 모으고, 실기기는 같은 와이파이로 붙어 쓴다([앱 실행](features/feed/plan.md#앱-실행))
+    - [ ] 실기기(같은 와이파이) 실사용 확인 — cron 자동 수집이 쌓이는지 · 카드 넘기기 · 좋아요 · 북마크
+    - 인증 · RLS 전환 — 지금은 anon 이 반응 표를 함께 쓴다(기기 한 대 · 한 사람 전제). 계정별 반응이 필요하면 `user_id` 열과 정책이 필요하다
+    - cron 주기 · 켜 두기 결정(지금은 해제 상태) 과 코드 기본 판단기(`FEED_JUDGE`)를 `claude` 로 바꿀지
+    - 실기기에서 손으로 넘겨 보며 긴 카드 겹침 넘기기(overscroll) 감 확인
+    - 북마크 화면에서 해제해도 열린 카드는 다음 load 까지 북마크로 보임 · 탭 복귀 시 끝 근처 추가 load
 
 ## 다음 할 일
 

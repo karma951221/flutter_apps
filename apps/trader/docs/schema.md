@@ -60,6 +60,7 @@ pawlog 의 `walk_posts` · `walk_post_likes`(§18)는 `profiles` 에서 1:N 으�
 갈래다 — 트레이더 테이블과 선이 없다.
 모닥의 `modak_*` 아홉 표(§19)도 `profiles` 에서 내려가는 별도 갈래다 — 트레이더 테이블과는
 `blocks`(§13 · `is_blocked_with()`)를 함께 쓰는 것 말고는 선이 없다. 모양은 §19 의 그림에 있다.
+Life Log(walk 앱) 피드의 `lifelog_feed_*` 세 표(§20)는 `profiles` 와 선이 없는 독립 표다 — 1단계는 계정 없이 쓴다.
 아직 없는 테이블의 계획은 [기획서](overview.md)에 있고, 여기에는 **실제로 존재하는 것만** 적는다.
 
 ---
@@ -2990,3 +2991,149 @@ Postgres Changes 는 구독자 권한으로 `modak_messages_select_member` 를 �
   reporter 위조 `403`, 내 신고만 보이고 anon 은 `401`
 - **탈퇴.** 모닥지기가 `delete_account` 하면 모닥은 남은 멤버에게 남고 `owner_id` null, 둘러보기에서 빠진다.
   그 사람의 메시지는 sender null 로 남고 `modak_profiles` · 멤버 행은 지워진다
+
+---
+
+## 20. Life Log 피드 — `lifelog_feed_posts` · `lifelog_feed_reactions` · `lifelog_feed_taste`
+
+walk(Life Log) 앱의 피드. Edge Function `lifelog-feed-collect` 가 디시인사이드 실베 글을 모아 AI 로
+"웃긴가" 를 판정해 넣고, 앱이 읽는다. pawlog 의 `walk_posts`(§18)와 섞이지 않게 `lifelog_feed_`
+접두사를 쓴다. 트레이더 · pawlog 테이블과 선이 없고 `profiles` 도 참조하지 않는다.
+설계는 [피드 설계](../../../docs/superpowers/specs/2026-12-08-walk-feed-design.md) 에 있다.
+([20261207171227](../../../supabase/migrations/20261207171227_lifelog_feed.sql))
+
+```sql
+create table public.lifelog_feed_posts (
+  source_id     text        not null,           -- 수집처 (예: 'dc_best')
+  post_no       bigint      not null,           -- 수집처의 글 번호
+  title         text        not null,
+  board         text,
+  url           text        not null,
+  posted_at     timestamptz,
+  upvotes       integer,
+  comment_count integer,
+  thumbnail_url text,
+  body_text     text,
+  image_urls    text[]      not null default '{}',   -- 주소만 둔다. 이미지는 저장하지 않는다
+  best_comments jsonb       not null default '[]',
+  status        text        not null default 'collected'
+                            check (status in ('collected', 'judged', 'judge_failed', 'gone')),
+  funny         real        check (funny between 0 and 1),
+  types         text[]      not null default '{}',
+  tags          text[]      not null default '{}',
+  reason        text,
+  judge         text,                                -- 판정기 (ollama · claude · rules)
+  attempts      integer     not null default 0,
+  judged_at     timestamptz,
+  created_at    timestamptz not null default now(),
+  primary key (source_id, post_no)
+);
+-- (status, created_at desc) · (funny desc) where status = 'judged'
+
+create table public.lifelog_feed_reactions (
+  source_id  text        not null,
+  post_no    bigint      not null,
+  liked      boolean     not null default false,
+  bookmarked boolean     not null default false,
+  seen_at    timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (source_id, post_no),
+  foreign key (source_id, post_no)
+    references public.lifelog_feed_posts (source_id, post_no) on delete cascade
+);
+
+create table public.lifelog_feed_taste (
+  id          integer     primary key default 1 check (id = 1),   -- 항상 한 행
+  summary     text,
+  liked_count integer     not null default 0,
+  updated_at  timestamptz not null default now()
+);
+```
+
+**상태 전이(`status`).** 수집되면 `collected`. 판정이 끝나면 `judged`(`funny` · `types` · `tags` ·
+`reason` · `judge` · `judged_at` 이 채워진다). 판정이 실패하면 `judge_failed` 로 두고 `attempts` 를
+올려 다시 시도한다. 원본이 지워진 글은 `gone`. 마이그레이션은 `taste` 에 `id = 1` 행을 하나 심는다.
+
+**권한(1단계).**
+
+| 표 | anon · authenticated | service_role |
+|---|---|---|
+| `lifelog_feed_posts` | `select` | 전부 |
+| `lifelog_feed_taste` | `select` | 전부 |
+| `lifelog_feed_reactions` | `select` · `insert` · `update` (`delete` 없음 — 취소는 `false` 로 되돌린다) | 전부 |
+
+세 표 모두 RLS 가 켜져 있다. 위 권한을 정책(`using (true)`)과 GRANT 양쪽에 명시했고, 기본 권한은 모두
+회수한 뒤 필요한 것만 다시 줬다. `posts` · `taste` 쓰기는 Edge Function(service_role)만 한다.
+이미 있는 글에만 반응을 달 수 있다(FK) — 글을 지우면 반응도 함께 지워진다.
+
+### `lifelog_feed_api_usage` — Claude 비용 장부
+
+([20261208160919](../../../supabase/migrations/20261208160919_lifelog_feed_api_usage.sql))
+Claude 판단기 호출 한 건당 한 행. 함수가 호출 전에 이번 달(Asia/Seoul) 누적 `cost_usd` 를 읽어 월 예산(최대 30)
+을 넘지 않게 하고, 호출 뒤 응답 `usage` 로 계산한 비용을 적는다.
+
+```sql
+create table public.lifelog_feed_api_usage (
+  id            bigint        generated always as identity primary key,
+  created_at    timestamptz   not null default now(),
+  model         text          not null,
+  input_tokens  integer       not null default 0 check (input_tokens >= 0),
+  output_tokens integer       not null default 0 check (output_tokens >= 0),
+  cost_usd      numeric(14,8) not null check (cost_usd >= 0),
+  post_key      text          -- 'source_id:post_no'. 취향 요약 호출은 null
+);
+-- (created_at)
+```
+
+RLS 를 켜고 정책을 두지 않으며 anon · authenticated 권한은 모두 회수했다(읽기도 쓰기도 불가).
+service_role 만 `select` · `insert` · `delete`(`update` 없음 — 장부는 덧붙이기만, 지우기는 정리용)와
+id 시퀀스 `usage`.
+
+**예약 → 정산 (함수 둘).**
+([20261208161738](../../../supabase/migrations/20261208161738_lifelog_feed_usage_reserve.sql))
+Edge Function 은 표를 직접 쓰지 않고 아래 함수로만 비용을 잡는다. 둘 다 `security definer` ·
+`set search_path = ''` 이고 EXECUTE 는 `service_role` 에만 있다(public · anon · authenticated 회수).
+
+| 함수 | 하는 일 |
+|---|---|
+| `lifelog_feed_reserve(p_model, p_post_key, p_worst_cost, p_budget) → bigint` | `pg_advisory_xact_lock` 을 잡고 이번 달(Asia/Seoul) `cost_usd` 합 + 최악 비용이 `least(p_budget, 30)` 이하일 때만 `cost_usd = 최악 비용` 행을 넣어 id 를 돌려준다. 넘거나 예산 ≤ 0 · 최악 비용 < 0 이면 `null`(행 없음) |
+| `lifelog_feed_settle(p_id, p_input_tokens, p_output_tokens, p_actual_cost) → void` | 그 행의 토큰 · 비용을 실제 값으로 바꾼다 |
+
+호출 순서: reserve 가 `null` 이거나 오류면 Claude 를 부르지 않는다 → 호출 → 응답에 `usage` 가 있으면 settle.
+시간 초과 · 읽을 수 없는 본문 · settle 실패면 예약(최악 비용)이 그대로 남아 보수적으로 센다. 확인과 삽입이 한
+트랜잭션이라 동시에 불러도 예산을 넘지 못한다.
+
+### `lifelog_feed_run_lease` — 수집 실행 임대
+
+([20261208171011](../../../supabase/migrations/20261208171011_lifelog_feed_run_lease.sql))
+수집 실행이 겹치면 DC 요청 간격이 깨지고 같은 글을 두 번 판단해 비용이 두 번 든다. 한 번에 한 실행만
+돌도록 한 행짜리 표를 임대로 쓴다. 연결 풀에서 세션 advisory lock 이 새는 문제를 피하려 락 대신 만료
+시각을 쓴다.
+
+```sql
+create table public.lifelog_feed_run_lease (
+  id           int         primary key check (id = 1),  -- 한 행
+  holder       uuid        not null,                    -- 쥔 실행의 토큰
+  locked_until timestamptz not null                     -- 이 시각이 지나면 누구나 가져간다
+);
+```
+
+RLS 를 켜고 정책 없음, anon · authenticated 권한은 모두 회수했다(표는 함수로만 만진다).
+
+| 함수 (`security definer` · `search_path = ''` · EXECUTE 는 `service_role` 만) | 하는 일 |
+|---|---|
+| `lifelog_feed_acquire_run(p_ttl_seconds) → uuid` | 행이 없거나 만료됐으면 토큰을 넣고 돌려준다(ttl 은 1초–1시간으로 잘림). 남이 쥐고 있으면 `null` |
+| `lifelog_feed_release_run(p_holder) → void` | 그 토큰의 임대를 바로 만료시킨다. 다른 토큰이면 아무것도 안 한다 |
+
+함수 진입점은 먼저 `Authorization: Bearer` 가 `SUPABASE_SERVICE_ROLE_KEY` 와 같은지 본다(아니면 403 —
+`verify_jwt` 는 anon 키도 통과시키기 때문). 그다음 임대를 600초로 잡고 못 잡으면 `{"skipped":"running"}`(200)
+을 돌려주고 끝낸다. 실행이 끝나면 놓고, 비정상 종료면 ttl 뒤 풀린다.
+
+**TODO — 원격 반영 전.** 1단계는 계정 없이 개인 도구로 쓰는 로컬 전제라 anon 이 `reactions` 를 읽고
+쓴다. 원격 `db push` 는 하지 않는다. 원격에 올리기 전 첫 작업은 **인증 도입 + RLS 전환**이다 —
+`reactions` 에 `user_id`(→ `profiles`) 를 더해 기본키를 `(user_id, source_id, post_no)` 로 바꾸고 본인
+정책으로 좁히며, anon 쓰기를 닫는다.
+
+검증: `python3 supabase/tests/lifelog_feed_check.py` 45건(2026-12-09, 실행 임대의 anon 거부 · 두 번째 획득 null · 남의 토큰 해제 무시 · ttl 만료 · 함수가 떠 있으면 anon 키 호출 403 포함. 그 전 35건: api_usage 의 anon 접근 거부 · service 삽입 · CHECK · 수정 불가, reserve/settle 의 anon 거부 · 30 상한 · 예산 0 · 동시 예약 10건 중 1건만 통과 · 정산 포함). 처음 15건: service 삽입 · anon 읽기 ·
+anon 의 posts 삽입 · 수정 거부 · `funny = 1.5` CHECK 거부 · anon 의 reactions upsert · 읽기 ·
+없는 글 반응 FK 거부 · anon 의 taste 쓰기 거부.
