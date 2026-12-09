@@ -2843,6 +2843,12 @@
   "@walkAlarmTitleHint": {
     "description": "알람 편집 — 제목 입력 힌트"
   },
+  "walkAlarmAiFillHint": "예: 평일 아침 7시 출근",
+  "@walkAlarmAiFillHint": {"description": "알람 작성 화면 AI로 채우기 입력 칸 안내"},
+  "walkChatAlarmFormOpen": "알람 만들기 열기 — {summary}",
+  "@walkChatAlarmFormOpen": {"description": "답 말풍선 아래 칩: 채운 새 알람 작성 화면을 연다 — summary 는 라벨 · 시각 · 반복", "placeholders": {"summary": {"type": "String"}}},
+  "walkChatAlarmFormSaved": "저장함 — {summary}",
+  "@walkChatAlarmFormSaved": {"description": "답 말풍선 아래 칩: 채운 알람을 저장했다(누를 수 없음)", "placeholders": {"summary": {"type": "String"}}},
   "walkAlarmSilentWhenMuted": "무음 · 진동 모드에선 진동만",
   "@walkAlarmSilentWhenMuted": {
     "description": "알람 편집 — 무음 모드 체크 줄"
@@ -6157,6 +6163,12 @@
   "@walkChatEventFormOpen": {"description": "답 말풍선 아래 칩: 채운 일정 작성 화면을 연다 — title 은 제목, when 은 날짜 시각", "placeholders": {"title": {"type": "String"}, "when": {"type": "String"}}},
   "walkChatEventFormSaved": "저장함 — {title} · {when}",
   "@walkChatEventFormSaved": {"description": "답 말풍선 아래 칩: 채운 일정을 저장했다(누를 수 없음)", "placeholders": {"title": {"type": "String"}, "when": {"type": "String"}}},
+  "walkChatDiaryFormOpen": "일기 쓰기 열기 — {first}",
+  "@walkChatDiaryFormOpen": {"description": "답 말풍선 아래 칩: 채운 일기 작성 화면을 연다 — first 는 글 첫 줄", "placeholders": {"first": {"type": "String"}}},
+  "walkChatDiaryFormSaved": "올림 — {first}",
+  "@walkChatDiaryFormSaved": {"description": "답 말풍선 아래 칩: 채운 일기를 올렸다(누를 수 없음)", "placeholders": {"first": {"type": "String"}}},
+  "walkDiaryAiFillHint": "예: 오늘 한강에서 친구랑 자전거 탔어",
+  "@walkDiaryAiFillHint": {"description": "일기 작성 화면 AI로 채우기 입력 칸 안내"},
   "walkChatEventSaved": "일정에 저장했어요",
   "@walkChatEventSaved": {"description": "채팅에서 연 일정 작성 화면에서 저장한 뒤 스낵바"},
   "walkChatToolImageFailed": "그림 못 만듦",

@@ -3770,6 +3770,24 @@ abstract class AppLocalizations {
   /// **'예: 출근'**
   String get walkAlarmTitleHint;
 
+  /// 알람 작성 화면 AI로 채우기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 평일 아침 7시 출근'**
+  String get walkAlarmAiFillHint;
+
+  /// 답 말풍선 아래 칩: 채운 새 알람 작성 화면을 연다 — summary 는 라벨 · 시각 · 반복
+  ///
+  /// In ko, this message translates to:
+  /// **'알람 만들기 열기 — {summary}'**
+  String walkChatAlarmFormOpen(String summary);
+
+  /// 답 말풍선 아래 칩: 채운 알람을 저장했다(누를 수 없음)
+  ///
+  /// In ko, this message translates to:
+  /// **'저장함 — {summary}'**
+  String walkChatAlarmFormSaved(String summary);
+
   /// 알람 편집 — 무음 모드 체크 줄
   ///
   /// In ko, this message translates to:
@@ -10523,6 +10541,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'저장함 — {title} · {when}'**
   String walkChatEventFormSaved(String title, String when);
+
+  /// 답 말풍선 아래 칩: 채운 일기 작성 화면을 연다 — first 는 글 첫 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 쓰기 열기 — {first}'**
+  String walkChatDiaryFormOpen(String first);
+
+  /// 답 말풍선 아래 칩: 채운 일기를 올렸다(누를 수 없음)
+  ///
+  /// In ko, this message translates to:
+  /// **'올림 — {first}'**
+  String walkChatDiaryFormSaved(String first);
+
+  /// 일기 작성 화면 AI로 채우기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 오늘 한강에서 친구랑 자전거 탔어'**
+  String get walkDiaryAiFillHint;
 
   /// 채팅에서 연 일정 작성 화면에서 저장한 뒤 스낵바
   ///

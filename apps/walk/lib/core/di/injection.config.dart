@@ -108,6 +108,7 @@ import '../../data/weather/weather_location_source.dart' as _i1033;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
+import '../../domain/alarm/ai_fill/alarm_form_tools.dart' as _i198;
 import '../../domain/alarm/holiday/device_holiday_source.dart' as _i77;
 import '../../domain/alarm/holiday/holiday_calendar.dart' as _i961;
 import '../../domain/alarm/holiday/holiday_calendar_access.dart' as _i227;
@@ -171,6 +172,7 @@ import '../../domain/commute/repository/route_preference_repository.dart'
     as _i130;
 import '../../domain/commute/repository/subway_arrival_source.dart' as _i960;
 import '../../domain/commute/usecase/commute_use_case.dart' as _i453;
+import '../../domain/diary/ai_fill/diary_form_tools.dart' as _i239;
 import '../../domain/diary/classify/story_classifier.dart' as _i470;
 import '../../domain/diary/draft/draft_writer.dart' as _i856;
 import '../../domain/diary/location/place_source.dart' as _i693;
@@ -290,6 +292,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
@@ -468,6 +471,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i880.ChatModelCatalog>(
       () => _i878.PrefsChatModelCatalog(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i239.DiaryFormTools>(
+      () =>
+          _i239.DiaryFormTools(gh<_i300.DiaryPreferences>(), gh<_i494.Clock>()),
     );
     gh.lazySingleton<_i693.PlaceSource>(
       () => registerModule.placeSource(
@@ -987,12 +994,6 @@ extension GetItInjectableX on _i174.GetIt {
         catalog: gh<_i880.ChatModelCatalog>(),
       ),
     );
-    gh.lazySingleton<_i1056.AiFillForms>(
-      () => _i1056.AiFillForms(
-        gh<_i1072.EventFormTools>(),
-        gh<_i465.TodoFormTools>(),
-      ),
-    );
     gh.lazySingleton<_i626.RingArchiver>(
       () => _i626.RingArchiver(
         gh<_i353.RingLogSource>(),
@@ -1006,6 +1007,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceSource>(),
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
+      ),
+    );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(
+        gh<_i1072.EventFormTools>(),
+        gh<_i465.TodoFormTools>(),
+        gh<_i198.AlarmFormTools>(),
+        gh<_i239.DiaryFormTools>(),
       ),
     );
     gh.lazySingleton<List<_i355.BackupAreaSource>>(

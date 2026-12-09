@@ -13,11 +13,11 @@ import '../cubit/alarm_edit_result.dart';
 import '../cubit/alarm_list_cubit.dart';
 import '../cubit/alarm_list_state.dart';
 import '../cubit/alarm_save_result.dart';
-import '../format/alarm_format.dart';
 import '../widget/alarm_kind_sheet.dart';
 import '../widget/alarm_pause_banner.dart';
 import '../widget/alarm_pause_sheet.dart';
 import '../widget/alarm_permission_banner.dart';
+import '../widget/alarm_saved_snack_bar.dart';
 import '../widget/alarm_menu_sheet.dart';
 import '../widget/alarm_summary_card.dart';
 import '../widget/alarm_tile.dart';
@@ -224,20 +224,8 @@ class _AlarmListPageState extends State<AlarmListPage> {
     AppSnackBar.show(context, message: message, type: type);
   }
 
-  /// 저장 · 켜기 뒤 스낵바 — 남은 시간, 또는 쉬는 기간이라 울리지 않는다는 안내.
-  void _showSaved(BuildContext context, AlarmSaveResult result) {
-    final l10n = AppLocalizations.of(context);
-    AppSnackBar.show(
-      context,
-      message: switch (result) {
-        AlarmRingsIn(:final untilRing) => l10n.walkAlarmRingsIn(
-          AlarmFormat.duration(l10n, untilRing),
-        ),
-        AlarmPausedOut() => l10n.walkAlarmSavedPausedOut,
-      },
-      type: result is AlarmPausedOut ? AppSnackBarType.warning : AppSnackBarType.success,
-    );
-  }
+  void _showSaved(BuildContext context, AlarmSaveResult result) =>
+      showAlarmSavedSnackBar(context, result);
 
   @override
   Widget build(BuildContext context) {

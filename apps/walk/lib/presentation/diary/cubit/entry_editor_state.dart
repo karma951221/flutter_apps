@@ -73,6 +73,10 @@ class EntryEditorState with _$EntryEditorState {
   @override
   final bool classifying;
 
+  /// "AI로 채우기"로 글을 채운 횟수 — 바뀌면 화면이 글 칸을 [draft] 의 글로 다시 채운다.
+  @override
+  final int fills;
+
   const EntryEditorState({
     this.editingId,
     required this.draft,
@@ -90,6 +94,7 @@ class EntryEditorState with _$EntryEditorState {
     this.photoMetas = const {},
     this.storyChosen = false,
     this.classifying = false,
+    this.fills = 0,
   });
 
   bool get isEditing => editingId != null;

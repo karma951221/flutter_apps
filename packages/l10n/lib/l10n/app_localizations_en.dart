@@ -2129,6 +2129,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkAlarmTitleHint => 'e.g. Work';
 
   @override
+  String get walkAlarmAiFillHint => 'e.g. Weekdays at 7am for work';
+
+  @override
+  String walkChatAlarmFormOpen(String summary) {
+    return 'Open new alarm — $summary';
+  }
+
+  @override
+  String walkChatAlarmFormSaved(String summary) {
+    return 'Saved — $summary';
+  }
+
+  @override
   String get walkAlarmSilentWhenMuted =>
       'Vibrate only in silent or vibrate mode';
 
@@ -6345,6 +6358,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String walkChatEventFormSaved(String title, String when) {
     return 'Saved — $title · $when';
   }
+
+  @override
+  String walkChatDiaryFormOpen(String first) {
+    return 'Open diary entry — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return 'Posted — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint =>
+      'e.g. Rode bikes by the river with a friend today';
 
   @override
   String get walkChatEventSaved => 'Saved to your schedule';

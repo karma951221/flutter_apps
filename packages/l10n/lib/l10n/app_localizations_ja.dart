@@ -1995,6 +1995,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAlarmTitleHint => '例: 出勤';
 
   @override
+  String get walkAlarmAiFillHint => '例: 平日の朝7時に出勤';
+
+  @override
+  String walkChatAlarmFormOpen(String summary) {
+    return 'アラームの作成を開く — $summary';
+  }
+
+  @override
+  String walkChatAlarmFormSaved(String summary) {
+    return '保存済み — $summary';
+  }
+
+  @override
   String get walkAlarmSilentWhenMuted => 'マナー・サイレントモードでは振動のみ';
 
   @override
@@ -5849,6 +5862,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkChatEventFormSaved(String title, String when) {
     return '保存済み — $title · $when';
   }
+
+  @override
+  String walkChatDiaryFormOpen(String first) {
+    return '日記を開く — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return '投稿済み — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint => '例: 今日は友だちと川沿いを自転車で走った';
 
   @override
   String get walkChatEventSaved => '予定に保存しました';

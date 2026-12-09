@@ -1998,6 +1998,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkAlarmTitleHint => '예: 출근';
 
   @override
+  String get walkAlarmAiFillHint => '예: 평일 아침 7시 출근';
+
+  @override
+  String walkChatAlarmFormOpen(String summary) {
+    return '알람 만들기 열기 — $summary';
+  }
+
+  @override
+  String walkChatAlarmFormSaved(String summary) {
+    return '저장함 — $summary';
+  }
+
+  @override
   String get walkAlarmSilentWhenMuted => '무음 · 진동 모드에선 진동만';
 
   @override
@@ -5858,6 +5871,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkChatEventFormSaved(String title, String when) {
     return '저장함 — $title · $when';
   }
+
+  @override
+  String walkChatDiaryFormOpen(String first) {
+    return '일기 쓰기 열기 — $first';
+  }
+
+  @override
+  String walkChatDiaryFormSaved(String first) {
+    return '올림 — $first';
+  }
+
+  @override
+  String get walkDiaryAiFillHint => '예: 오늘 한강에서 친구랑 자전거 탔어';
 
   @override
   String get walkChatEventSaved => '일정에 저장했어요';
