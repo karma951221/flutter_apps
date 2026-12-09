@@ -94,9 +94,10 @@ PC 본문은 `.write_div` 부분만 파싱한다. rules 판단기는 이미지�
 2. **접속 설정** — `apps/walk/config/feed.example.json` 을 `config/feed.json` 으로 복사해 키를 채운다. `config/feed.json` 은
    gitignore 이므로 커밋하지 않는다.
    - 에뮬레이터: `FEED_SUPABASE_URL` = `http://10.0.2.2:54321`(에뮬레이터에서 본 맥). 이 값이 안드로이드 기본이다.
-   - 실기기: USB 로 연결해 `adb reverse tcp:54321 tcp:54321` 를 하고 `FEED_SUPABASE_URL` = `http://localhost:54321` 로 둔다.
-     디버그 설정이 평문을 `10.0.2.2` · `localhost` · `127.0.0.1` 만 허용하므로 LAN 주소(`http://<맥 IP>:54321`)를 쓰려면
-     먼저 debug `network_security_config.xml` 에 그 주소를 넣어야 한다.
+   - 실기기(같은 와이파이): `FEED_SUPABASE_URL` = `http://<맥 IP>:54321`(지금 `172.30.1.82`). 에뮬레이터도 이 주소로 붙는다.
+     디버그 `network_security_config.xml` 이 이 IP 만 평문으로 허용하므로, 맥 IP 가 바뀌면(`ipconfig getifaddr en0`)
+     두 곳을 함께 바꾼다. 맥 방화벽이 켜져 있으면 54321 을 열어야 한다.
+   - 실기기(USB): `adb reverse tcp:54321 tcp:54321` 를 하고 `FEED_SUPABASE_URL` = `http://localhost:54321` 로 둔다.
 3. **실행** — `cd apps/walk && flutter run -d <기기> --dart-define-from-file=config/feed.json`. 키가 없으면 피드 탭이
    "config/feed.json" 안내를 보이고(재시도 없음), 서버가 꺼져 있으면 "맥에서 Supabase 가 켜져 있나요?" 와 다시 시도를 보인다.
 4. 디버그 빌드만 `10.0.2.2` · `localhost` · `127.0.0.1` 평문 HTTP 를 허용한다(`android/app/src/debug/res/xml/network_security_config.xml`).
