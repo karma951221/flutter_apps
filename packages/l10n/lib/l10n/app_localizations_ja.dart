@@ -4006,6 +4006,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatHistoryRetentionFailed => '保存期間を変更できませんでした';
 
   @override
+  String get walkChatClosedSnack => '会話を閉じました';
+
+  @override
+  String get walkChatReopen => '開き直す';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return '会話を続ける · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => 'たった今';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    return '$minutes分前';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => '使用量を読み込めませんでした';
 
   @override

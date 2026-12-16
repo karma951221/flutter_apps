@@ -4376,6 +4376,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t change how long conversations are kept';
 
   @override
+  String get walkChatClosedSnack => 'Chat closed';
+
+  @override
+  String get walkChatReopen => 'Reopen';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return 'Continue chat · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => 'just now';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => 'Couldn\'t load usage';
 
   @override
