@@ -356,4 +356,54 @@ void main() {
     expect(values.first, 1);
     expect(values.last, 2);
   });
+
+  group('고정 메모(내 취향, v5 kind)', () {
+    test('kind 를 저장 · 읽고, 고쳐도 그대로다. 보통 메모는 note', () async {
+      final id = await repo.create(
+        const WikiNoteDraft(
+          title: '내 취향',
+          summary: '요약',
+          body: '본문',
+          autoMemory: true,
+          kind: WikiNoteKind.tasteProfile,
+        ),
+      );
+      final plain = await repo.create(_draft('보통'));
+
+      await repo.update(id, _draft('내 취향', body: '새 본문'));
+
+      expect((await only(id)).kind, WikiNoteKind.tasteProfile);
+      expect((await only(id)).pinned, isTrue);
+      expect((await only(plain)).kind, WikiNoteKind.note);
+      final row = await (db.select(
+        db.wikiNotes,
+      )..where((w) => w.id.equals(plain))).getSingle();
+      expect(row.kind, isNull);
+    });
+
+    test('목록 · 검색 · 한 쪽은 고정 메모가 맨 앞, 나머지는 최근 순', () async {
+      final pinned = await repo.create(
+        const WikiNoteDraft(
+          title: '내 취향',
+          summary: '카페',
+          body: '라떼',
+          kind: WikiNoteKind.tasteProfile,
+        ),
+      );
+      clock.advance(const Duration(minutes: 1));
+      final a = await repo.create(_draft('카페 메모', body: '라떼'));
+      clock.advance(const Duration(minutes: 1));
+      final b = await repo.create(_draft('러닝'));
+
+      expect([for (final n in await repo.all()) n.id], [pinned, b, a]);
+      expect([for (final n in await repo.notes().first) n.id], [pinned, b, a]);
+      expect([
+        for (final n in await repo.watchNotes(limit: 2).first) n.id,
+      ], [pinned, b]);
+      expect([
+        for (final n in await repo.watchNotes(query: '라떼', limit: 5).first)
+          n.id,
+      ], [pinned, a]);
+    });
+  });
 }

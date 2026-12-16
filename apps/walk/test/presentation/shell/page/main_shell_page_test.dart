@@ -69,6 +69,11 @@ import 'package:walk/presentation/alarm/page/alarm_edit_page.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
+import 'package:walk/presentation/chat/chat_open_requests.dart';
+import 'package:walk/presentation/chat/wiki/page/wiki_page.dart';
+import 'package:walk/domain/chat/memory/auto_memory.dart';
+import 'package:walk/domain/chat/memory/memory_notices.dart';
+import '../../chat/wiki/wiki_fakes.dart';
 import 'package:walk/presentation/diary/page/diary_tab.dart';
 import 'package:walk/presentation/commute/page/commute_tab.dart';
 import 'package:walk/presentation/lock/media_pick_guard.dart';
@@ -2354,7 +2359,102 @@ void main() {
       verifyNever(weather.resumed);
     });
   });
+
+  group('자동 기억 알림 · 실행(2026-12-16)', () {
+    late _MockAutoMemory auto;
+    late MemoryNotices notices;
+    late MemoryWikiRepository memoryWiki;
+    final canRuns = <bool Function()>[];
+
+    setUp(() async {
+      canRuns.clear();
+      auto = _MockAutoMemory();
+      when(
+        () => auto.onAppActive(canRun: any(named: 'canRun')),
+      ).thenAnswer((invocation) async {
+        canRuns.add(invocation.namedArguments[#canRun] as bool Function());
+      });
+      notices = MemoryNotices();
+      memoryWiki = MemoryWikiRepository([wikiNote(1, title: '카페 취향')]);
+      await getIt.unregister<WikiRepository>();
+      getIt
+        ..registerSingleton<WikiRepository>(memoryWiki)
+        ..registerSingleton<AutoMemory>(auto)
+        ..registerSingleton<MemoryNotices>(notices)
+        ..registerSingleton<ChatOpenRequests>(ChatOpenRequests());
+      when(() => getIt<ChatSession>().busy).thenReturn(false);
+      when(() => getIt<ChatSession>().target).thenReturn(null);
+    });
+    tearDown(() => memoryWiki.close());
+
+    testWidgets('시작할 때 일기 자동 기억 · 취향 프로필을 부르고, 잠기면 canRun 이 false', (
+      tester,
+    ) async {
+      await enableDiaryLock();
+      await pump(tester);
+
+      verify(() => auto.onAppActive(canRun: any(named: 'canRun'))).called(1);
+      expect(canRuns.single(), isFalse);
+
+      await tapTab(tester, '기록');
+      for (final d in '1234'.split('')) {
+        await tester.tap(find.widgetWithText(TextButton, d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      // 풀리면 다시 부른다(하루 · 주 규칙은 각자 본다).
+      verify(() => auto.onAppActive(canRun: any(named: 'canRun'))).called(1);
+      expect(canRuns.last(), isTrue);
+    });
+
+    testWidgets('기억한 결과는 잠깐 모아 "위키에 n개 기억했어요" 하나로, [보기]는 위키를 연다', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      notices
+        ..report(const MemorizeOutcome(created: 1))
+        ..report(const MemorizeOutcome(updated: 1));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      expect(find.text('위키에 2개 기억했어요'), findsOneWidget);
+      expect(notices.pending.isEmpty, isTrue);
+
+      await tester.tap(find.text('보기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WikiPage), findsOneWidget);
+      expect(find.text('카페 취향'), findsOneWidget);
+    });
+
+    testWidgets('잠긴 동안 · 답하는 중에는 미뤘다가 풀리면 알린다', (tester) async {
+      await enableDiaryLock();
+      await pump(tester);
+
+      notices.report(const MemorizeOutcome(created: 3));
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('위키에 3개 기억했어요'), findsNothing);
+      expect(notices.pending.total, 3);
+
+      await tapTab(tester, '기록');
+      when(() => getIt<ChatSession>().busy).thenReturn(true);
+      for (final d in '1234'.split('')) {
+        await tester.tap(find.widgetWithText(TextButton, d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('위키에 3개 기억했어요'), findsNothing);
+
+      when(() => getIt<ChatSession>().busy).thenReturn(false);
+      await tapTab(tester, '도구');
+      expect(find.text('위키에 3개 기억했어요'), findsOneWidget);
+    });
+  });
 }
+
+class _MockAutoMemory extends Mock implements AutoMemory {}
 
 class _MockMapView extends MockCubit<MapViewState> implements MapViewCubit {}
 

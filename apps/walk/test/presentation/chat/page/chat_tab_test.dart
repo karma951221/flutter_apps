@@ -28,7 +28,6 @@ import 'package:walk/domain/chat/chat_settings.dart';
 import 'package:walk/domain/chat/chat_trace.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
-import 'package:walk/domain/chat/entity/wiki_note.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/repository/wiki_repository.dart';
 import 'package:walk/domain/chat/keyboard_insets.dart';
@@ -46,6 +45,7 @@ import 'package:walk/domain/lock/lock_config.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_history_page.dart';
 import 'package:walk/presentation/chat/chat_back_controller.dart';
+import 'package:walk/presentation/chat/chat_open_requests.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
 import 'package:walk/presentation/chat/cubit/chat_cubit.dart';
 import 'package:walk/presentation/chat/widget/chat_bubble_view.dart';
@@ -1570,123 +1570,60 @@ void main() {
     });
   });
 
-  group('위키로 정리', () {
-    const distill = Key('chat-menu-distill');
-    const candidate = WikiCandidate.create(
-      title: '기상 시간',
-      summary: '평일 7시',
-      body: '평일엔 7시에 일어난다',
-    );
-
-    setUp(() {
-      when(() => history.turns(any())).thenAnswer((_) async => const []);
-      when(
-        () => distiller.distill(
-          conversationId: any(named: 'conversationId'),
-          target: any(named: 'target'),
-        ),
-      ).thenAnswer(
-        (_) async => const WikiDistillResult.candidates([candidate]),
-      );
-    });
-
+  group('위키 정리는 위키 화면으로(2026-12-16)', () {
     /// 질문 하나를 보내 답을 받는다 — 대화가 저장돼 c1 이 열린다.
     Future<void> saved(WidgetTester tester) async {
+      when(() => history.turns(any())).thenAnswer((_) async => const []);
       answer('산책을 했어요');
       await pump(tester);
       await tester.tap(find.text('어제 뭐 했어?'));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('저장된 대화가 열려 있으면 ⋮ 에 [위키로 정리]가 [위키]와 [임시 대화로 시작] 사이에', (
-      tester,
-    ) async {
+    testWidgets('저장된 대화가 열려 있어도 ⋮ 에 [위키로 정리]가 없다', (tester) async {
       await saved(tester);
       await openMenu(tester);
 
-      final keys = [
-        'chat-menu-wiki',
-        'chat-menu-distill',
-        'chat-menu-temporary',
-      ];
-      final tops = [
-        for (final k in keys) tester.getTopLeft(find.byKey(Key(k))).dy,
-      ];
-      expect(tops, [...tops]..sort());
-      expect(tops.toSet(), hasLength(3));
-      expect(find.text('위키로 정리'), findsOneWidget);
-      // 누르기 전에는 위키가 생기지 않는다 — 답이 끝나도 정리 요청 · 저장이 없다.
+      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
+      expect(find.byKey(const Key('chat-menu-temporary')), findsOneWidget);
+      expect(find.byKey(const Key('chat-menu-distill')), findsNothing);
+      expect(find.text('위키로 정리'), findsNothing);
       verifyNever(
         () => distiller.distill(
           conversationId: any(named: 'conversationId'),
           target: any(named: 'target'),
         ),
       );
-      expect(wiki.created, isEmpty);
-      expect(wiki.updated, isEmpty);
     });
 
-    testWidgets('빈 대화면 없다', (tester) async {
+    testWidgets('셸이 ChatOpenRequests 로 보낸 대화를 연다', (tester) async {
+      final requests = ChatOpenRequests();
+      getIt.registerSingleton<ChatOpenRequests>(requests);
+      when(
+        () => history.watchExists('c9'),
+      ).thenAnswer((_) => Stream.value(true));
+      when(() => history.turns('c9')).thenAnswer(
+        (_) async => [
+          ChatTurnRecord(
+            conversationId: 'c9',
+            seq: 1,
+            question: '지난 주말?',
+            answer: '한강을 걸었어요',
+            citedEntryIds: const [],
+            stopped: false,
+            vendor: ChatVendor.anthropic,
+            model: 'claude-test',
+            askedAt: diaryT0,
+          ),
+        ],
+      );
       await pump(tester);
-      await openMenu(tester);
-      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
 
-    testWidgets('임시 대화면 없다', (tester) async {
-      answer('산책을 했어요');
-      await pump(tester);
-      await tapMenu(tester, 'chat-menu-temporary');
-      await tester.tap(find.text('어제 뭐 했어?'));
+      requests.open('c9');
       await tester.pumpAndSettle();
 
-      await openMenu(tester);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('답하는 중이면 없다', (tester) async {
-      await saved(tester);
-      final pending = StreamController<ChatEvent>();
-      addTearDown(pending.close);
-      when(() => session.ask(any())).thenAnswer((_) => pending.stream);
-      await tester.enterText(find.byType(TextField), '또?');
-      await tester.tap(find.byTooltip('보내기'));
-      await tester.pump();
-      expect(find.byTooltip('답 멈추기'), findsOneWidget);
-
-      await tester.tap(menu());
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('키가 없으면 없다', (tester) async {
-      await saved(tester);
-      settings.key = null;
-      final navigator = await pushCover(tester);
-      navigator.pop();
-      await tester.pumpAndSettle();
-
-      await openMenu(tester);
-      expect(find.byKey(const Key('menu-settings-chat')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('누르면 후보 시트', (tester) async {
-      await saved(tester);
-      await tapMenu(tester, 'chat-menu-distill');
-
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byKey(const Key('wiki-candidate-0')), findsOneWidget);
-      expect(find.text('기상 시간'), findsOneWidget);
-      verify(
-        () => distiller.distill(
-          conversationId: 'c1',
-          target: (vendor: ChatVendor.anthropic, model: 'claude-test'),
-        ),
-      ).called(1);
-      expect(wiki.created, isEmpty);
+      expect(find.text('지난 주말?'), findsOneWidget);
+      expect(find.text('한강을 걸었어요'), findsOneWidget);
     });
   });
 

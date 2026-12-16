@@ -389,6 +389,25 @@ class DriftDiaryRepository implements DiaryRepository {
   }
 
   @override
+  Future<List<DiaryEntry>> entriesChangedSince(
+    DateTime since, {
+    required int limit,
+  }) async {
+    assert(limit > 0, 'entriesChangedSince limit must be positive');
+    final rows = await _db
+        .customSelect(
+          'SELECT e.* FROM entries e '
+          'WHERE e.deleted_at IS NULL '
+          'AND julianday(e.updated_at) > julianday(?) '
+          'ORDER BY julianday(e.updated_at) ASC, '
+          'julianday(e.created_at) ASC LIMIT ?',
+          variables: [Variable<DateTime>(since), Variable.withInt(limit)],
+        )
+        .get();
+    return _assemble([for (final r in rows) _db.entries.map(r.data)]);
+  }
+
+  @override
   Future<List<DiaryEntry>> locatedEntriesBetween(
     DateTime from,
     DateTime to, {

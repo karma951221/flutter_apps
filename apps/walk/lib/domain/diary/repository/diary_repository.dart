@@ -95,6 +95,13 @@ abstract interface class DiaryRepository {
     int limit = 50,
   });
 
+  /// updatedAt 이 [since] 보다 뒤인 기록(휴지통 제외, 모든 스토리 — 새로 쓴 것도 createdAt =
+  /// updatedAt 이라 든다), updatedAt 오름차순, 최대 [limit]개. 일기 자동 기억이 쓴다.
+  Future<List<DiaryEntry>> entriesChangedSince(
+    DateTime since, {
+    required int limit,
+  });
+
   // 휴지통
 
   /// deletedAt = now. updatedAt 은 그대로. 이미 휴지통이면 처음 deletedAt 을 유지한다.

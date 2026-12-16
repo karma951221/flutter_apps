@@ -25,6 +25,20 @@ void main() {
     expect(s.autoMemory, isFalse);
   });
 
+  test('일기 자동 기억 · 취향 프로필은 처음 켬, 따로 저장한다', () async {
+    final s = await settingsOf({PrefsChatMemorySettings.diaryMemoryKey: 'x'});
+    expect(s.diaryMemory, isTrue);
+    expect(s.tasteProfile, isTrue);
+
+    await s.setDiaryMemory(false);
+    expect(s.diaryMemory, isFalse);
+    expect(s.tasteProfile, isTrue);
+    expect(s.autoMemory, isTrue);
+
+    await s.setTasteProfile(false);
+    expect(s.tasteProfile, isFalse);
+  });
+
   test('지운 제목은 맞춘 키로, 겹치면 뒤로, 최대 50개', () async {
     final s = await settingsOf({});
     await s.forget(' 커피  취향 ');

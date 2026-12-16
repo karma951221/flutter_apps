@@ -7460,4 +7460,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => 'Reload';
+
+  @override
+  String get walkChatUsageDiaryMemory => 'Diary auto memory';
+
+  @override
+  String get walkChatUsageTasteProfile => 'Taste profile';
+
+  @override
+  String get walkChatDiaryMemory => 'Remember diary automatically';
+
+  @override
+  String get walkChatTasteProfile => 'Taste profile';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return 'Diary auto memory runs once a day when you open the app (while the diary is unlocked) and saves lasting details from new or edited entries to the wiki. When first turned on, it starts from the last $days days. Taste profile rewrites the \"내 취향\" note once a week from your wiki, diary tags and places, alarm stop times, and feed likes (pinned at the top of the wiki; deleting it turns this off). Diary text and the wiki are sent automatically to the low-cost model of the AI connected in Ask.';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remembered $count notes in the wiki',
+      one: 'Remembered 1 note in the wiki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkChatMemoryView => 'View';
+
+  @override
+  String get walkChatWikiMemorizeNow => 'Organize now';
+
+  @override
+  String get walkChatWikiMemorizing =>
+      'Looking for things to remember in recent chats and diary…';
+
+  @override
+  String get walkChatWikiMemorizeNone => 'Nothing new to remember';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable =>
+      'Connect an AI and agree to sending in Ask settings to organize';
+
+  @override
+  String get walkChatWikiPinnedBadge => 'Pinned';
 }

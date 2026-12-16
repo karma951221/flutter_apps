@@ -12239,6 +12239,78 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 불러오기'**
   String get walkFunFeedReload;
+
+  /// 사용량 화면: 일기 자동 기억 쓰임 줄 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억'**
+  String get walkChatUsageDiaryMemory;
+
+  /// 사용량 화면: 취향 프로필 쓰임 줄 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 프로필'**
+  String get walkChatUsageTasteProfile;
+
+  /// 물어보기 설정 › 위키: 일기 자동 기억 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억'**
+  String get walkChatDiaryMemory;
+
+  /// 물어보기 설정 › 위키: '내 취향' 프로필 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 프로필'**
+  String get walkChatTasteProfile;
+
+  /// 물어보기 설정 › 위키: 일기 자동 기억 · 취향 프로필 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억은 하루 한 번, 앱을 열 때(일기가 잠겨 있지 않을 때) 새로 쓰거나 고친 일기를 정리해 위키에 남겨요. 처음 켜면 최근 {days}일 일기부터 봐요. 취향 프로필은 일주일에 한 번 위키 · 일기 태그와 장소 · 알람을 끈 시각 · 피드 좋아요로 \'내 취향\' 메모를 고쳐 써요(위키 맨 위에 고정, 지우면 꺼져요). 이때 일기 글과 위키가 물어보기에 연결한 AI의 저렴한 모델로 자동으로 보내져요.'**
+  String walkChatMemoryAutoNote(int days);
+
+  /// 자동 기억(대화 · 일기 · 취향 프로필)이 위키에 쓴 뒤 조용한 스낵바 — 만들거나 고친 메모 수
+  ///
+  /// In ko, this message translates to:
+  /// **'위키에 {count}개 기억했어요'**
+  String walkChatMemorySaved(int count);
+
+  /// 자동 기억 스낵바: 위키를 여는 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'보기'**
+  String get walkChatMemoryView;
+
+  /// 위키 화면 ⋮: 최근 대화 · 일기를 지금 위키에 정리
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 정리'**
+  String get walkChatWikiMemorizeNow;
+
+  /// 위키 화면: 지금 정리 진행 안내 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 대화 · 일기에서 기억할 내용을 찾는 중…'**
+  String get walkChatWikiMemorizing;
+
+  /// 위키 화면: 지금 정리 뒤 남긴 것이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 기억할 내용이 없어요'**
+  String get walkChatWikiMemorizeNone;
+
+  /// 위키 화면: 지금 정리 — 키 · 동의 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기 설정에서 AI를 연결하고 보내기에 동의하면 정리할 수 있어요'**
+  String get walkChatWikiMemorizeUnavailable;
+
+  /// 위키 목록 · 메모: '내 취향' 프로필 메모 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'고정'**
+  String get walkChatWikiPinnedBadge;
 }
 
 class _AppLocalizationsDelegate

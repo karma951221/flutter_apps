@@ -7,6 +7,8 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/memory/chat_memorizer.dart';
 import '../../../domain/chat/memory/chat_memory_settings.dart';
+import '../../../domain/chat/memory/diary_memorizer.dart';
+import '../../../domain/chat/memory/taste_profiler.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/repository/wiki_repository.dart';
 import '../../diary/page/diary_route.dart';
@@ -18,8 +20,8 @@ import 'wiki_index_size_sheet.dart';
 
 /// 물어보기 설정 화면에서 ChatSettingsSection 아래.
 ///
-/// 대화 보관 기간 · 사용량 화면 바로가기 · 대화 모두 지우기 · 대화 자동 기억 · 위키 색인 크기 ·
-/// 위키 모두 지우기.
+/// 대화 보관 기간 · 사용량 화면 바로가기 · 대화 모두 지우기 · 대화 자동 기억 · 일기 자동 기억 ·
+/// 취향 프로필 · 위키 색인 크기 · 위키 모두 지우기.
 /// cubit 은 이 섹션이 소유한다.
 class ChatHistorySettingsSection extends StatelessWidget {
   const ChatHistorySettingsSection({super.key});
@@ -36,6 +38,12 @@ class ChatHistorySettingsSection extends StatelessWidget {
           : null,
       memorizer: getIt.isRegistered<ChatMemorizer>()
           ? getIt<ChatMemorizer>()
+          : null,
+      diaryMemorizer: getIt.isRegistered<DiaryMemorizer>()
+          ? getIt<DiaryMemorizer>()
+          : null,
+      tasteProfiler: getIt.isRegistered<TasteProfiler>()
+          ? getIt<TasteProfiler>()
           : null,
     )..load(),
     child: const _ChatHistorySettingsView(),
@@ -72,11 +80,15 @@ class _ChatHistorySettingsView extends StatelessWidget {
     }
   }
 
-  Future<void> _setAutoMemory(BuildContext context, bool value) async {
+  /// 자동 기억 스위치들(대화 · 일기 · 취향 프로필) — 저장 실패는 같은 스낵바.
+  Future<void> _setSwitch(
+    BuildContext context,
+    Future<void> Function(ChatHistorySettingsCubit cubit) set,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ChatHistorySettingsCubit>();
     try {
-      await cubit.setAutoMemory(value);
+      await set(cubit);
     } on Object {
       if (!context.mounted) return;
       AppSnackBar.show(
@@ -203,9 +215,30 @@ class _ChatHistorySettingsView extends StatelessWidget {
               leading: const Icon(Icons.psychology_outlined),
               title: Text(l10n.walkChatAutoMemory),
               value: state.autoMemory,
-              onChanged: (v) => _setAutoMemory(context, v),
+              onChanged: (v) => _setSwitch(context, (c) => c.setAutoMemory(v)),
             ),
             AppFootnote(l10n.walkChatAutoMemoryNote),
+            AppSwitchTile(
+              key: const Key('chat-history-diary-memory'),
+              leading: const Icon(Icons.auto_stories_outlined),
+              title: Text(l10n.walkChatDiaryMemory),
+              value: state.diaryMemory,
+              onChanged: (v) =>
+                  _setSwitch(context, (c) => c.setDiaryMemory(v)),
+            ),
+            AppSwitchTile(
+              key: const Key('chat-history-taste-profile'),
+              leading: const Icon(Icons.favorite_border),
+              title: Text(l10n.walkChatTasteProfile),
+              value: state.tasteProfile,
+              onChanged: (v) =>
+                  _setSwitch(context, (c) => c.setTasteProfile(v)),
+            ),
+            AppFootnote(
+              l10n.walkChatMemoryAutoNote(
+                DiaryMemorizer.initialWindow.inDays,
+              ),
+            ),
             AppListTile(
               key: const Key('chat-history-wiki-size'),
               leading: const Icon(Icons.format_list_numbered_outlined),

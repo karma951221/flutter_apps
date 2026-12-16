@@ -9,11 +9,12 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 /// drift_dev 의 SchemaVerifier(api/migrations_native.dart)는 저장소의 drift 2.34.4 와
 /// 컴파일되지 않는다(chat_database.dart 의 schemaVersion 주석). 그래서 같은 생성 도우미
 /// (generated/, drift_schemas/chat/ 에서 만듦)로 v1 DB 를 파일에 만들고, ChatDatabase 로
-/// 열어 올린 뒤 sqlite_master 를 도우미의 최신(v4) DB 와 비교한다.
+/// 열어 올린 뒤 sqlite_master 를 도우미의 최신(v5) DB 와 비교한다.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final helper = GeneratedHelper();
@@ -66,7 +67,7 @@ void main() {
   }
 
   Future<Map<String, Object>> expectedLatest() async {
-    final db = helper.databaseForVersion(NativeDatabase.memory(), 4);
+    final db = helper.databaseForVersion(NativeDatabase.memory(), 5);
     try {
       return await schemaOf(db);
     } finally {
@@ -82,7 +83,7 @@ void main() {
     await db.close();
   }
 
-  test('v1 → v4 가 스키마 v4 와 같다', () async {
+  test('v1 → v5 가 스키마 v5 와 같다', () async {
     await createV1(null);
 
     final db = ChatDatabase(NativeDatabase(file));
@@ -96,10 +97,10 @@ void main() {
       'wiki_notes_updated_at': [0, 'updated_at'],
     });
     expect(migrated, expected);
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
   });
 
-  test('새로 만든 v4 도 스키마 v4 와 같다', () async {
+  test('새로 만든 v5 도 스키마 v5 와 같다', () async {
     final db = ChatDatabase(NativeDatabase.memory());
     final created = await schemaOf(db);
     await db.close();
@@ -107,7 +108,7 @@ void main() {
     expect(created, await expectedLatest());
   });
 
-  test('v1 의 대화 · 턴 · 사용량 행이 v4 에 그대로 남는다', () async {
+  test('v1 의 대화 · 턴 · 사용량 행이 v5 에 그대로 남는다', () async {
     final askedAt = DateTime(2026, 11, 1, 9);
     // v1 이 저장하던 모양(로컬 시각 + 오프셋 글).
     final mapper = ChatDatabase(NativeDatabase.memory());
@@ -176,7 +177,7 @@ void main() {
     expect(notes, isEmpty);
   });
 
-  test('v2 의 턴이 v4 로 올라도 남고 attachments 는 빈 목록이다', () async {
+  test('v2 의 턴이 v5 로 올라도 남고 attachments 는 빈 목록이다', () async {
     final askedAt = DateTime(2026, 11, 1, 9);
     final mapper = ChatDatabase(NativeDatabase.memory());
     final at = mapper.typeMapping.mapToSqlVariable(askedAt)! as String;
@@ -219,10 +220,10 @@ void main() {
     expect(turns.single.question, 'q');
     expect(turns.single.attachments, '[]');
     expect(schema, await expectedLatest());
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
   });
 
-  test('v3 의 대화 · 메모가 v4 로 올라도 남고 새 열은 null 이다', () async {
+  test('v3 의 대화 · 메모가 v5 로 올라도 남고 새 열은 null 이다', () async {
     final mapper = ChatDatabase(NativeDatabase.memory());
     final at =
         mapper.typeMapping.mapToSqlVariable(DateTime(2026, 11, 1, 9))!
@@ -263,6 +264,43 @@ void main() {
     // 예전 대화는 자동 기억이 돌아보지 않는다(null), 예전 메모는 직접 만든 것.
     expect(conversation.memorizedSeq, isNull);
     expect(note.autoMemory, isNull);
+    expect(note.kind, isNull);
     expect(schema, await expectedLatest());
+  });
+
+  test('v4 의 메모가 v5 로 올라도 남고 kind 는 null(보통 메모)이다', () async {
+    final mapper = ChatDatabase(NativeDatabase.memory());
+    final at =
+        mapper.typeMapping.mapToSqlVariable(DateTime(2026, 12, 1, 9))!
+            as String;
+    await mapper.close();
+    final old =
+        helper.databaseForVersion(NativeDatabase(file), 4) as v4.DatabaseAtV4;
+    await old.customSelect('SELECT 1').get();
+    await old
+        .into(old.wikiNotes)
+        .insert(
+          v4.WikiNotesCompanion.insert(
+            title: 't',
+            summary: 's',
+            body: 'b',
+            createdAt: at,
+            updatedAt: at,
+            autoMemory: const Value(1),
+          ),
+        );
+    await old.close();
+
+    final db = ChatDatabase(NativeDatabase(file));
+    final note = await db.select(db.wikiNotes).getSingle();
+    final schema = await schemaOf(db);
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    await db.close();
+
+    expect(note.title, 't');
+    expect(note.autoMemory, isTrue);
+    expect(note.kind, isNull);
+    expect(schema, await expectedLatest());
+    expect(version.data.values.single, 5);
   });
 }

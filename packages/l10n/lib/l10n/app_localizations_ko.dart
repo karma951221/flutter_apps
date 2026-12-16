@@ -6876,4 +6876,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '다시 불러오기';
+
+  @override
+  String get walkChatUsageDiaryMemory => '일기 자동 기억';
+
+  @override
+  String get walkChatUsageTasteProfile => '취향 프로필';
+
+  @override
+  String get walkChatDiaryMemory => '일기 자동 기억';
+
+  @override
+  String get walkChatTasteProfile => '취향 프로필';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return '일기 자동 기억은 하루 한 번, 앱을 열 때(일기가 잠겨 있지 않을 때) 새로 쓰거나 고친 일기를 정리해 위키에 남겨요. 처음 켜면 최근 $days일 일기부터 봐요. 취향 프로필은 일주일에 한 번 위키 · 일기 태그와 장소 · 알람을 끈 시각 · 피드 좋아요로 \'내 취향\' 메모를 고쳐 써요(위키 맨 위에 고정, 지우면 꺼져요). 이때 일기 글과 위키가 물어보기에 연결한 AI의 저렴한 모델로 자동으로 보내져요.';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    return '위키에 $count개 기억했어요';
+  }
+
+  @override
+  String get walkChatMemoryView => '보기';
+
+  @override
+  String get walkChatWikiMemorizeNow => '지금 정리';
+
+  @override
+  String get walkChatWikiMemorizing => '최근 대화 · 일기에서 기억할 내용을 찾는 중…';
+
+  @override
+  String get walkChatWikiMemorizeNone => '새로 기억할 내용이 없어요';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable =>
+      '물어보기 설정에서 AI를 연결하고 보내기에 동의하면 정리할 수 있어요';
+
+  @override
+  String get walkChatWikiPinnedBadge => '고정';
 }

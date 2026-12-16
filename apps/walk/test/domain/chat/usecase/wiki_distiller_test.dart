@@ -887,6 +887,89 @@ void main() {
       expect(r, const WikiDistillResult.failed(ChatFailure.noKey));
       expect(model.requests, isEmpty);
     });
+
+    DiaryEntry entry(String id, String body, {List<String> tags = const []}) =>
+        DiaryEntry(
+          id: id,
+          storyId: 'daily',
+          body: body,
+          occurredAt: DateTime(2026, 12, 10, 8),
+          createdAt: DateTime(2026, 12, 10, 8),
+          updatedAt: DateTime(2026, 12, 10, 8),
+          media: const [],
+          tags: tags,
+        );
+
+    test('일기 자동 기억 — 초안 모델 · diaryMemory 사용량 · 일기 id 만 링크로 남긴다', () async {
+      final model = _FakeModel([
+        _json([
+          {
+            'action': 'new',
+            'title': '카페',
+            'summary': '라떼파',
+            'body': '라떼를 자주 마신다 [[일기:e1]] [[일기:zz]]',
+          },
+        ]),
+      ]);
+
+      final r = await memoryOf(model).memorizeDiary(
+        entries: [
+          entry('e1', '오늘도 라떼', tags: ['카페']),
+        ],
+        forgotten: ['운동'],
+      );
+
+      final candidate = candidatesOf(r).single as WikiCreateCandidate;
+      expect(candidate.body, '라떼를 자주 마신다 [[일기:e1]]');
+      final request = model.requests.single;
+      expect(request.model, haiku);
+      expect(request.webSearch, isFalse);
+      expect(request.system, contains('사용자가 쓴 일기'));
+      expect(request.system, contains('운동'));
+      final text = _userText(request);
+      expect(text, contains('<entry id="e1" date="2026-12-10">'));
+      expect(text, contains('태그: #카페'));
+      expect(text, contains('오늘도 라떼'));
+      expect(usage.records.single.purpose, ChatUsagePurpose.diaryMemory);
+    });
+
+    test('일기가 없으면 보내지 않는다', () async {
+      final model = _FakeModel([]);
+
+      final r = await memoryOf(model).memorizeDiary(entries: const []);
+
+      expect(r, const WikiDistillResult.candidates([]));
+      expect(model.requests, isEmpty);
+    });
+
+    test('취향 프로필 — read_wiki 없이 후보 하나 · tasteProfile 사용량 · 준 메모만 링크', () async {
+      wiki.stored = [wikiNote(3), wikiNote(4)];
+      final model = _FakeModel([
+        _json([
+          {
+            'action': 'new',
+            'title': '내 취향',
+            'summary': '라떼와 러닝',
+            'body': '[음식]\n- 라떼 [[3]] [[4]] [[일기:e1]]',
+          },
+          {'action': 'new', 'title': '둘째', 'summary': 's', 'body': ''},
+        ]),
+      ]);
+
+      final r = await memoryOf(model).profileTaste(
+        material: '<wiki>…</wiki>',
+        noteIds: {3},
+        entryIds: {'e1'},
+      );
+
+      final candidate = candidatesOf(r).single as WikiCreateCandidate;
+      expect(candidate.body, '[음식]\n- 라떼 [[3]] [[일기:e1]]');
+      final request = model.requests.single;
+      expect(request.tools, isEmpty);
+      expect(request.system, contains('취향 프로필'));
+      expect(_userText(request), '<wiki>…</wiki>');
+      expect(usage.records.single.purpose, ChatUsagePurpose.tasteProfile);
+    });
   });
 }
 

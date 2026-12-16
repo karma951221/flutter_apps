@@ -6864,4 +6864,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '再読み込み';
+
+  @override
+  String get walkChatUsageDiaryMemory => '日記の自動記憶';
+
+  @override
+  String get walkChatUsageTasteProfile => '好みプロフィール';
+
+  @override
+  String get walkChatDiaryMemory => '日記を自動で記憶';
+
+  @override
+  String get walkChatTasteProfile => '好みプロフィール';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return '日記の自動記憶は1日1回、アプリを開いたとき(日記がロックされていないとき)に新しく書いた・直した日記を整理してWikiに残します。初めてオンにすると直近$days日分から見ます。好みプロフィールは週に1回、Wiki・日記のタグと場所・アラームを止めた時刻・フィードのいいねから「내 취향」メモを書き直します(Wikiの一番上に固定、削除するとオフになります)。このとき日記の文章とWikiが「質問」に接続したAIの低価格モデルへ自動で送信されます。';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    return 'Wikiに$count件記憶しました';
+  }
+
+  @override
+  String get walkChatMemoryView => '見る';
+
+  @override
+  String get walkChatWikiMemorizeNow => '今すぐ整理';
+
+  @override
+  String get walkChatWikiMemorizing => '最近の会話・日記から記憶する内容を探しています…';
+
+  @override
+  String get walkChatWikiMemorizeNone => '新しく記憶する内容はありません';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable => '「質問」の設定でAIを接続し送信に同意すると整理できます';
+
+  @override
+  String get walkChatWikiPinnedBadge => '固定';
 }
