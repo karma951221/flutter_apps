@@ -4011,6 +4011,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatHistoryRetentionFailed => '보관 기간을 바꾸지 못했어요';
 
   @override
+  String get walkChatClosedSnack => '대화를 닫았어요';
+
+  @override
+  String get walkChatReopen => '다시 열기';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return '이어서 대화하기 · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => '방금';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    return '$minutes분 전';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => '사용량을 불러오지 못했어요';
 
   @override

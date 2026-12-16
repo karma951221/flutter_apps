@@ -7362,6 +7362,36 @@ abstract class AppLocalizations {
   /// **'보관 기간을 바꾸지 못했어요'**
   String get walkChatHistoryRetentionFailed;
 
+  /// 채팅 탭: 뒤로가기 · 새 대화로 저장된 대화를 닫았을 때 스낵바(다시 열기 동작과 함께)
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 닫았어요'**
+  String get walkChatClosedSnack;
+
+  /// 채팅 탭: 닫은 대화를 되돌리는 스낵바 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 열기'**
+  String get walkChatReopen;
+
+  /// 채팅 탭 첫 화면: 1시간 안에 나눈 대화를 이어가는 카드의 보조 줄. when 은 상대 시각(방금 · n분 전)
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 대화하기 · {when}'**
+  String walkChatResumeSubtitle(String when);
+
+  /// 채팅 탭 이어가기 카드의 상대 시각 — 1분 안
+  ///
+  /// In ko, this message translates to:
+  /// **'방금'**
+  String get walkChatResumeJustNow;
+
+  /// 채팅 탭 이어가기 카드의 상대 시각 — 1시간 안
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 전'**
+  String walkChatResumeMinutesAgo(int minutes);
+
   /// 사용량 화면: 읽기 실패 안내
   ///
   /// In ko, this message translates to:

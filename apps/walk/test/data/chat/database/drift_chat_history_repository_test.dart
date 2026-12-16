@@ -155,6 +155,29 @@ void main() {
     expect([for (final c in list) c.turnCount], [2, 1]);
   });
 
+  test('latest 는 가장 최근에 고친 대화 하나(턴 수 포함) · 없으면 null · 쓰면 다시 낸다', () async {
+    final emitted = <String?>[];
+    final sub = repo.latest().listen((c) => emitted.add(c?.id));
+    await pumpEventQueue();
+    expect(emitted, [null]);
+
+    final a = await repo.appendTurn(turn: _draft('a'));
+    clock.advance(const Duration(minutes: 1));
+    await repo.appendTurn(turn: _draft('b'));
+    await pumpEventQueue();
+    expect(emitted.last, 'c2');
+
+    clock.advance(const Duration(minutes: 1));
+    await repo.appendTurn(conversationId: a.conversationId, turn: _draft('a2'));
+    await pumpEventQueue();
+    await sub.cancel();
+
+    expect(emitted.last, 'c1');
+    final latest = await repo.latest().first;
+    expect(latest?.turnCount, 2);
+    expect(latest?.updatedAt, t0.add(const Duration(minutes: 2)));
+  });
+
   test('쓰면 스트림이 다시 낸다', () async {
     final emitted = <List<String>>[];
     final sub = repo.conversations().listen(
@@ -397,7 +420,10 @@ void main() {
       clock.advance(const Duration(minutes: 1));
       await repo.appendTurn(turn: _draft('다른 대화'));
       clock.advance(const Duration(minutes: 1));
-      await repo.appendTurn(conversationId: a.conversationId, turn: _draft('이어서'));
+      await repo.appendTurn(
+        conversationId: a.conversationId,
+        turn: _draft('이어서'),
+      );
 
       final recent = await repo.recentQuestions(limit: 2);
 
