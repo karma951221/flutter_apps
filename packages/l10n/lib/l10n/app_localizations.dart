@@ -2732,6 +2732,18 @@ abstract class AppLocalizations {
   /// **'오늘 {steps}, 목표 {goal}의 {percent}%'**
   String walkGoalRingSemantics(String steps, String goal, int percent);
 
+  /// 스크롤로 접힌 오늘 막대의 둘째 줄 — 목표 걸음과 달성 백분율. goal 은 walkStepsCount 로 포맷한 값
+  ///
+  /// In ko, this message translates to:
+  /// **'목표 {goal} · {percent}%'**
+  String walkTodayCompactGoal(String goal, int percent);
+
+  /// 접힌 오늘 막대를 눌렀을 때 하는 일(접근성 동작 이름) — 목표 링 카드를 다시 펼친다
+  ///
+  /// In ko, this message translates to:
+  /// **'펼치기'**
+  String get walkTodayExpand;
+
   /// 차트의 목표선 라벨
   ///
   /// In ko, this message translates to:

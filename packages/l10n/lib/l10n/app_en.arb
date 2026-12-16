@@ -438,6 +438,8 @@
   "walkGoalDaysReached": "Goal met {reached}/{total} days",
   "walkGoalOfPercent": "{percent}% of goal",
   "walkGoalRingSemantics": "{steps} today, {percent}% of {goal} goal",
+  "walkTodayCompactGoal": "Goal {goal} · {percent}%",
+  "walkTodayExpand": "Expand",
   "walkGoalLine": "Goal",
   "walkSettingsStepGoal": "Daily goal",
   "walkSettingsStepGoalSection": "Goal",

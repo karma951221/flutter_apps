@@ -1931,6 +1931,22 @@
       }
     }
   },
+  "walkTodayCompactGoal": "목표 {goal} · {percent}%",
+  "@walkTodayCompactGoal": {
+    "description": "스크롤로 접힌 오늘 막대의 둘째 줄 — 목표 걸음과 달성 백분율. goal 은 walkStepsCount 로 포맷한 값",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "walkTodayExpand": "펼치기",
+  "@walkTodayExpand": {
+    "description": "접힌 오늘 막대를 눌렀을 때 하는 일(접근성 동작 이름) — 목표 링 카드를 다시 펼친다"
+  },
   "walkGoalLine": "목표",
   "@walkGoalLine": {
     "description": "차트의 목표선 라벨"

@@ -438,6 +438,8 @@
   "walkGoalDaysReached": "達成 {reached}/{total}日",
   "walkGoalOfPercent": "目標の {percent}%",
   "walkGoalRingSemantics": "今日 {steps}、目標 {goal} の {percent}%",
+  "walkTodayCompactGoal": "目標 {goal} · {percent}%",
+  "walkTodayExpand": "広げる",
   "walkGoalLine": "目標",
   "walkSettingsStepGoal": "1日の目標",
   "walkSettingsStepGoalSection": "目標",
