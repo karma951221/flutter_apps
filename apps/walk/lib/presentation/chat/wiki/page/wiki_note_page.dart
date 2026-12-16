@@ -18,6 +18,7 @@ import '../cubit/wiki_edit_state.dart';
 import '../cubit/wiki_note_cubit.dart';
 import '../cubit/wiki_note_state.dart';
 import '../open_wiki.dart';
+import '../widget/wiki_note_badge.dart';
 import '../widget/wiki_link_text.dart';
 
 enum _NoteAction { delete }
@@ -129,10 +130,8 @@ class WikiNotePage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  note.autoMemory
-                      ? '${l10n.walkChatWikiAutoBadge} · '
-                            '${l10n.walkChatWikiUpdated(date)}'
-                      : l10n.walkChatWikiUpdated(date),
+                  '${wikiNoteBadge(l10n, note)}'
+                  '${l10n.walkChatWikiUpdated(date)}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

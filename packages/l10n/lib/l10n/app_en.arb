@@ -2035,5 +2035,17 @@
   "walkFunFeedBookmarksFootnote": "Long-press a post to remove its bookmark",
   "walkFunFeedEnd": "You're all caught up",
   "walkFunFeedEndHint": "Reload to see posts collected since",
-  "walkFunFeedReload": "Reload"
+  "walkFunFeedReload": "Reload",
+  "walkChatUsageDiaryMemory": "Diary auto memory",
+  "walkChatUsageTasteProfile": "Taste profile",
+  "walkChatDiaryMemory": "Remember diary automatically",
+  "walkChatTasteProfile": "Taste profile",
+  "walkChatMemoryAutoNote": "Diary auto memory runs once a day when you open the app (while the diary is unlocked) and saves lasting details from new or edited entries to the wiki. When first turned on, it starts from the last {days} days. Taste profile rewrites the \"내 취향\" note once a week from your wiki, diary tags and places, alarm stop times, and feed likes (pinned at the top of the wiki; deleting it turns this off). Diary text and the wiki are sent automatically to the low-cost model of the AI connected in Ask.",
+  "walkChatMemorySaved": "{count, plural, =1{Remembered 1 note in the wiki} other{Remembered {count} notes in the wiki}}",
+  "walkChatMemoryView": "View",
+  "walkChatWikiMemorizeNow": "Organize now",
+  "walkChatWikiMemorizing": "Looking for things to remember in recent chats and diary…",
+  "walkChatWikiMemorizeNone": "Nothing new to remember",
+  "walkChatWikiMemorizeUnavailable": "Connect an AI and agree to sending in Ask settings to organize",
+  "walkChatWikiPinnedBadge": "Pinned"
 }

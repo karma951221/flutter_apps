@@ -64,6 +64,7 @@ import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
 import '../../data/chat/prefs_chat_style_settings.dart' as _i452;
 import '../../data/chat/prefs_chat_suggestion_store.dart' as _i510;
+import '../../data/chat/prefs_memory_schedule.dart' as _i262;
 import '../../data/chat/secure_chat_settings.dart' as _i1030;
 import '../../data/chat/workspace/file_workspace.dart' as _i373;
 import '../../data/commute/geocoding_address_search.dart' as _i667;
@@ -136,9 +137,15 @@ import '../../domain/chat/chat_style_settings.dart' as _i367;
 import '../../domain/chat/chat_trace.dart' as _i825;
 import '../../domain/chat/chat_usage_log.dart' as _i520;
 import '../../domain/chat/keyboard_insets.dart' as _i112;
+import '../../domain/chat/memory/auto_memory.dart' as _i737;
 import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
+import '../../domain/chat/memory/diary_memorizer.dart' as _i913;
+import '../../domain/chat/memory/memory_notices.dart' as _i525;
+import '../../domain/chat/memory/memory_schedule.dart' as _i1036;
+import '../../domain/chat/memory/taste_profiler.dart' as _i983;
+import '../../domain/chat/memory/taste_signals.dart' as _i923;
 import '../../domain/chat/repository/chat_history_repository.dart' as _i752;
 import '../../domain/chat/repository/chat_usage_repository.dart' as _i669;
 import '../../domain/chat/repository/wiki_repository.dart' as _i624;
@@ -219,6 +226,7 @@ import '../../domain/weather/weather_cache.dart' as _i858;
 import '../../domain/weather/weather_locator.dart' as _i283;
 import '../../presentation/backup/cubit/backup_cubit.dart' as _i221;
 import '../../presentation/chat/attachment/chat_file_picker.dart' as _i211;
+import '../../presentation/chat/chat_open_requests.dart' as _i452;
 import '../../presentation/chat/workspace/workspace_share.dart' as _i835;
 import '../../presentation/diary/media_picker.dart' as _i287;
 import '../../presentation/lock/media_pick_guard.dart' as _i488;
@@ -293,9 +301,17 @@ extension GetItInjectableX on _i174.GetIt {
       () => alarmPermissionModule.alarmPermissions,
     );
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
+    gh.lazySingleton<_i525.MemoryNotices>(
+      () => _i525.MemoryNotices(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
+    gh.lazySingleton<_i452.ChatOpenRequests>(
+      () => _i452.ChatOpenRequests(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i488.MediaPickGuard>(() => _i488.MediaPickGuard());
     gh.lazySingleton<_i98.MapOpenRequests>(
       () => _i98.MapOpenRequests(),
@@ -576,6 +592,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i130.RoutePreferenceRepository>(
       () => _i644.PrefsRoutePreferenceRepository(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i1036.MemorySchedule>(
+      () => _i262.PrefsMemorySchedule(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i714.EventReminderScheduler>(
       () => _i591.ChannelEventReminderScheduler(
         gh<_i494.Clock>(),
@@ -802,6 +821,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i923.TasteSignals>(
+      () => _i923.TasteSignals(
+        gh<_i122.DiaryRepository>(),
+        gh<_i361.RingArchive>(),
+        gh<_i540.FeedRepository>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i873.AlarmUseCase>(
       () => _i873.DefaultAlarmUseCase(
         gh<_i296.AlarmRepository>(),
@@ -1017,6 +1044,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i239.DiaryFormTools>(),
       ),
     );
+    gh.lazySingleton<_i983.TasteProfiler>(
+      () => _i983.TasteProfiler(
+        gh<_i870.WikiDistiller>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i1036.MemorySchedule>(),
+        gh<_i923.TasteSignals>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<List<_i355.BackupAreaSource>>(
       () => registerModule.backupAreas(
         gh<_i16.DiaryBackupArea>(),
@@ -1026,16 +1065,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i830.SettingsBackupArea>(),
         gh<_i764.LocationBackupArea>(),
         gh<_i687.ScheduleBackupArea>(),
-      ),
-    );
-    gh.lazySingleton<_i640.ChatMemorizer>(
-      () => _i640.ChatMemorizer(
-        gh<_i870.WikiDistiller>(),
-        gh<_i46.ChatMemoryStore>(),
-        gh<_i752.ChatHistoryRepository>(),
-        gh<_i624.WikiRepository>(),
-        gh<_i111.ChatSettings>(),
-        gh<_i69.ChatMemorySettings>(),
       ),
     );
     gh.lazySingleton<_i70.LifeTools>(
@@ -1048,6 +1077,38 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.LocationTools>(),
         gh<_i553.AlarmTools>(),
         gh<_i313.WeatherTools>(),
+      ),
+    );
+    gh.lazySingleton<_i640.ChatMemorizer>(
+      () => _i640.ChatMemorizer(
+        gh<_i870.WikiDistiller>(),
+        gh<_i46.ChatMemoryStore>(),
+        gh<_i752.ChatHistoryRepository>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i525.MemoryNotices>(),
+      ),
+    );
+    gh.lazySingleton<_i913.DiaryMemorizer>(
+      () => _i913.DiaryMemorizer(
+        gh<_i870.WikiDistiller>(),
+        gh<_i122.DiaryRepository>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i1036.MemorySchedule>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i737.AutoMemory>(
+      () => _i737.AutoMemory(
+        gh<_i640.ChatMemorizer>(),
+        gh<_i913.DiaryMemorizer>(),
+        gh<_i983.TasteProfiler>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i111.ChatSettings>(),
       ),
     );
     gh.lazySingleton<_i502.ChatSession>(

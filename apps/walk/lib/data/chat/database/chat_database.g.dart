@@ -2135,6 +2135,15 @@ class $WikiNotesTable extends WikiNotes
     ),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<WikiNoteKind?, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<WikiNoteKind?>($WikiNotesTable.$converterkindn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
@@ -2144,6 +2153,7 @@ class $WikiNotesTable extends WikiNotes
     createdAt,
     updatedAt,
     autoMemory,
+    kind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2256,6 +2266,12 @@ class $WikiNotesTable extends WikiNotes
         DriftSqlType.bool,
         data['${effectivePrefix}auto_memory'],
       ),
+      kind: $WikiNotesTable.$converterkindn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        ),
+      ),
     );
   }
 
@@ -2263,6 +2279,11 @@ class $WikiNotesTable extends WikiNotes
   $WikiNotesTable createAlias(String alias) {
     return $WikiNotesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<WikiNoteKind, String, String> $converterkind =
+      const EnumNameConverter<WikiNoteKind>(WikiNoteKind.values);
+  static JsonTypeConverter2<WikiNoteKind?, String?, String?> $converterkindn =
+      JsonTypeConverter2.asNullable($converterkind);
 }
 
 class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
@@ -2276,6 +2297,10 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
 
   /// 대화 자동 기억이 만든 메모(v4). null 은 false — 예전 백업에는 열이 없다.
   final bool? autoMemory;
+
+  /// 메모 종류(v5). null 은 보통 메모 — 예전 백업에는 열이 없다. '내 취향' 프로필([WikiNoteKind.tasteProfile])은
+  /// 하나만 두고 목록 맨 위에 고정한다.
+  final WikiNoteKind? kind;
   const WikiNoteRow({
     required this.id,
     required this.title,
@@ -2285,6 +2310,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     required this.createdAt,
     required this.updatedAt,
     this.autoMemory,
+    this.kind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2300,6 +2326,11 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || autoMemory != null) {
       map['auto_memory'] = Variable<bool>(autoMemory);
+    }
+    if (!nullToAbsent || kind != null) {
+      map['kind'] = Variable<String>(
+        $WikiNotesTable.$converterkindn.toSql(kind),
+      );
     }
     return map;
   }
@@ -2318,6 +2349,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       autoMemory: autoMemory == null && nullToAbsent
           ? const Value.absent()
           : Value(autoMemory),
+      kind: kind == null && nullToAbsent ? const Value.absent() : Value(kind),
     );
   }
 
@@ -2337,6 +2369,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       autoMemory: serializer.fromJson<bool?>(json['autoMemory']),
+      kind: $WikiNotesTable.$converterkindn.fromJson(
+        serializer.fromJson<String?>(json['kind']),
+      ),
     );
   }
   @override
@@ -2351,6 +2386,9 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'autoMemory': serializer.toJson<bool?>(autoMemory),
+      'kind': serializer.toJson<String?>(
+        $WikiNotesTable.$converterkindn.toJson(kind),
+      ),
     };
   }
 
@@ -2363,6 +2401,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<bool?> autoMemory = const Value.absent(),
+    Value<WikiNoteKind?> kind = const Value.absent(),
   }) => WikiNoteRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -2374,6 +2413,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     autoMemory: autoMemory.present ? autoMemory.value : this.autoMemory,
+    kind: kind.present ? kind.value : this.kind,
   );
   WikiNoteRow copyWithCompanion(WikiNotesCompanion data) {
     return WikiNoteRow(
@@ -2389,6 +2429,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
       autoMemory: data.autoMemory.present
           ? data.autoMemory.value
           : this.autoMemory,
+      kind: data.kind.present ? data.kind.value : this.kind,
     );
   }
 
@@ -2402,7 +2443,8 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('autoMemory: $autoMemory')
+          ..write('autoMemory: $autoMemory, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -2417,6 +2459,7 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
     createdAt,
     updatedAt,
     autoMemory,
+    kind,
   );
   @override
   bool operator ==(Object other) =>
@@ -2429,7 +2472,8 @@ class WikiNoteRow extends DataClass implements Insertable<WikiNoteRow> {
           other.sourceConversationId == this.sourceConversationId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.autoMemory == this.autoMemory);
+          other.autoMemory == this.autoMemory &&
+          other.kind == this.kind);
 }
 
 class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
@@ -2441,6 +2485,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<bool?> autoMemory;
+  final Value<WikiNoteKind?> kind;
   const WikiNotesCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -2450,6 +2495,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.autoMemory = const Value.absent(),
+    this.kind = const Value.absent(),
   });
   WikiNotesCompanion.insert({
     this.id = const Value.absent(),
@@ -2460,6 +2506,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     required DateTime createdAt,
     required DateTime updatedAt,
     this.autoMemory = const Value.absent(),
+    this.kind = const Value.absent(),
   }) : title = Value(title),
        summary = Value(summary),
        body = Value(body),
@@ -2474,6 +2521,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<bool>? autoMemory,
+    Expression<String>? kind,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2485,6 +2533,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (autoMemory != null) 'auto_memory': autoMemory,
+      if (kind != null) 'kind': kind,
     });
   }
 
@@ -2497,6 +2546,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<bool?>? autoMemory,
+    Value<WikiNoteKind?>? kind,
   }) {
     return WikiNotesCompanion(
       id: id ?? this.id,
@@ -2507,6 +2557,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       autoMemory: autoMemory ?? this.autoMemory,
+      kind: kind ?? this.kind,
     );
   }
 
@@ -2539,6 +2590,11 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
     if (autoMemory.present) {
       map['auto_memory'] = Variable<bool>(autoMemory.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $WikiNotesTable.$converterkindn.toSql(kind.value),
+      );
+    }
     return map;
   }
 
@@ -2552,7 +2608,8 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('autoMemory: $autoMemory')
+          ..write('autoMemory: $autoMemory, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -3902,6 +3959,7 @@ typedef $$WikiNotesTableCreateCompanionBuilder =
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<bool?> autoMemory,
+      Value<WikiNoteKind?> kind,
     });
 typedef $$WikiNotesTableUpdateCompanionBuilder =
     WikiNotesCompanion Function({
@@ -3913,6 +3971,7 @@ typedef $$WikiNotesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<bool?> autoMemory,
+      Value<WikiNoteKind?> kind,
     });
 
 final class $$WikiNotesTableReferences
@@ -3984,6 +4043,12 @@ class $$WikiNotesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<WikiNoteKind?, WikiNoteKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$ConversationsTableFilterComposer get sourceConversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -4052,6 +4117,11 @@ class $$WikiNotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ConversationsTableOrderingComposer get sourceConversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4107,6 +4177,9 @@ class $$WikiNotesTableAnnotationComposer
     column: $table.autoMemory,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<WikiNoteKind?, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   $$ConversationsTableAnnotationComposer get sourceConversationId {
     final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
@@ -4168,6 +4241,7 @@ class $$WikiNotesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool?> autoMemory = const Value.absent(),
+                Value<WikiNoteKind?> kind = const Value.absent(),
               }) => WikiNotesCompanion(
                 id: id,
                 title: title,
@@ -4177,6 +4251,7 @@ class $$WikiNotesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 autoMemory: autoMemory,
+                kind: kind,
               ),
           createCompanionCallback:
               ({
@@ -4188,6 +4263,7 @@ class $$WikiNotesTableTableManager
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<bool?> autoMemory = const Value.absent(),
+                Value<WikiNoteKind?> kind = const Value.absent(),
               }) => WikiNotesCompanion.insert(
                 id: id,
                 title: title,
@@ -4197,6 +4273,7 @@ class $$WikiNotesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 autoMemory: autoMemory,
+                kind: kind,
               ),
           withReferenceMapper: (p0) => p0
               .map(

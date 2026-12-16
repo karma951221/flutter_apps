@@ -377,6 +377,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 답 모양 — 마크다운 · SVG | `domain/chat/answer/answer_segments_test`(닫힌 ```svg · ~~~ · 정보 없음/xml · 닫히지 않음(흐르는 중) · `</svg>` 없음 · 다른 울타리 안 · 크기 상한) · `presentation/chat/widget/answer_markdown_test`(커서 붙이기 · 표 줄 뒤 새 문단 · 작업 폴더 경로만 · `..` 거부) · `chat_bubble_view_test`(답은 마크다운 · 질문은 평문 · `SelectionArea` · SVG 그림 · 작업 폴더 그림 읽기 · 누르면 열기 · 없는 그림 · 웹 그림은 안 불러옴 · [더보기]) · `bubble_actions_sheet_test`([글 복사] 맨 위) · `chat_tab_test`(멈춘 부분 답은 마크다운 문단) |
 | 답 모양 — 그림 만들기 | `domain/chat/tool/image_tools_test`(out/ 저장 · 그림 줄 · 사용량 · 변경 알림 · shape · 잘못된 prompt · 생성 · 저장 실패 · alt 정리 · 경로 인코딩) · `data/chat/openai_image_generator_test`(요청 모양 · PNG · 사용량 · 404 면 다음 모델 · 다른 실패는 그대로 · 네트워크 · 오류 코드 매핑) · `chat_session_test`(OpenAI · 스위치 켬에만 도구 · 기록 꺼도 실림 · Anthropic · 도구 없음 · 성공하면 답 글에 그림 줄 + `imageGenerate` 사용량 · 실패면 오류 결과만) · `chat_progress_text_test`(그림 그리는 중 · 만듦 · 못 만듦) |
 | 대화 자동 기억 | `domain/chat/memory/chat_memorizer_test`(새 턴 정리 · 자동 표시 · 출처 · 끔 · 키 · 동의 · 잠금 · 예전 대화 제외 · 새 턴만 + 앞 턴 둘 · 새 턴 없으면 안 돎 · 같은 제목은 더하기 · update · 돌던 중 다시 부르면 한 번 더 · 지운 제목 · 실패는 표시 없음 · 못 읽음 3번 · 정리 사이 잠김 · 다시 켜면 지금까지를 정리한 것으로) · `usecase/wiki_distiller_test`(초안 모델 · `autoMemory` 사용량 · `<earlier>` · 지운 주제 · 4개 · cancel 무관 · 키 없음) · `data/chat/database/drift_chat_memory_store_test`(backlog · 표시 · null 제외 · 순서 · 모두 표시 · 찾기 · 이스케이프 · 날짜) · `chat_database_migration_test`(v3 → v4) · `presentation/chat/cubit/chat_cubit_test`(새 대화 · leave · 열기 · 임시 · 저장 전 · 잠김) · `wiki/cubit/wiki_note_cubit_test`(지운 자동 메모 제목) · 설정 cubit · 섹션(스위치) |
+| 자동 기억 알림 · 일기 자동 기억 · 내 취향 | `domain/chat/memory/chat_memorizer_test`(결과 알림 · 지금 정리는 스위치 무시 · 고정 메모 안 건드림) · `diary_memorizer_test`(끔 · 잠금 · 하루 한 번 · 연결 · 14일 · 워터마크 · 글자 · 편수 상한 · 지운 제목 · 실패 · 못 읽음 3번 · 다시 켜면 지금부터) · `taste_profiler_test`(주 1회 · 고정 메모 만들기 · 고치기 · 재료 없음 · 실패 하루 뒤 · 끈 사이 · 글자 상한 · 링크 id) · `taste_signals_test`(태그 · 장소 · 알람 끈 시각 · 피드 좋아요 · 소스 실패) · `auto_memory_test` · `usecase/wiki_distiller_test`(memorizeDiary · profileTaste) · `data/diary/drift_diary_repository_changed_since_test` · `data/chat/prefs_memory_schedule_test` · `drift_wiki_repository_test`(고정 먼저 · kind) · `chat_database_migration_test`(v4 → v5) · `backup/area/wiki_backup_area_test`(kind 왕복 · 옛 백업) · `presentation/shell/page/main_shell_page_test`(시작 · 잠금 풀림 실행 · 모은 스낵바 · [보기] · 잠김/답하는 중 미룸) · `wiki/page/wiki_page_test`(지금 정리 · 고정 배지) · `wiki_note_cubit_test`(고정 메모 지우면 스위치 끔) · `chat_tab_test`(⋮ 에 정리 없음 · 대화 열기 요청) · 설정 섹션(스위치 둘) |
 | 지난 대화 찾기 · 기억과 기록 분리 | `domain/chat/tool/chat_search_tools_test`(낱말 · 날짜 · 결과 모양 · 글자 한도 · 오류 · 발췌) · `chat_session_test`(기록 꺼도 위키 · read_wiki 실행 · search_chats 켬/끔 · 기록 끈 질문에서 실행 · 임시 대화 제외 · 안내 줄) |
 | 답 모양 — 말투 | `domain/chat/chat_style_settings_test`(말투 문장 · 직접 입력 정리 · 상한) · `data/chat/prefs_chat_style_settings_test`(기본값 · 잘못된 값 · 저장 · 직접 입력 유지) · `chat_session_test`(말투 줄은 날짜 줄 바로 앞 · 직접 입력 · 기본이면 없음 · 같으면 system 같음 · 답 스타일 마크다운/svg 줄) · `chat_settings_sheet_test`(말투 행 · 고르기 · 직접 입력 저장/취소) · `presentation/settings/widget/chat_style_settings_section_test`('답' 묶음 · 그림 만들기 스위치) |
 | 작업 폴더 화면 | `presentation/chat/workspace/cubit/workspace_cubit_test` · `page/workspace_page_test`(구역 순서 · 사용량 줄 · 빈 상태 · 지우기 확인 · [물어보기에 첨부] · [공유] · 보기: 글 · 사진 · 그 밖은 공유) · `chat_tab_test`(⋮ [작업 폴더] · 작업 폴더에서 첨부 · 저장 → [보기]) |
@@ -828,6 +829,23 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM9 | 임시 대화에서 대화하고 떠나기 | 아무것도 정리하지 않고, 임시 대화에는 위키 · 지난 대화 찾기가 없다 | 대기 |
 | AM10 | 비행기 모드로 대화를 떠난 뒤 → 네트워크 켜고 다른 대화를 떠나기 | 실패한 대화가 다음 기회에 정리된다 | 대기 |
 | AM11 | 일기 잠금(즉시 잠김)을 켜고 대화 중 앱을 백그라운드로 | 떠날 때 풀려 있었으니 그 대화는 정리된다. 잠긴 동안 다른 대화를 떠나는 일은 없다 | 대기 |
+
+### 자동 기억 알림 · 일기 자동 기억 · 내 취향
+
+키 · 물어보기 동의가 있는 상태에서 본다. 자동 테스트: `test/domain/chat/memory/` · `test/presentation/shell/page/main_shell_page_test.dart` ·
+`test/presentation/chat/wiki/page/wiki_page_test.dart`.
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| TM1 | 대화에서 오래 쓸 사실을 말하고 [새 대화] | 잠시 뒤 "위키에 N개 기억했어요 [보기]" 스낵바 하나. [보기] 로 위키가 열린다 | 대기 |
+| TM2 | 답하는 중 · 일기 잠김 · 시트가 덮인 동안 정리가 끝나게 하기 | 그동안은 뜨지 않고, 풀린 뒤(복귀 · 잠금 해제) 한 번에 뜬다 | 대기 |
+| TM3 | 대화 ⋮ 열기 | [위키로 정리] 가 없다. 위키 화면 ⋮ [지금 정리] → 띠 → 결과 스낵바(없으면 "새로 기억할 내용이 없어요") | 대기 |
+| TM4 | 업데이트 뒤 처음 열기(최근 2주 일기 있음) | 하루 한 번 일기 자동 기억이 돌고 사용량에 "일기 자동 기억" 줄. 같은 날 다시 열어도 또 돌지 않는다 | 대기 |
+| TM5 | 일기 하나 고친 다음 날 열기 | 고친 일기만 보낸다. 그 내용은 기존 메모 갱신 또는 새 메모 | 대기 |
+| TM6 | 물어보기 설정 › 일기 자동 기억 끄기 → 일기 쓰기 → 다시 켜기 | 꺼 둔 동안의 일기는 보내지 않는다 | 대기 |
+| TM7 | 위키에 메모가 몇 개 쌓인 뒤 열기 | '내 취향' 고정 메모가 맨 위('고정' 표시). [음식] 등 묶음, 근거 링크로 메모 · 일기가 열린다. 주 1회만 갱신 | 대기 |
+| TM8 | '내 취향' 메모 지우기 | 다시 생기지 않고 설정의 '취향 프로필' 스위치가 꺼져 있다. 다시 켜면 다음 열기에 만든다 | 대기 |
+| TM9 | 백업(LLM 위키) → 복원 | '내 취향' 이 고정 메모로 돌아온다 | 대기 |
 
 ### 물어보기 AI 추천 질문
 

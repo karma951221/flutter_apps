@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/chat/memory/chat_memory_settings.dart';
 
-/// 자동 기억은 bool, 지운 제목은 문자열 목록. 타입이 다르면 기본값(켬 · 빈 목록).
+/// 스위치들은 bool, 지운 제목은 문자열 목록. 타입이 다르면 기본값(켬 · 빈 목록).
 @LazySingleton(as: ChatMemorySettings)
 class PrefsChatMemorySettings implements ChatMemorySettings {
   PrefsChatMemorySettings(this._prefs);
@@ -12,16 +12,34 @@ class PrefsChatMemorySettings implements ChatMemorySettings {
 
   static const autoMemoryKey = 'walk.chat.autoMemory';
   static const forgottenKey = 'walk.chat.memoryForgotten';
+  static const diaryMemoryKey = 'walk.chat.diaryMemory';
+  static const tasteProfileKey = 'walk.chat.tasteProfile';
 
-  @override
-  bool get autoMemory => switch (_prefs.get(autoMemoryKey)) {
+  bool _bool(String key) => switch (_prefs.get(key)) {
     final bool value => value,
     _ => true,
   };
 
   @override
+  bool get autoMemory => _bool(autoMemoryKey);
+
+  @override
   Future<void> setAutoMemory(bool value) =>
       _prefs.setBool(autoMemoryKey, value);
+
+  @override
+  bool get diaryMemory => _bool(diaryMemoryKey);
+
+  @override
+  Future<void> setDiaryMemory(bool value) =>
+      _prefs.setBool(diaryMemoryKey, value);
+
+  @override
+  bool get tasteProfile => _bool(tasteProfileKey);
+
+  @override
+  Future<void> setTasteProfile(bool value) =>
+      _prefs.setBool(tasteProfileKey, value);
 
   @override
   List<String> get forgottenTitles {

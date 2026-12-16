@@ -24,9 +24,12 @@ const _wikiLinksFile = 'wiki_links.json';
 const _workspace = 'workspace';
 
 /// 대화 설정 중 백업에 담는 키. 동의 · 키 상태 · 모델 캐시(`chat.*`)와 위키 설정은 담지 않는다.
-/// 말투 · 그림 만들기 스위치 · 대화 자동 기억 스위치는 담는다(2026-11-21).
+/// 말투 · 그림 만들기 스위치 · 대화 자동 기억 스위치는 담는다(2026-11-21). 일기 자동 기억 · 취향 프로필
+/// 스위치도 담는다(2026-12-16) — 정리 위치(`walk.memory.*`)는 기기 몫이라 담지 않는다.
 const _prefKeys = {
   PrefsChatMemorySettings.autoMemoryKey,
+  PrefsChatMemorySettings.diaryMemoryKey,
+  PrefsChatMemorySettings.tasteProfileKey,
   PrefsChatHistorySettings.retentionKey,
   PrefsChatHistorySettings.useRecordsKey,
   PrefsChatStyleSettings.toneKey,

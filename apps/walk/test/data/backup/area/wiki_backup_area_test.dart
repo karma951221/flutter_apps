@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart'
-    show OrderingTerm, Table, TableInfo, driftRuntimeOptions;
+    show OrderingTerm, Table, TableInfo, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +11,7 @@ import 'package:walk/data/backup/area/wiki_backup_area.dart';
 import 'package:walk/data/chat/database/chat_database.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_failure.dart';
+import 'package:walk/domain/chat/entity/wiki_note_kind.dart';
 
 import '../../../support/chat_db_seed.dart';
 
@@ -100,6 +101,31 @@ void main() {
       'kept',
       null,
     ]);
+  });
+
+  test('wiki round trip keeps the pinned kind and an old backup without '
+      'kind restores as plain notes (2026-12-16)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await insertWikiNote(a, 1, title: '내 취향');
+    await insertWikiNote(a, 2);
+    await (a.update(a.wikiNotes)..where((n) => n.id.equals(1))).write(
+      const WikiNotesCompanion(kind: Value(WikiNoteKind.tasteProfile)),
+    );
+    await WikiBackupArea(a, prefs).export(staging);
+    await WikiBackupArea(b, prefs).replace(staging);
+    expect((await notesOf(b)).map((n) => n.kind), [
+      WikiNoteKind.tasteProfile,
+      null,
+    ]);
+
+    // v4 백업에는 kind 키가 없다 — 없는 컬럼은 null(보통 메모)로 들어간다.
+    final rows = await dumpTable(a, a.wikiNotes);
+    await deleteAllRows(b, b.wikiNotes);
+    await insertRows(b, b.wikiNotes, [
+      for (final r in rows) Map.of(r)..remove('kind'),
+    ]);
+    expect((await notesOf(b)).map((n) => n.kind), [null, null]);
   });
 
   test('wiki replace leaves conversations untouched', () async {
@@ -207,7 +233,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final area = WikiBackupArea(a, prefs);
     expect(area.id, BackupAreaId.wiki);
-    expect(area.schema, {'chat': 4});
+    expect(area.schema, {'chat': 5});
     expect(await area.estimatedBytes(), greaterThanOrEqualTo(0));
   });
 }

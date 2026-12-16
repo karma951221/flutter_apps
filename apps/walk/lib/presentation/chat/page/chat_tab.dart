@@ -58,7 +58,7 @@ import '../wiki/open_wiki.dart';
 import '../workspace/format/reveal_invisible.dart';
 import '../workspace/open_workspace.dart';
 import '../workspace/widget/write_approval_sheet.dart';
-import '../wiki/widget/wiki_candidates_sheet.dart';
+import '../chat_open_requests.dart';
 import 'chat_history_page.dart';
 
 /// 셸의 물어보기 탭: 무엇이든 묻는 채팅(웹 검색 포함). [내 기록 참고]를 켜면 일기 · 걸음 ·
@@ -66,9 +66,10 @@ import 'chat_history_page.dart';
 ///
 /// 대화 내용은 일기에서 나오므로 [DiaryLockGate] 안쪽에 둔다 — 잠긴 동안 트리에 없다.
 /// cubit 은 게이트 바깥(이 State)이 소유해 다시 잠겼다 풀려도 대화가 남는다.
-/// 위에서 `DiaryLockCubit` 를 받는다(셸이 소유). 앱바 ⋮ 는 대화 목록 · 위키 · 위키로 정리(저장된
-/// 대화가 열려 있고 답하는 중이 아닐 때) · 임시 대화로 시작(키가 있을 때) · 물어보기 설정 ·
-/// 앱 설정(잠긴 동안은 앱 설정만)이고, 셸의 설정 cubit 아래에서 연다([openSettings]).
+/// 위에서 `DiaryLockCubit` 를 받는다(셸이 소유). 앱바 ⋮ 는 대화 목록 · 위키 · 작업 폴더 · 임시 대화로
+/// 시작(키가 있을 때) · 물어보기 설정 · 앱 설정(잠긴 동안은 앱 설정만)이고, 셸의 설정 cubit 아래에서
+/// 연다([openSettings]). 위키 정리는 자동 기억이 하고, 지금 정리는 위키 화면 ⋮ 에 있다(2026-12-16).
+/// 셸이 [ChatOpenRequests] 로 보낸 대화 id 는 이 탭이 연다(자동 기억 스낵바 → 위키 → [대화 보기]).
 ///
 /// 임시 대화가 열려 있고 탭이 보이는 동안 창 캡처를 막는다([SecureWindow]). 잠겨 있어도 ·
 /// 위에 화면이 얹혀도 켠 채 둔다(스펙 §2).
@@ -183,20 +184,17 @@ class _ChatTabState extends State<ChatTab>
     if (mounted) unawaited(openWorkspaceFile(context, path));
   }
 
-  /// ⋮ [위키로 정리]. 후보 시트는 잠기면 스스로 닫힌다.
-  Future<void> _distill() async {
-    final id = _cubit.state.conversationId;
-    if (id == null || _cubit.state.temporary) return;
-    await showWikiCandidatesSheet(
-      context,
-      conversationId: id,
-      target: getIt<ChatSession>().target,
-    );
-  }
+  /// 셸이 보낸 "이 대화를 열어 줘"([ChatOpenRequests]).
+  StreamSubscription<String>? _openRequests;
 
   @override
   void initState() {
     super.initState();
+    if (getIt.isRegistered<ChatOpenRequests>()) {
+      _openRequests = getIt<ChatOpenRequests>().requests.listen(
+        (id) => unawaited(_cubit.open(id)),
+      );
+    }
     widget.back?.attach(_handleBack);
     WidgetsBinding.instance.addObserver(this);
     // 보이지 않는 탭은 상태만 읽는다 — 키 확인(네트워크)은 탭이 보일 때.
@@ -287,6 +285,7 @@ class _ChatTabState extends State<ChatTab>
 
   @override
   void dispose() {
+    unawaited(_openRequests?.cancel());
     widget.back?.detach(_handleBack);
     WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
@@ -330,7 +329,6 @@ class _ChatTabState extends State<ChatTab>
                   onHistory: () => unawaited(_openHistory()),
                   onWiki: () => unawaited(_openWiki()),
                   onWorkspace: () => unawaited(_openWorkspace()),
-                  onDistill: () => unawaited(_distill()),
                   onTemporary: _cubit.startTemporary,
                 ),
               ] else
@@ -353,32 +351,26 @@ class _ChatTabState extends State<ChatTab>
   }
 }
 
-/// 풀린 동안의 ⋮ — 대화 목록 · 위키 · 작업 폴더 · 위키로 정리 · 임시 대화로 시작(쓸 수 있을 때) 아래에
+/// 풀린 동안의 ⋮ — 대화 목록 · 위키 · 작업 폴더 · 임시 대화로 시작(쓸 수 있을 때) 아래에
 /// 물어보기 설정 · 앱 설정.
 class _ChatMenu extends StatelessWidget {
   const _ChatMenu({
     required this.onHistory,
     required this.onWiki,
     required this.onWorkspace,
-    required this.onDistill,
     required this.onTemporary,
   });
 
   final VoidCallback onHistory;
   final VoidCallback onWiki;
   final VoidCallback onWorkspace;
-  final VoidCallback onDistill;
   final VoidCallback onTemporary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (ready, distillable) = context.select<ChatCubit, (bool, bool)>(
-      (c) => (
-        c.state.access == ChatAccess.ready,
-        // 저장된 대화(턴이 있는 것)만 — 임시 대화 · 빈 대화 · 답하는 중엔 없다.
-        c.state.conversationId != null && !c.state.temporary && !c.state.busy,
-      ),
+    final ready = context.select<ChatCubit, bool>(
+      (c) => c.state.access == ChatAccess.ready,
     );
     return FeatureMenu(
       settings: SettingsTarget.chat,
@@ -404,13 +396,6 @@ class _ChatMenu extends StatelessWidget {
             label: l10n.walkWorkspaceTitle,
             icon: Icons.folder_outlined,
             onTap: onWorkspace,
-          ),
-        if (ready && distillable)
-          FeatureMenuEntry(
-            key: const Key('chat-menu-distill'),
-            label: l10n.walkChatWikiDistill,
-            icon: Icons.auto_awesome_outlined,
-            onTap: onDistill,
           ),
         if (ready)
           FeatureMenuEntry(

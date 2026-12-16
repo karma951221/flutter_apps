@@ -11,23 +11,30 @@ import '../../../../domain/chat/chat_history_settings.dart';
 import '../../../../domain/chat/chat_settings.dart';
 import '../../../../domain/chat/chat_vendor.dart';
 import '../../../../domain/chat/entity/wiki_note.dart';
+import '../../../../domain/chat/memory/auto_memory.dart';
 import '../../../../domain/chat/memory/chat_memory_settings.dart';
 import '../../../../domain/chat/repository/wiki_repository.dart';
 import '../../../../domain/chat/usecase/chat_session.dart';
+import '../../../lock/cubit/diary_lock_cubit.dart';
+import '../../../lock/cubit/diary_lock_state.dart';
 import '../../../settings/widget/wiki_index_size_sheet.dart';
 import '../../widget/chat_vendor_icon.dart';
 import '../cubit/wiki_cubit.dart';
 import '../cubit/wiki_edit_state.dart';
 import '../cubit/wiki_state.dart';
 import '../open_wiki.dart';
+import '../widget/wiki_note_badge.dart';
 
-enum _PageAction { deleteAll }
+enum _PageAction { memorizeNow, deleteAll }
 
 /// 위키 메모 목록(스펙 §3 위키 화면). 행을 누르면 메모 화면 — 거기서 [대화 보기]를 고르면
 /// 그 대화 id 로 pop 한다. [openWikiPage] 로 연다(잠금 아래).
 ///
 /// 목록은 끝 가까이 스크롤하면 다음 쪽을 읽는다. 앱바 검색 아이콘을 누르면 제목 자리가
 /// 검색칸이 되고(제목 · 요약 · 본문), 뒤로가기 · 닫기는 검색만 닫는다.
+///
+/// ⋮ [지금 정리](2026-12-16) — 자동 기억을 기다리지 않고 최근 대화 · 일기를 지금 위키에 정리한다
+/// ([AutoMemory.memorizeNow]). 예전 물어보기 ⋮ [위키로 정리]를 대신한다. 도는 동안 위에 안내 띠.
 class WikiPage extends StatelessWidget {
   const WikiPage({super.key});
 
@@ -54,6 +61,13 @@ class _WikiView extends StatefulWidget {
 class _WikiViewState extends State<_WikiView> {
   final _searchText = TextEditingController();
   bool _searching = false;
+
+  /// [지금 정리]가 도는 중.
+  bool _memorizing = false;
+
+  /// 테스트 셸에는 없을 수 있다 — 없으면 [지금 정리]를 숨긴다.
+  AutoMemory? get _autoMemory =>
+      getIt.isRegistered<AutoMemory>() ? getIt<AutoMemory>() : null;
 
   @override
   void dispose() {
@@ -115,6 +129,13 @@ class _WikiViewState extends State<_WikiView> {
       ),
       AppOverflowMenu<_PageAction>(
         items: [
+          if (_autoMemory != null)
+            AppOverflowMenuItem(
+              key: const Key('wiki-memorize-now'),
+              value: _PageAction.memorizeNow,
+              label: l10n.walkChatWikiMemorizeNow,
+              icon: Icons.auto_awesome_outlined,
+            ),
           if (state.total > 0)
             AppOverflowMenuItem(
               value: _PageAction.deleteAll,
@@ -123,7 +144,10 @@ class _WikiViewState extends State<_WikiView> {
               isDestructive: true,
             ),
         ],
-        onSelected: (_) => _deleteAll(context, state.total),
+        onSelected: (action) => switch (action) {
+          _PageAction.memorizeNow => unawaited(_memorizeNow(context)),
+          _PageAction.deleteAll => unawaited(_deleteAll(context, state.total)),
+        },
       ),
     ],
   );
@@ -156,6 +180,53 @@ class _WikiViewState extends State<_WikiView> {
       );
 
   Widget _body(BuildContext context, WikiState state, AppLocalizations l10n) {
+    final list = _list(context, state, l10n);
+    if (!_memorizing) return list;
+    return Column(
+      children: [
+        AppBanner(
+          key: const Key('wiki-memorizing'),
+          message: l10n.walkChatWikiMemorizing,
+          icon: Icons.auto_awesome_outlined,
+        ),
+        Expanded(child: list),
+      ],
+    );
+  }
+
+  /// ⋮ [지금 정리]. 도는 동안 다시 누르면 아무것도 하지 않는다. 끝나면 결과를 스낵바로 — 이 화면이
+  /// 이미 위키라 [보기]는 달지 않는다.
+  Future<void> _memorizeNow(BuildContext context) async {
+    final auto = _autoMemory;
+    if (auto == null || _memorizing) return;
+    final l10n = AppLocalizations.of(context);
+    final lock = context.read<DiaryLockCubit?>();
+    setState(() => _memorizing = true);
+    final result = await auto.memorizeNow(
+      canRun: () => lock == null || lock.state is LockUnlocked,
+    );
+    if (!mounted) return;
+    setState(() => _memorizing = false);
+    if (!context.mounted) return;
+    switch (result) {
+      case MemorizeNowUnavailable():
+        AppSnackBar.show(
+          context,
+          message: l10n.walkChatWikiMemorizeUnavailable,
+          type: AppSnackBarType.warning,
+        );
+      case MemorizeNowDone(:final outcome) when outcome.isEmpty:
+        AppSnackBar.show(context, message: l10n.walkChatWikiMemorizeNone);
+      case MemorizeNowDone(:final outcome):
+        AppSnackBar.show(
+          context,
+          message: l10n.walkChatMemorySaved(outcome.total),
+          type: AppSnackBarType.success,
+        );
+    }
+  }
+
+  Widget _list(BuildContext context, WikiState state, AppLocalizations l10n) {
     if (state.loading) return const AppLoading();
     if (state.failed && state.notes.isEmpty) {
       return AppPlaceholder(
@@ -313,7 +384,7 @@ class _NoteRow extends StatelessWidget {
       title: Text(note.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         '${note.summary}\n'
-        '${note.autoMemory ? '${l10n.walkChatWikiAutoBadge} · ' : ''}'
+        '${wikiNoteBadge(l10n, note)}'
         '${l10n.walkChatWikiUpdated(date)}',
       ),
       trailing: indexed
