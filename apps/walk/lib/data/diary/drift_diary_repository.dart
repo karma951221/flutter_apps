@@ -10,6 +10,7 @@ import '../../domain/diary/entity/entry_filter.dart';
 import '../../domain/diary/entity/entry_location.dart';
 import '../../domain/diary/entity/named_count.dart';
 import '../../domain/diary/entity/story.dart';
+import '../../domain/diary/entity/story_bundle.dart';
 import '../../domain/diary/entity/tag_name.dart';
 import '../../domain/diary/repository/diary_repository.dart';
 import 'database/diary_database.dart';
@@ -80,6 +81,7 @@ class DriftDiaryRepository implements DiaryRepository {
             status: Value(story.status),
             endedAt: Value(story.endedAt),
             coverMediaId: Value(story.coverMediaId),
+            autoCreated: Value(story.autoCreated),
           ),
         );
     if (written == 0) return const Err(Failure.notFound());
@@ -237,6 +239,78 @@ class DriftDiaryRepository implements DiaryRepository {
         });
         return failure == null ? const Ok(null) : Err(failure);
       });
+
+  @override
+  Future<Result<StoryBundle>> bundleEntries({
+    required String title,
+    required List<String> entryIds,
+  }) => _guard(() async {
+    final bundle = await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.entries,
+      )..where((e) => e.id.isIn(entryIds) & e.deletedAt.isNull())).get();
+      if (rows.length < 2) return null;
+      final now = _clock.now();
+      final startedAt = rows
+          .map((r) => r.occurredAt)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      final story = Story(
+        id: _ids.newId(),
+        title: title,
+        status: StoryStatus.open,
+        startedAt: startedAt,
+        lastPostedAt: now,
+        createdAt: now,
+        autoCreated: true,
+      );
+      await _db
+          .into(_db.stories)
+          .insert(
+            StoriesCompanion.insert(
+              id: story.id,
+              title: story.title,
+              status: story.status,
+              startedAt: story.startedAt,
+              lastPostedAt: Value(now),
+              createdAt: story.createdAt,
+              autoCreated: const Value(true),
+            ),
+          );
+      await (_db.update(_db.entries)
+            ..where((e) => e.id.isIn([for (final r in rows) r.id])))
+          .write(EntriesCompanion(storyId: Value(story.id)));
+      return StoryBundle(
+        story: story,
+        previousStoryIds: {for (final r in rows) r.id: r.storyId},
+      );
+    });
+    return bundle == null ? const Err(Failure.notFound()) : Ok(bundle);
+  });
+
+  @override
+  Future<Result<void>> unbundleEntries(StoryBundle bundle) => _guard(() async {
+    final storyId = bundle.story.id;
+    await _db.transaction(() async {
+      for (final MapEntry(key: entryId, value: previous)
+          in bundle.previousStoryIds.entries) {
+        final target = await _storyRow(previous) == null
+            ? Story.dailyId
+            : previous;
+        await (_db.update(_db.entries)
+              ..where((e) => e.id.equals(entryId) & e.storyId.equals(storyId)))
+            .write(EntriesCompanion(storyId: Value(target)));
+      }
+      final left = await (_db.select(
+        _db.entries,
+      )..where((e) => e.storyId.equals(storyId))).get();
+      if (left.isEmpty) {
+        await (_db.delete(
+          _db.stories,
+        )..where((s) => s.id.equals(storyId))).go();
+      }
+    });
+    return const Ok(null);
+  });
 
   @override
   Future<List<DiaryEntry>> entriesBetween(

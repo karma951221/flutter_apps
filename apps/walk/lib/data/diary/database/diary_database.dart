@@ -14,8 +14,10 @@ class DiaryDatabase extends _$DiaryDatabase {
 
   final DateTime Function() _now;
 
+  /// 1: 처음. 2(2026-12-16, 같은 날 기록 자동 묶기): stories.auto_created(null 허용 — 예전 행 ·
+  /// 예전 백업은 null 로 남고 false 로 읽는다).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   DriftDatabaseOptions get options =>
@@ -25,6 +27,9 @@ class DiaryDatabase extends _$DiaryDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(stories, stories.autoCreated);
     },
     beforeOpen: (details) async {
       // 꺼져 있으면 ON DELETE CASCADE 가 조용히 동작하지 않는다.

@@ -76,6 +76,18 @@ abstract final class DiaryFormat {
     );
   }
 
+  /// 스토리 목록 · 머리의 기간 줄 — 자동 스토리(`Story.autoCreated`)면 앞에 '자동 · '(위키 자동 기억 표시와 같은 모양).
+  static String storyPeriodLine(
+    AppLocalizations l10n,
+    Story story,
+    DateTime now,
+  ) {
+    final period = storyPeriod(l10n, story, now);
+    return story.autoCreated
+        ? '${l10n.walkDiaryStoryAutoBadge} · $period'
+        : period;
+  }
+
   /// 일기 규칙 위반 안내.
   static String failure(AppLocalizations l10n, DiaryFailure failure) =>
       switch (failure) {

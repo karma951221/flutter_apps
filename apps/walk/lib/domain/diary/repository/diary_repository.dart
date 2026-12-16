@@ -6,6 +6,7 @@ import '../entity/entry_draft.dart';
 import '../entity/entry_filter.dart';
 import '../entity/named_count.dart';
 import '../entity/story.dart';
+import '../entity/story_bundle.dart';
 
 /// 일기 저장소. 규칙 위반은 `Failure.validation(field: DiaryFailure.x.name)`,
 /// 없는 id 는 `Failure.notFound()`, 저장 오류는 `Failure.unknown`.
@@ -22,7 +23,7 @@ abstract interface class DiaryRepository {
     DateTime? endedAt,
   });
 
-  /// 이름 · 상태 · endedAt · coverMediaId 를 저장한다.
+  /// 이름 · 상태 · endedAt · coverMediaId · autoCreated 를 저장한다.
   Future<Result<Story>> updateStory(Story story);
 
   /// 스토리 삭제: 기록 전부 deletedAt=now 후 스토리 행 삭제. FK 때문에 기록이
@@ -51,6 +52,18 @@ abstract interface class DiaryRepository {
   /// 기록들(휴지통 제외)을 [storyId] 로 옮기고, 하나라도 옮겼으면 그 스토리
   /// lastPostedAt = now. 닫힌 스토리도 받는다(R23) — 상태 · endedAt 은 그대로. 없는 스토리면 notFound.
   Future<Result<void>> moveEntries(List<String> ids, String storyId);
+
+  /// 같은 날 기록 자동 묶기(스펙 2026-12-16). 한 트랜잭션: 이름이 [title] 인 열린 자동 스토리
+  /// (`autoCreated`, 시작 = 묶는 기록 중 가장 이른 occurredAt, lastPostedAt = now)를 만들고
+  /// [entryIds](휴지통 제외)를 그리로 옮긴다. 옮길 기록이 둘 미만이면 아무것도 바꾸지 않고 notFound.
+  Future<Result<StoryBundle>> bundleEntries({
+    required String title,
+    required List<String> entryIds,
+  });
+
+  /// [bundleEntries] 되돌리기. 한 트랜잭션: 아직 그 자동 스토리에 있는 기록을 옮기기 전 스토리로
+  /// (그 스토리가 지워졌으면 '일상') 돌리고, 자동 스토리를 가리키는 기록(휴지통 포함)이 없으면 지운다.
+  Future<Result<void>> unbundleEntries(StoryBundle bundle);
 
   /// [from] ~ [to](양 끝 포함)에 든 [storyId] 의 기록(휴지통 제외), 최신순.
   /// 지난 기간 스토리를 만들 때 '일상' 기록을 제안하는 데 쓴다.

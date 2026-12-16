@@ -12,6 +12,7 @@ import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/diary/ai_fill/diary_form_tools.dart';
 import '../../../domain/diary/classify/story_classifier.dart';
 import '../../../domain/diary/classify/story_pick.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 import '../../../domain/diary/draft/draft_tags.dart';
 import '../../../domain/diary/draft/draft_writer.dart';
 import '../../../domain/diary/entity/entry_media.dart';
@@ -359,6 +360,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   ///
   /// 새 기록이고 스토리를 직접 고르지 않았으면 먼저 AI 가 스토리를 고른다(스펙 2026-11-19):
   /// 키가 없거나 · 꺼졌거나 · 실패하면 지금 스토리로 바로 저장하고, 고르면 시트로 보여 준다.
+  /// 같은 날 기록과 묶자고 하면 시트 없이 저장하며 묶는다(스펙 2026-12-16).
   /// 시트를 내리면 저장하지 않고 작성 화면에 머문다.
   void _save() {
     _tags.currentState?.commitPending();
@@ -402,6 +404,11 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     if (pick == null || !mounted) return;
     if (pick is StoryPickFallback) {
       await cubit.save();
+      return;
+    }
+    // 같은 날 기록과 한 나들이 — 확인 없이 묶고, 저장 스낵바의 되돌리기로 푼다(스펙 2026-12-16).
+    if (pick is StoryPickBundle) {
+      await cubit.saveBundled(pick);
       return;
     }
     final choice = await StorySuggestionSheet.show(
@@ -525,6 +532,21 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     return false;
   }
 
+  /// 묶었다는 안내 + 되돌리기. 화면이 닫힌 뒤에도 눌리므로 저장소를 직접 부른다.
+  void _showBundled(AppLocalizations l10n, StoryBundle bundle) {
+    final repo = getIt<DiaryRepository>();
+    AppSnackBar.show(
+      context,
+      message: l10n.walkDiaryStoryBundled(
+        bundle.count,
+        storyDisplayTitle(l10n, bundle.story),
+      ),
+      actionLabel: l10n.walkDiaryUndo,
+      onAction: () => unawaited(repo.unbundleEntries(bundle)),
+      persist: false,
+    );
+  }
+
   void _onState(BuildContext context, EntryEditorState state) {
     // 고치기: 기록을 읽어 오면 본문 입력칸을 채운다.
     if (state.isEditing && _bodyFilledFor != state.editingId) {
@@ -538,7 +560,10 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     }
     final l10n = AppLocalizations.of(context);
     if (state.saved) {
-      if (!state.isEditing) {
+      final bundle = state.bundle;
+      if (bundle != null) {
+        _showBundled(l10n, bundle);
+      } else if (!state.isEditing) {
         AppSnackBar.show(
           context,
           message: state.draft.storyId == Story.dailyId

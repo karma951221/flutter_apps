@@ -10506,6 +10506,18 @@ abstract class AppLocalizations {
   /// **'올릴 때 어울리는 스토리를 추천하거나 새 스토리를 제안해요. 물어보기에 연결한 키를 써요.'**
   String get walkDiaryStoryAiSettingDescription;
 
+  /// 작성 화면: 올릴 때 AI 가 같은 날 기록과 한 나들이로 묶어 자동 스토리를 만든 뒤 알림(되돌리기 동작이 붙는다). count 는 새 기록 포함
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개를 \'{title}\' 스토리로 묶었어요'**
+  String walkDiaryStoryBundled(int count, String title);
+
+  /// 스토리 목록 · 머리: AI 가 같은 날 기록을 묶어 만든 스토리 표시(기간 앞)
+  ///
+  /// In ko, this message translates to:
+  /// **'자동'**
+  String get walkDiaryStoryAutoBadge;
+
   /// 채팅 탭 진행 줄: generate_image 도구 라벨
   ///
   /// In ko, this message translates to:

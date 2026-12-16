@@ -187,6 +187,45 @@ void main() {
     }
   });
 
+  test('자동 스토리 표시(auto_created, 스키마 2)는 오가고, 스키마 1 백업은 자동 아님으로 들어온다', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    a.clock.value = DateTime(2026, 10, 10, 18);
+    final ids = [
+      for (final hour in [11, 13])
+        okValue(
+          await a.repository.createEntry(
+            entryDraft(occurredAt: DateTime(2026, 10, 10, hour)),
+          ),
+        ).id,
+    ];
+    final auto = okValue(
+      await a.repository.bundleEntries(title: '나들이', entryIds: ids),
+    ).story;
+    await DiaryBackupArea(a.db, rootA, prefs).export(staging);
+    final areaB = DiaryBackupArea(b.db, rootB, prefs);
+
+    await areaB.validate(staging);
+    await areaB.replace(staging);
+    var stories = await b.repository.watchStories().first;
+    expect(stories.singleWhere((s) => s.id == auto.id).autoCreated, isTrue);
+
+    // 스키마 1 백업 — stories 행에 auto_created 키가 없다.
+    final file = File('${staging.path}/diary/data.json');
+    final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    for (final row in data['stories'] as List) {
+      (row as Map<String, dynamic>).remove('auto_created');
+    }
+    file.writeAsStringSync(jsonEncode(data));
+    Directory('${staging.path}/diary/media').createSync(recursive: true);
+
+    await areaB.validate(staging);
+    await areaB.replace(staging);
+    stories = await b.repository.watchStories().first;
+    expect(stories.map((s) => s.id), contains(auto.id));
+    expect(stories.every((s) => !s.autoCreated), isTrue);
+  });
+
   group('validate', () {
     late DiaryBackupArea areaB;
 
@@ -317,7 +356,7 @@ void main() {
     _writeFile(rootA, 'tmp/x.jpg', List.filled(1000, 1));
 
     expect(area.id, BackupAreaId.diary);
-    expect(area.schema, {'diary': 1});
+    expect(area.schema, {'diary': 2});
     expect(await area.estimatedBytes(), greaterThanOrEqualTo(100));
     expect(await area.estimatedBytes(), lessThan(1000));
   });
