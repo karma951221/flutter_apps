@@ -1477,6 +1477,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkTodayCompactGoal(String goal, int percent) {
+    return 'Goal $goal · $percent%';
+  }
+
+  @override
+  String get walkTodayExpand => 'Expand';
+
+  @override
   String get walkGoalLine => 'Goal';
 
   @override
