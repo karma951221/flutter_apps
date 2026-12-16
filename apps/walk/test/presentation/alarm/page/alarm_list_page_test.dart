@@ -576,9 +576,11 @@ void main() {
       expect(find.text('알람을 되돌렸어요'), findsOneWidget);
     });
 
-    /// 행을 눌러 연 편집 화면에서 지운다.
+    /// 행을 눌러 연 편집 화면의 앱바 ⋮ 에서 지운다.
     Future<void> deleteInEdit(WidgetTester tester, String time) async {
       await tester.tap(find.text(time));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('더보기'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제'));
       await tester.pumpAndSettle();

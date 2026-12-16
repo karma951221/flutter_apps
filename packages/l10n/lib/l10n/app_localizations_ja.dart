@@ -1499,12 +1499,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAlarmRingSettings => '鳴動設定';
 
   @override
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
-    return '音量 $volume% · スヌーズ $snooze · 自動停止 $autoStop';
-  }
+  String get walkAlarmSoundSettings => 'サウンド';
 
   @override
-  String get walkAlarmAutoStopNone => 'なし';
+  String get walkAlarmSettingOn => 'オン';
+
+  @override
+  String get walkAlarmSettingOff => 'オフ';
 
   @override
   String get walkAlarmVolume => '音量';

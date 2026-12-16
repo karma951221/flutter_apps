@@ -2924,23 +2924,29 @@ abstract class AppLocalizations {
   /// **'울리기'**
   String get walkReminderRing;
 
-  /// 알람 편집 화면 아래 접히는 울림 설정 영역 제목
+  /// 알람 편집 화면의 섹션 머리 — 스누즈 · 자동 멈춤 · 미리 알림 묶음
   ///
   /// In ko, this message translates to:
   /// **'울림 설정'**
   String get walkAlarmRingSettings;
 
-  /// 접힌 울림 설정 영역의 한 줄 요약. snooze 는 "5분", autoStop 은 "10분" 또는 "없음"
+  /// 알람 편집 화면의 섹션 머리 — 알람음 · 볼륨 · 점점 커지기 · 무음 모드 묶음
   ///
   /// In ko, this message translates to:
-  /// **'볼륨 {volume}% · 스누즈 {snooze} · 자동 멈춤 {autoStop}'**
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop);
+  /// **'소리'**
+  String get walkAlarmSoundSettings;
 
-  /// 울림 설정 요약에서 자동 멈춤을 쓰지 않을 때
+  /// 알람 편집 화면의 켜고 끄는 설정 값(행 보조 글 · 고르기 시트 보기)
   ///
   /// In ko, this message translates to:
-  /// **'없음'**
-  String get walkAlarmAutoStopNone;
+  /// **'켬'**
+  String get walkAlarmSettingOn;
+
+  /// 알람 편집 화면의 켜고 끄는 설정 값(행 보조 글 · 고르기 시트 보기)
+  ///
+  /// In ko, this message translates to:
+  /// **'끔'**
+  String get walkAlarmSettingOff;
 
   /// 울림 설정 — 볼륨 슬라이더 제목
   ///

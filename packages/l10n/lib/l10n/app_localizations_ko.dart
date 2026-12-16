@@ -1500,12 +1500,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkAlarmRingSettings => '울림 설정';
 
   @override
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
-    return '볼륨 $volume% · 스누즈 $snooze · 자동 멈춤 $autoStop';
-  }
+  String get walkAlarmSoundSettings => '소리';
 
   @override
-  String get walkAlarmAutoStopNone => '없음';
+  String get walkAlarmSettingOn => '켬';
+
+  @override
+  String get walkAlarmSettingOff => '끔';
 
   @override
   String get walkAlarmVolume => '볼륨';

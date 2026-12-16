@@ -8,7 +8,7 @@ import 'package:l10n/l10n.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:walk/domain/alarm/entity/alarm_sound.dart';
 import 'package:walk/domain/alarm/sound/alarm_sound_source.dart';
-import 'package:walk/presentation/alarm/page/alarm_sound_page.dart';
+import 'package:walk/presentation/alarm/widget/alarm_sound_sheet.dart';
 
 class _MockSoundSource extends Mock implements AlarmSoundSource {}
 
@@ -31,7 +31,7 @@ void main() {
   });
   tearDown(getIt.reset);
 
-  /// 선택 화면을 띄우고, 닫힐 때의 결과를 모은다.
+  /// 선택 시트를 띄우고, 닫힐 때의 결과를 모은다.
   Future<List<AlarmSound?>> pump(WidgetTester tester, AlarmSound initial) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -44,11 +44,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => results.add(
-              await Navigator.of(context).push<AlarmSound>(
-                MaterialPageRoute(builder: (_) => AlarmSoundPage(initial: initial)),
-              ),
-            ),
+            onPressed: () async => results.add(await showAlarmSoundSheet(context, initial)),
             child: const Text('open'),
           ),
         ),
@@ -123,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(results, [const AlarmSound.bundled(BundledAlarmSounds.classic)]);
-    expect(find.byType(AlarmSoundPage), findsNothing);
+    expect(find.byType(AlarmSoundSheet), findsNothing);
     verify(() => source.stopPreview()).called(1);
   });
 
@@ -145,7 +141,7 @@ void main() {
     expect(results, [copiedBell]);
   });
 
-  testWidgets('복사가 실패하면 오류 스낵바를 띄우고 머문다', (tester) async {
+  testWidgets('복사가 실패하면 시트 위에 오류 안내 띠를 띄우고 머문다', (tester) async {
     when(() => source.import(bell)).thenThrow(const AlarmSoundException('import'));
     final results = await pump(tester, const AlarmSound.system());
 
@@ -154,8 +150,9 @@ void main() {
     await tester.tap(find.text('선택'));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('alarm-sound-error')), findsOneWidget);
     expect(find.text('이 알람음을 쓸 수 없어요'), findsOneWidget);
-    expect(find.byType(AlarmSoundPage), findsOneWidget);
+    expect(find.byType(AlarmSoundSheet), findsOneWidget);
     expect(results, isEmpty);
     expect(tester.widget<AppButton>(find.byType(AppButton)).isLoading, isFalse);
   });
@@ -194,7 +191,7 @@ void main() {
       expect(results, [picked]);
     });
 
-    testWidgets('고르기에 실패하면 오류 스낵바를 띄우고 선택은 그대로', (tester) async {
+    testWidgets('고르기에 실패하면 오류 안내 띠를 띄우고 선택은 그대로', (tester) async {
       when(
         () => source.pickFile(fallbackTitle: any(named: 'fallbackTitle')),
       ).thenThrow(const AlarmSoundException('too_large'));
@@ -216,9 +213,44 @@ void main() {
       await tester.tap(find.text('파일에서 고르기'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(AppBanner), findsNothing);
       expect(isChecked(tester, '시스템 기본'), isTrue);
     });
+  });
+
+  testWidgets('바텀시트(끌기형)로 열린다', (tester) async {
+    await pump(tester, const AlarmSound.system());
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+  });
+
+  testWidgets('다른 줄을 고르면 오류 안내 띠가 걷힌다', (tester) async {
+    when(() => source.import(bell)).thenThrow(const AlarmSoundException('import'));
+    await pump(tester, const AlarmSound.system());
+    await tester.tap(find.text('Bell'));
+    await tester.pump();
+    await tester.tap(find.text('선택'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBanner), findsOneWidget);
+
+    await tester.tap(find.text('마림바'));
+    await tester.pump();
+
+    expect(find.byType(AppBanner), findsNothing);
+  });
+
+  testWidgets('바깥을 눌러 닫아도 결과 없이 닫히고 미리 듣기를 멈춘다', (tester) async {
+    final results = await pump(tester, const AlarmSound.system());
+
+    await tester.tap(find.text('아침 차임'));
+    await tester.pump();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(results, [null]);
+    expect(find.byType(AlarmSoundSheet), findsNothing);
+    verify(() => source.stopPreview()).called(1);
   });
 
   testWidgets('뒤로 가면 결과 없이 닫히고 미리 듣기를 멈춘다', (tester) async {
@@ -245,7 +277,7 @@ void main() {
     await tester.pump();
 
     verify(() => source.stopPreview()).called(1);
-    expect(find.byType(AlarmSoundPage), findsOneWidget);
+    expect(find.byType(AlarmSoundSheet), findsOneWidget);
     expect(isChecked(tester, '아침 차임'), isTrue);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);

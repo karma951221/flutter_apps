@@ -9,7 +9,6 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/ai_fill/ai_filler.dart';
 import '../../../domain/alarm/ai_fill/alarm_form_tools.dart';
 import '../../../domain/alarm/entity/alarm.dart';
-import '../../../domain/alarm/entity/alarm_sound.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
@@ -17,15 +16,17 @@ import '../../ai_fill/ai_fill_bar.dart';
 import '../cubit/alarm_edit_cubit.dart';
 import '../cubit/alarm_edit_state.dart';
 import '../cubit/alarm_edit_result.dart';
-import '../format/alarm_sound_format.dart';
+import '../widget/alarm_settings_section.dart';
+import '../widget/alarm_sound_sheet.dart';
 import '../widget/one_shot_section.dart';
 import '../widget/repeat_section.dart';
-import '../widget/ring_settings_section.dart';
-import 'alarm_sound_page.dart';
 
 /// 새 알람 · 알람 편집. 종류는 [initial] 로 정한다 — 한 번 알람이면 "얼마 뒤" 영역,
-/// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 알람음 · 무음 체크 · 접힌 울림 설정 ·
-/// 저장)은 같다.
+/// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 설정 행 [AlarmSettingsSection])은 같다.
+/// 설정 행은 모두 바텀시트로 바꾼다. 시각(휠 · 얼마 뒤)과 제목은 화면에서 바로 고친다 — 이 화면의
+/// 주 입력이라 시트 한 겹을 더 두지 않는다.
+/// 저장은 앱바 오른쪽 글자 버튼, 삭제 · 복제는 앱바 ⋮ 메뉴 — 스크롤하지 않아도 늘 닿는다
+/// (실기기 QA 2026-12, 다른 walk 편집 화면과 같은 자리).
 /// 새 알람이면 맨 위 "AI로 채우기" 줄로 짧게 적어 채울 수 있다 — 채운 값이 다른 종류면 그 종류로 바꿔 다시
 /// 시작한다(편집 중 종류가 바뀌는 유일한 길).
 /// 저장하면 울릴 때까지 남은 시간을, 삭제하면 되돌릴 값을 [AlarmEditResult] 로 돌려주며 닫힌다
@@ -155,13 +156,12 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
     // 제목 칸에 포커스를 되돌려 키보드가 다시 올라온다. 범위(scope) 노드가 아니라 포커스를 쥔
     // 노드를 풀어야 이 화면 범위의 포커스 기록도 비워진다.
     FocusManager.instance.primaryFocus?.unfocus();
-    final sound = await Navigator.of(context).push<AlarmSound>(
-      MaterialPageRoute(builder: (_) => AlarmSoundPage(initial: _cubit.state.alarm.sound)),
-    );
+    final sound = await showAlarmSoundSheet(context, _cubit.state.alarm.sound);
     if (sound != null) _cubit.setSound(sound);
   }
 
-  /// 묻지 않고 지운 뒤 닫는다 — 되돌리기는 돌아간 목록의 스낵바가 맡는다(이 화면의 cubit 은 닫힌다).
+  /// 앱바 ⋮ [삭제] — 묻지 않고 지운 뒤 닫는다. 되돌리기는 돌아간 목록의 스낵바가 맡는다(이 화면의
+  /// cubit 은 닫힌다). 목록의 길게 누르기 · 여러 개 삭제와 같은 규칙이다.
   /// 실패하면 닫지 않는다.
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
@@ -190,7 +190,6 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return BlocBuilder<AlarmEditCubit, AlarmEditState>(
       bloc: _cubit,
       builder: (context, state) {
@@ -205,6 +204,12 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                   : l10n.walkAlarmNewRepeat,
             ),
             actions: [
+              AppButton.text(
+                key: const Key('alarm-save'),
+                label: l10n.commonSave,
+                compact: true,
+                onPressed: canSave && !state.busy ? () => unawaited(_save()) : null,
+              ),
               if (!state.isNew)
                 AppOverflowMenu<_EditMenuAction>(
                   enabled: !state.busy,
@@ -214,12 +219,27 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                       label: l10n.walkAlarmDuplicate,
                       icon: Icons.content_copy_outlined,
                     ),
+                    AppOverflowMenuItem(
+                      key: const Key('alarm-delete'),
+                      value: _EditMenuAction.delete,
+                      label: l10n.commonDelete,
+                      icon: Icons.delete_outline,
+                      isDestructive: true,
+                    ),
                   ],
                   onSelected: (action) => switch (action) {
                     _EditMenuAction.duplicate => _duplicate(),
+                    _EditMenuAction.delete => _delete(),
                   },
                 ),
             ],
+            // 저장 · 삭제 중임을 보인다 — 버튼이 앱바의 글자 버튼이라 스피너를 담지 않는다.
+            bottom: state.busy
+                ? const PreferredSize(
+                    preferredSize: Size.fromHeight(AppSpacing.xs),
+                    child: LinearProgressIndicator(key: Key('alarm-edit-busy')),
+                  )
+                : null,
           ),
           body: SafeArea(
             child: ListView(
@@ -253,7 +273,16 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                     onToggleDay: _cubit.toggleDay,
                     onPreset: _cubit.applyPreset,
                   ),
-                const SizedBox(height: AppSpacing.lg),
+                // 저장이 잠긴 까닭은 고치는 자리(시각 · 요일) 바로 밑에 둔다 — 저장 버튼은 앱바에 있다.
+                // 저장할 수 있으면 빈 줄로 자리만 남긴다 — 잠기고 풀릴 때 아래 행이 위아래로 뛰지 않게.
+                AppFootnote(
+                  canSave
+                      ? ''
+                      : _oneShot
+                      ? l10n.walkAlarmNeedTime
+                      : l10n.walkAlarmNeedDays,
+                  textAlign: TextAlign.center,
+                ),
                 TextField(
                   controller: _label,
                   maxLength: _labelMaxLength,
@@ -264,49 +293,18 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                   ),
                   onChanged: _cubit.setLabel,
                 ),
-                AppListTile(
-                  title: Text(l10n.walkAlarmSound),
-                  subtitle: Text(AlarmSoundFormat.name(l10n, state.alarm.sound)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: state.busy ? null : _pickSound,
-                ),
-                AppSwitchTile(
-                  switchKey: const Key('alarm-silent-when-muted'),
-                  title: Text(l10n.walkAlarmSilentWhenMuted),
-                  subtitle: Text(l10n.walkAlarmSilentWhenMutedHint),
-                  value: state.alarm.silentWhenRingerMuted,
-                  onChanged: state.busy ? null : _cubit.setSilentWhenRingerMuted,
-                ),
-                RingSettingsSection(
+                AlarmSettingsSection(
                   alarm: state.alarm,
                   enabled: !state.busy,
+                  onPickSound: () => unawaited(_pickSound()),
                   onVolumePercent: _cubit.setVolumePercent,
                   onFadeSeconds: _cubit.setFadeSeconds,
+                  onSilentWhenRingerMuted: _cubit.setSilentWhenRingerMuted,
                   onSnoozeMinutes: _cubit.setSnoozeMinutes,
                   onSnoozeLimit: _cubit.setSnoozeLimit,
                   onAutoStopMinutes: _cubit.setAutoStopMinutes,
                   onRemindBefore: _cubit.setRemindBefore,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                if (!canSave) ...[
-                  AppFootnote(
-                    _oneShot ? l10n.walkAlarmNeedTime : l10n.walkAlarmNeedDays,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                AppButton.primary(
-                  label: l10n.commonSave,
-                  isLoading: state.busy,
-                  onPressed: canSave ? _save : null,
-                ),
-                if (!state.isNew) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton.text(
-                    label: l10n.commonDelete,
-                    style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                    onPressed: state.busy ? null : _delete,
-                  ),
-                ],
               ],
             ),
           ),
@@ -317,4 +315,4 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
 }
 
 /// 편집 화면 앱바 메뉴 항목.
-enum _EditMenuAction { duplicate }
+enum _EditMenuAction { duplicate, delete }
