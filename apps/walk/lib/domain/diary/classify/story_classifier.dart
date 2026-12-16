@@ -11,6 +11,7 @@ import '../../chat/chat_model_rules.dart';
 import '../../chat/chat_settings.dart';
 import '../../chat/chat_usage_log.dart';
 import '../../chat/chat_vendor.dart';
+import '../entity/diary_entry.dart';
 import '../entity/entry_draft.dart';
 import '../entity/entry_filter.dart';
 import '../entity/story.dart';
@@ -18,6 +19,7 @@ import '../repository/diary_preferences.dart';
 import '../repository/diary_repository.dart';
 import '../usecase/story_order.dart';
 import '../usecase/story_suggestion.dart';
+import 'story_bundle_rule.dart';
 import 'story_classify_prompt.dart';
 import 'story_pick.dart';
 
@@ -41,7 +43,9 @@ sealed class StoryAiAvailability with _$StoryAiAvailability {
 ///
 /// [DraftWriter] 처럼 세션과 따로 돈다 — 연결 벤더의 초안 모델([draftModelOf])로 도구 · 생각 없이
 /// 한 라운드. 열린 스토리의 이름과 최근 기록 [samplesPerStory] 개의 앞부분, 새 일기의 시각 · 장소 이름 ·
-/// 태그 · 본문을 보낸다. **던지지 않는다** — 무엇이든 실패하면 [StoryPick.fallback] 이다.
+/// 태그 · 본문을 보낸다. 같은 날 '일상' 기록 중 새 기록과 이어진 것([StoryBundleRule.candidates])이 있으면
+/// 그 시각 · 장소 · 앞부분도 보내 한 나들이로 묶을지([StoryPick.bundle]) 묻는다(스펙 2026-12-16).
+/// **던지지 않는다** — 무엇이든 실패하면 [StoryPick.fallback] 이다.
 @lazySingleton
 class StoryClassifier {
   StoryClassifier(
@@ -64,7 +68,8 @@ class StoryClassifier {
   final IdGenerator _ids;
   final Clock _clock;
 
-  static const maxOutputTokens = 200;
+  /// 묶기 답(짧은 id 최대 8개 + 이름 + 이유)까지 담는다.
+  static const maxOutputTokens = 300;
 
   /// 저장을 이보다 오래 붙잡지 않는다 — 넘으면 기본값.
   static const defaultTimeout = Duration(seconds: 10);
@@ -147,6 +152,7 @@ class StoryClassifier {
     if (apiKey == null || vendor == null) return null;
 
     final candidates = await _candidates(stories);
+    final bundle = await _bundleCandidates(draft.occurredAt);
     final models = _catalog.vendor == vendor ? _catalog.models : <ModelInfo>[];
     final modelId = draftModelOf(vendor, models);
     final request = ModelRequest(
@@ -155,7 +161,12 @@ class StoryClassifier {
       system: StoryClassifyPrompt.system(locale),
       messages: [
         ChatMessage.user(
-          StoryClassifyPrompt.user(draft, candidates, dailyTitle: dailyTitle),
+          StoryClassifyPrompt.user(
+            draft,
+            candidates,
+            dailyTitle: dailyTitle,
+            bundle: bundle,
+          ),
         ),
       ],
       tools: const [],
@@ -186,7 +197,22 @@ class StoryClassifier {
       text.join(),
       candidates,
       dailyTitle: dailyTitle,
+      bundle: bundle,
     );
+  }
+
+  /// 새 기록 시각 [at] 과 같은 날 '일상' 기록 중 묶을 수 있는 것. 읽지 못하면 없음 — 묶기를 묻지 않는다.
+  Future<List<DiaryEntry>> _bundleCandidates(DateTime at) async {
+    try {
+      final entries = await _repo.entriesBetween(
+        StoryBundleRule.startOfDay(at),
+        StoryBundleRule.endOfDay(at),
+        storyId: Story.dailyId,
+      );
+      return StoryBundleRule.candidates(at, entries);
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// 열린 스토리(StoryOrder 순) 앞 [maxStories] 개와 최근 기록 본문. 기본 스토리는 늘 넣는다.

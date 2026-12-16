@@ -1761,6 +1761,8 @@
   "walkDiaryStoryAiConsentDecline": "Not now",
   "walkDiaryStoryAiSetting": "Let AI pick the story",
   "walkDiaryStoryAiSettingDescription": "Suggests a matching story, or a new one, when you post. Uses the key connected in Ask.",
+  "walkDiaryStoryBundled": "Grouped {count} entries into the story '{title}'",
+  "walkDiaryStoryAutoBadge": "Auto",
   "walkChatToolGenerateImage": "Drawing a picture",
   "walkChatToolMadeImage": "Picture made",
   "walkChatToolFillForm": "Filling in the form",

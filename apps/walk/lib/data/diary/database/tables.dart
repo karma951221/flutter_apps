@@ -14,6 +14,10 @@ class Stories extends Table {
   DateTimeColumn get lastPostedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// 스키마 2(2026-12-16). AI 가 같은 날 기록을 묶어 만든 스토리면 true. null 은 false 로 읽는다 —
+  /// 스키마 1 의 행 · 예전 백업에는 이 열이 없어 null 로 남는다.
+  BoolColumn get autoCreated => boolean().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

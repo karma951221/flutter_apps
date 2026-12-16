@@ -56,7 +56,7 @@ class StoryRow extends StatelessWidget {
     );
     final subtitle = Text(
       [
-        DiaryFormat.storyPeriod(l10n, story, now),
+        DiaryFormat.storyPeriodLine(l10n, story, now),
         if (count != null) l10n.walkDiaryEntryCount(count),
       ].join(' · '),
       maxLines: 1,

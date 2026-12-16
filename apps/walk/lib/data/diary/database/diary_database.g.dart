@@ -90,6 +90,20 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _autoCreatedMeta = const VerificationMeta(
+    'autoCreated',
+  );
+  @override
+  late final GeneratedColumn<bool> autoCreated = GeneratedColumn<bool>(
+    'auto_created',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_created" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -100,6 +114,7 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
     coverMediaId,
     lastPostedAt,
     createdAt,
+    autoCreated,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -166,6 +181,15 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('auto_created')) {
+      context.handle(
+        _autoCreatedMeta,
+        autoCreated.isAcceptableOrUnknown(
+          data['auto_created']!,
+          _autoCreatedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -209,6 +233,10 @@ class $StoriesTable extends Stories with TableInfo<$StoriesTable, StoryRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      autoCreated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_created'],
+      ),
     );
   }
 
@@ -230,6 +258,10 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
   final String? coverMediaId;
   final DateTime? lastPostedAt;
   final DateTime createdAt;
+
+  /// 스키마 2(2026-12-16). AI 가 같은 날 기록을 묶어 만든 스토리면 true. null 은 false 로 읽는다 —
+  /// 스키마 1 의 행 · 예전 백업에는 이 열이 없어 null 로 남는다.
+  final bool? autoCreated;
   const StoryRow({
     required this.id,
     required this.title,
@@ -239,6 +271,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
     this.coverMediaId,
     this.lastPostedAt,
     required this.createdAt,
+    this.autoCreated,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -261,6 +294,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       map['last_posted_at'] = Variable<DateTime>(lastPostedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || autoCreated != null) {
+      map['auto_created'] = Variable<bool>(autoCreated);
+    }
     return map;
   }
 
@@ -280,6 +316,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           ? const Value.absent()
           : Value(lastPostedAt),
       createdAt: Value(createdAt),
+      autoCreated: autoCreated == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autoCreated),
     );
   }
 
@@ -299,6 +338,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       coverMediaId: serializer.fromJson<String?>(json['coverMediaId']),
       lastPostedAt: serializer.fromJson<DateTime?>(json['lastPostedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      autoCreated: serializer.fromJson<bool?>(json['autoCreated']),
     );
   }
   @override
@@ -315,6 +355,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
       'coverMediaId': serializer.toJson<String?>(coverMediaId),
       'lastPostedAt': serializer.toJson<DateTime?>(lastPostedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'autoCreated': serializer.toJson<bool?>(autoCreated),
     };
   }
 
@@ -327,6 +368,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
     Value<String?> coverMediaId = const Value.absent(),
     Value<DateTime?> lastPostedAt = const Value.absent(),
     DateTime? createdAt,
+    Value<bool?> autoCreated = const Value.absent(),
   }) => StoryRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -336,6 +378,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
     coverMediaId: coverMediaId.present ? coverMediaId.value : this.coverMediaId,
     lastPostedAt: lastPostedAt.present ? lastPostedAt.value : this.lastPostedAt,
     createdAt: createdAt ?? this.createdAt,
+    autoCreated: autoCreated.present ? autoCreated.value : this.autoCreated,
   );
   StoryRow copyWithCompanion(StoriesCompanion data) {
     return StoryRow(
@@ -351,6 +394,9 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           ? data.lastPostedAt.value
           : this.lastPostedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      autoCreated: data.autoCreated.present
+          ? data.autoCreated.value
+          : this.autoCreated,
     );
   }
 
@@ -364,7 +410,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           ..write('endedAt: $endedAt, ')
           ..write('coverMediaId: $coverMediaId, ')
           ..write('lastPostedAt: $lastPostedAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('autoCreated: $autoCreated')
           ..write(')'))
         .toString();
   }
@@ -379,6 +426,7 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
     coverMediaId,
     lastPostedAt,
     createdAt,
+    autoCreated,
   );
   @override
   bool operator ==(Object other) =>
@@ -391,7 +439,8 @@ class StoryRow extends DataClass implements Insertable<StoryRow> {
           other.endedAt == this.endedAt &&
           other.coverMediaId == this.coverMediaId &&
           other.lastPostedAt == this.lastPostedAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.autoCreated == this.autoCreated);
 }
 
 class StoriesCompanion extends UpdateCompanion<StoryRow> {
@@ -403,6 +452,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
   final Value<String?> coverMediaId;
   final Value<DateTime?> lastPostedAt;
   final Value<DateTime> createdAt;
+  final Value<bool?> autoCreated;
   final Value<int> rowid;
   const StoriesCompanion({
     this.id = const Value.absent(),
@@ -413,6 +463,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     this.coverMediaId = const Value.absent(),
     this.lastPostedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.autoCreated = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StoriesCompanion.insert({
@@ -424,6 +475,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     this.coverMediaId = const Value.absent(),
     this.lastPostedAt = const Value.absent(),
     required DateTime createdAt,
+    this.autoCreated = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -439,6 +491,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     Expression<String>? coverMediaId,
     Expression<DateTime>? lastPostedAt,
     Expression<DateTime>? createdAt,
+    Expression<bool>? autoCreated,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -450,6 +503,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
       if (coverMediaId != null) 'cover_media_id': coverMediaId,
       if (lastPostedAt != null) 'last_posted_at': lastPostedAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (autoCreated != null) 'auto_created': autoCreated,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -463,6 +517,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     Value<String?>? coverMediaId,
     Value<DateTime?>? lastPostedAt,
     Value<DateTime>? createdAt,
+    Value<bool?>? autoCreated,
     Value<int>? rowid,
   }) {
     return StoriesCompanion(
@@ -474,6 +529,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
       coverMediaId: coverMediaId ?? this.coverMediaId,
       lastPostedAt: lastPostedAt ?? this.lastPostedAt,
       createdAt: createdAt ?? this.createdAt,
+      autoCreated: autoCreated ?? this.autoCreated,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -507,6 +563,9 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (autoCreated.present) {
+      map['auto_created'] = Variable<bool>(autoCreated.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -524,6 +583,7 @@ class StoriesCompanion extends UpdateCompanion<StoryRow> {
           ..write('coverMediaId: $coverMediaId, ')
           ..write('lastPostedAt: $lastPostedAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('autoCreated: $autoCreated, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2564,6 +2624,7 @@ typedef $$StoriesTableCreateCompanionBuilder =
       Value<String?> coverMediaId,
       Value<DateTime?> lastPostedAt,
       required DateTime createdAt,
+      Value<bool?> autoCreated,
       Value<int> rowid,
     });
 typedef $$StoriesTableUpdateCompanionBuilder =
@@ -2576,6 +2637,7 @@ typedef $$StoriesTableUpdateCompanionBuilder =
       Value<String?> coverMediaId,
       Value<DateTime?> lastPostedAt,
       Value<DateTime> createdAt,
+      Value<bool?> autoCreated,
       Value<int> rowid,
     });
 
@@ -2653,6 +2715,11 @@ class $$StoriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get autoCreated => $composableBuilder(
+    column: $table.autoCreated,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> entriesRefs(
     Expression<bool> Function($$EntriesTableFilterComposer f) f,
   ) {
@@ -2727,6 +2794,11 @@ class $$StoriesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get autoCreated => $composableBuilder(
+    column: $table.autoCreated,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StoriesTableAnnotationComposer
@@ -2765,6 +2837,11 @@ class $$StoriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get autoCreated => $composableBuilder(
+    column: $table.autoCreated,
+    builder: (column) => column,
+  );
 
   Expression<T> entriesRefs<T extends Object>(
     Expression<T> Function($$EntriesTableAnnotationComposer a) f,
@@ -2828,6 +2905,7 @@ class $$StoriesTableTableManager
                 Value<String?> coverMediaId = const Value.absent(),
                 Value<DateTime?> lastPostedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool?> autoCreated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoriesCompanion(
                 id: id,
@@ -2838,6 +2916,7 @@ class $$StoriesTableTableManager
                 coverMediaId: coverMediaId,
                 lastPostedAt: lastPostedAt,
                 createdAt: createdAt,
+                autoCreated: autoCreated,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2850,6 +2929,7 @@ class $$StoriesTableTableManager
                 Value<String?> coverMediaId = const Value.absent(),
                 Value<DateTime?> lastPostedAt = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool?> autoCreated = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoriesCompanion.insert(
                 id: id,
@@ -2860,6 +2940,7 @@ class $$StoriesTableTableManager
                 coverMediaId: coverMediaId,
                 lastPostedAt: lastPostedAt,
                 createdAt: createdAt,
+                autoCreated: autoCreated,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

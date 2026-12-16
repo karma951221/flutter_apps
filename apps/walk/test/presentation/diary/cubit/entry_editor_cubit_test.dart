@@ -747,6 +747,84 @@ void main() {
       expect(saved.single.body, '도쿄 첫날');
     });
 
+    group('같은 날 기록과 묶기(스펙 2026-12-16)', () {
+      /// 같은 날 아침(08:00 · 08:30) '일상' 기록 둘.
+      Future<List<String>> morning() async => [
+        for (final minute in [0, 30])
+          okValue(
+            await repo.createEntry(
+              entryDraft(
+                body: '아침 $minute',
+                occurredAt: DateTime(2026, 10, 10, 8, minute),
+              ),
+            ),
+          ).id,
+      ];
+
+      test('saveBundled: 저장하고 앞 기록과 새 기록을 자동 스토리로 옮긴다', () async {
+        final ids = await morning();
+        final c = withClassifier(
+          '{"bundle_story": "아침 산책", "entry_ids": ["b1", "b2"], "reason": "r"}',
+        );
+        await c.startNew();
+        c.setBody('공원 한 바퀴 더');
+
+        final pick = await c.classifyStory(dailyTitle: '일상');
+        expect(pick, isA<StoryPickBundle>());
+        await c.saveBundled(pick! as StoryPickBundle);
+
+        expect(c.state.saved, isTrue);
+        final bundle = c.state.bundle!;
+        expect(bundle.story.title, '아침 산책');
+        expect(bundle.story.autoCreated, isTrue);
+        expect(bundle.count, 3);
+        expect(c.state.draft.storyId, bundle.story.id);
+        final moved = await repo
+            .watchEntries(EntryFilter.story(bundle.story.id))
+            .first;
+        expect(moved.map((e) => e.id), containsAll(ids));
+        expect(moved, hasLength(3));
+
+        okValue(await repo.unbundleEntries(bundle));
+        final daily = await repo
+            .watchEntries(const EntryFilter.story(Story.dailyId))
+            .first;
+        expect(daily, hasLength(3));
+        final stories = await repo.watchStories().first;
+        expect(stories.map((s) => s.id), isNot(contains(bundle.story.id)));
+      });
+
+      test('묶기가 실패해도(앞 기록이 사라짐) 기록은 지금 스토리로 저장된다', () async {
+        final ids = await morning();
+        final c = withClassifier('{}');
+        await c.startNew();
+        c.setBody('공원');
+        for (final id in ids) {
+          okValue(await repo.trashEntry(id));
+        }
+
+        await c.saveBundled(
+          StoryPickBundle(title: '아침 산책', entryIds: ids, reason: ''),
+        );
+
+        expect(c.state.saved, isTrue);
+        expect(c.state.bundle, isNull);
+        expect(c.state.draft.storyId, Story.dailyId);
+        expect(repo.creates, 3);
+      });
+
+      test('save 는 묶지 않는다(키 없음 · fallback 경로 그대로)', () async {
+        await morning();
+        final c = withClassifier('{}');
+        await c.startNew();
+        c.setBody('공원');
+        await c.save();
+        expect(c.state.saved, isTrue);
+        expect(c.state.bundle, isNull);
+        expect(await repo.watchStories().first, hasLength(1));
+      });
+    });
+
     test('saveToNewStory: 빈 이름은 무시한다', () async {
       final c = withClassifier('{}');
       await c.startNew();

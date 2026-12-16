@@ -6364,6 +6364,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suggests a matching story, or a new one, when you post. Uses the key connected in Ask.';
 
   @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return 'Grouped $count entries into the story \'$title\'';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => 'Auto';
+
+  @override
   String get walkChatToolGenerateImage => 'Drawing a picture';
 
   @override

@@ -12,6 +12,7 @@ import 'package:walk/domain/diary/diary_failure.dart';
 import 'package:walk/domain/diary/entity/diary_entry.dart';
 import 'package:walk/domain/diary/entity/entry_location.dart';
 import 'package:walk/domain/diary/entity/entry_media.dart';
+import 'package:walk/domain/diary/entity/story.dart';
 import 'package:walk/domain/diary/entity/trash_retention.dart';
 import 'package:walk/domain/diary/location/place_lookup.dart';
 import 'package:walk/domain/diary/location/place_source.dart';
@@ -489,6 +490,64 @@ void main() {
       // 끝난 뒤에는 다시 돈다.
       await useCase.maintain();
       expect(repo.purgeCalls, 2);
+    });
+  });
+
+  group('closeEndedAutoStories(스펙 2026-12-16)', () {
+    Future<Story> bundled() async {
+      h.clock.value = DateTime(2026, 10, 10, 18);
+      final ids = [
+        for (final hour in [11, 13])
+          okValue(
+            await h.repository.createEntry(
+              entryDraft(occurredAt: DateTime(2026, 10, 10, hour)),
+            ),
+          ).id,
+      ];
+      return okValue(
+        await h.repository.bundleEntries(title: '나들이', entryIds: ids),
+      ).story;
+    }
+
+    Future<Story> stored(String id) async =>
+        (await h.repository.watchStories().first).singleWhere(
+          (s) => s.id == id,
+        );
+
+    test('그날 안에는 열어 두고, 날이 바뀌면 그날 끝으로 닫는다(자동 표시는 남는다)', () async {
+      final story = await bundled();
+
+      h.clock.value = DateTime(2026, 10, 10, 23, 59, 59);
+      await useCase.closeEndedAutoStories();
+      expect((await stored(story.id)).isOpen, isTrue);
+
+      h.clock.value = DateTime(2026, 10, 11, 0, 0, 1);
+      await useCase.maintain();
+      final closed = await stored(story.id);
+      expect(closed.isOpen, isFalse);
+      expect(closed.endedAt, DateTime(2026, 10, 10, 23, 59, 59, 999));
+      expect(closed.autoCreated, isTrue);
+    });
+
+    test('사용자가 만든 스토리 · 다시 연 자동 스토리는 닫지 않는다', () async {
+      final story = await bundled();
+      final mine = okValue(
+        await h.repository.createStory(
+          title: '내 스토리',
+          startedAt: DateTime(2026, 10, 1),
+        ),
+      );
+      h.clock.value = DateTime(2026, 10, 12);
+      await useCase.closeEndedAutoStories();
+      final closed = await stored(story.id);
+      okValue(await h.repository.updateStory(okValue(closed.reopen())));
+
+      await useCase.closeEndedAutoStories();
+
+      expect((await stored(mine.id)).isOpen, isTrue);
+      final reopened = await stored(story.id);
+      expect(reopened.isOpen, isTrue);
+      expect(reopened.autoCreated, isFalse);
     });
   });
 

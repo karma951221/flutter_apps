@@ -15,6 +15,7 @@ Story storyFromRow(StoryRow row) => Story(
   coverMediaId: row.coverMediaId,
   lastPostedAt: row.lastPostedAt,
   createdAt: row.createdAt,
+  autoCreated: row.autoCreated ?? false,
 );
 
 EntryMedia mediaFromRow(MediaRow row) => EntryMedia(

@@ -38,6 +38,7 @@ import 'package:walk/domain/diary/entity/entry_location.dart';
 import 'package:walk/domain/diary/entity/entry_media.dart';
 import 'package:walk/domain/diary/entity/named_count.dart';
 import 'package:walk/domain/diary/entity/story.dart';
+import 'package:walk/domain/diary/entity/story_bundle.dart';
 import 'package:walk/domain/diary/location/place_lookup.dart';
 import 'package:walk/domain/diary/location/place_source.dart';
 import 'package:walk/domain/diary/media/media_store.dart';
@@ -239,6 +240,7 @@ void main() {
     );
     useCase = _MockUseCase();
     when(() => useCase.cancelDraft(any())).thenAnswer((_) async {});
+    when(useCase.closeEndedAutoStories).thenAnswer((_) async {});
     store = _MockStore();
     when(() => store.resolve(any())).thenAnswer((_) => File('/missing'));
     picker = _MockPicker();
@@ -525,9 +527,7 @@ void main() {
   group('AI로 채우기(새 기록)', () {
     void registerFiller(ScriptedFillModel model, {String? key = 'sk-ant-k'}) {
       getIt
-        ..registerSingleton(
-          DiaryFormTools(getIt<DiaryPreferences>(), clock),
-        )
+        ..registerSingleton(DiaryFormTools(getIt<DiaryPreferences>(), clock))
         ..registerSingleton<AiFiller>(
           fakeAiFiller(
             model: model,
@@ -580,7 +580,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      verifyNever(() => useCase.save(any(), editingId: any(named: 'editingId')));
+      verifyNever(
+        () => useCase.save(any(), editingId: any(named: 'editingId')),
+      );
 
       await tester.tap(find.text('올리기'));
       await tester.pumpAndSettle();
@@ -655,8 +657,8 @@ void main() {
             child: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
-                  onPressed: () async => saved = await const DiaryFillOpener()
-                      .open(
+                  onPressed: () async =>
+                      saved = await const DiaryFillOpener().open(
                         context,
                         const DiaryFillDraft(body: '바다를 봤다.', tags: ['바다']),
                       ),
@@ -1778,6 +1780,54 @@ void main() {
 
       expect(find.byType(StorySuggestionSheet), findsNothing);
       expect(savedDraft().storyId, Story.dailyId);
+    });
+
+    testWidgets('같은 날 기록과 묶자고 하면(스펙 2026-12-16) 시트 없이 저장 · 묶고, 스낵바 되돌리기로 푼다', (
+      tester,
+    ) async {
+      final bundle = StoryBundle(
+        story: Story(
+          id: 'auto',
+          title: '서촌 나들이',
+          status: StoryStatus.open,
+          startedAt: diaryT0,
+          createdAt: diaryT0,
+          autoCreated: true,
+        ),
+        previousStoryIds: const {
+          'a': Story.dailyId,
+          'b': Story.dailyId,
+          'e1': Story.dailyId,
+        },
+      );
+      when(
+        () => repo.bundleEntries(
+          title: any(named: 'title'),
+          entryIds: any(named: 'entryIds'),
+        ),
+      ).thenAnswer((_) async => Ok(bundle));
+      when(
+        () => repo.unbundleEntries(bundle),
+      ).thenAnswer((_) async => const Ok(null));
+      classifier.pick = const StoryPick.bundle(
+        title: '서촌 나들이',
+        entryIds: ['a', 'b'],
+        reason: '이어서 들른 곳',
+      );
+      await pump(tester);
+      await post(tester);
+
+      expect(find.byType(StorySuggestionSheet), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+      verify(
+        () => repo.bundleEntries(title: '서촌 나들이', entryIds: ['a', 'b', 'e1']),
+      ).called(1);
+      expect(find.text("기록 3개를 '서촌 나들이' 스토리로 묶었어요"), findsOneWidget);
+
+      await tester.tap(find.text('되돌리기'));
+      await tester.pumpAndSettle();
+
+      verify(() => repo.unbundleEntries(bundle)).called(1);
     });
 
     testWidgets('키가 없거나 꺼져 있으면(unavailable) 부르지 않고 바로 저장', (tester) async {

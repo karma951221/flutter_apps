@@ -5871,6 +5871,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '올릴 때 어울리는 스토리를 추천하거나 새 스토리를 제안해요. 물어보기에 연결한 키를 써요.';
 
   @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return '기록 $count개를 \'$title\' 스토리로 묶었어요';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => '자동';
+
+  @override
   String get walkChatToolGenerateImage => '그림 그리는 중';
 
   @override

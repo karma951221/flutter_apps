@@ -5,6 +5,7 @@ import '../../../domain/diary/draft/photo_meta.dart';
 import '../../../domain/diary/entity/entry_draft.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/diary/entity/story.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 
 part 'entry_editor_state.freezed.dart';
 
@@ -77,6 +78,10 @@ class EntryEditorState with _$EntryEditorState {
   @override
   final int fills;
 
+  /// 저장하며 같은 날 기록과 자동 스토리로 묶었으면 그 결과(되돌리기 스낵바). 묶지 않았으면 null.
+  @override
+  final StoryBundle? bundle;
+
   const EntryEditorState({
     this.editingId,
     required this.draft,
@@ -95,6 +100,7 @@ class EntryEditorState with _$EntryEditorState {
     this.storyChosen = false,
     this.classifying = false,
     this.fills = 0,
+    this.bundle,
   });
 
   bool get isEditing => editingId != null;

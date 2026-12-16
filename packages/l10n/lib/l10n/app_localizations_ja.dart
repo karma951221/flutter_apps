@@ -5862,6 +5862,14 @@ class AppLocalizationsJa extends AppLocalizations {
       '投稿するときに合うストーリーをおすすめしたり、新しいストーリーを提案します。「質問」で接続したキーを使います。';
 
   @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return '$count件の記録をストーリー「$title」にまとめました';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => '自動';
+
+  @override
   String get walkChatToolGenerateImage => '画像を作成中';
 
   @override

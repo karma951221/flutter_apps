@@ -15,6 +15,7 @@ import '../../../domain/diary/entity/entry_location.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/diary/entity/media_limits.dart';
 import '../../../domain/diary/entity/story.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 import '../../../domain/diary/entity/tag_name.dart';
 import '../../../domain/diary/location/place_source.dart';
 import '../../../domain/diary/media/media_store.dart';
@@ -77,6 +78,11 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
   /// 기본 스토리(`StorySuggestion.defaultFor`), 시각은 지금, 그다음 지금 위치를 찾는다.
   /// 위치를 찾는 동안 시각을 바꾸거나 위치를 빼면 늦게 온 위치를 버린다.
   Future<void> startNew() async {
+    // 어제 묶은 자동 스토리가 오늘 기본값이 되지 않게 먼저 닫는다. 실패해도 쓰기는 연다.
+    try {
+      await _useCase.closeEndedAutoStories();
+    } catch (_) {}
+    if (isClosed) return;
     final now = _clock.now();
     final stories = await _watchStories();
     if (isClosed) return;
@@ -510,7 +516,14 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
   DateTime? get photoTakenAt => currentPhotoMetas.takenRange?.from;
 
   /// 저장 중 · 가져오는 중 · 저장한 뒤에는 무시한다.
-  Future<void> save() async {
+  Future<void> save() => _save();
+
+  /// AI 가 같은 날 기록과 묶자고 했다(스펙 2026-12-16) — 확인 없이 저장한 뒤 [pick] 의 기록과 새 기록을
+  /// 자동 스토리로 묶는다. 묶기가 실패하면 기록은 지금 스토리에 저장된 채로 끝난다(묶기만 빠진다).
+  /// 결과는 [EntryEditorState.bundle](화면이 되돌리기 스낵바를 띄운다).
+  Future<void> saveBundled(StoryPickBundle pick) => _save(bundle: pick);
+
+  Future<void> _save({StoryPickBundle? bundle}) async {
     if (state.saving || state.importing || state.saved || state.classifying) {
       return;
     }
@@ -518,11 +531,41 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     final result = await _useCase.save(state.draft, editingId: state.editingId);
     if (isClosed) return;
     switch (result) {
-      case Ok():
-        emit(state.copyWith(saving: false, saved: true, newMedia: const []));
+      case Ok(:final value):
+        final made = bundle == null || state.isEditing
+            ? null
+            : await _bundle(bundle, value.id);
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            saving: false,
+            saved: true,
+            newMedia: const [],
+            bundle: made,
+            draft: made == null
+                ? state.draft
+                : state.draft.copyWith(storyId: made.story.id),
+          ),
+        );
       case Err(:final failure):
         emit(state.copyWith(saving: false));
         _reportFailure(failure);
+    }
+  }
+
+  /// 던지지 않는다 — 실패면 null.
+  Future<StoryBundle?> _bundle(StoryPickBundle pick, String entryId) async {
+    try {
+      final result = await _repo.bundleEntries(
+        title: pick.title,
+        entryIds: [...pick.entryIds, entryId],
+      );
+      return switch (result) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+    } catch (_) {
+      return null;
     }
   }
 

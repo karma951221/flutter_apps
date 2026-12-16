@@ -315,7 +315,7 @@ class _StoryCard extends StatelessWidget {
             style: theme.textTheme.titleSmall,
           ),
           Text(
-            DiaryFormat.storyPeriod(l10n, story, now),
+            DiaryFormat.storyPeriodLine(l10n, story, now),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: caption,
