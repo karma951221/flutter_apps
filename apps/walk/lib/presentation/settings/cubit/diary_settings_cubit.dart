@@ -71,6 +71,12 @@ class DiarySettingsCubit extends Cubit<DiarySettingsState> {
     if (!isClosed) emit(state.copyWith(storyAi: on));
   }
 
+  /// 위치 자동 기록 — 다음에 여는 작성 화면부터.
+  Future<void> setAutoLocation(bool on) async {
+    await _prefs.setAutoLocation(on);
+    if (!isClosed) emit(state.copyWith(autoLocation: on));
+  }
+
   DiarySettingsState _read(DiaryUsage? usage) => DiarySettingsState(
     lock: _lock.loadConfig(),
     retention: _prefs.trashRetention,
@@ -79,6 +85,7 @@ class DiarySettingsCubit extends Cubit<DiarySettingsState> {
     draftIncludePhotos: _prefs.draftIncludePhotos,
     draftAutoTags: _prefs.draftAutoTags,
     storyAi: !_prefs.storyAiOff,
+    autoLocation: _prefs.autoLocation,
   );
 
   DiarySettingsState _with({LockConfig? lock, TrashRetention? retention}) =>

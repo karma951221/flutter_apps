@@ -10,7 +10,10 @@ enum DiaryFailure {
   endBeforeStart,
   storyClosed,
   notFound,
-  mediaProcessing;
+  mediaProcessing,
+
+  /// 장소 묶음 이름이 비었다(스펙 2026-12-17).
+  emptySpotName;
 
   Failure toFailure() => Failure.validation(field: name);
 }

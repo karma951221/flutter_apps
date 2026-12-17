@@ -122,10 +122,10 @@ return offline(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String name)?  named,TResult Function()?  noName,TResult Function()?  offline,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String name,  String? address)?  named,TResult Function()?  noName,TResult Function()?  offline,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PlaceNamed() when named != null:
-return named(_that.name);case PlaceNoName() when noName != null:
+return named(_that.name,_that.address);case PlaceNoName() when noName != null:
 return noName();case PlaceOffline() when offline != null:
 return offline();case _:
   return orElse();
@@ -145,10 +145,10 @@ return offline();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String name)  named,required TResult Function()  noName,required TResult Function()  offline,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String name,  String? address)  named,required TResult Function()  noName,required TResult Function()  offline,}) {final _that = this;
 switch (_that) {
 case PlaceNamed():
-return named(_that.name);case PlaceNoName():
+return named(_that.name,_that.address);case PlaceNoName():
 return noName();case PlaceOffline():
 return offline();}
 }
@@ -164,10 +164,10 @@ return offline();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String name)?  named,TResult? Function()?  noName,TResult? Function()?  offline,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String name,  String? address)?  named,TResult? Function()?  noName,TResult? Function()?  offline,}) {final _that = this;
 switch (_that) {
 case PlaceNamed() when named != null:
-return named(_that.name);case PlaceNoName() when noName != null:
+return named(_that.name,_that.address);case PlaceNoName() when noName != null:
 return noName();case PlaceOffline() when offline != null:
 return offline();case _:
   return null;
@@ -181,10 +181,11 @@ return offline();case _:
 
 
 class PlaceNamed implements PlaceLookup {
-  const PlaceNamed(this.name);
+  const PlaceNamed(this.name, {this.address});
   
 
  final  String name;
+ final  String? address;
 
 /// Create a copy of PlaceLookup
 /// with the given fields replaced by the non-null parameter values.
@@ -196,16 +197,16 @@ $PlaceNamedCopyWith<PlaceNamed> get copyWith => _$PlaceNamedCopyWithImpl<PlaceNa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceNamed&&(identical(other.name, name) || other.name == name));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceNamed&&(identical(other.name, name) || other.name == name)&&(identical(other.address, address) || other.address == address));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name);
+int get hashCode => Object.hash(runtimeType,name,address);
 
 @override
 String toString() {
-  return 'PlaceLookup.named(name: $name)';
+  return 'PlaceLookup.named(name: $name, address: $address)';
 }
 
 
@@ -216,7 +217,7 @@ abstract mixin class $PlaceNamedCopyWith<$Res> implements $PlaceLookupCopyWith<$
   factory $PlaceNamedCopyWith(PlaceNamed value, $Res Function(PlaceNamed) _then) = _$PlaceNamedCopyWithImpl;
 @useResult
 $Res call({
- String name
+ String name, String? address
 });
 
 
@@ -233,10 +234,11 @@ class _$PlaceNamedCopyWithImpl<$Res>
 
 /// Create a copy of PlaceLookup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? name = null,Object? address = freezed,}) {
   return _then(PlaceNamed(
 null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
+as String,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

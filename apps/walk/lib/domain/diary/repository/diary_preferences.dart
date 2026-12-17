@@ -27,4 +27,14 @@ abstract interface class DiaryPreferences {
   /// AI 스토리 고르기의 전송에 동의한 벤더. 없으면 null.
   ChatVendor? get storyAiVendor;
   Future<void> setStoryAiVendor(ChatVendor v);
+
+  /// 위치 자동 기록 — 새 기록에 지금 위치(권한이 이미 허용됐을 때만) · 첫 사진의 촬영 위치를 붙인다(스펙 2026-12-17).
+  /// 기본 true. 백업에 담긴다.
+  bool get autoLocation;
+  Future<void> setAutoLocation(bool v);
+
+  /// 업그레이드 뒤 장소 묶음 채우기(`DiaryRepository.backfillSpots`)를 끝냈는가. 기본 false.
+  /// 백업에 담지 않는다 — 장소 묶음이 없는 예전 백업을 복원하면 일기 영역이 지운다.
+  bool get spotsBackfilled;
+  Future<void> setSpotsBackfilled(bool v);
 }

@@ -39,15 +39,21 @@ class _FakePlaceSource implements PlaceSource {
   EntryLocation? location;
   Completer<void>? gate;
 
+  /// 받은 `ask` 값들 — 위치 자동 기록은 권한을 묻지 않아야 한다.
+  final asks = <bool>[];
+
+  /// [nameFor] 의 답. 기본은 오프라인.
+  PlaceLookup lookup = const PlaceLookup.offline();
+
   @override
-  Future<EntryLocation?> current() async {
+  Future<EntryLocation?> current({bool ask = true}) async {
+    asks.add(ask);
     await gate?.future;
     return location;
   }
 
   @override
-  Future<PlaceLookup> nameFor(double lat, double lng) async =>
-      const PlaceLookup.offline();
+  Future<PlaceLookup> nameFor(double lat, double lng) async => lookup;
 }
 
 /// 겹쳐 실행된 압축 수의 최댓값을 잰다.
@@ -481,7 +487,7 @@ void main() {
           .watchEntries(const EntryFilter.all())
           .first;
       expect(saved.map((e) => e.body), ['바다']);
-      expect(saved.single.location, _aewol);
+      expect(saved.single.location?.copyWith(spotId: null), _aewol);
     });
 
     test('취소하면 새로 넣은 미디어의 임시 사본을 지운다', () async {
@@ -544,6 +550,172 @@ void main() {
       await c.startEdit('missing');
 
       expect(c.state.error, DiaryFailure.notFound);
+    });
+  });
+
+  group('위치 자동 기록(스펙 2026-12-17)', () {
+    late FakeDiaryPreferences prefs;
+
+    EntryEditorCubit auto({Map<String, PhotoMeta?> metas = const {}}) {
+      final c = EntryEditorCubit(
+        useCase,
+        repo,
+        media,
+        places,
+        h.clock,
+        photoMeta: _FakeMetaReader(metas),
+        prefs: prefs,
+      );
+      cubits.add(c);
+      return c;
+    }
+
+    const photoAt = PhotoMeta(lat: 37.5444, lng: 127.0374);
+
+    setUp(() => prefs = FakeDiaryPreferences());
+
+    test('켜져 있으면 권한을 묻지 않고(이미 허용된 때만) 지금 위치를 붙인다', () async {
+      final c = auto();
+      await c.startNew();
+
+      expect(places.asks, [false]);
+      expect(c.state.draft.location, _aewol);
+      expect(c.state.manualPlace, isFalse);
+    });
+
+    test('설정이 꺼져 있으면 위치를 찾지 않고 장소를 직접 입력한다', () async {
+      prefs.autoLocation = false;
+      final c = auto();
+      await c.startNew();
+
+      expect(places.asks, isEmpty);
+      expect(c.state.locating, isFalse);
+      expect(c.state.manualPlace, isTrue);
+      expect(c.state.draft.location, isNull);
+    });
+
+    test('권한이 없어 위치가 없으면 직접 입력', () async {
+      places.location = null;
+      final c = auto();
+      await c.startNew();
+
+      expect(c.state.manualPlace, isTrue);
+      expect(c.state.draft.location, isNull);
+    });
+
+    test('첫 사진에 찍은 곳이 있으면 지금 위치 대신 그곳을 쓰고 이름 · 주소를 채운다', () async {
+      places.lookup = const PlaceLookup.named('서울숲', address: '성동구 뚝섬로 273');
+      final c = auto(metas: {pickedPhoto.path: photoAt});
+      await c.startNew();
+
+      await c.addMedia([photo()]);
+      await pumpEventQueue();
+
+      expect(c.state.photoPlace, isTrue);
+      expect(
+        c.state.draft.location,
+        const EntryLocation(
+          placeName: '서울숲',
+          addressDetail: '성동구 뚝섬로 273',
+          lat: 37.5444,
+          lng: 127.0374,
+        ),
+      );
+    });
+
+    test('이름을 못 찾으면(오프라인) 좌표만 두고, 사진을 더 붙여도 첫 사진의 곳을 지킨다', () async {
+      final second = File('${sandbox.path}/second.jpg')..writeAsBytesSync([7]);
+      final c = auto(
+        metas: {
+          pickedPhoto.path: photoAt,
+          second.path: const PhotoMeta(lat: 35.1, lng: 129.0),
+        },
+      );
+      await c.startNew();
+
+      await c.addMedia([photo(), (path: second.path, kind: MediaKind.photo)]);
+      await pumpEventQueue();
+
+      expect(
+        c.state.draft.location,
+        const EntryLocation(lat: 37.5444, lng: 127.0374),
+      );
+    });
+
+    test('직접 입력한 장소는 사진의 곳으로 덮지 않는다', () async {
+      final c = auto(metas: {pickedPhoto.path: photoAt});
+      await c.startNew();
+      c.clearLocation();
+      c.setPlaceName('우리 집');
+
+      await c.addMedia([photo()]);
+      await pumpEventQueue();
+
+      expect(c.state.photoPlace, isFalse);
+      expect(c.state.draft.location, const EntryLocation(placeName: '우리 집'));
+    });
+
+    test('설정이 꺼져 있으면 사진의 곳도 쓰지 않는다', () async {
+      prefs.autoLocation = false;
+      final c = auto(metas: {pickedPhoto.path: photoAt});
+      await c.startNew();
+
+      await c.addMedia([photo()]);
+      await pumpEventQueue();
+
+      expect(c.state.draft.location, isNull);
+    });
+
+    test('지금 위치를 찾는 동안 사진의 곳이 붙으면 늦게 온 지금 위치는 버린다', () async {
+      places.gate = Completer<void>();
+      final c = auto(metas: {pickedPhoto.path: photoAt});
+      final starting = c.startNew();
+      await pumpEventQueue();
+      expect(c.state.locating, isTrue);
+
+      await c.addMedia([photo()]);
+      places.gate!.complete();
+      await starting;
+
+      expect(c.state.locating, isFalse);
+      expect(c.state.draft.location?.lat, 37.5444);
+    });
+
+    test('사진의 곳은 시각을 찍은 시각으로 바꿔도 남는다', () async {
+      final c = auto(
+        metas: {
+          pickedPhoto.path: PhotoMeta(
+            takenAt: DateTime(2026, 10, 9, 15),
+            lat: 37.5444,
+            lng: 127.0374,
+          ),
+        },
+      );
+      await c.startNew();
+      await c.addMedia([photo()]);
+      await pumpEventQueue();
+
+      c.setTime(DateTime(2026, 10, 9, 15));
+
+      expect(c.state.draft.location?.hasCoordinates, isTrue);
+    });
+
+    test('위치를 찾는 중에도 저장을 막지 않는다(위치 없이 저장)', () async {
+      places.gate = Completer<void>();
+      final c = auto();
+      final starting = c.startNew();
+      await pumpEventQueue();
+      c.setBody('바로 저장');
+
+      await c.save();
+
+      expect(c.state.saved, isTrue);
+      final saved =
+          (await h.repository.watchEntries(const EntryFilter.all()).first)
+              .single;
+      expect(saved.location, isNull);
+      places.gate!.complete();
+      await starting;
     });
   });
 

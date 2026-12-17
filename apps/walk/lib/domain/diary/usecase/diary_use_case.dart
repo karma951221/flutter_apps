@@ -107,7 +107,8 @@ class DiaryUseCase {
     } catch (_) {}
   }
 
-  /// 일기 탭 진입 시: 지난 자동 스토리 닫기 → 기한 지난 휴지통 영구 삭제(+파일) → 장소 이름 채우기(네트워크 실패면 다음에).
+  /// 일기 탭 진입 시: 지난 자동 스토리 닫기 → 기한 지난 휴지통 영구 삭제(+파일) → 장소 묶음 채우기(업그레이드 뒤
+  /// 한 번, [backfillSpots]) → 장소 이름 채우기(네트워크 실패면 다음에).
   ///
   /// 이름 찾기는 네트워크를 기다리므로(호출당 수 초) 화면은 이것을 기다리지 말고
   /// 띄워만 둔다. 오프라인이면 남은 기록은 다음 호출로 미루고, 이 좌표에 붙일 이름이 없으면
@@ -131,6 +132,8 @@ class DiaryUseCase {
       );
     }
 
+    await backfillSpots();
+
     var lookups = 0;
     for (final entry in await _repo.entriesMissingPlaceName()) {
       final lat = entry.location?.lat;
@@ -142,10 +145,22 @@ class DiaryUseCase {
           return;
         case PlaceNoName():
           continue;
-        case PlaceNamed(:final name):
-          await _repo.fillPlaceName(entry.id, name);
+        case PlaceNamed(:final name, :final address):
+          await _repo.fillPlaceName(entry.id, name, address: address);
       }
     }
+  }
+
+  /// 업그레이드(스키마 3) 뒤 · 장소 묶음 없는 백업을 복원한 뒤 한 번: 좌표 있는 기록을 장소 묶음에 붙인다
+  /// (스펙 2026-12-17). 끝나면 [DiaryPreferences.spotsBackfilled] 를 켜 다시 돌지 않는다 — 사용자가 뗀 기록을
+  /// 다시 묶지 않기 위해서다. 저장소 쪽도 이미 묶인 기록은 건드리지 않아 중간에 끊겨도 다시 부르면 된다.
+  /// 던지지 않는다.
+  Future<void> backfillSpots() async {
+    try {
+      if (_prefs.spotsBackfilled) return;
+      await _repo.backfillSpots();
+      await _prefs.setSpotsBackfilled(true);
+    } catch (_) {}
   }
 
   /// 앱 시작 시: DB 가 아는 경로(휴지통 포함, 원본 · 썸네일) 밖의 파일을 지운다.

@@ -14,6 +14,7 @@ import '../../diary/page/diary_route.dart';
 import '../cubit/map_style_cubit.dart';
 import '../cubit/map_view_cubit.dart';
 import '../cubit/map_view_state.dart';
+import '../widget/spot_sheet.dart';
 import '../widget/track_map.dart';
 
 /// 지도 위 원 자리 — 한 달의 자주 간 곳. 하루 · 스토리의 머문 곳은 번호 마커다.
@@ -121,6 +122,9 @@ class _FullscreenMapPageState extends State<FullscreenMapPage> {
                 focus: widget.focus,
                 showDate: data?.period is StoryPeriod,
                 entries: data?.entries ?? const [],
+                diarySpots: data?.diarySpots ?? const [],
+                onOpenSpot: (id) =>
+                    unawaited(showSpotSheet(context, spotId: id)),
                 fitKey: data?.period ?? const Object(),
                 faint: data?.period is MonthPeriod,
                 style: style,

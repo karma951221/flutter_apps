@@ -170,7 +170,7 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `domain/diary/draft/draft_tags_test.dart` (10) | `DraftTags` | 끝 줄 태그 떼기 · 정규화 · 중복 · 쉼표 · 최대 5 · 태그 줄 없음 / 섞인 줄 / `# 제목` 은 무시 · 30자 초과 · 빈 태그 버림 · 태그 줄만 · 흘리는 중 끝 줄 가리기 |
 | `domain/diary/draft/draft_writer_test.dart` (26) | `DraftWriter` | 가능 여부 · 키 없음 · 동의 없음 · 스트림 조각 → 끝 · 초안 모델(Haiku · mini) · 출력 상한 600 · 생각 끔 · fastMode 끔 · 빈 글 · 거절 · 오류 매핑 · invalidKey 기록 · 사용량 `diaryDraft` · 사진 끔 / 켬(4장까지) / 읽기 실패 · `canSeePhotos` · 구독을 끊으면 요청도 끊김 · 해시태그 자동 달기: 끝 줄 태그를 `done.tags` 로 · 조각에 태그 줄 안 보임 · 태그 줄 없음 · `#`로 시작한 본문 줄은 늦게 흘림 · 태그만이면 실패 · 끄면 지시 · 떼기 · 자주 쓴 태그 조회 없음 · 자주 쓴 태그 10개까지 · 못 읽으면 없이 |
 | `domain/diary/draft/photo_meta_test.dart` (5) | `PhotoMeta` | 촬영 범위 · `takenFarFromNow`(3시간 경계) |
-| `data/diary/media/exif_photo_meta_reader_test.dart` (7) | `ExifPhotoMetaReader` | 테스트 안에서 만든 EXIF JPEG: 촬영 시각 · GPS 는 읽지 않음 · GPS 만 있으면 null · EXIF 없음 · 깨진 파일 · 없는 파일 · 0 시각 → null |
+| `data/diary/media/exif_photo_meta_reader_test.dart` (9) | `ExifPhotoMetaReader` | 테스트 안에서 만든 EXIF JPEG: 촬영 시각 · GPS 도 · 분 · 초(S · W 음수) · GPS 만 있어도 좌표 · EXIF 없음 · 깨진 파일 · 없는 파일 · 0 시각 → null · `gpsDegrees` 0 · 범위 밖 · 조각 수 틀림 → null (2026-12-17 부터 GPS 를 읽는다) |
 | `data/diary/prefs_diary_preferences_test.dart` 자동 초안 (7) | `PrefsDiaryPreferences` | 기본값(일기체 · 꺼짐) · 왕복 · 키 이름 · 모르는 값 · 다른 타입 · 해시태그 자동 달기 기본 켬 · 왕복 · 다른 타입이면 켬 |
 | `data/diary/prefs_diary_preferences_test.dart` AI 스토리 (3) | `PrefsDiaryPreferences` | 기본(켬 · 동의 없음) · 왕복 · 다른 타입 · 모르는 벤더 → 기본값 |
 | `domain/diary/classify/story_classify_prompt_test.dart` (16) | `StoryClassifyPrompt` | 목록에 있는 `story_id` → existing · 기본 스토리 · **없는 id → null** · 코드 블록 · 앞뒤 말 · 이유 없음 / 숫자 · 이유 공백 정리 · 80자 자르기 · 두 키가 함께면 id 우선 · `new_story` → create · 기존 이름과 같으면(대소문자 · 공백 · '일상') existing · 이름 30자(이모지 단위) · 빈 이름 · **JSON 아님 · 배열 · 키 없음 → null** · user 글(스토리 id · 이름 · 최근 기록 · 시각 · 장소 · 태그 · 본문, 길이 자르기) · system(두 JSON 모양 · 언어) |
@@ -179,7 +179,9 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `domain/diary/classify/story_classify_prompt_test.dart` 묶기 (8) | `StoryClassifyPrompt` | 짧은 id → 실제 id · 겹친 id 하나로 · 모르는 id(실제 uuid 포함) · 빈 목록 · 목록 아님 · 후보 없음 · 빈 / 숫자 / '일상' 이름 · 깨진 JSON → null · `story_id` 우선 · user 글의 후보 줄(짧은 id · 시각 · 장소 · 앞부분, uuid 없음) · 후보 없으면 줄 없음 · system 에 셋째 모양 |
 | `domain/diary/classify/story_classifier_test.dart` 묶기 (3) | `StoryClassifier` | 같은 날 이어진 일상 기록만 짧은 id 로 싣고(4시간 넘게 떨어진 것 · 다른 스토리 빼고) 묶기 답 → `StoryPick.bundle`(실제 id) · 사용량 한 줄 · 모르는 id → fallback · 후보 없으면 목록 없음 |
 | `data/diary/drift_diary_repository_bundle_test.dart` (7) | `bundleEntries` · `unbundleEntries` | 열린 자동 스토리(시작 = 가장 이른 기록 · `lastPostedAt`) · 옮기기 전 스토리 기억 · 휴지통 · 없는 기록 빼고 둘 미만이면 아무것도 안 바꿈 · 되돌리면 원래 스토리로 · 빈 자동 스토리 삭제 · 그사이 들어온 기록 · 다른 곳으로 옮긴 기록은 그대로 · 지워진 스토리면 일상 · 휴지통 기록이 가리키면 스토리 남김 |
-| `data/diary/database/diary_database_migration_test.dart` (2) | 일기 DB 스키마 1 → 2 | 스토리 · 기록 남음 · `auto_created` 생김(예전 행은 자동 아님) · `user_version` 2 |
+| `data/diary/database/diary_database_migration_test.dart` (3) | 일기 DB 스키마 1 → 2 → 3 | 스토리 · 기록 남음 · `auto_created` 생김(예전 행은 자동 아님) · 2 → 3 에서 `spots` 표 · `address_detail` · `spot_id`(빈 값) 생김 · `user_version` 3 |
+| `domain/diary/spot/spot_rule_test.dart` (8) | `SpotRule` | 150m 경계 포함 · 가장 가까운 곳 · 다듬은 이름 맞추기(먼저 만든 곳) · 이동 평균 · 처음 자리에서 75m 넘지 않게 |
+| `data/diary/drift_diary_repository_spot_test.dart` (20) | `DriftDiaryRepository` 장소 묶음 | 150m 안 묶기 · 밖은 새 장소 · 이름만 맞추기 · 고칠 때 같은 위치면 유지 · 옮기기 · 따로 두기 · 이름 바꾸기(묶인 기록 모두) · 빈 이름 거절 · 요약(개수 · 처음 · 마지막) · 이름 없는 장소 채우기 · 영구 삭제 뒤 빈 장소 지움 · 업그레이드 묶기 두 번 불러도 같음 |
 | `domain/diary/usecase/diary_use_case_test.dart` 자동 스토리 닫기 (2) | `closeEndedAutoStories` | 그날 안에는 열림 · 다음 날 `maintain` 이 그날 끝으로 닫음(자동 표시 유지) · 사용자 스토리 · 다시 연 자동 스토리(`autoCreated` 지워짐)는 안 닫음 |
 | `domain/diary/ai_fill/diary_form_tools_test.dart` (14) | `DiaryFormTools` | 이름 · 스펙(body 필수) · 시스템 줄(`fill_event_form` 갈래 · 올렸다고 말하지 않기) · 빈 글 `invalid_body` · 3000자 자르기 · 태그 정규화 · 중복 · 5개 · 목록 아님 · 해시태그 자동 달기 끄면 없음 · 날짜만 정오 · 오늘 날짜만 null · 시각만 오늘 · 잘못된 날짜 · 시각 · 미래 거절 · 장소 · `run` json 에 글 없음 · `toString` 에 내용 없음 |
 
@@ -187,6 +189,8 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 
 | 파일 | 대상 | 확인 |
 |---|---|---|
+| `presentation/diary/widget/entry_place_sheet_test.dart` (3) | `EntryPlaceSheet` | 1km 안 장소 거리순 · 지금 장소 항상 포함 · 따로 두기 |
+| `presentation/diary/widget/place_input_test.dart` (2) | `PlaceInput` | 사진에서 잡은 장소면 "사진을 찍은 곳" 표시 |
 | `presentation/diary/cubit/diary_timeline_cubit_test.dart` (6) | `DiaryTimelineCubit` | 열린 스토리와 보관함을 나눠 둠 · 항상 모든 스토리의 기록을 최신순으로 · 저장 · 삭제 · 복원 즉시 반영 · 전체 필터 하나만 구독 · 기록 · 스토리 스트림 실패 |
 | `presentation/diary/cubit/entry_editor_cubit_test.dart` (31) | `EntryEditorCubit` | 기본 스토리 · 지금 위치 · 위치 실패면 직접 입력 · **같은 분이면 안 바뀐 것** · 과거면 위치 빼기 · 미래 무시 · 스토리 제안 · 되돌리기 · 늦게 온 위치 버림 · 칩 · 위치 빼기 · 11개째 `tooManyMedia` · **한 번에 하나씩 가져오기** · 31초 거절 · **가져오기가 던져도 표시가 풀림** · 순서 바꾸기 · 빈 기록 · 중복 탭 · 취소 정리 · 뺀 미디어는 저장 뒤에만 · 가져올 때 원본 촬영 시각을 미디어 id 로 · 빼면 함께 뺌 · `draftContext`(자동 위치 · 지금 · 언어) · AI 스토리: 새 기록 · 글 있음 · 직접 안 고름일 때만(시각으로 바뀐 스토리는 고른 것 아님 · 고치기 · 분류기 없음) · 고르는 동안 저장 무시 · 새 스토리 만들고(시작 = 기록 시각) 그리로 저장 · 빈 이름 무시 · 같은 날 묶기: `saveBundled` 가 저장 뒤 자동 스토리로 옮김(되돌리면 일상 · 스토리 삭제) · 묶기 실패면 지금 스토리로 저장 · `save` 는 묶지 않음 |
 | `presentation/diary/cubit/diary_search_cubit_test.dart` (12) | `DiarySearchCubit` | 빈 입력은 조회 없음 · 입력 하나로 네 묶음 함께 조회 · 첫 결과가 다 모여야 표시(뒤 변경은 바로) · 299ms 조회 없음 / 300ms 한 번 · 마지막 입력만 · 공백 입력은 비움 · 늦은 응답 버림 · 한 묶음 실패면 실패 → 입력 바꾸면 다시 · **메모리 DB 에서 휴지통 · 복원하면 태그 · 장소 개수 · 결과 갱신** |
@@ -398,6 +402,9 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 |---|---|---|
 | `domain/location/entity/map_period_test.dart` | `MapPeriod` | 하루 경계는 현지 자정 · 월 · 스토리 기간 · 앞뒤 기간 |
 | `domain/location/geo/geo_math_test.dart` | 거리 · 격자 키 | 하버사인 · 격자 키 소수 3자리 |
+| `presentation/map/widget/spot_pin_test.dart` (3) | `SpotPin` · 장소 핀 묶기 | 개수 배지 · 로그 눈금 진하기 · 같은 장소 기록은 핀 하나 |
+| `presentation/map/widget/spot_sheet_test.dart` (2) | `SpotSheet` | 이름 · 개수 · 기간 · 자세한 주소 · 기록 목록 · 이름 바꾸기 |
+| `presentation/map/widget/spot_ranking_sheet_test.dart` (3) | `SpotRankingSheet` | 개수 순 · 빈 안내 · 행을 누르면 그 장소를 돌려줌 |
 | `domain/location/usecase/track_analyzer_test.dart` | `TrackAnalyzer` | 머문 곳(반경 100m · 10분) · 30분 넘는 빈 구간 끊기 · `stillStart` 뒤 가까운 점은 한 번의 머문 곳 · 뒤 점이 멀면 다음 점 −1ms 에서 닫기 · 자정을 걸친 머문 곳은 하루 경계로 자름 · 촘촘 구간 구분 |
 | `domain/location/usecase/frequent_places_test.dart` | `FrequentPlaces` | 격자 묶기 · 방문 횟수 순 · 같으면 머문 시간 · 상위 10 |
 | `domain/location/usecase/track_simplifier_test.dart` | `TrackSimplifier` | 한 달 선 단순화 · 끝점 유지 |
@@ -649,6 +656,13 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | D31 | 실제 키(Claude · GPT)로 새 기록 맨 위 바에 "어제 저녁 한강에서 친구랑 자전거 탔어" · 물어보기에서 "오늘 일기 써 줘 …" · 해시태그 자동 달기 끈 뒤 다시 | 글 · 태그 칩 · 어제 시각 · 장소 이름이 채워지고 저장은 하지 않음 · 칩 "일기 쓰기 열기 — 첫 줄" → 작성 화면(잠겨 있으면 잠금 먼저) → 올리면 "올림" · 끄면 태그 없음 · 오프라인이면 적은 글이 글 칸에 | 대기 |
 | D32 | 실제 키로 같은 날 경복궁(11시) · 토속촌(12시 반) · 서촌 카페(14시)에서 따로 올리기(스토리 안 고름) | 셋째(또는 둘째)를 올릴 때 시트 없이 저장 · 스낵바 "기록 N개를 '…' 스토리로 묶었어요" · 스토리 줄에 '자동 · 기간' · 넷째도 그날이면 그 스토리 추천 · 되돌리기면 모두 '일상'으로 · 사용량 "스토리 고르기" 한 줄씩 | 대기 |
 | D33 | 같은 날 상관없는 일상 메모 둘(아침 출근길 · 점심 메뉴) · 다음 날 일기 탭 열기 | 묶지 않음(일상) · 전날 자동 스토리는 닫혀 보관함으로, 오늘 작성 기본값이 되지 않음 | 대기 |
+| D34 | 위치 권한을 허용한 채 새 기록 / 권한을 허용하지 않은 채 새 기록 / 일기 설정 › 위치 자동 기록 끈 채 새 기록 | 허용: 장소가 자동으로 붙음(권한 창 없음) · 미허용: 권한 창 없이 직접 입력 · 끔: 찾지 않고 직접 입력 | 대기 |
+| D35 | 실제 폰에서 찍은 GPS 사진(다른 동네)을 앨범으로 첨부 | 장소가 그 사진의 자리로 바뀌고 "사진을 찍은 곳" 표시 · Android 13+ 사진 선택기가 GPS 를 지우면 지금 위치 그대로 — 어느 쪽인지 기록 | 대기 |
+| D36 | 카페 · 공원 · 주택가 몇 곳에서 새 기록 | 짧은 이름이 POI 또는 `동 · 길` · 장소 시트의 자세한 주소가 나라 이름 없는 주소 첫 줄 — 실제 `Placemark.name` · `street` 값 기록 | 대기 |
+| D37 | 같은 건물 안 · 길 건너(약 100m) · 한 정거장 떨어져(300m+) 기록 | 앞 둘은 한 장소로 묶이고 셋째는 새 장소 · 지도에 핀 하나 + 개수 | 대기 |
+| D38 | 지도 장소 핀 → 시트에서 이름 바꾸기 → 피드 · 장소 모아보기 / 피드 길게 누르기 › 장소 정리 › 다른 장소 · 따로 두기 | 묶인 모든 기록 이름이 바뀜 · 옮긴 기록은 그 장소 이름 · 따로 둔 기록은 고쳐 저장해도 다시 묶이지 않음 | 대기 |
+| D39 | 기록 1 · 5 · 30개 장소가 있는 기간의 지도 · '기록 많은 곳' 버튼 | 핀 크기 · 진하기가 개수대로(가장 많은 곳 최대) · 순위 행을 누르면 카메라가 그 장소로 | 대기 |
+| D40 | 스키마 2 의 앱에 좌표 있는 기록이 있는 상태로 업데이트 → 일기 탭 | 기존 기록이 장소로 묶임(한 번만) · 지도에 장소 핀 · 이전 백업 복원 뒤에도 다시 묶임 | 대기 |
 
 ## 지도 · 위치 기록 기기 시나리오 — 대기
 

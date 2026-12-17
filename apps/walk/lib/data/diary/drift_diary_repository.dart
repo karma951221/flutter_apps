@@ -9,10 +9,12 @@ import '../../domain/diary/entity/entry_draft.dart';
 import '../../domain/diary/entity/entry_filter.dart';
 import '../../domain/diary/entity/entry_location.dart';
 import '../../domain/diary/entity/named_count.dart';
+import '../../domain/diary/entity/spot.dart';
 import '../../domain/diary/entity/story.dart';
 import '../../domain/diary/entity/story_bundle.dart';
 import '../../domain/diary/entity/tag_name.dart';
 import '../../domain/diary/repository/diary_repository.dart';
+import '../../domain/diary/spot/spot_rule.dart';
 import 'database/diary_database.dart';
 import 'database/diary_mapper.dart';
 import 'diary_count_queries.dart';
@@ -158,6 +160,7 @@ class DriftDiaryRepository implements DiaryRepository {
     final failure = await _db.transaction(() async {
       final storyFailure = await _checkTargetStory(draft.storyId);
       if (storyFailure != null) return storyFailure;
+      final spot = await _snapSpot(draft.location, now);
       await _db
           .into(_db.entries)
           .insert(
@@ -168,9 +171,11 @@ class DriftDiaryRepository implements DiaryRepository {
               occurredAt: draft.occurredAt,
               createdAt: now,
               updatedAt: now,
-              placeId: Value(await _placeId(draft.location, now)),
+              placeId: Value(await _placeIdFor(spot.name, now)),
               lat: Value(draft.location?.lat),
               lng: Value(draft.location?.lng),
+              addressDetail: Value(_address(draft.location)),
+              spotId: Value(spot.id),
             ),
           );
       await _insertChildren(id, draft, now);
@@ -199,17 +204,24 @@ class DriftDiaryRepository implements DiaryRepository {
         if (moving && await _storyRow(draft.storyId) == null) {
           return const Failure.notFound();
         }
+        // 위치가 그대로면 묶음도 그대로(사용자가 옮기거나 뗀 것을 지킨다).
+        final spot = await _sameLocation(row, draft.location)
+            ? (id: row.spotId, name: await _placeName(row.placeId))
+            : await _snapSpot(draft.location, now);
         await (_db.update(_db.entries)..where((e) => e.id.equals(id))).write(
           EntriesCompanion(
             storyId: Value(draft.storyId),
             body: Value(draft.body),
             occurredAt: Value(draft.occurredAt),
             updatedAt: Value(now),
-            placeId: Value(await _placeId(draft.location, now)),
+            placeId: Value(await _placeIdFor(spot.name, now)),
             lat: Value(draft.location?.lat),
             lng: Value(draft.location?.lng),
+            addressDetail: Value(_address(draft.location)),
+            spotId: Value(spot.id),
           ),
         );
+        await _deleteEmptySpots();
         // 미디어 · 태그는 지우고 draft 순서대로 다시 넣는다(미디어 id 는 draft 의 것).
         await (_db.delete(_db.media)..where((m) => m.entryId.equals(id))).go();
         await (_db.delete(
@@ -515,24 +527,218 @@ class DriftDiaryRepository implements DiaryRepository {
   }
 
   @override
-  Future<Result<void>> fillPlaceName(String entryId, String name) =>
+  Future<Result<void>> fillPlaceName(
+    String entryId,
+    String name, {
+    String? address,
+  }) => _guard(() async {
+    return _db.transaction<Result<void>>(() async {
+      final row = await (_db.select(
+        _db.entries,
+      )..where((e) => e.id.equals(entryId))).getSingleOrNull();
+      if (row == null) return const Err(Failure.notFound());
+      final trimmedAddress = address?.trim();
+      if (row.addressDetail == null &&
+          trimmedAddress != null &&
+          trimmedAddress.isNotEmpty) {
+        await (_db.update(_db.entries)..where((e) => e.id.equals(entryId)))
+            .write(EntriesCompanion(addressDetail: Value(trimmedAddress)));
+      }
+      if (row.placeId != null) return const Ok(null);
+      final trimmed = name.trim();
+      if (trimmed.isEmpty) return const Ok(null);
+      final now = _clock.now();
+      final spot = row.spotId == null ? null : await _spotRow(row.spotId!);
+      if (spot != null) {
+        // 이름 없는 묶음이면 이 이름으로 채우고, 이름이 있으면 기록에 묶음 이름을 붙인다.
+        final spotName = spot.name ?? trimmed;
+        if (spot.name == null) {
+          await (_db.update(_db.spots)..where((s) => s.id.equals(spot.id)))
+              .write(SpotsCompanion(name: Value(spotName)));
+        }
+        final placeId = await _placeIdFor(spotName, now);
+        await (_db.update(_db.entries)
+              ..where((e) => e.spotId.equals(spot.id) & e.placeId.isNull()))
+            .write(EntriesCompanion(placeId: Value(placeId)));
+        return const Ok(null);
+      }
+      final placeId = await _placeIdFor(trimmed, now);
+      await (_db.update(_db.entries)..where((e) => e.id.equals(entryId))).write(
+        EntriesCompanion(placeId: Value(placeId)),
+      );
+      return const Ok(null);
+    });
+  });
+
+  // ------------------------------------------------------------ 장소 묶음
+
+  @override
+  Future<List<Spot>> spots() async => [
+    for (final r in await (_db.select(
+      _db.spots,
+    )..orderBy([(s) => OrderingTerm.asc(s.createdAt.julianday)])).get())
+      spotFromRow(r),
+  ];
+
+  @override
+  Stream<Spot?> watchSpot(String spotId) =>
+      (_db.select(_db.spots)..where((s) => s.id.equals(spotId)))
+          .watchSingleOrNull()
+          .map((r) => r == null ? null : spotFromRow(r));
+
+  @override
+  Future<List<SpotSummary>> spotSummaries({
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  }) async {
+    final conditions = <String>[];
+    final args = <Variable>[];
+    if (from != null) {
+      conditions.add('AND julianday(e.occurred_at) >= julianday(?)');
+      args.add(Variable<DateTime>(from));
+    }
+    if (to != null) {
+      conditions.add('AND julianday(e.occurred_at) <= julianday(?)');
+      args.add(Variable<DateTime>(to));
+    }
+    if (limit != null) args.add(Variable.withInt(limit));
+    final rows = await _db
+        .customSelect(
+          'SELECT e.spot_id AS spot_id, COUNT(*) AS n, '
+          'MIN(julianday(e.occurred_at)) AS first_j, '
+          'MAX(julianday(e.occurred_at)) AS last_j '
+          'FROM entries e '
+          'WHERE e.deleted_at IS NULL AND e.spot_id IS NOT NULL '
+          '${conditions.join(' ')} '
+          'GROUP BY e.spot_id '
+          'ORDER BY n DESC, last_j DESC'
+          '${limit == null ? '' : ' LIMIT ?'}',
+          variables: args,
+        )
+        .get();
+    if (rows.isEmpty) return const [];
+    final ids = [for (final r in rows) r.read<String>('spot_id')];
+    final spots = {
+      for (final s in await (_db.select(
+        _db.spots,
+      )..where((s) => s.id.isIn(ids))).get())
+        s.id: spotFromRow(s),
+    };
+    // MIN · MAX 는 julianday 로 비교만 하고, 시각은 기록에서 다시 읽는다(시간대 · 표기 그대로).
+    final times = await _spotTimes(ids, from: from, to: to);
+    return [
+      for (final r in rows)
+        if (spots[r.read<String>('spot_id')] case final spot?)
+          SpotSummary(
+            spot: spot,
+            count: r.read<int>('n'),
+            firstAt: times[spot.id]!.first,
+            lastAt: times[spot.id]!.last,
+          ),
+    ];
+  }
+
+  @override
+  Stream<List<DiaryEntry>> watchSpotEntries(String spotId) => _watchAssembled(
+    'SELECT e.* FROM entries e '
+    'WHERE e.deleted_at IS NULL AND e.spot_id = ? '
+    'ORDER BY julianday(e.occurred_at) DESC, julianday(e.created_at) DESC',
+    [Variable.withString(spotId)],
+  );
+
+  @override
+  Future<Result<Spot>> renameSpot(String spotId, String name) =>
+      _guard(() async {
+        final trimmed = name.trim();
+        if (trimmed.isEmpty) {
+          return Err(DiaryFailure.emptySpotName.toFailure());
+        }
+        return _db.transaction<Result<Spot>>(() async {
+          final written =
+              await (_db.update(_db.spots)..where((s) => s.id.equals(spotId)))
+                  .write(SpotsCompanion(name: Value(trimmed)));
+          if (written == 0) return const Err(Failure.notFound());
+          final placeId = await _placeIdFor(trimmed, _clock.now());
+          await (_db.update(_db.entries)..where((e) => e.spotId.equals(spotId)))
+              .write(EntriesCompanion(placeId: Value(placeId)));
+          await _deleteUnusedPlaces();
+          return Ok(spotFromRow((await _spotRow(spotId))!));
+        });
+      });
+
+  @override
+  Future<Result<void>> assignSpot(String entryId, String? spotId) =>
       _guard(() async {
         return _db.transaction<Result<void>>(() async {
           final row = await (_db.select(
             _db.entries,
           )..where((e) => e.id.equals(entryId))).getSingleOrNull();
-          if (row == null) return const Err(Failure.notFound());
-          if (row.placeId != null) return const Ok(null);
-          final placeId = await _placeId(
-            EntryLocation(placeName: name),
-            _clock.now(),
-          );
-          if (placeId == null) return const Ok(null);
-          await (_db.update(_db.entries)..where((e) => e.id.equals(entryId)))
-              .write(EntriesCompanion(placeId: Value(placeId)));
+          if (row == null || row.deletedAt != null) {
+            return const Err(Failure.notFound());
+          }
+          if (spotId == null) {
+            await (_db.update(_db.entries)..where((e) => e.id.equals(entryId)))
+                .write(const EntriesCompanion(spotId: Value(null)));
+          } else {
+            final spot = await _spotRow(spotId);
+            if (spot == null) return const Err(Failure.notFound());
+            final name = spot.name;
+            await (_db.update(
+              _db.entries,
+            )..where((e) => e.id.equals(entryId))).write(
+              EntriesCompanion(
+                spotId: Value(spotId),
+                placeId: name == null
+                    ? const Value.absent()
+                    : Value(await _placeIdFor(name, _clock.now())),
+              ),
+            );
+          }
+          await _deleteEmptySpots();
+          await _deleteUnusedPlaces();
           return const Ok(null);
         });
       });
+
+  @override
+  Future<int> backfillSpots() async {
+    final rows =
+        await (_db.select(_db.entries)
+              ..where(
+                (e) =>
+                    e.spotId.isNull() & e.lat.isNotNull() & e.lng.isNotNull(),
+              )
+              ..orderBy([
+                (e) => OrderingTerm.asc(e.occurredAt.julianday),
+                (e) => OrderingTerm.asc(e.createdAt.julianday),
+              ]))
+            .get();
+    if (rows.isEmpty) return 0;
+    await _db.transaction(() async {
+      final now = _clock.now();
+      for (final row in rows) {
+        final spot = await _snapSpot(
+          EntryLocation(
+            placeName: await _placeName(row.placeId),
+            lat: row.lat,
+            lng: row.lng,
+          ),
+          now,
+        );
+        await (_db.update(
+          _db.entries,
+        )..where((e) => e.id.equals(row.id))).write(
+          EntriesCompanion(
+            spotId: Value(spot.id),
+            placeId: Value(await _placeIdFor(spot.name, now)),
+          ),
+        );
+      }
+      await _deleteUnusedPlaces();
+    });
+    return rows.length;
+  }
 
   @override
   Stream<List<NamedCount>> watchPlaceCounts({
@@ -604,12 +810,8 @@ class DriftDiaryRepository implements DiaryRepository {
         updates: {_db.tags},
         updateKind: UpdateKind.delete,
       );
-      await _db.customUpdate(
-        'DELETE FROM places WHERE id NOT IN '
-        '(SELECT place_id FROM entries WHERE place_id IS NOT NULL)',
-        updates: {_db.places},
-        updateKind: UpdateKind.delete,
-      );
+      await _deleteUnusedPlaces();
+      await _deleteEmptySpots();
       return [
         for (final m in mediaRows) ...[m.path, ?m.thumbPath],
       ];
@@ -646,20 +848,156 @@ class DriftDiaryRepository implements DiaryRepository {
         StoriesCompanion(lastPostedAt: Value(now)),
       );
 
-  /// 장소 이름이 있으면 같은 이름 행을 재사용(없으면 만든다)하고 그 id.
-  Future<String?> _placeId(EntryLocation? location, DateTime now) async {
-    final name = location?.placeName?.trim();
-    if (name == null || name.isEmpty) return null;
+  /// [name] 을 trim 해 비지 않으면 같은 이름 행을 재사용(없으면 만든다)하고 그 id.
+  Future<String?> _placeIdFor(String? name, DateTime now) async {
+    final trimmed = name?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
     await _db
         .into(_db.places)
         .insert(
-          PlacesCompanion.insert(id: _ids.newId(), name: name, createdAt: now),
+          PlacesCompanion.insert(
+            id: _ids.newId(),
+            name: trimmed,
+            createdAt: now,
+          ),
           mode: InsertMode.insertOrIgnore,
         );
     final row = await (_db.select(
       _db.places,
-    )..where((p) => p.name.equals(name))).getSingle();
+    )..where((p) => p.name.equals(trimmed))).getSingle();
     return row.id;
+  }
+
+  Future<String?> _placeName(String? placeId) async {
+    if (placeId == null) return null;
+    final row = await (_db.select(
+      _db.places,
+    )..where((p) => p.id.equals(placeId))).getSingleOrNull();
+    return row?.name;
+  }
+
+  Future<SpotRow?> _spotRow(String id) =>
+      (_db.select(_db.spots)..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  static String? _address(EntryLocation? location) {
+    final a = location?.addressDetail?.trim();
+    return a == null || a.isEmpty ? null : a;
+  }
+
+  /// 고친 위치가 저장된 것과 같은가(좌표 · 다듬은 장소 이름).
+  Future<bool> _sameLocation(EntryRow row, EntryLocation? location) async =>
+      row.lat == location?.lat &&
+      row.lng == location?.lng &&
+      SpotRule.normalizeName(await _placeName(row.placeId)) ==
+          SpotRule.normalizeName(location?.placeName);
+
+  /// [location] 이 들 장소 묶음과 기록에 보여 줄 장소 이름(트랜잭션 안에서 부른다).
+  ///
+  /// 좌표가 있으면 반경 안 가장 가까운 장소에 붙이고 가운데를 옮긴다(`SpotRule.nextCenter`) — 이름 없는
+  /// 장소면 이 기록의 이름으로 채운다. 없으면 이 좌표 · 이름으로 새로 만든다. 좌표 없이 이름만 있으면
+  /// 이름이 같은 장소(만들지 않는다). 보여 줄 이름은 장소 이름, 없으면 기록의 이름.
+  Future<({String? id, String? name})> _snapSpot(
+    EntryLocation? location,
+    DateTime now,
+  ) async {
+    final ownName = location?.placeName?.trim();
+    final name = ownName == null || ownName.isEmpty ? null : ownName;
+    final lat = location?.lat;
+    final lng = location?.lng;
+    final all = [
+      for (final r in await _db.select(_db.spots).get()) spotFromRow(r),
+    ];
+    if (lat == null || lng == null) {
+      final match = SpotRule.byName(all, name);
+      return (id: match?.id, name: match?.name ?? name);
+    }
+    final near = SpotRule.nearest(all, lat, lng);
+    if (near == null) {
+      final id = _ids.newId();
+      await _db
+          .into(_db.spots)
+          .insert(
+            SpotsCompanion.insert(
+              id: id,
+              name: Value(name),
+              lat: lat,
+              lng: lng,
+              anchorLat: lat,
+              anchorLng: lng,
+              radiusM: SpotRule.radiusM,
+              createdAt: now,
+            ),
+          );
+      return (id: id, name: name);
+    }
+    final members = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM entries WHERE spot_id = ?',
+          variables: [Variable.withString(near.id)],
+        )
+        .getSingle();
+    final center = SpotRule.nextCenter(near, members.read<int>('n'), lat, lng);
+    await (_db.update(_db.spots)..where((s) => s.id.equals(near.id))).write(
+      SpotsCompanion(
+        lat: Value(center.lat),
+        lng: Value(center.lng),
+        name: near.name == null && name != null
+            ? Value(name)
+            : const Value.absent(),
+      ),
+    );
+    return (id: near.id, name: near.name ?? name);
+  }
+
+  /// 쓰는 기록(휴지통 포함)이 없는 장소 이름 행을 지운다.
+  Future<void> _deleteUnusedPlaces() => _db.customUpdate(
+    'DELETE FROM places WHERE id NOT IN '
+    '(SELECT place_id FROM entries WHERE place_id IS NOT NULL)',
+    updates: {_db.places},
+    updateKind: UpdateKind.delete,
+  );
+
+  /// 묶인 기록(휴지통 포함)이 없는 장소 묶음을 지운다.
+  Future<void> _deleteEmptySpots() => _db.customUpdate(
+    'DELETE FROM spots WHERE id NOT IN '
+    '(SELECT spot_id FROM entries WHERE spot_id IS NOT NULL)',
+    updates: {_db.spots},
+    updateKind: UpdateKind.delete,
+  );
+
+  /// 장소별 그 기간 기록의 occurredAt(오름차순) — [spotSummaries] 의 처음 · 마지막 시각.
+  Future<Map<String, List<DateTime>>> _spotTimes(
+    List<String> ids, {
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final rows =
+        await (_db.select(_db.entries)
+              ..where((e) {
+                var where = e.deletedAt.isNull() & e.spotId.isIn(ids);
+                if (from != null) {
+                  where =
+                      where &
+                      e.occurredAt.julianday.isBiggerOrEqual(
+                        Variable(from).julianday,
+                      );
+                }
+                if (to != null) {
+                  where =
+                      where &
+                      e.occurredAt.julianday.isSmallerOrEqual(
+                        Variable(to).julianday,
+                      );
+                }
+                return where;
+              })
+              ..orderBy([(e) => OrderingTerm.asc(e.occurredAt.julianday)]))
+            .get();
+    final out = <String, List<DateTime>>{};
+    for (final r in rows) {
+      (out[r.spotId!] ??= []).add(r.occurredAt);
+    }
+    return out;
   }
 
   /// 미디어(draft 순서) · 태그(정규화 · 중복 제거, 입력 순)를 넣는다.

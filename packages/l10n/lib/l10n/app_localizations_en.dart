@@ -2695,6 +2695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkDiaryEditorUnnamedPlace => 'Unnamed location';
 
   @override
+  String get walkDiaryEditorPhotoPlace => 'Where the photo was taken';
+
+  @override
   String get walkDiaryEditorRemoveLocation => 'Remove location';
 
   @override
@@ -2754,6 +2757,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryErrorMediaProcessing => 'Couldn\'t load the photo/video';
+
+  @override
+  String get walkDiaryErrorEmptySpotName => 'Enter a place name';
 
   @override
   String get walkDiaryErrorSave => 'Couldn\'t save. Please try again';
@@ -2886,6 +2892,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryEntryMove => 'Move to story';
+
+  @override
+  String get walkDiaryEntryPlace => 'Organize place';
+
+  @override
+  String get walkDiarySpotSheetDescription =>
+      'Entries written close together are grouped into one place. You can move this entry or keep it separate.';
+
+  @override
+  String walkDiarySpotAddress(String address) {
+    return 'Address: $address';
+  }
+
+  @override
+  String get walkDiarySpotDetach => 'Keep separate';
+
+  @override
+  String get walkDiarySpotDetachDescription =>
+      'Don\'t group this entry with any place';
+
+  @override
+  String walkDiarySpotDistance(int meters) {
+    return '$meters m away';
+  }
+
+  @override
+  String get walkDiarySpotUnnamed => 'Unnamed place';
+
+  @override
+  String get walkDiarySpotMoved => 'Place changed';
+
+  @override
+  String get walkDiarySpotMoveFailed => 'Couldn\'t change the place';
+
+  @override
+  String get walkDiarySpotRename => 'Rename';
+
+  @override
+  String get walkDiarySpotRenameHint => 'Place name';
+
+  @override
+  String get walkDiarySpotRenamed =>
+      'Renamed. All entries at this place show the new name';
+
+  @override
+  String get walkDiarySpotRenameFailed => 'Couldn\'t rename';
+
+  @override
+  String get walkDiarySpotNoneNearby => 'No places nearby';
 
   @override
   String get walkDiaryEntryActionsHint =>
@@ -5089,6 +5144,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkMapFrequentTitle => 'Frequent places';
 
   @override
+  String get walkMapSpotRanking => 'Most-logged places';
+
+  @override
+  String walkMapSpotRankingDescription(String period) {
+    return '$period · by number of entries';
+  }
+
+  @override
+  String get walkMapSpotRankingEmpty =>
+      'No entries with a place in this period';
+
+  @override
+  String walkMapSpotSummary(int count, String range) {
+    return '$count entries · $range';
+  }
+
+  @override
+  String walkMapSpotPin(String name, int count) {
+    return '$name, $count entries';
+  }
+
+  @override
+  String get walkMapSpotEntriesEmpty => 'No entries left at this place';
+
+  @override
   String get walkMapUnnamedPlace => 'Unnamed place';
 
   @override
@@ -5601,6 +5681,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryDraftSettingsSection => 'Auto draft';
+
+  @override
+  String get walkDiaryLocationSettingsSection => 'Location';
+
+  @override
+  String get walkDiaryAutoLocation => 'Record location automatically';
+
+  @override
+  String get walkDiaryAutoLocationDescription =>
+      'Adds your current location to new entries (only when location access is allowed). If a photo has its own location, that\'s used first. Locations stay on this device.';
 
   @override
   String get walkDiaryDraftSettingsStyle => 'Default style';

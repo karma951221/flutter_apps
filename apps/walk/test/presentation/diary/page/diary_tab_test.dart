@@ -453,7 +453,9 @@ void main() {
       picker = _MockPicker();
       when(() => picker.release(any())).thenAnswer((_) async {});
       final places = _MockPlaces();
-      when(places.current).thenAnswer((_) async => null);
+      when(
+        () => places.current(ask: any(named: 'ask')),
+      ).thenAnswer((_) async => null);
       when(
         () => repo.watchTagCounts(query: any(named: 'query')),
       ).thenAnswer((_) => Stream.value(const []));

@@ -25,10 +25,11 @@ const _prefKeys = {
   PrefsDiaryPreferences.draftStyleKey,
   PrefsDiaryPreferences.draftIncludePhotosKey,
   PrefsDiaryPreferences.draftAutoTagsKey,
+  PrefsDiaryPreferences.autoLocationKey,
 };
 
-/// 일기 영역. `diary/data.json`(여섯 테이블 행) · `diary/media/`(사진 · 동영상 · 썸네일) ·
-/// `diary/prefs.json`(일기 설정)을 쓴다. 저장 전 사본인 `diaryRoot/tmp/` 는 담지 않는다.
+/// 일기 영역. `diary/data.json`(일곱 테이블 행 — 장소 묶음 `spots` 는 스키마 3부터라 없어도 받는다) ·
+/// `diary/media/`(사진 · 동영상 · 썸네일) · `diary/prefs.json`(일기 설정)을 쓴다. 저장 전 사본인 `diaryRoot/tmp/` 는 담지 않는다.
 class DiaryBackupArea implements BackupAreaSource {
   DiaryBackupArea(this._db, this._diaryRoot, this._prefs);
 
@@ -42,6 +43,7 @@ class DiaryBackupArea implements BackupAreaSource {
     _db.media,
     _db.entries,
     _db.tags,
+    _db.spots,
     _db.places,
     _db.stories,
   ];
@@ -110,6 +112,7 @@ class DiaryBackupArea implements BackupAreaSource {
 
     final storyIds = ids(_db.stories, 'id')..add(Story.dailyId);
     final placeIds = ids(_db.places, 'id');
+    final spotIds = ids(_db.spots, 'id');
     final tagIds = ids(_db.tags, 'id');
     final entryIds = ids(_db.entries, 'id');
 
@@ -120,6 +123,7 @@ class DiaryBackupArea implements BackupAreaSource {
     for (final e in data[_db.entries.actualTableName]!) {
       check(storyIds.contains(e['story_id']));
       check(e['place_id'] == null || placeIds.contains(e['place_id']));
+      check(e['spot_id'] == null || spotIds.contains(e['spot_id']));
     }
     for (final m in data[_db.media.actualTableName]!) {
       check(entryIds.contains(m['entry_id']));
@@ -156,11 +160,19 @@ class DiaryBackupArea implements BackupAreaSource {
     });
 
     await restorePrefs(_prefs, _prefKeys, prefs);
+    // 장소 묶음이 없는 백업(스키마 2 이하)이면 다음 유지 작업이 좌표 있는 기록을 다시 묶는다.
+    if (data[_db.spots.actualTableName]!.isEmpty) {
+      await _prefs.remove(PrefsDiaryPreferences.spotsBackfilledKey);
+    }
   }
 
   @override
   Future<Set<RestoreNotice>> afterRestore() async => const {};
 
-  Future<TableRows> _readData(Directory root) =>
-      readTableRows(_areaDir(root), _dataFile, _deleteOrder);
+  Future<TableRows> _readData(Directory root) => readTableRows(
+    _areaDir(root),
+    _dataFile,
+    _deleteOrder,
+    optional: {_db.spots.actualTableName},
+  );
 }

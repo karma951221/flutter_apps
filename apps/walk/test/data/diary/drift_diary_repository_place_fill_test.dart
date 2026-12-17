@@ -38,7 +38,7 @@ void main() {
     final missing = await h.repository.entriesMissingPlaceName();
 
     expect(missing.map((e) => e.id), [offline]);
-    expect(missing.single.location, coordsOnly);
+    expect(missing.single.location?.copyWith(spotId: null), coordsOnly);
   });
 
   test('어느 스토리의 기록이든 대상이다', () async {
@@ -76,7 +76,7 @@ void main() {
 
     final after = okValue(await h.repository.entry(id));
     expect(
-      after.location,
+      after.location?.copyWith(spotId: null),
       const EntryLocation(placeName: '애월읍', lat: 33.46, lng: 126.33),
     );
     expect(after.updatedAt, before.updatedAt);

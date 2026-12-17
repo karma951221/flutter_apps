@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import 'package:walk/data/diary/database/diary_database.dart';
 import 'package:walk/data/diary/drift_diary_repository.dart';
 import 'package:walk/data/diary/media/file_media_store.dart';
 import 'package:walk/data/diary/prefs_diary_preferences.dart';
@@ -43,7 +45,7 @@ class _FakePlaceSource implements PlaceSource {
   final List<(double, double)> asked = [];
 
   @override
-  Future<EntryLocation?> current() async => null;
+  Future<EntryLocation?> current({bool ask = true}) async => null;
 
   @override
   Future<PlaceLookup> nameFor(double lat, double lng) async {
@@ -60,7 +62,7 @@ class _GatedPlaceSource implements PlaceSource {
   int calls = 0;
 
   @override
-  Future<EntryLocation?> current() async => null;
+  Future<EntryLocation?> current({bool ask = true}) async => null;
 
   @override
   Future<PlaceLookup> nameFor(double lat, double lng) {
@@ -490,6 +492,45 @@ void main() {
       // 끝난 뒤에는 다시 돈다.
       await useCase.maintain();
       expect(repo.purgeCalls, 2);
+    });
+  });
+
+  group('backfillSpots(스펙 2026-12-17)', () {
+    Future<String> legacyEntry(double lat) async {
+      final entry = okValue(
+        await h.repository.createEntry(
+          entryDraft(
+            location: EntryLocation(placeName: '옛 장소', lat: lat, lng: 127),
+          ),
+        ),
+      );
+      await (h.db.update(h.db.entries)..where((e) => e.id.equals(entry.id)))
+          .write(const EntriesCompanion(spotId: Value(null)));
+      await h.db.delete(h.db.spots).go();
+      return entry.id;
+    }
+
+    test('maintain 이 한 번 묶고 끝났다고 적는다 — 그 뒤 뗀 기록은 다시 묶지 않는다', () async {
+      final id = await legacyEntry(37.5);
+
+      await useCase.maintain();
+
+      final spotId = okValue(await h.repository.entry(id)).location?.spotId;
+      expect(spotId, isNotNull);
+      expect(prefs.spotsBackfilled, isTrue);
+
+      okValue(await h.repository.assignSpot(id, null));
+      await useCase.maintain();
+      expect(okValue(await h.repository.entry(id)).location?.spotId, isNull);
+    });
+
+    test('끝났다고 적혀 있으면 돌지 않는다', () async {
+      final id = await legacyEntry(37.5);
+      await prefs.setSpotsBackfilled(true);
+
+      await useCase.backfillSpots();
+
+      expect(okValue(await h.repository.entry(id)).location?.spotId, isNull);
     });
   });
 

@@ -9,7 +9,8 @@ import 'tag_chip_input.dart';
 /// 작성 화면의 위치 행(스펙 §6.2).
 ///
 /// - 지금 위치를 찾는 중이면 안내.
-/// - 지금 위치가 붙어 있으면 이름(없으면 '이름 없는 위치') + ✕.
+/// - 지금 위치가 붙어 있으면 이름(없으면 '이름 없는 위치') + ✕. 첫 사진의 촬영 위치면([fromPhoto])
+///   아래에 '사진을 찍은 곳'.
 /// - [manualPlace] 면 장소 이름 직접 입력칸 + 기존 장소 추천(좌표 없음).
 class PlaceInput extends StatefulWidget {
   const PlaceInput({
@@ -19,6 +20,7 @@ class PlaceInput extends StatefulWidget {
     required this.onClear,
     required this.onName,
     required this.suggestionsFor,
+    this.fromPhoto = false,
     super.key,
   });
 
@@ -30,6 +32,9 @@ class PlaceInput extends StatefulWidget {
   /// 직접 입력한 이름. 비우면 위치 없음.
   final ValueChanged<String> onName;
   final SuggestionSource suggestionsFor;
+
+  /// 위치를 첫 사진의 촬영 위치로 잡았다.
+  final bool fromPhoto;
 
   @override
   State<PlaceInput> createState() => _PlaceInputState();
@@ -98,6 +103,9 @@ class _PlaceInputState extends State<PlaceInput> {
       return AppListTile(
         leading: const Icon(Icons.place_outlined),
         title: Text(location.placeName ?? l10n.walkDiaryEditorUnnamedPlace),
+        subtitle: widget.fromPhoto
+            ? Text(l10n.walkDiaryEditorPhotoPlace)
+            : null,
         trailing: IconButton(
           icon: const Icon(Icons.close),
           tooltip: l10n.walkDiaryEditorRemoveLocation,

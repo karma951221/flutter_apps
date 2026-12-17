@@ -118,6 +118,9 @@ class _EntryEditorScopeState extends State<EntryEditorScope> {
     classifier: getIt.isRegistered<StoryClassifier>()
         ? getIt<StoryClassifier>()
         : null,
+    prefs: getIt.isRegistered<DiaryPreferences>()
+        ? getIt<DiaryPreferences>()
+        : null,
   );
 
   late final DraftCubit? _draft =
@@ -714,6 +717,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
                     location: state.draft.location,
                     locating: state.locating,
                     manualPlace: state.manualPlace,
+                    fromPhoto: state.photoPlace,
                     onClear: _cubit.clearLocation,
                     onName: _cubit.setPlaceName,
                     suggestionsFor: (q) => _repo.watchPlaceCounts(query: q),

@@ -25,6 +25,8 @@ import '../widget/map_style_sheet.dart';
 import '../widget/period_header.dart';
 import '../widget/enable_location_record.dart';
 import '../widget/record_chip.dart';
+import '../widget/spot_ranking_sheet.dart';
+import '../widget/spot_sheet.dart';
 import '../widget/story_picker_sheet.dart';
 import '../widget/timeline_sheet.dart';
 import '../widget/track_map.dart';
@@ -158,6 +160,18 @@ class _MapBodyState extends State<_MapBody> {
     if (back != null && mounted) _map.currentState?.jumpTo(back);
   }
 
+  /// 이 기간의 기록 많은 곳 순위 — 고르면 지도를 그 장소로 옮긴다.
+  Future<void> _openSpotRanking(MapViewData data) async {
+    final picked = await SpotRankingSheet.show(
+      context,
+      spots: data.diarySpots,
+      periodLabel: mapPeriodLabel(AppLocalizations.of(context), data.period),
+      now: _now,
+    );
+    if (picked == null || !mounted) return;
+    _map.currentState?.moveTo(picked.spot.lat, picked.spot.lng);
+  }
+
   void _openEntry(MapViewData data, DiaryEntry entry) {
     final ids = [
       for (final e in [
@@ -263,6 +277,8 @@ class _MapBodyState extends State<_MapBody> {
               focus: _focus,
               showDate: period is StoryPeriod,
               entries: data?.entries ?? const [],
+              diarySpots: data?.diarySpots ?? const [],
+              onOpenSpot: (id) => unawaited(showSpotSheet(context, spotId: id)),
               fitKey: period,
               faint: month,
               style: style,
@@ -324,6 +340,15 @@ class _MapBodyState extends State<_MapBody> {
                 icon: const Icon(Icons.layers_outlined),
                 onPressed: () => unawaited(_pickStyle()),
               ),
+              if (data != null && data.diarySpots.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                IconButton.filledTonal(
+                  key: const Key('map-spot-ranking-button'),
+                  tooltip: l10n.walkMapSpotRanking,
+                  icon: const Icon(Icons.leaderboard_outlined),
+                  onPressed: () => unawaited(_openSpotRanking(data)),
+                ),
+              ],
               if (record.loaded && !firstRun) ...[
                 const SizedBox(height: AppSpacing.xs),
                 RecordChip(state: record),

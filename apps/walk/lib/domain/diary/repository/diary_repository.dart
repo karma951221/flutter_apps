@@ -5,6 +5,7 @@ import '../entity/diary_usage.dart';
 import '../entity/entry_draft.dart';
 import '../entity/entry_filter.dart';
 import '../entity/named_count.dart';
+import '../entity/spot.dart';
 import '../entity/story.dart';
 import '../entity/story_bundle.dart';
 
@@ -137,7 +138,52 @@ abstract interface class DiaryRepository {
   /// [name] 을 trim 해 같은 이름의 `places` 행을 재사용(없으면 생성)하고 기록에 붙인다.
   /// updatedAt 은 그대로. 이미 장소가 있거나 [name] 이 비면 아무것도 하지 않는다.
   /// 없는 기록은 notFound.
-  Future<Result<void>> fillPlaceName(String entryId, String name);
+  ///
+  /// 기록이 이름 없는 장소 묶음에 들어 있으면 그 묶음 이름도 [name] 으로 채우고, 같은 묶음의 이름 없는
+  /// 기록에도 붙인다. 묶음에 이미 이름이 있으면 기록에는 묶음 이름을 붙인다. [address] 는 기록에
+  /// 자세한 주소가 없을 때만 채운다.
+  Future<Result<void>> fillPlaceName(
+    String entryId,
+    String name, {
+    String? address,
+  });
+
+  // 장소 묶음(스펙 2026-12-17)
+  //
+  // createEntry · updateEntry 가 좌표 있는 기록을 반경(`SpotRule.radiusM`) 안 가장 가까운 장소에 붙이고
+  // (없으면 만든다), 좌표 없이 이름만 있으면 다듬은 이름이 같은 장소에 붙인다. 묶인 기록의 보여 주는
+  // 장소 이름은 묶음 이름이다. 고칠 때 위치(좌표 · 이름)가 그대로면 묶음도 그대로 둔다 — 사용자가
+  // [assignSpot] 으로 옮기거나 뗀 것을 지키기 위해서다.
+
+  /// 모든 장소, 만든 순.
+  Future<List<Spot>> spots();
+
+  /// 그 장소. 이름을 바꾸면 다시 내보낸다. 없으면(지워짐) null.
+  Stream<Spot?> watchSpot(String spotId);
+
+  /// [from] ~ [to](양 끝 포함, null 이면 그쪽 끝 없음)에 휴지통 아닌 기록이 하나 이상인 장소와 그 기간의
+  /// 기록 수 · 처음 · 마지막 시각. 기록 수 내림차순 → 마지막 기록 최신순. 상위 [limit] 개(null 이면 전부).
+  Future<List<SpotSummary>> spotSummaries({
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  });
+
+  /// 그 장소의 기록(휴지통 제외), occurredAt 내림차순.
+  Stream<List<DiaryEntry>> watchSpotEntries(String spotId);
+
+  /// 이름을 바꾸고 묶인 기록(휴지통 포함)의 보여 주는 장소 이름도 바꾼다. trim 해 비면
+  /// `emptySpotName`, 없는 장소면 notFound. updatedAt 은 그대로.
+  Future<Result<Spot>> renameSpot(String spotId, String name);
+
+  /// 기록을 [spotId] 장소로 옮긴다(null 이면 묶음에서 뗀다 — 장소 이름 · 좌표는 그대로).
+  /// 옮기면 기록의 장소 이름은 그 장소 이름(있으면)이 된다. 기록이 하나도 남지 않은 장소는 지운다.
+  /// 휴지통 · 없는 기록, 없는 장소는 notFound. updatedAt 은 그대로.
+  Future<Result<void>> assignSpot(String entryId, String? spotId);
+
+  /// 좌표가 있고 장소 묶음이 없는 기록(휴지통 포함)을 오래된 것부터 묶는다(업그레이드 뒤 한 번).
+  /// 이미 묶인 기록은 건드리지 않으므로 다시 불러도 결과가 같다. 묶은 기록 수.
+  Future<int> backfillSpots();
 
   // 모아보기 · 추천 · 검색
 

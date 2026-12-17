@@ -194,4 +194,25 @@ void main() {
       expect(toggle.value, isTrue);
     });
   });
+
+  testWidgets('위치 자동 기록: 기본 켬, 누르면 끄고 저장한다', (tester) async {
+    await h.pump(tester, const DiarySettingsPage());
+    final row = find.byKey(const Key('settings-diary-auto-location'));
+    await tester.scrollUntilVisible(row, 100);
+    await tester.pumpAndSettle();
+    expect(find.text('위치'), findsOneWidget);
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(of: row, matching: find.byType(Switch)),
+          )
+          .value,
+      isTrue,
+    );
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(h.diaryPrefs.autoLocation, isFalse);
+  });
 }

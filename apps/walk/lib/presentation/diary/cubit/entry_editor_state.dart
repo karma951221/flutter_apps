@@ -39,6 +39,11 @@ class EntryEditorState with _$EntryEditorState {
   @override
   final bool manualPlace;
 
+  /// 위치를 첫 사진의 촬영 위치로 잡았다(스펙 2026-12-17) — 위치 행에 '사진을 찍은 곳'을 보이고,
+  /// 늦게 온 지금 위치 · 시각 바꾸기가 이 위치를 덮지 않는다.
+  @override
+  final bool photoPlace;
+
   @override
   final bool saving;
 
@@ -90,6 +95,7 @@ class EntryEditorState with _$EntryEditorState {
     this.stories = const [],
     this.locating = false,
     this.manualPlace = false,
+    this.photoPlace = false,
     this.saving = false,
     this.importing = false,
     this.newMedia = const [],

@@ -117,6 +117,18 @@ class _Prefs implements DiaryPreferences {
   Future<void> setStoryAiOff(bool v) async => storyAiOff = v;
 
   @override
+  bool autoLocation = true;
+
+  @override
+  Future<void> setAutoLocation(bool v) async => autoLocation = v;
+
+  @override
+  bool spotsBackfilled = false;
+
+  @override
+  Future<void> setSpotsBackfilled(bool v) async => spotsBackfilled = v;
+
+  @override
   ChatVendor? storyAiVendor;
 
   @override

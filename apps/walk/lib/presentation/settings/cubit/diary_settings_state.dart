@@ -7,7 +7,7 @@ import '../../../domain/lock/lock_config.dart';
 
 part 'diary_settings_state.freezed.dart';
 
-/// 일기 관련 설정 — 잠금 설정 · 휴지통 보관 기간 · 저장 공간 · 자동 초안 기본값.
+/// 일기 관련 설정 — 잠금 설정 · 휴지통 보관 기간 · 저장 공간 · 자동 초안 기본값 · 위치 자동 기록.
 @freezed
 class DiarySettingsState with _$DiarySettingsState {
   /// 잠금 설정. null = 아직 읽지 않음.
@@ -37,6 +37,10 @@ class DiarySettingsState with _$DiarySettingsState {
   @override
   final bool storyAi;
 
+  /// 위치 자동 기록(기본 켬, 스펙 2026-12-17).
+  @override
+  final bool autoLocation;
+
   const DiarySettingsState({
     this.lock,
     this.retention = TrashRetention.fallback,
@@ -45,5 +49,6 @@ class DiarySettingsState with _$DiarySettingsState {
     this.draftIncludePhotos = false,
     this.draftAutoTags = true,
     this.storyAi = true,
+    this.autoLocation = true,
   });
 }

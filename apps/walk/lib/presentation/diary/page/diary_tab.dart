@@ -24,6 +24,7 @@ import '../widget/story_avatar.dart';
 import 'all_stories_page.dart';
 import 'diary_search_page.dart';
 import 'entry_actions.dart';
+import 'spot_actions.dart';
 import 'entry_editor_page.dart';
 import 'filtered_entries_page.dart';
 import 'story_page.dart';
@@ -248,6 +249,8 @@ class _Timeline extends StatelessWidget {
         await editEntry(context, entry);
       case FeedEntryAction.move:
         await moveEntry(context, entry);
+      case FeedEntryAction.place:
+        await organizeEntryPlace(context, entry);
       case FeedEntryAction.trash:
         await trashEntry(context, entry);
     }

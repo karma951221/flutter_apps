@@ -20,6 +20,7 @@ const _diaryPrefs = {
   'walk.diary.draft.includePhotos': true,
   // 기본(켬)과 다른 값이어야 되살리기가 확인된다.
   'walk.diary.draft.autoTags': false,
+  'walk.diary.autoLocation': false,
 };
 
 Future<Map<String, List<Map<String, Object?>>>> _dumpAll(
@@ -226,6 +227,81 @@ void main() {
     expect(stories.every((s) => !s.autoCreated), isTrue);
   });
 
+  test(
+    '장소 묶음(spots · spot_id · address_detail, 스키마 3)은 오가고, 스키마 2 백업은 묶음 없이 들어와 '
+    '다시 묶기를 연다',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'walk.diary.spotsBackfilled': true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final entry = okValue(
+        await a.repository.createEntry(
+          entryDraft(
+            location: const EntryLocation(
+              placeName: '서울숲',
+              addressDetail: '성동구 뚝섬로 273',
+              lat: 37.5444,
+              lng: 127.0374,
+            ),
+          ),
+        ),
+      );
+      await DiaryBackupArea(a.db, rootA, prefs).export(staging);
+      final areaB = DiaryBackupArea(b.db, rootB, prefs);
+
+      await areaB.validate(staging);
+      await areaB.replace(staging);
+      final restored = okValue(await b.repository.entry(entry.id));
+      expect(restored.location, entry.location);
+      expect(await b.repository.spots(), await a.repository.spots());
+      expect(prefs.getBool('walk.diary.spotsBackfilled'), isTrue);
+
+      // 스키마 2 백업 — spots 표가 없고 기록 행에 spot_id · address_detail 키가 없다.
+      final file = File('${staging.path}/diary/data.json');
+      final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      data.remove('spots');
+      for (final row in data['entries'] as List) {
+        (row as Map<String, dynamic>)
+          ..remove('spot_id')
+          ..remove('address_detail');
+      }
+      file.writeAsStringSync(jsonEncode(data));
+      Directory('${staging.path}/diary/media').createSync(recursive: true);
+
+      await areaB.validate(staging);
+      await areaB.replace(staging);
+      final legacy = okValue(await b.repository.entry(entry.id));
+      expect(legacy.location?.spotId, isNull);
+      expect(legacy.location?.placeName, '서울숲');
+      expect(await b.repository.spots(), isEmpty);
+      expect(prefs.containsKey('walk.diary.spotsBackfilled'), isFalse);
+      expect(await b.repository.backfillSpots(), 1);
+    },
+  );
+
+  test('validate rejects entry pointing to missing spot', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    okValue(
+      await a.repository.createEntry(
+        entryDraft(location: const EntryLocation(lat: 37.5, lng: 127)),
+      ),
+    );
+    await DiaryBackupArea(a.db, rootA, prefs).export(staging);
+    final file = File('${staging.path}/diary/data.json');
+    final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    data['spots'] = <Object?>[];
+    file.writeAsStringSync(jsonEncode(data));
+
+    expect(
+      await _failureOf(
+        () => DiaryBackupArea(b.db, rootB, prefs).validate(staging),
+      ),
+      BackupFailure.integrity,
+    );
+  });
+
   group('validate', () {
     late DiaryBackupArea areaB;
 
@@ -356,7 +432,7 @@ void main() {
     _writeFile(rootA, 'tmp/x.jpg', List.filled(1000, 1));
 
     expect(area.id, BackupAreaId.diary);
-    expect(area.schema, {'diary': 2});
+    expect(area.schema, {'diary': 3});
     expect(await area.estimatedBytes(), greaterThanOrEqualTo(100));
     expect(await area.estimatedBytes(), lessThan(1000));
   });
