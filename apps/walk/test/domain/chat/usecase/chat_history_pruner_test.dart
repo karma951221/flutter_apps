@@ -93,7 +93,11 @@ class _RecordingUsage implements ChatUsageRepository {
   }
 
   @override
-  Future<ChatUsageMonth> month(int year, int month) =>
+  Future<List<ChatUsageDailyRow>> daily(DateTime from, DateTime to) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ChatUsageWikiStats> wikiStats(DateTime from, DateTime to) =>
       throw UnimplementedError();
 
   @override

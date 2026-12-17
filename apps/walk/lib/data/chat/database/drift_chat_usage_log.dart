@@ -47,65 +47,67 @@ class DriftChatUsageRepository implements ChatUsageRepository {
   final ChatDatabase _db;
 
   @override
-  Future<ChatUsageMonth> month(int year, int month) async {
+  Future<List<ChatUsageDailyRow>> daily(DateTime from, DateTime to) async {
     final u = _db.chatUsageRows;
-    final from = DateTime(year, month);
-    final to = DateTime(year, month + 1);
-    final inRange =
-        u.at.isBiggerOrEqualValue(from) & u.at.isSmallerThanValue(to);
-    final isChat = u.purpose.equalsValue(ChatUsagePurpose.chat);
-
-    final questionKeys = u.questionKey.count(distinct: true, filter: isChat);
+    // 저장값은 시간대 오프셋이 붙은 ISO 글이다. SQLite DATE(at, 'localtime') 로 기기 시간대의
+    // 달력 날짜를 얻는다 — 시각 하나하나를 바꾸므로 서머타임 경계에서도 날짜가 어긋나지 않는다.
+    final day = u.at.modify(const DateTimeModifier.localTime()).date;
+    final requests = u.id.count();
     final input = u.inputTokens.sum();
     final output = u.outputTokens.sum();
     final cacheRead = u.cacheReadTokens.sum();
-
-    final totalsRow =
-        await (_db.selectOnly(u)
-              ..addColumns([questionKeys, input, output, cacheRead])
-              ..where(inRange))
-            .getSingle();
-    final totals = ChatUsageTotals(
-      questions: totalsRow.read(questionKeys) ?? 0,
-      inputTokens: totalsRow.read(input) ?? 0,
-      outputTokens: totalsRow.read(output) ?? 0,
-      cacheReadTokens: totalsRow.read(cacheRead) ?? 0,
-    );
-
-    final rowQuestions = u.questionKey.count(distinct: true);
-    final rowInput = u.inputTokens.sum();
-    final rowOutput = u.outputTokens.sum();
-    final rowRows =
+    final cacheWrite = u.cacheWriteTokens.sum();
+    final rows =
         await (_db.selectOnly(u)
               ..addColumns([
+                day,
                 u.vendor,
                 u.model,
                 u.purpose,
-                rowQuestions,
-                rowInput,
-                rowOutput,
+                u.fastMode,
+                requests,
+                input,
+                output,
+                cacheRead,
+                cacheWrite,
               ])
-              ..where(inRange)
-              ..groupBy([u.vendor, u.model, u.purpose])
-              ..orderBy([OrderingTerm.desc(rowInput)]))
+              ..where(
+                u.at.isBiggerOrEqualValue(from) & u.at.isSmallerThanValue(to),
+              )
+              ..groupBy([day, u.vendor, u.model, u.purpose, u.fastMode]))
             .get();
-    final rows = [
-      for (final r in rowRows)
-        ChatUsageModelRow(
+    return [
+      for (final r in rows)
+        ChatUsageDailyRow(
+          date: _parseDay(r.read(day)!),
           vendor: u.vendor.converter.fromSql(r.read(u.vendor)!),
           model: r.read(u.model)!,
           purpose: u.purpose.converter.fromSql(r.read(u.purpose)!),
-          questions: r.read(rowQuestions) ?? 0,
-          inputTokens: r.read(rowInput) ?? 0,
-          outputTokens: r.read(rowOutput) ?? 0,
+          fastMode: r.read(u.fastMode) ?? false,
+          requests: r.read(requests) ?? 0,
+          inputTokens: r.read(input) ?? 0,
+          outputTokens: r.read(output) ?? 0,
+          cacheReadTokens: r.read(cacheRead) ?? 0,
+          cacheWriteTokens: r.read(cacheWrite) ?? 0,
         ),
     ];
-    return ChatUsageMonth(
-      year: year,
-      month: month,
-      totals: totals,
-      rows: rows,
-      wiki: await _wikiStats(inRange),
+  }
+
+  /// `YYYY-MM-DD` → 그날 로컬 자정.
+  static DateTime _parseDay(String text) {
+    final parts = text.split('-');
+    return DateTime(
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+      int.parse(parts[2]),
+    );
+  }
+
+  @override
+  Future<ChatUsageWikiStats> wikiStats(DateTime from, DateTime to) {
+    final u = _db.chatUsageRows;
+    return _wikiStats(
+      u.at.isBiggerOrEqualValue(from) & u.at.isSmallerThanValue(to),
     );
   }
 

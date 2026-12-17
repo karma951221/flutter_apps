@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatUsageState {
 
- int get year; int get month; ChatUsageMonth? get usage; bool get loading;
+ ChatUsagePeriod get period; List<ChatCostBucket> get buckets; int get selected; ChatUsageWikiStats get wiki; bool get loading; bool get failed;
 /// Create a copy of ChatUsageState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ChatUsageStateCopyWith<ChatUsageState> get copyWith => _$ChatUsageStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatUsageState&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.loading, loading) || other.loading == loading));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatUsageState&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.buckets, buckets)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.wiki, wiki) || other.wiki == wiki)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.failed, failed) || other.failed == failed));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,year,month,usage,loading);
+int get hashCode => Object.hash(runtimeType,period,const DeepCollectionEquality().hash(buckets),selected,wiki,loading,failed);
 
 @override
 String toString() {
-  return 'ChatUsageState(year: $year, month: $month, usage: $usage, loading: $loading)';
+  return 'ChatUsageState(period: $period, buckets: $buckets, selected: $selected, wiki: $wiki, loading: $loading, failed: $failed)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ChatUsageStateCopyWith<$Res>  {
   factory $ChatUsageStateCopyWith(ChatUsageState value, $Res Function(ChatUsageState) _then) = _$ChatUsageStateCopyWithImpl;
 @useResult
 $Res call({
- int year, int month, ChatUsageMonth? usage, bool loading
+ ChatUsagePeriod period, List<ChatCostBucket> buckets, int selected, ChatUsageWikiStats wiki, bool loading, bool failed
 });
 
 
@@ -62,12 +62,14 @@ class _$ChatUsageStateCopyWithImpl<$Res>
 
 /// Create a copy of ChatUsageState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? year = null,Object? month = null,Object? usage = freezed,Object? loading = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? period = null,Object? buckets = null,Object? selected = null,Object? wiki = null,Object? loading = null,Object? failed = null,}) {
   return _then(ChatUsageState(
-year: null == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
-as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
-as int,usage: freezed == usage ? _self.usage : usage // ignore: cast_nullable_to_non_nullable
-as ChatUsageMonth?,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
+period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as ChatUsagePeriod,buckets: null == buckets ? _self.buckets : buckets // ignore: cast_nullable_to_non_nullable
+as List<ChatCostBucket>,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
+as int,wiki: null == wiki ? _self.wiki : wiki // ignore: cast_nullable_to_non_nullable
+as ChatUsageWikiStats,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
+as bool,failed: null == failed ? _self.failed : failed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

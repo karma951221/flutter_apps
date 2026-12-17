@@ -361,13 +361,13 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 앱바 대화 설정 · 시트 | `presentation/chat/widget/chat_settings_action_test`(툴팁 · 새 모델 점) · `chat_settings_sheet_test`(모델 행 · 점 · 번개 · 스위치 설명 · 답하는 중 꺼짐) · `model_picker_sheet_test`(NEW · 추천 · 빠른 출력 스위치와 요금 안내) · `presentation/chat/cubit/model_picker_cubit_test` · `chat_tab_test`(앱바엔 설정 버튼 하나 · 제목 아래 모델 이름 · 시트에서 모델 바꾸기 · 내 기록 스위치 켬/끔 · 저장 · 물어보기 설정 열기 · 답하는 중 꺼짐 · 목록 없음 · 사라진 모델 알림) · `chat_cubit_test`(보이지 않게 시작한 뒤 처음 받는 동안 checking → ready / noModels · `modelReplaced` 면 칩 알림을 지워 말풍선만) |
 | 벤더 고르기 · 동의 | `presentation/settings/widget/vendor_picker_sheet_test` · `chat_key_dialog_test`(벤더 바꾸기 · 확인 못 하고 바꾸면 `switchedUnverified` · GPT 힌트) · `chat_settings_section_test`(확인 못 한 바꾸기 스낵바) · `presentation/chat/widget/chat_consent_view_test`(벤더별 문구 · 이어가는 대화 한 줄) · `chat_cubit_test`(벤더별 전송 동의) |
 | 대화 기록 — 도메인 · 저장소 | `domain/chat/entity/conversation_test`(제목 만들기 30자 · 공백 접기 · 말줄임 · toString 에 글 없음) · `data/chat/database/chat_database_test`(스키마 v1 · TEXT 날짜 · 외래 키 켜짐) · `drift_chat_history_repository_test`(목록 순서 · 턴 수 · appendTurn 롤백 · 턴 지우기 · 삭제 cascade · `deleteOlderThan` · `watchExists`, `deleteAll` · `deleteOlderThan` 로 지워져도 false) |
-| 사용량 기록 | `data/chat/database/drift_chat_usage_log_test`(요청마다 한 행 · 임시는 숫자만 · 월별 합 · 모델별 · 13개월 정리 · `fast_mode`) · `domain/chat/chat_usage_log_test` |
+| 사용량 기록 | `data/chat/database/drift_chat_usage_log_test`(요청마다 한 행 · 임시는 숫자만 · 하루 묶음(로컬 날짜 · 자정 경계 · 벤더 · 모델 · 쓰임 · 빠른 출력) · 기간의 위키 숫자 · 13개월 정리 · `fast_mode`) · `domain/chat/chat_usage_log_test` |
 | 보관 기간 · 정리 | `data/chat/prefs_chat_history_settings_test` · `domain/chat/usecase/chat_history_pruner_test`(기간 지난 대화 삭제 · 열린 대화 건너뜀 · 사용량 13개월 · 줄 세우기 · 설정 읽기가 던져도 다음 호출은 돈다) |
 | 보안 창 | `data/chat/channel_secure_window_test`(`FLAG_SECURE` 채널 호출 · 채널 없으면 무시) |
 | 이어가기 · 접기 | `chat_session_test`(`resume` 글만 문맥 · 최근 20턴 · 멈춘 턴 `stoppedNote` · 사진 0부터 · 벤더/모델이 바뀌면 글로 접기(라운드 사이 빈 줄) · temporary) |
 | 저장 · 열기 cubit | `chat_cubit_test`(턴 끝 저장 · 멈춘 턴 저장 · 글 없는 멈춤/실패 저장 안 함 · 열기 · 열리는 동안 보낸 질문 무시 · 임시 대화 저장 0 · 턴 지우기 · 열린 대화가 밖에서 지워지면 새 대화 · 열거나 턴을 지워 다시 읽는 동안에도 `OpenConversation.id` 는 그 대화, 턴이 없으면 비움 · 인용을 읽는 사이 새 대화여도 끝난 답 저장 · 줄 선 저장 뒤 같은 대화를 다시 열면 그 턴까지) · `chat_history_cubit_test`(목록 · 이름 바꾸기 · 삭제 · 모두 지우기 · 목록 스트림 오류면 failed · 실패는 false) |
 | 대화 목록 · 임시 배너 | `presentation/chat/page/chat_history_page_test`(이름 바꾸기 취소 · 같은 이름이면 저장소 안 부름 · 실패 스낵바 셋 · 목록 오류 안내) · `presentation/chat/widget/temporary_chat_banner_test`(회사 이름) · `chat_tab_test`(⋮ [대화 목록] · [임시 대화로 시작] 위치 · 잠긴 동안 앱 설정만 · 임시 배너 · 보이는 동안 보안 창 켬/끔 · 임시 대화에서 지난 대화를 열면 끔 · 키 없음 · 동의 전엔 [대화 목록]도 없음 · 시트 · 턴 지우기 · [더보기] 선택 메뉴) |
-| 물어보기 설정 — 기록 · 사용량 | `presentation/settings/cubit/chat_history_settings_cubit_test` · `widget/chat_history_settings_section_test`(보관 기간 · 대화 모두 지우기 확인 · 보관 기간 저장 실패 스낵바 · 지운 뒤 수 읽기 실패는 0 · 실패 스낵바 없음) · `cubit/chat_usage_cubit_test`(달 이동 · 13개월 범위 · 지우기) · `page/chat_usage_page_test` · `open_settings_test`(대화 기록 행은 잠금이 풀려야 보임) |
+| 물어보기 설정 — 기록 · 사용량 | `presentation/settings/cubit/chat_history_settings_cubit_test` · `widget/chat_history_settings_section_test`(보관 기간 · 대화 모두 지우기 확인 · 보관 기간 저장 실패 스낵바 · 지운 뒤 수 읽기 실패는 0 · 실패 스낵바 없음) · `cubit/chat_usage_cubit_test` · `page/chat_usage_page_test`([AI 추정 비용 화면](#ai-추정-비용-화면-2026-12-17)) · `open_settings_test`(대화 기록 행은 잠금이 풀려야 보임) |
 | 위키 — 도메인 · 저장소 | `domain/chat/entity/wiki_note_test`(링크 파싱 · `stripWikiLinks` 이음 · 상한) · `data/chat/database/chat_database_migration_test`(v1 → v2 `PRAGMA` 열 · 색인 · 한 트랜잭션) · `drift_wiki_repository_test` · `domain/chat/wiki/wiki_index_test`(상한 · 처음 안 맞는 메모에서 멈춤 · 한 줄 개행 접기) · `wiki_context_policy_test` |
 | 위키 — 도구 · 세션 | `domain/chat/tool/wiki_tools_test`(ids 배열 · 숫자 문자열 · 없는 id · links · 일기 날짜 · 중복 id) · `chat_session_test`(위키 정책 · 임시 대화는 색인 · `read_wiki` 없음 · 정책 실패 시 위키 없이 · 사용량 숫자) · 두 어댑터의 array 스키마 |
 | 위키 정리 | `domain/chat/usecase/wiki_distiller_test`(후보 8개 · 파싱 · 링크 normalize · update → create · 잘못된 키 기록 · `modelUnavailable` 복구 · 벤더 불일치 → noKey · 취소 · `toString` 에 글 없음) |
@@ -1150,4 +1150,29 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | UI-8 | 물어보기 앱바 · 대화 설정 · 모델 · 대화 목록 · 작업 폴더 · 이름 바꾸기 | [새 대화] 글자 버튼, 벤더 아이콘, 모델 체크 primary, 행 길게 누르기 시트 · 안내 한 줄, 다이얼로그 저장이 채운 버튼 | 대기 |
 | UI-9 | 설정 탭 · 알람/걷기/일기/지도/물어보기/길찾기 설정 | 모든 묶음에 titleSmall 머리 · Divider 없음, 상태 글자 같은 모양, 파괴적 행 빨강, 키 입력 눈 버튼 | 대기 |
 | UI-10 | 백업 · 내보내기 · 복원 · 프로필 | 잠금 · 위치 경고 띠(warning), 비밀번호 칸 눈 버튼, 프로필 상단 저장 버튼 크기, 사진 시트 지우기 빨강 | 대기 |
+
+## AI 추정 비용 화면 (2026-12-17)
+
+[기획](../../../docs/superpowers/specs/2026-12-17-walk-ai-cost-dashboard.md)
+
+| 파일 | 대상 | 보는 것 |
+|---|---|---|
+| `domain/chat/usage_cost/model_price_table_test.dart` | `ModelPriceTable` | 좁은 패턴 먼저(opus-5-5 · opus-5) · 날짜 스냅샷 · Mythos = Fable · 표에 없는 모델 · 다른 벤더 · OpenAI null · 캐시 쓰기 = 입력 × 1.25 · Anthropic 네 가지 토큰 · OpenAI 캐시 읽기 빼기(생각 토큰 이중 계산 없음) · 빠른 출력 배수 · 그림 모델 null · 0 토큰 |
+| `domain/chat/usage_cost/chat_usage_period_test.dart` | `ChatUsagePeriod` | 주 월요일 시작(일요일 · 월요일 · 해 넘김) · 일 30 · 주 12 · 월 13 · 자정 시작 · 세 단위를 덮는 범위 · 달력 단위 이동 |
+| `domain/chat/usage_cost/chat_usage_feature_test.dart` | `ChatUsageFeature` | 쓰임 9개 → 기능 다섯(빠짐없이) |
+| `domain/chat/usage_cost/chat_cost_dashboard_test.dart` | `buildCostBuckets` | 막대 수 · 시작 · 끝 · 주 경계(일 · 월) · 달 경계(말일 · 1일) · 그래프 밖 행 버림 · 벤더(enum 순) · 기능 · 모델(금액 순) · 단가 모름 수 · OpenAI 입력 그대로 · Anthropic 입력 = 캐시 포함 · `UsageCost` |
+| `presentation/settings/format/usage_cost_format_test.dart` | `UsageCostFormat` | 1달러 이상 둘째 자리 · 미만 넷째 자리 · 0 · `<$0.0001` · 부호 |
+| `presentation/settings/cubit/chat_usage_cubit_test.dart` | `ChatUsageCubit` | 처음 월 · 이번 달 고름 · 한 번 읽는 범위 · 단위 바꿔도 다시 읽지 않음 · select → 그 기간 위키 · 범위 밖 무시 · 단위 바꾸면 이번 기간 · 실패 · 지우기 |
+| `presentation/settings/page/chat_usage_page_test.dart` | `ChatUsagePage` | 합계 · 지난 기간 · 차이 · 막대 13 · 벤더별 · 기능별 · 모델별 줄 · 일 · 주 전환(이름 · 막대 수 · 주 범위 글) · 막대 누르기 · 빈 기간 · 단가 모름 — 와 각주 · 추정치 안내와 기준일 · 그래프 요약 · 막대 스크린 리더 글 · 빈 기록 · 읽기 실패 · 360dp · 글자 1.6배 넘침 없음 · 지우기 확인 · 지우기 실패 스낵바 · 위키 절 |
+| `presentation/theme/chat_vendor_colors_test.dart` | `ChatVendorColors` | 걷기 테마 라이트 · 다크 확장 · 벤더별 다른 색 · 확장 없는 테마 기본값 |
+
+- 시간대: `drift_chat_usage_log_test` · `usage_cost` 를 `TZ=Asia/Seoul` · `America/New_York` · `Pacific/Kiritimati` 로도 돌려 통과(2026-12-17). SQLite `localtime` 과 Dart 가 같은 시간대를 쓴다.
+
+### 기기 시나리오 — 대기
+
+| # | 할 것 | 기대 |
+|---|---|---|
+| CO1 | Claude 키로 물어보기 몇 번 · 일기 ✨ 한 번 뒤 사용량 열기 | 이번 달 · 오늘 금액이 생기고, 기능별에 물어보기 · 일기 자동 생성 줄. 콘솔 금액과 크게 다르지 않다 |
+| CO2 | GPT 키로 물어보기 · 그림 만들기 | 금액 "—", 토큰 · 요청 수는 보이고 가격 모름 각주 |
+| CO3 | 360dp · 글자 크게 · 다크 모드 | 막대 · 범례 색이 구분되고 글자가 잘리지 않는다. TalkBack 이 그래프 요약과 막대 금액을 읽는다 |
 

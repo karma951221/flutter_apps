@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/presentation/theme/schedule_colors.dart';
@@ -91,7 +92,9 @@ void main() {
 
   test('기존 상태 색 확장도 그대로 남는다', () {
     expect(WalkTheme.light().extension<ScheduleColors>(), isNotNull);
-    expect(WalkTheme.light().extensions.length, 2);
+    // 공유 테마의 상태 색 + 일정 색 + 벤더 색(비용 그래프).
+    expect(WalkTheme.light().extension<AppStatusColors>(), isNotNull);
+    expect(WalkTheme.light().extensions.length, 3);
   });
 
   test('lerp · copyWith', () {
