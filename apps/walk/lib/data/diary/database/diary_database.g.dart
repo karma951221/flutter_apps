@@ -849,6 +849,502 @@ class PlacesCompanion extends UpdateCompanion<PlaceRow> {
   }
 }
 
+class $SpotsTable extends Spots with TableInfo<$SpotsTable, SpotRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _anchorLatMeta = const VerificationMeta(
+    'anchorLat',
+  );
+  @override
+  late final GeneratedColumn<double> anchorLat = GeneratedColumn<double>(
+    'anchor_lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _anchorLngMeta = const VerificationMeta(
+    'anchorLng',
+  );
+  @override
+  late final GeneratedColumn<double> anchorLng = GeneratedColumn<double>(
+    'anchor_lng',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _radiusMMeta = const VerificationMeta(
+    'radiusM',
+  );
+  @override
+  late final GeneratedColumn<double> radiusM = GeneratedColumn<double>(
+    'radius_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    lat,
+    lng,
+    anchorLat,
+    anchorLng,
+    radiusM,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'spots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpotRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lngMeta);
+    }
+    if (data.containsKey('anchor_lat')) {
+      context.handle(
+        _anchorLatMeta,
+        anchorLat.isAcceptableOrUnknown(data['anchor_lat']!, _anchorLatMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_anchorLatMeta);
+    }
+    if (data.containsKey('anchor_lng')) {
+      context.handle(
+        _anchorLngMeta,
+        anchorLng.isAcceptableOrUnknown(data['anchor_lng']!, _anchorLngMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_anchorLngMeta);
+    }
+    if (data.containsKey('radius_m')) {
+      context.handle(
+        _radiusMMeta,
+        radiusM.isAcceptableOrUnknown(data['radius_m']!, _radiusMMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_radiusMMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SpotRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpotRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      )!,
+      anchorLat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}anchor_lat'],
+      )!,
+      anchorLng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}anchor_lng'],
+      )!,
+      radiusM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}radius_m'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SpotsTable createAlias(String alias) {
+    return $SpotsTable(attachedDatabase, alias);
+  }
+}
+
+class SpotRow extends DataClass implements Insertable<SpotRow> {
+  final String id;
+  final String? name;
+  final double lat;
+  final double lng;
+  final double anchorLat;
+  final double anchorLng;
+  final double radiusM;
+  final DateTime createdAt;
+  const SpotRow({
+    required this.id,
+    this.name,
+    required this.lat,
+    required this.lng,
+    required this.anchorLat,
+    required this.anchorLng,
+    required this.radiusM,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    map['lat'] = Variable<double>(lat);
+    map['lng'] = Variable<double>(lng);
+    map['anchor_lat'] = Variable<double>(anchorLat);
+    map['anchor_lng'] = Variable<double>(anchorLng);
+    map['radius_m'] = Variable<double>(radiusM);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SpotsCompanion toCompanion(bool nullToAbsent) {
+    return SpotsCompanion(
+      id: Value(id),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      lat: Value(lat),
+      lng: Value(lng),
+      anchorLat: Value(anchorLat),
+      anchorLng: Value(anchorLng),
+      radiusM: Value(radiusM),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SpotRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpotRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String?>(json['name']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lng: serializer.fromJson<double>(json['lng']),
+      anchorLat: serializer.fromJson<double>(json['anchorLat']),
+      anchorLng: serializer.fromJson<double>(json['anchorLng']),
+      radiusM: serializer.fromJson<double>(json['radiusM']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String?>(name),
+      'lat': serializer.toJson<double>(lat),
+      'lng': serializer.toJson<double>(lng),
+      'anchorLat': serializer.toJson<double>(anchorLat),
+      'anchorLng': serializer.toJson<double>(anchorLng),
+      'radiusM': serializer.toJson<double>(radiusM),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SpotRow copyWith({
+    String? id,
+    Value<String?> name = const Value.absent(),
+    double? lat,
+    double? lng,
+    double? anchorLat,
+    double? anchorLng,
+    double? radiusM,
+    DateTime? createdAt,
+  }) => SpotRow(
+    id: id ?? this.id,
+    name: name.present ? name.value : this.name,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    anchorLat: anchorLat ?? this.anchorLat,
+    anchorLng: anchorLng ?? this.anchorLng,
+    radiusM: radiusM ?? this.radiusM,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SpotRow copyWithCompanion(SpotsCompanion data) {
+    return SpotRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      anchorLat: data.anchorLat.present ? data.anchorLat.value : this.anchorLat,
+      anchorLng: data.anchorLng.present ? data.anchorLng.value : this.anchorLng,
+      radiusM: data.radiusM.present ? data.radiusM.value : this.radiusM,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpotRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('anchorLat: $anchorLat, ')
+          ..write('anchorLng: $anchorLng, ')
+          ..write('radiusM: $radiusM, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, lat, lng, anchorLat, anchorLng, radiusM, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpotRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.anchorLat == this.anchorLat &&
+          other.anchorLng == this.anchorLng &&
+          other.radiusM == this.radiusM &&
+          other.createdAt == this.createdAt);
+}
+
+class SpotsCompanion extends UpdateCompanion<SpotRow> {
+  final Value<String> id;
+  final Value<String?> name;
+  final Value<double> lat;
+  final Value<double> lng;
+  final Value<double> anchorLat;
+  final Value<double> anchorLng;
+  final Value<double> radiusM;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const SpotsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.anchorLat = const Value.absent(),
+    this.anchorLng = const Value.absent(),
+    this.radiusM = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpotsCompanion.insert({
+    required String id,
+    this.name = const Value.absent(),
+    required double lat,
+    required double lng,
+    required double anchorLat,
+    required double anchorLng,
+    required double radiusM,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       lat = Value(lat),
+       lng = Value(lng),
+       anchorLat = Value(anchorLat),
+       anchorLng = Value(anchorLng),
+       radiusM = Value(radiusM),
+       createdAt = Value(createdAt);
+  static Insertable<SpotRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<double>? anchorLat,
+    Expression<double>? anchorLng,
+    Expression<double>? radiusM,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (anchorLat != null) 'anchor_lat': anchorLat,
+      if (anchorLng != null) 'anchor_lng': anchorLng,
+      if (radiusM != null) 'radius_m': radiusM,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpotsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? name,
+    Value<double>? lat,
+    Value<double>? lng,
+    Value<double>? anchorLat,
+    Value<double>? anchorLng,
+    Value<double>? radiusM,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SpotsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      anchorLat: anchorLat ?? this.anchorLat,
+      anchorLng: anchorLng ?? this.anchorLng,
+      radiusM: radiusM ?? this.radiusM,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (anchorLat.present) {
+      map['anchor_lat'] = Variable<double>(anchorLat.value);
+    }
+    if (anchorLng.present) {
+      map['anchor_lng'] = Variable<double>(anchorLng.value);
+    }
+    if (radiusM.present) {
+      map['radius_m'] = Variable<double>(radiusM.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpotsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('anchorLat: $anchorLat, ')
+          ..write('anchorLng: $anchorLng, ')
+          ..write('radiusM: $radiusM, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TagsTable extends Tags with TableInfo<$TagsTable, TagRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1216,6 +1712,29 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _addressDetailMeta = const VerificationMeta(
+    'addressDetail',
+  );
+  @override
+  late final GeneratedColumn<String> addressDetail = GeneratedColumn<String>(
+    'address_detail',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _spotIdMeta = const VerificationMeta('spotId');
+  @override
+  late final GeneratedColumn<String> spotId = GeneratedColumn<String>(
+    'spot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES spots (id) ON DELETE SET NULL',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1228,6 +1747,8 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     placeId,
     lat,
     lng,
+    addressDetail,
+    spotId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1310,6 +1831,21 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
       );
     }
+    if (data.containsKey('address_detail')) {
+      context.handle(
+        _addressDetailMeta,
+        addressDetail.isAcceptableOrUnknown(
+          data['address_detail']!,
+          _addressDetailMeta,
+        ),
+      );
+    }
+    if (data.containsKey('spot_id')) {
+      context.handle(
+        _spotIdMeta,
+        spotId.isAcceptableOrUnknown(data['spot_id']!, _spotIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1359,6 +1895,14 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         DriftSqlType.double,
         data['${effectivePrefix}lng'],
       ),
+      addressDetail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address_detail'],
+      ),
+      spotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}spot_id'],
+      ),
     );
   }
 
@@ -1379,6 +1923,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
   final String? placeId;
   final double? lat;
   final double? lng;
+
+  /// 자세한 주소(스키마 3). 보여 주는 이름은 [placeId] 의 places 행.
+  final String? addressDetail;
+
+  /// 장소 묶음(스키마 3). 장소가 지워지면 null.
+  final String? spotId;
   const EntryRow({
     required this.id,
     required this.storyId,
@@ -1390,6 +1940,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     this.placeId,
     this.lat,
     this.lng,
+    this.addressDetail,
+    this.spotId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1412,6 +1964,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     if (!nullToAbsent || lng != null) {
       map['lng'] = Variable<double>(lng);
     }
+    if (!nullToAbsent || addressDetail != null) {
+      map['address_detail'] = Variable<String>(addressDetail);
+    }
+    if (!nullToAbsent || spotId != null) {
+      map['spot_id'] = Variable<String>(spotId);
+    }
     return map;
   }
 
@@ -1431,6 +1989,12 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           : Value(placeId),
       lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
       lng: lng == null && nullToAbsent ? const Value.absent() : Value(lng),
+      addressDetail: addressDetail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(addressDetail),
+      spotId: spotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(spotId),
     );
   }
 
@@ -1450,6 +2014,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       placeId: serializer.fromJson<String?>(json['placeId']),
       lat: serializer.fromJson<double?>(json['lat']),
       lng: serializer.fromJson<double?>(json['lng']),
+      addressDetail: serializer.fromJson<String?>(json['addressDetail']),
+      spotId: serializer.fromJson<String?>(json['spotId']),
     );
   }
   @override
@@ -1466,6 +2032,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       'placeId': serializer.toJson<String?>(placeId),
       'lat': serializer.toJson<double?>(lat),
       'lng': serializer.toJson<double?>(lng),
+      'addressDetail': serializer.toJson<String?>(addressDetail),
+      'spotId': serializer.toJson<String?>(spotId),
     };
   }
 
@@ -1480,6 +2048,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     Value<String?> placeId = const Value.absent(),
     Value<double?> lat = const Value.absent(),
     Value<double?> lng = const Value.absent(),
+    Value<String?> addressDetail = const Value.absent(),
+    Value<String?> spotId = const Value.absent(),
   }) => EntryRow(
     id: id ?? this.id,
     storyId: storyId ?? this.storyId,
@@ -1491,6 +2061,10 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     placeId: placeId.present ? placeId.value : this.placeId,
     lat: lat.present ? lat.value : this.lat,
     lng: lng.present ? lng.value : this.lng,
+    addressDetail: addressDetail.present
+        ? addressDetail.value
+        : this.addressDetail,
+    spotId: spotId.present ? spotId.value : this.spotId,
   );
   EntryRow copyWithCompanion(EntriesCompanion data) {
     return EntryRow(
@@ -1506,6 +2080,10 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
       placeId: data.placeId.present ? data.placeId.value : this.placeId,
       lat: data.lat.present ? data.lat.value : this.lat,
       lng: data.lng.present ? data.lng.value : this.lng,
+      addressDetail: data.addressDetail.present
+          ? data.addressDetail.value
+          : this.addressDetail,
+      spotId: data.spotId.present ? data.spotId.value : this.spotId,
     );
   }
 
@@ -1521,7 +2099,9 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('placeId: $placeId, ')
           ..write('lat: $lat, ')
-          ..write('lng: $lng')
+          ..write('lng: $lng, ')
+          ..write('addressDetail: $addressDetail, ')
+          ..write('spotId: $spotId')
           ..write(')'))
         .toString();
   }
@@ -1538,6 +2118,8 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
     placeId,
     lat,
     lng,
+    addressDetail,
+    spotId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1552,7 +2134,9 @@ class EntryRow extends DataClass implements Insertable<EntryRow> {
           other.deletedAt == this.deletedAt &&
           other.placeId == this.placeId &&
           other.lat == this.lat &&
-          other.lng == this.lng);
+          other.lng == this.lng &&
+          other.addressDetail == this.addressDetail &&
+          other.spotId == this.spotId);
 }
 
 class EntriesCompanion extends UpdateCompanion<EntryRow> {
@@ -1566,6 +2150,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
   final Value<String?> placeId;
   final Value<double?> lat;
   final Value<double?> lng;
+  final Value<String?> addressDetail;
+  final Value<String?> spotId;
   final Value<int> rowid;
   const EntriesCompanion({
     this.id = const Value.absent(),
@@ -1578,6 +2164,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.placeId = const Value.absent(),
     this.lat = const Value.absent(),
     this.lng = const Value.absent(),
+    this.addressDetail = const Value.absent(),
+    this.spotId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EntriesCompanion.insert({
@@ -1591,6 +2179,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.placeId = const Value.absent(),
     this.lat = const Value.absent(),
     this.lng = const Value.absent(),
+    this.addressDetail = const Value.absent(),
+    this.spotId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        storyId = Value(storyId),
@@ -1609,6 +2199,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Expression<String>? placeId,
     Expression<double>? lat,
     Expression<double>? lng,
+    Expression<String>? addressDetail,
+    Expression<String>? spotId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1622,6 +2214,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       if (placeId != null) 'place_id': placeId,
       if (lat != null) 'lat': lat,
       if (lng != null) 'lng': lng,
+      if (addressDetail != null) 'address_detail': addressDetail,
+      if (spotId != null) 'spot_id': spotId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1637,6 +2231,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     Value<String?>? placeId,
     Value<double?>? lat,
     Value<double?>? lng,
+    Value<String?>? addressDetail,
+    Value<String?>? spotId,
     Value<int>? rowid,
   }) {
     return EntriesCompanion(
@@ -1650,6 +2246,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
       placeId: placeId ?? this.placeId,
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
+      addressDetail: addressDetail ?? this.addressDetail,
+      spotId: spotId ?? this.spotId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1687,6 +2285,12 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     if (lng.present) {
       map['lng'] = Variable<double>(lng.value);
     }
+    if (addressDetail.present) {
+      map['address_detail'] = Variable<String>(addressDetail.value);
+    }
+    if (spotId.present) {
+      map['spot_id'] = Variable<String>(spotId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1706,6 +2310,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
           ..write('placeId: $placeId, ')
           ..write('lat: $lat, ')
           ..write('lng: $lng, ')
+          ..write('addressDetail: $addressDetail, ')
+          ..write('spotId: $spotId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2542,6 +3148,7 @@ abstract class _$DiaryDatabase extends GeneratedDatabase {
   $DiaryDatabaseManager get managers => $DiaryDatabaseManager(this);
   late final $StoriesTable stories = $StoriesTable(this);
   late final $PlacesTable places = $PlacesTable(this);
+  late final $SpotsTable spots = $SpotsTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   late final $MediaTable media = $MediaTable(this);
@@ -2553,6 +3160,10 @@ abstract class _$DiaryDatabase extends GeneratedDatabase {
   late final Index entriesDeletedAt = Index(
     'entries_deleted_at',
     'CREATE INDEX entries_deleted_at ON entries (deleted_at)',
+  );
+  late final Index entriesSpot = Index(
+    'entries_spot',
+    'CREATE INDEX entries_spot ON entries (spot_id)',
   );
   late final Index mediaEntrySort = Index(
     'media_entry_sort',
@@ -2569,12 +3180,14 @@ abstract class _$DiaryDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     stories,
     places,
+    spots,
     tags,
     entries,
     media,
     entryTags,
     entriesStoryOccurred,
     entriesDeletedAt,
+    entriesSpot,
     mediaEntrySort,
     entryTagsTag,
   ];
@@ -2583,6 +3196,13 @@ abstract class _$DiaryDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'places',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('entries', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'spots',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('entries', kind: UpdateKind.update)],
@@ -3249,6 +3869,356 @@ typedef $$PlacesTableProcessedTableManager =
       PlaceRow,
       PrefetchHooks Function({bool entriesRefs})
     >;
+typedef $$SpotsTableCreateCompanionBuilder =
+    SpotsCompanion Function({
+      required String id,
+      Value<String?> name,
+      required double lat,
+      required double lng,
+      required double anchorLat,
+      required double anchorLng,
+      required double radiusM,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$SpotsTableUpdateCompanionBuilder =
+    SpotsCompanion Function({
+      Value<String> id,
+      Value<String?> name,
+      Value<double> lat,
+      Value<double> lng,
+      Value<double> anchorLat,
+      Value<double> anchorLng,
+      Value<double> radiusM,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$SpotsTableReferences
+    extends BaseReferences<_$DiaryDatabase, $SpotsTable, SpotRow> {
+  $$SpotsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$EntriesTable, List<EntryRow>> _entriesRefsTable(
+    _$DiaryDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.entries,
+    aliasName: 'spots__id__entries__spot_id',
+  );
+
+  $$EntriesTableProcessedTableManager get entriesRefs {
+    final manager = $$EntriesTableTableManager(
+      $_db,
+      $_db.entries,
+    ).filter((f) => f.spotId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_entriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SpotsTableFilterComposer
+    extends Composer<_$DiaryDatabase, $SpotsTable> {
+  $$SpotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get anchorLat => $composableBuilder(
+    column: $table.anchorLat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get anchorLng => $composableBuilder(
+    column: $table.anchorLng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get radiusM => $composableBuilder(
+    column: $table.radiusM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> entriesRefs(
+    Expression<bool> Function($$EntriesTableFilterComposer f) f,
+  ) {
+    final $$EntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.spotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SpotsTableOrderingComposer
+    extends Composer<_$DiaryDatabase, $SpotsTable> {
+  $$SpotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get anchorLat => $composableBuilder(
+    column: $table.anchorLat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get anchorLng => $composableBuilder(
+    column: $table.anchorLng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get radiusM => $composableBuilder(
+    column: $table.radiusM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpotsTableAnnotationComposer
+    extends Composer<_$DiaryDatabase, $SpotsTable> {
+  $$SpotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<double> get anchorLat =>
+      $composableBuilder(column: $table.anchorLat, builder: (column) => column);
+
+  GeneratedColumn<double> get anchorLng =>
+      $composableBuilder(column: $table.anchorLng, builder: (column) => column);
+
+  GeneratedColumn<double> get radiusM =>
+      $composableBuilder(column: $table.radiusM, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> entriesRefs<T extends Object>(
+    Expression<T> Function($$EntriesTableAnnotationComposer a) f,
+  ) {
+    final $$EntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.entries,
+      getReferencedColumn: (t) => t.spotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SpotsTableTableManager
+    extends
+        RootTableManager<
+          _$DiaryDatabase,
+          $SpotsTable,
+          SpotRow,
+          $$SpotsTableFilterComposer,
+          $$SpotsTableOrderingComposer,
+          $$SpotsTableAnnotationComposer,
+          $$SpotsTableCreateCompanionBuilder,
+          $$SpotsTableUpdateCompanionBuilder,
+          (SpotRow, $$SpotsTableReferences),
+          SpotRow,
+          PrefetchHooks Function({bool entriesRefs})
+        > {
+  $$SpotsTableTableManager(_$DiaryDatabase db, $SpotsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lng = const Value.absent(),
+                Value<double> anchorLat = const Value.absent(),
+                Value<double> anchorLng = const Value.absent(),
+                Value<double> radiusM = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpotsCompanion(
+                id: id,
+                name: name,
+                lat: lat,
+                lng: lng,
+                anchorLat: anchorLat,
+                anchorLng: anchorLng,
+                radiusM: radiusM,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> name = const Value.absent(),
+                required double lat,
+                required double lng,
+                required double anchorLat,
+                required double anchorLng,
+                required double radiusM,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SpotsCompanion.insert(
+                id: id,
+                name: name,
+                lat: lat,
+                lng: lng,
+                anchorLat: anchorLat,
+                anchorLng: anchorLng,
+                radiusM: radiusM,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$SpotsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({entriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (entriesRefs) db.entries],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (entriesRefs)
+                    await $_getPrefetchedData<SpotRow, $SpotsTable, EntryRow>(
+                      currentTable: table,
+                      referencedTable: $$SpotsTableReferences._entriesRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$SpotsTableReferences(db, table, p0).entriesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.spotId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SpotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$DiaryDatabase,
+      $SpotsTable,
+      SpotRow,
+      $$SpotsTableFilterComposer,
+      $$SpotsTableOrderingComposer,
+      $$SpotsTableAnnotationComposer,
+      $$SpotsTableCreateCompanionBuilder,
+      $$SpotsTableUpdateCompanionBuilder,
+      (SpotRow, $$SpotsTableReferences),
+      SpotRow,
+      PrefetchHooks Function({bool entriesRefs})
+    >;
 typedef $$TagsTableCreateCompanionBuilder =
     TagsCompanion Function({
       required String id,
@@ -3513,6 +4483,8 @@ typedef $$EntriesTableCreateCompanionBuilder =
       Value<String?> placeId,
       Value<double?> lat,
       Value<double?> lng,
+      Value<String?> addressDetail,
+      Value<String?> spotId,
       Value<int> rowid,
     });
 typedef $$EntriesTableUpdateCompanionBuilder =
@@ -3527,6 +4499,8 @@ typedef $$EntriesTableUpdateCompanionBuilder =
       Value<String?> placeId,
       Value<double?> lat,
       Value<double?> lng,
+      Value<String?> addressDetail,
+      Value<String?> spotId,
       Value<int> rowid,
     });
 
@@ -3562,6 +4536,23 @@ final class $$EntriesTableReferences
       $_db.places,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_placeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SpotsTable _spotIdTable(_$DiaryDatabase db) =>
+      db.spots.createAlias('entries__spot_id__spots__id');
+
+  $$SpotsTableProcessedTableManager? get spotId {
+    final $_column = $_itemColumn<String>('spot_id');
+    if ($_column == null) return null;
+    final manager = $$SpotsTableTableManager(
+      $_db,
+      $_db.spots,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_spotIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -3655,6 +4646,11 @@ class $$EntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get addressDetail => $composableBuilder(
+    column: $table.addressDetail,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$StoriesTableFilterComposer get storyId {
     final $$StoriesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3692,6 +4688,29 @@ class $$EntriesTableFilterComposer
           }) => $$PlacesTableFilterComposer(
             $db: $db,
             $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpotsTableFilterComposer get spotId {
+    final $$SpotsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spotId,
+      referencedTable: $db.spots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpotsTableFilterComposer(
+            $db: $db,
+            $table: $db.spots,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3801,6 +4820,11 @@ class $$EntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get addressDetail => $composableBuilder(
+    column: $table.addressDetail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$StoriesTableOrderingComposer get storyId {
     final $$StoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3846,6 +4870,29 @@ class $$EntriesTableOrderingComposer
     );
     return composer;
   }
+
+  $$SpotsTableOrderingComposer get spotId {
+    final $$SpotsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spotId,
+      referencedTable: $db.spots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpotsTableOrderingComposer(
+            $db: $db,
+            $table: $db.spots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EntriesTableAnnotationComposer
@@ -3882,6 +4929,11 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<double> get lng =>
       $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<String> get addressDetail => $composableBuilder(
+    column: $table.addressDetail,
+    builder: (column) => column,
+  );
 
   $$StoriesTableAnnotationComposer get storyId {
     final $$StoriesTableAnnotationComposer composer = $composerBuilder(
@@ -3920,6 +4972,29 @@ class $$EntriesTableAnnotationComposer
           }) => $$PlacesTableAnnotationComposer(
             $db: $db,
             $table: $db.places,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpotsTableAnnotationComposer get spotId {
+    final $$SpotsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spotId,
+      referencedTable: $db.spots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpotsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.spots,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3996,6 +5071,7 @@ class $$EntriesTableTableManager
           PrefetchHooks Function({
             bool storyId,
             bool placeId,
+            bool spotId,
             bool mediaRefs,
             bool entryTagsRefs,
           })
@@ -4023,6 +5099,8 @@ class $$EntriesTableTableManager
                 Value<String?> placeId = const Value.absent(),
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lng = const Value.absent(),
+                Value<String?> addressDetail = const Value.absent(),
+                Value<String?> spotId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
                 id: id,
@@ -4035,6 +5113,8 @@ class $$EntriesTableTableManager
                 placeId: placeId,
                 lat: lat,
                 lng: lng,
+                addressDetail: addressDetail,
+                spotId: spotId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4049,6 +5129,8 @@ class $$EntriesTableTableManager
                 Value<String?> placeId = const Value.absent(),
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lng = const Value.absent(),
+                Value<String?> addressDetail = const Value.absent(),
+                Value<String?> spotId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
                 id: id,
@@ -4061,6 +5143,8 @@ class $$EntriesTableTableManager
                 placeId: placeId,
                 lat: lat,
                 lng: lng,
+                addressDetail: addressDetail,
+                spotId: spotId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4075,6 +5159,7 @@ class $$EntriesTableTableManager
               ({
                 storyId = false,
                 placeId = false,
+                spotId = false,
                 mediaRefs = false,
                 entryTagsRefs = false,
               }) {
@@ -4122,6 +5207,19 @@ class $$EntriesTableTableManager
                                         ._placeIdTable(db),
                                     referencedColumn: $$EntriesTableReferences
                                         ._placeIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (spotId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.spotId,
+                                    referencedTable: $$EntriesTableReferences
+                                        ._spotIdTable(db),
+                                    referencedColumn: $$EntriesTableReferences
+                                        ._spotIdTable(db)
                                         .id,
                                   )
                                   as T;
@@ -4192,6 +5290,7 @@ typedef $$EntriesTableProcessedTableManager =
       PrefetchHooks Function({
         bool storyId,
         bool placeId,
+        bool spotId,
         bool mediaRefs,
         bool entryTagsRefs,
       })
@@ -4963,6 +6062,8 @@ class $DiaryDatabaseManager {
       $$StoriesTableTableManager(_db, _db.stories);
   $$PlacesTableTableManager get places =>
       $$PlacesTableTableManager(_db, _db.places);
+  $$SpotsTableTableManager get spots =>
+      $$SpotsTableTableManager(_db, _db.spots);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$EntriesTableTableManager get entries =>
       $$EntriesTableTableManager(_db, _db.entries);

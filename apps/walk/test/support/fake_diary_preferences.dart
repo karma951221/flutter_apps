@@ -40,4 +40,16 @@ class FakeDiaryPreferences implements DiaryPreferences {
 
   @override
   Future<void> setStoryAiVendor(ChatVendor v) async => storyAiVendor = v;
+
+  @override
+  bool autoLocation = true;
+
+  @override
+  Future<void> setAutoLocation(bool v) async => autoLocation = v;
+
+  @override
+  bool spotsBackfilled = false;
+
+  @override
+  Future<void> setSpotsBackfilled(bool v) async => spotsBackfilled = v;
 }

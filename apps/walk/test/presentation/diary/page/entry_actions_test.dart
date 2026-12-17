@@ -97,7 +97,9 @@ void main() {
       () => store.resolve(any()),
     ).thenAnswer((inv) => File('/fake/${inv.positionalArguments.single}'));
     final places = _MockPlaces();
-    when(places.current).thenAnswer((_) async => null);
+    when(
+      () => places.current(ask: any(named: 'ask')),
+    ).thenAnswer((_) async => null);
     getIt
       ..registerSingleton<DiaryRepository>(repo)
       ..registerSingleton<DiaryUseCase>(useCase)

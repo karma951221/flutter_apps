@@ -171,7 +171,7 @@ class _FakePlaces implements PlaceSource {
   EntryLocation? location;
 
   @override
-  Future<EntryLocation?> current() async => location;
+  Future<EntryLocation?> current({bool ask = true}) async => location;
 
   @override
   Future<PlaceLookup> nameFor(double lat, double lng) async =>

@@ -94,7 +94,7 @@ void main() {
     expect(namedCounts(w.list.last), ['애월읍 2']);
     expect(w.gathered.last.map((e) => e.id), contains(a.id));
     expect((await h.db.select(h.db.places).getSingle()).id, placeId);
-    expect(restored.location, aewol);
+    expect(restored.location?.copyWith(spotId: null), aewol);
   });
 
   test('모두 휴지통 → 목록 · 추천에서 숨김 · 행은 남음', () async {
@@ -183,7 +183,8 @@ void main() {
     expect(await placeRows(), ['애월읍']);
   });
 
-  const offline = EntryLocation(lat: 33.46, lng: 126.33);
+  // 애월읍 장소(150m)에 묶이지 않을 만큼 떨어진 곳 — 묶이면 저장하자마자 이름이 붙는다.
+  const offline = EntryLocation(lat: 33.47, lng: 126.33);
 
   test('오프라인 기록에 이름이 나중에 채워짐 → 그때부터 +1 · 같은 이름 장소와 합쳐짐', () async {
     await create(occurredAt: DateTime(2026, 10, 1), location: aewol);

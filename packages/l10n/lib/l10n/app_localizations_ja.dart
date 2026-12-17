@@ -2528,6 +2528,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkDiaryEditorUnnamedPlace => '名前のない場所';
 
   @override
+  String get walkDiaryEditorPhotoPlace => '写真を撮った場所';
+
+  @override
   String get walkDiaryEditorRemoveLocation => '位置を外す';
 
   @override
@@ -2587,6 +2590,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryErrorMediaProcessing => '写真・動画を読み込めませんでした';
+
+  @override
+  String get walkDiaryErrorEmptySpotName => '場所の名前を入力してください';
 
   @override
   String get walkDiaryErrorSave => '保存できませんでした。もう一度お試しください';
@@ -2713,6 +2719,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryEntryMove => 'ストーリーを移動';
+
+  @override
+  String get walkDiaryEntryPlace => '場所を整理';
+
+  @override
+  String get walkDiarySpotSheetDescription =>
+      '近くで書いた記録はひとつの場所にまとまります。別の場所へ移したり、分けておけます。';
+
+  @override
+  String walkDiarySpotAddress(String address) {
+    return '詳しい住所: $address';
+  }
+
+  @override
+  String get walkDiarySpotDetach => '分けておく';
+
+  @override
+  String get walkDiarySpotDetachDescription => 'この記録はどの場所にもまとめません';
+
+  @override
+  String walkDiarySpotDistance(int meters) {
+    return '${meters}m 先';
+  }
+
+  @override
+  String get walkDiarySpotUnnamed => '名前のない場所';
+
+  @override
+  String get walkDiarySpotMoved => '場所を変えました';
+
+  @override
+  String get walkDiarySpotMoveFailed => '場所を変えられませんでした';
+
+  @override
+  String get walkDiarySpotRename => '名前を変更';
+
+  @override
+  String get walkDiarySpotRenameHint => '場所の名前';
+
+  @override
+  String get walkDiarySpotRenamed => '名前を変えました。この場所の記録すべてに表示されます';
+
+  @override
+  String get walkDiarySpotRenameFailed => '名前を変えられませんでした';
+
+  @override
+  String get walkDiarySpotNoneNearby => '近くに場所がありません';
 
   @override
   String get walkDiaryEntryActionsHint => '長押しで編集・ストーリー移動・ゴミ箱';
@@ -4761,6 +4814,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkMapFrequentTitle => 'よく行く場所';
 
   @override
+  String get walkMapSpotRanking => '記録の多い場所';
+
+  @override
+  String walkMapSpotRankingDescription(String period) {
+    return '$period · 記録数順';
+  }
+
+  @override
+  String get walkMapSpotRankingEmpty => 'この期間に場所付きの記録はありません';
+
+  @override
+  String walkMapSpotSummary(int count, String range) {
+    return '記録$count件 · $range';
+  }
+
+  @override
+  String walkMapSpotPin(String name, int count) {
+    return '$name、記録$count件';
+  }
+
+  @override
+  String get walkMapSpotEntriesEmpty => 'この場所に残っている記録はありません';
+
+  @override
   String get walkMapUnnamedPlace => '名前のない場所';
 
   @override
@@ -5252,6 +5329,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryDraftSettingsSection => '自動下書き';
+
+  @override
+  String get walkDiaryLocationSettingsSection => '位置';
+
+  @override
+  String get walkDiaryAutoLocation => '位置を自動で記録';
+
+  @override
+  String get walkDiaryAutoLocationDescription =>
+      '新しい記録に現在地を付けます(位置情報を許可しているときのみ)。写真に撮影場所があればそれを優先します。位置は端末にのみ保存されます。';
 
   @override
   String get walkDiaryDraftSettingsStyle => '基本の文体';

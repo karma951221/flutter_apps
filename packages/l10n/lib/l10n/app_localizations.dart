@@ -4784,6 +4784,12 @@ abstract class AppLocalizations {
   /// **'이름 없는 위치'**
   String get walkDiaryEditorUnnamedPlace;
 
+  /// 작성 화면: 위치를 첫 사진의 촬영 위치로 잡았을 때 위치 행 보조 글
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 찍은 곳'**
+  String get walkDiaryEditorPhotoPlace;
+
   /// 일기 작성 화면 위치 행의 ✕ 버튼 툴팁
   ///
   /// In ko, this message translates to:
@@ -4897,6 +4903,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진·영상을 불러오지 못했어요'**
   String get walkDiaryErrorMediaProcessing;
+
+  /// 일기: 장소 묶음 이름이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름을 적어 주세요'**
+  String get walkDiaryErrorEmptySpotName;
 
   /// 일기 기록을 저장 · 읽기 중 규칙 밖의 오류가 났을 때
   ///
@@ -5119,6 +5131,90 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'스토리 옮기기'**
   String get walkDiaryEntryMove;
+
+  /// 일기 기록 동작: 장소 묶음 옮기기 · 따로 두기 시트 열기(시트 제목도 같다)
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 정리'**
+  String get walkDiaryEntryPlace;
+
+  /// 장소 정리 시트 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 곳에서 쓴 기록은 한 장소로 묶여요. 다른 장소로 옮기거나 따로 둘 수 있어요.'**
+  String get walkDiarySpotSheetDescription;
+
+  /// 장소 정리 시트 · 장소 시트: 기록의 자세한 주소
+  ///
+  /// In ko, this message translates to:
+  /// **'자세한 주소: {address}'**
+  String walkDiarySpotAddress(String address);
+
+  /// 장소 정리 시트: 장소 묶음에서 빼기
+  ///
+  /// In ko, this message translates to:
+  /// **'따로 두기'**
+  String get walkDiarySpotDetach;
+
+  /// 장소 정리 시트: 따로 두기 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기록만 어느 장소에도 묶지 않아요'**
+  String get walkDiarySpotDetachDescription;
+
+  /// 장소 정리 시트: 그 장소까지 거리
+  ///
+  /// In ko, this message translates to:
+  /// **'{meters}m 떨어진 곳'**
+  String walkDiarySpotDistance(int meters);
+
+  /// 이름이 아직 없는 장소 묶음
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 없는 곳'**
+  String get walkDiarySpotUnnamed;
+
+  /// 장소 정리 성공 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소를 바꿨어요'**
+  String get walkDiarySpotMoved;
+
+  /// 장소 정리 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소를 바꾸지 못했어요'**
+  String get walkDiarySpotMoveFailed;
+
+  /// 장소 시트: 장소 이름 바꾸기 버튼 · 다이얼로그 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get walkDiarySpotRename;
+
+  /// 장소 이름 바꾸기 입력 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름'**
+  String get walkDiarySpotRenameHint;
+
+  /// 장소 이름 바꾸기 성공 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름을 바꿨어요. 이 장소의 기록에 모두 보여요'**
+  String get walkDiarySpotRenamed;
+
+  /// 장소 이름 바꾸기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 바꾸지 못했어요'**
+  String get walkDiarySpotRenameFailed;
+
+  /// 장소 정리 시트: 옮길 장소 후보가 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 장소가 없어요'**
+  String get walkDiarySpotNoneNearby;
 
   /// 일기 피드 카드 길게 누르기의 스크린 리더 설명
   ///
@@ -8729,6 +8825,42 @@ abstract class AppLocalizations {
   /// **'자주 간 곳'**
   String get walkMapFrequentTitle;
 
+  /// 지도: 장소별 일기 기록 수 순위(메뉴 · 시트 제목)
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 많은 곳'**
+  String get walkMapSpotRanking;
+
+  /// 지도: 기록 많은 곳 시트 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'{period} · 일기 기록 수 순'**
+  String walkMapSpotRankingDescription(String period);
+
+  /// 지도: 기록 많은 곳 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에 장소가 붙은 기록이 없어요'**
+  String get walkMapSpotRankingEmpty;
+
+  /// 지도: 장소 시트 · 순위 행의 기록 수와 기간
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개 · {range}'**
+  String walkMapSpotSummary(int count, String range);
+
+  /// 지도: 장소 핀 접근성 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}, 기록 {count}개'**
+  String walkMapSpotPin(String name, int count);
+
+  /// 지도: 장소 시트의 기록이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 장소에 남은 기록이 없어요'**
+  String get walkMapSpotEntriesEmpty;
+
   /// 지도 — 이름을 얻지 못한 머문 곳
   ///
   /// In ko, this message translates to:
@@ -9538,6 +9670,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'자동 초안'**
   String get walkDiaryDraftSettingsSection;
+
+  /// 일기 설정: 위치 섹션 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'위치'**
+  String get walkDiaryLocationSettingsSection;
+
+  /// 일기 설정: 새 기록에 위치를 자동으로 붙이는 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 자동 기록'**
+  String get walkDiaryAutoLocation;
+
+  /// 일기 설정: 위치 자동 기록 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'새 기록에 지금 위치를 붙여요(위치 권한을 허용했을 때만). 사진에 찍은 곳이 있으면 그곳을 먼저 써요. 위치는 기기에만 저장돼요.'**
+  String get walkDiaryAutoLocationDescription;
 
   /// 일기 설정: 자동 초안 기본 문체 행
   ///

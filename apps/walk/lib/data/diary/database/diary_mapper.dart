@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/diary/entity/entry_location.dart';
 import '../../../domain/diary/entity/entry_media.dart';
+import '../../../domain/diary/entity/spot.dart';
 import '../../../domain/diary/entity/story.dart';
 import 'diary_database.dart';
 
@@ -47,7 +48,7 @@ MediaCompanion mediaToCompanion(
 );
 
 /// 기록 행에 [media](sortOrder 순) · [tags](입력 순) · [placeName] 을 붙인다.
-/// 장소 이름도 좌표도 없으면 location 은 null.
+/// 장소 이름 · 좌표 · 주소 · 장소 묶음이 모두 없으면 location 은 null.
 DiaryEntry entryFromRow(
   EntryRow row, {
   required List<EntryMedia> media,
@@ -61,9 +62,31 @@ DiaryEntry entryFromRow(
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
   deletedAt: row.deletedAt,
-  location: placeName == null && row.lat == null && row.lng == null
+  location:
+      placeName == null &&
+          row.lat == null &&
+          row.lng == null &&
+          row.addressDetail == null &&
+          row.spotId == null
       ? null
-      : EntryLocation(placeName: placeName, lat: row.lat, lng: row.lng),
+      : EntryLocation(
+          placeName: placeName,
+          lat: row.lat,
+          lng: row.lng,
+          addressDetail: row.addressDetail,
+          spotId: row.spotId,
+        ),
   media: media,
   tags: tags,
+);
+
+Spot spotFromRow(SpotRow row) => Spot(
+  id: row.id,
+  name: row.name,
+  lat: row.lat,
+  lng: row.lng,
+  anchorLat: row.anchorLat,
+  anchorLng: row.anchorLng,
+  radiusM: row.radiusM,
+  createdAt: row.createdAt,
 );
