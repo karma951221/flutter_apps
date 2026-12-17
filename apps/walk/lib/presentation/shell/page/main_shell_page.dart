@@ -31,6 +31,7 @@ import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/settings/repository/settings_repository.dart';
 import '../../../domain/walk/usecase/walk_use_case.dart';
 import '../../alarm/cubit/alarm_list_cubit.dart';
+import '../../alarm/page/alarm_list_page.dart';
 import '../../chat/chat_back_controller.dart';
 import '../../chat/page/chat_tab.dart';
 import '../../diary/page/diary_tab.dart';
@@ -568,8 +569,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
               );
             },
           ),
-          // 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
+          // 알람 · 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+          // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
           floatingActionButton: switch (_tab) {
+            ShellTab.tools when _toolsSection == ToolsSection.alarm =>
+              const AlarmNewButton(),
             ShellTab.log when _logSection == LogSection.diary =>
               const DiaryNewEntryButton(),
             ShellTab.tools when _toolsSection == ToolsSection.schedule =>

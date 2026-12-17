@@ -20,5 +20,6 @@ export 'src/widget/app_section_header.dart';
 export 'src/widget/app_select_tile.dart';
 export 'src/widget/app_sheet_scaffold.dart';
 export 'src/widget/app_snack_bar.dart';
+export 'src/widget/app_snack_bar_area.dart';
 export 'src/widget/app_switch_tile.dart';
 export 'src/widget/obscured_key_field.dart';

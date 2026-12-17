@@ -208,8 +208,8 @@ void main() {
 
     expect(find.text('Claude 에 연결했어요'), findsOneWidget);
     expect(
-      tester.widget<SnackBar>(find.byType(SnackBar)).backgroundColor,
-      theme(tester).extension<AppStatusColors>()!.success.background,
+      tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).type,
+      AppSnackBarType.success,
     );
     expect(await peakGlow(tester), greaterThan(0));
     await tester.pumpAndSettle();
@@ -229,8 +229,8 @@ void main() {
 
     expect(find.text('키를 저장했어요. 연결되면 확인할게요'), findsOneWidget);
     expect(
-      tester.widget<SnackBar>(find.byType(SnackBar)).backgroundColor,
-      theme(tester).extension<AppStatusColors>()!.info.background,
+      tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).type,
+      AppSnackBarType.info,
     );
     await tester.pumpAndSettle();
     expect(find.text('확인 전'), findsOneWidget);
@@ -505,8 +505,8 @@ void main() {
 
         expect(find.text('GPT 로 바꿨어요'), findsOneWidget);
         expect(
-          tester.widget<SnackBar>(find.byType(SnackBar)).backgroundColor,
-          theme(tester).extension<AppStatusColors>()!.success.background,
+          tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).type,
+          AppSnackBarType.success,
         );
         expect(await peakGlow(tester), greaterThan(0));
         await tester.pumpAndSettle();
@@ -552,8 +552,8 @@ void main() {
       expect(find.text('GPT(으)로 바꿨어요. 키는 아직 확인하지 못했어요'), findsOneWidget);
       expect(find.text('키를 저장했어요. 연결되면 확인할게요'), findsNothing);
       expect(
-        tester.widget<SnackBar>(find.byType(SnackBar)).backgroundColor,
-        theme(tester).extension<AppStatusColors>()!.info.background,
+        tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).type,
+        AppSnackBarType.info,
       );
       await tester.pumpAndSettle();
       expect(settings.vendor, ChatVendor.openai);

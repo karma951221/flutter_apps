@@ -813,11 +813,17 @@ class _ReadyBody extends StatelessWidget {
 
   final VoidCallback onOpenSettings;
 
+  /// 스낵바는 대화 영역 아래 끝 — 입력 줄 바로 위에 뜬다([AppSnackBarArea]). 탭 앱바 · 셸에서
+  /// 띄운 것도 이 탭이 보이면 여기로 온다.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Expanded(child: _Conversation(onOpenSettings: onOpenSettings)),
+      Expanded(
+        child: AppSnackBarArea(
+          child: _Conversation(onOpenSettings: onOpenSettings),
+        ),
+      ),
       const _TemporaryBanner(),
       const _InputArea(),
     ],

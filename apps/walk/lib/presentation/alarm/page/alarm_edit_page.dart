@@ -24,8 +24,8 @@ import '../widget/ring_settings_section.dart';
 import 'alarm_sound_page.dart';
 
 /// 새 알람 · 알람 편집. 종류는 [initial] 로 정한다 — 한 번 알람이면 "얼마 뒤" 영역,
-/// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 알람음 · 무음 체크 · 접힌 울림 설정 ·
-/// 저장)은 같다.
+/// 반복 알람이면 시각 휠 · 요일 영역이고, 아래쪽(제목 · 알람음 · 무음 체크 · 접힌 울림 설정)은 같다.
+/// 저장은 앱바 글자 버튼, 복제 · 삭제는 앱바 ⋮(고칠 때만) — 스크롤하지 않고 닿는다.
 /// 새 알람이면 맨 위 "AI로 채우기" 줄로 짧게 적어 채울 수 있다 — 채운 값이 다른 종류면 그 종류로 바꿔 다시
 /// 시작한다(편집 중 종류가 바뀌는 유일한 길).
 /// 저장하면 울릴 때까지 남은 시간을, 삭제하면 되돌릴 값을 [AlarmEditResult] 로 돌려주며 닫힌다
@@ -190,7 +190,6 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return BlocBuilder<AlarmEditCubit, AlarmEditState>(
       bloc: _cubit,
       builder: (context, state) {
@@ -204,7 +203,14 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                   ? l10n.walkAlarmNewOneShot
                   : l10n.walkAlarmNewRepeat,
             ),
+            // 저장은 앱바에 — 폼이 길어(울림 설정 등) 맨 아래 버튼은 스크롤해야 닿았다(실기기 QA).
             actions: [
+              AppButton.text(
+                key: const Key('alarm-save'),
+                compact: true,
+                label: l10n.commonSave,
+                onPressed: canSave && !state.busy ? _save : null,
+              ),
               if (!state.isNew)
                 AppOverflowMenu<_EditMenuAction>(
                   enabled: !state.busy,
@@ -214,12 +220,26 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                       label: l10n.walkAlarmDuplicate,
                       icon: Icons.content_copy_outlined,
                     ),
+                    AppOverflowMenuItem(
+                      value: _EditMenuAction.delete,
+                      label: l10n.commonDelete,
+                      icon: Icons.delete_outline,
+                      isDestructive: true,
+                    ),
                   ],
                   onSelected: (action) => switch (action) {
                     _EditMenuAction.duplicate => _duplicate(),
+                    _EditMenuAction.delete => _delete(),
                   },
                 ),
             ],
+            // 저장 · 삭제하는 동안 — 앱바 아래 가는 진행 막대.
+            bottom: state.busy
+                ? const PreferredSize(
+                    preferredSize: Size.fromHeight(AppSpacing.xs),
+                    child: LinearProgressIndicator(key: Key('alarm-busy')),
+                  )
+                : null,
           ),
           body: SafeArea(
             child: ListView(
@@ -252,6 +272,15 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                     onTimeChanged: _cubit.setTime,
                     onToggleDay: _cubit.toggleDay,
                     onPreset: _cubit.applyPreset,
+                    // 앱바 [저장]이 꺼진 까닭 — 요약 줄 자리에.
+                    emptyHint: l10n.walkAlarmNeedDays,
+                  ),
+                // 앱바 [저장]이 꺼진 까닭 — 고칠 자리 바로 아래에.
+                if (_oneShot && !canSave)
+                  AppFootnote(
+                    l10n.walkAlarmNeedTime,
+                    key: const Key('alarm-cannot-save'),
+                    textAlign: TextAlign.center,
                   ),
                 const SizedBox(height: AppSpacing.lg),
                 TextField(
@@ -287,26 +316,6 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
                   onAutoStopMinutes: _cubit.setAutoStopMinutes,
                   onRemindBefore: _cubit.setRemindBefore,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                if (!canSave) ...[
-                  AppFootnote(
-                    _oneShot ? l10n.walkAlarmNeedTime : l10n.walkAlarmNeedDays,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                AppButton.primary(
-                  label: l10n.commonSave,
-                  isLoading: state.busy,
-                  onPressed: canSave ? _save : null,
-                ),
-                if (!state.isNew) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton.text(
-                    label: l10n.commonDelete,
-                    style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                    onPressed: state.busy ? null : _delete,
-                  ),
-                ],
               ],
             ),
           ),
@@ -317,4 +326,4 @@ class _AlarmEditPageState extends State<AlarmEditPage> {
 }
 
 /// 편집 화면 앱바 메뉴 항목.
-enum _EditMenuAction { duplicate }
+enum _EditMenuAction { duplicate, delete }

@@ -565,6 +565,40 @@ void main() {
     expect(after.right, before.right);
   });
 
+  testWidgets('도구 › 알람: 앱바에서 띄운 스낵바도 하단 탭 바로 위에 앉고 ＋ 는 그 위로 비킨다', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pump(tester);
+    final fab = find.byTooltip('알람 추가');
+    expect(fab, findsOneWidget);
+    final before = tester.getRect(fab);
+
+    // 쉬기 저장 실패처럼 탭 바깥(도구 탭 앱바) context 로 띄운 것.
+    AppSnackBar.show(
+      tester.element(find.byTooltip('알람 쉬기')),
+      message: '알람을 저장하지 못했어요',
+      type: AppSnackBarType.error,
+    );
+    await tester.pumpAndSettle();
+
+    final snack = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(AppSnackBarCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final nav = tester.getRect(find.byType(NavigationBar));
+    final after = tester.getRect(fab);
+    expect(after.overlaps(snack), isFalse, reason: '$after ∩ $snack');
+    expect(snack.overlaps(nav), isFalse, reason: '$snack ∩ $nav');
+    expect(nav.top - snack.bottom, lessThanOrEqualTo(AppSpacing.md));
+    expect(after.top, lessThan(before.top));
+  });
+
   testWidgets('시작할 때 고아 미디어 청소를 한 번 부르고, 실패해도 화면은 뜬다', (tester) async {
     when(diary.cleanOrphans).thenAnswer((_) => Future.error(Exception('io')));
     await pump(tester);
