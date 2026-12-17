@@ -66,39 +66,39 @@ class FakeChatHistoryCount implements ChatHistoryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// 달별 사용량을 [months] 에서 돌려준다. 없는 달은 빈 합계.
+/// 하루 묶음 [rows] 중 [from, to) 를 돌려준다. 위키 숫자는 [wiki].
 class FakeChatUsageRepository implements ChatUsageRepository {
-  FakeChatUsageRepository([Map<(int, int), ChatUsageMonth>? months])
-    : months = {...?months};
+  FakeChatUsageRepository([List<ChatUsageDailyRow>? rows]) : rows = [...?rows];
 
-  final Map<(int, int), ChatUsageMonth> months;
-  final List<(int, int)> reads = [];
+  final List<ChatUsageDailyRow> rows;
+  ChatUsageWikiStats wiki = ChatUsageWikiStats.empty;
+  final List<(DateTime, DateTime)> reads = [];
+  final List<(DateTime, DateTime)> wikiReads = [];
   int deleteAllCalls = 0;
   bool failDeleteAll = false;
-
-  static ChatUsageMonth empty(int year, int month) => ChatUsageMonth(
-    year: year,
-    month: month,
-    totals: const ChatUsageTotals(
-      questions: 0,
-      inputTokens: 0,
-      outputTokens: 0,
-      cacheReadTokens: 0,
-    ),
-    rows: const [],
-  );
+  bool failDaily = false;
 
   @override
-  Future<ChatUsageMonth> month(int year, int month) async {
-    reads.add((year, month));
-    return months[(year, month)] ?? empty(year, month);
+  Future<List<ChatUsageDailyRow>> daily(DateTime from, DateTime to) async {
+    reads.add((from, to));
+    if (failDaily) throw StateError('read failed');
+    return [
+      for (final r in rows)
+        if (!r.date.isBefore(from) && r.date.isBefore(to)) r,
+    ];
+  }
+
+  @override
+  Future<ChatUsageWikiStats> wikiStats(DateTime from, DateTime to) async {
+    wikiReads.add((from, to));
+    return wiki;
   }
 
   @override
   Future<void> deleteAll() async {
     deleteAllCalls++;
     if (failDeleteAll) throw StateError('clear failed');
-    months.clear();
+    rows.clear();
   }
 
   @override

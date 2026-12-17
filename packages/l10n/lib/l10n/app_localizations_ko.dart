@@ -4016,6 +4016,105 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatUsageClearFailed => '사용량 기록을 지우지 못했어요';
 
   @override
+  String get walkChatCostPeriodDay => '일';
+
+  @override
+  String get walkChatCostPeriodWeek => '주';
+
+  @override
+  String get walkChatCostPeriodMonth => '월';
+
+  @override
+  String get walkChatCostCurrentDay => '오늘';
+
+  @override
+  String get walkChatCostCurrentWeek => '이번 주';
+
+  @override
+  String get walkChatCostCurrentMonth => '이번 달';
+
+  @override
+  String get walkChatCostPreviousDay => '어제';
+
+  @override
+  String get walkChatCostPreviousWeek => '지난주';
+
+  @override
+  String get walkChatCostPreviousMonth => '지난달';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return '$label 추정 비용';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => '벤더별';
+
+  @override
+  String get walkChatCostByFeature => '기능별';
+
+  @override
+  String get walkChatCostFeatureChat => '물어보기';
+
+  @override
+  String get walkChatCostFeatureDiary => '일기 자동 생성';
+
+  @override
+  String get walkChatCostFeatureMemory => '자동 기억 · 위키';
+
+  @override
+  String get walkChatCostFeatureImage => '그림 만들기';
+
+  @override
+  String get walkChatCostFeatureOther => '기타';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return '요청 $requests · 입력 $input · 출력 $output';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return '추정치예요. 실제 청구 금액은 각 벤더 콘솔에서 확인하세요. 가격 기준일 $date. 임시 대화도 함께 세요.';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '가격을 모르는 모델의 요청 $count건은 금액에 넣지 않았어요(—로 표시).';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => '이 기간에는 사용 기록이 없어요';
+
+  @override
+  String get walkChatCostEmpty => '아직 사용 기록이 없어요';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return '추정 비용 막대그래프, 기간 $count개, 합계 $total, 가장 큰 기간 $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label, $amount';
+  }
+
+  @override
   String get walkChatTemporaryStart => '임시 대화로 시작';
 
   @override

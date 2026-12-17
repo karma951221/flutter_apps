@@ -7368,6 +7368,167 @@ abstract class AppLocalizations {
   /// **'사용량 기록을 지우지 못했어요'**
   String get walkChatUsageClearFailed;
 
+  /// 비용 화면: 단위 고르기 — 일
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkChatCostPeriodDay;
+
+  /// 비용 화면: 단위 고르기 — 주
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get walkChatCostPeriodWeek;
+
+  /// 비용 화면: 단위 고르기 — 월
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get walkChatCostPeriodMonth;
+
+  /// 비용 화면: 이번 기간 이름(일)
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkChatCostCurrentDay;
+
+  /// 비용 화면: 이번 기간 이름(주)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주'**
+  String get walkChatCostCurrentWeek;
+
+  /// 비용 화면: 이번 기간 이름(월)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달'**
+  String get walkChatCostCurrentMonth;
+
+  /// 비용 화면: 지난 기간 이름(일)
+  ///
+  /// In ko, this message translates to:
+  /// **'어제'**
+  String get walkChatCostPreviousDay;
+
+  /// 비용 화면: 지난 기간 이름(주)
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주'**
+  String get walkChatCostPreviousWeek;
+
+  /// 비용 화면: 지난 기간 이름(월)
+  ///
+  /// In ko, this message translates to:
+  /// **'지난달'**
+  String get walkChatCostPreviousMonth;
+
+  /// 비용 화면: 맨 위 합계 제목 — label 은 '이번 달' 같은 이번 기간 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'{label} 추정 비용'**
+  String walkChatCostHeadline(String label);
+
+  /// 비용 화면: 지난 기간 금액 — label 은 '지난달' 같은 이름, amount 는 '$0.12' 같은 금액 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{label} {amount}'**
+  String walkChatCostPrevious(String label, String amount);
+
+  /// 비용 화면: 주 기간 표시 — 시작 · 끝 날짜 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{start} – {end}'**
+  String walkChatCostRange(String start, String end);
+
+  /// 비용 화면: 벤더별 섹션 머리글
+  ///
+  /// In ko, this message translates to:
+  /// **'벤더별'**
+  String get walkChatCostByVendor;
+
+  /// 비용 화면: 기능별 섹션 머리글
+  ///
+  /// In ko, this message translates to:
+  /// **'기능별'**
+  String get walkChatCostByFeature;
+
+  /// 비용 화면: 기능 — 물어보기(대화 · 추천 질문)
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기'**
+  String get walkChatCostFeatureChat;
+
+  /// 비용 화면: 기능 — 일기 초안 · 스토리 고르기 · AI로 채우기
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 생성'**
+  String get walkChatCostFeatureDiary;
+
+  /// 비용 화면: 기능 — 위키 정리 · 대화 자동 기억
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 기억 · 위키'**
+  String get walkChatCostFeatureMemory;
+
+  /// 비용 화면: 기능 — 그림 만들기
+  ///
+  /// In ko, this message translates to:
+  /// **'그림 만들기'**
+  String get walkChatCostFeatureImage;
+
+  /// 비용 화면: 기능 — 그 밖
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get walkChatCostFeatureOther;
+
+  /// 비용 화면: 한 줄 부제 — 자리 구분한 숫자 글
+  ///
+  /// In ko, this message translates to:
+  /// **'요청 {requests} · 입력 {input} · 출력 {output}'**
+  String walkChatCostLine(String requests, String input, String output);
+
+  /// 비용 화면: 맨 아래 추정치 안내 — date 는 가격 기준일 글
+  ///
+  /// In ko, this message translates to:
+  /// **'추정치예요. 실제 청구 금액은 각 벤더 콘솔에서 확인하세요. 가격 기준일 {date}. 임시 대화도 함께 세요.'**
+  String walkChatCostEstimateNote(String date);
+
+  /// 비용 화면: 고른 기간에 단가를 모르는 요청이 있을 때 — count 는 자리 구분한 숫자 글
+  ///
+  /// In ko, this message translates to:
+  /// **'가격을 모르는 모델의 요청 {count}건은 금액에 넣지 않았어요(—로 표시).'**
+  String walkChatCostUnpricedNote(String count);
+
+  /// 비용 화면: 고른 기간이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에는 사용 기록이 없어요'**
+  String get walkChatCostEmptyBucket;
+
+  /// 비용 화면: 그래프 전체가 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 사용 기록이 없어요'**
+  String get walkChatCostEmpty;
+
+  /// 비용 화면: 그래프 전체 스크린 리더 요약
+  ///
+  /// In ko, this message translates to:
+  /// **'추정 비용 막대그래프, 기간 {count}개, 합계 {total}, 가장 큰 기간 {maxLabel} {maxAmount}'**
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  );
+
+  /// 비용 화면: 막대 하나 스크린 리더 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{label}, {amount}'**
+  String walkChatCostBarSemantics(String label, String amount);
+
   /// 물어보기 ⋮: 임시 대화로 시작
   ///
   /// In ko, this message translates to:

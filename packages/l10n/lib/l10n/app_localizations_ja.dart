@@ -4012,6 +4012,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatUsageClearFailed => '使用量の記録を削除できませんでした';
 
   @override
+  String get walkChatCostPeriodDay => '日';
+
+  @override
+  String get walkChatCostPeriodWeek => '週';
+
+  @override
+  String get walkChatCostPeriodMonth => '月';
+
+  @override
+  String get walkChatCostCurrentDay => '今日';
+
+  @override
+  String get walkChatCostCurrentWeek => '今週';
+
+  @override
+  String get walkChatCostCurrentMonth => '今月';
+
+  @override
+  String get walkChatCostPreviousDay => '昨日';
+
+  @override
+  String get walkChatCostPreviousWeek => '先週';
+
+  @override
+  String get walkChatCostPreviousMonth => '先月';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return '$labelの推定コスト';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => 'ベンダー別';
+
+  @override
+  String get walkChatCostByFeature => '機能別';
+
+  @override
+  String get walkChatCostFeatureChat => '質問';
+
+  @override
+  String get walkChatCostFeatureDiary => '日記の自動作成';
+
+  @override
+  String get walkChatCostFeatureMemory => '自動メモ · Wiki';
+
+  @override
+  String get walkChatCostFeatureImage => '画像生成';
+
+  @override
+  String get walkChatCostFeatureOther => 'その他';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return 'リクエスト $requests · 入力 $input · 出力 $output';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return '推定値です。実際の請求額は各ベンダーのコンソールで確認してください。価格基準日 $date。一時的な会話も含みます。';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '価格が不明なモデルへのリクエスト $count 件は金額に含めていません(—で表示)。';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => 'この期間の使用記録はありません';
+
+  @override
+  String get walkChatCostEmpty => 'まだ使用記録がありません';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return '推定コストの棒グラフ、期間 $count 件、合計 $total、最大 $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label、$amount';
+  }
+
+  @override
   String get walkChatTemporaryStart => '一時的な会話を始める';
 
   @override

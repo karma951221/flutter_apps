@@ -5,29 +5,13 @@ import '../chat_vendor.dart';
 
 part 'chat_usage_summary.freezed.dart';
 
-/// 한 달(또는 한 줄)의 합계. questions 는 서로 다른 질문 수.
+/// 로컬 날짜 하루 × 벤더 × 모델 × 쓰임 × 빠른 출력 한 묶음의 합계. 비용 화면의 재료다.
+/// 비용은 여기 담지 않는다 — 단가표(`ModelPriceTable`)가 도메인에서 계산한다.
 @freezed
-class ChatUsageTotals with _$ChatUsageTotals {
+class ChatUsageDailyRow with _$ChatUsageDailyRow {
+  /// 그날 로컬 자정.
   @override
-  final int questions;
-  @override
-  final int inputTokens;
-  @override
-  final int outputTokens;
-  @override
-  final int cacheReadTokens;
-
-  const ChatUsageTotals({
-    required this.questions,
-    required this.inputTokens,
-    required this.outputTokens,
-    required this.cacheReadTokens,
-  });
-}
-
-/// 벤더 · 모델 · 쓰임별 한 줄. purpose 가 wikiDistill 이면 화면이 "위키 정리" 줄로 따로 보인다.
-@freezed
-class ChatUsageModelRow with _$ChatUsageModelRow {
+  final DateTime date;
   @override
   final ChatVendor vendor;
   @override
@@ -35,23 +19,45 @@ class ChatUsageModelRow with _$ChatUsageModelRow {
   @override
   final ChatUsagePurpose purpose;
   @override
-  final int questions;
+  final bool fastMode;
+
+  /// 요청(도구 라운드 · 그림 한 장) 수 = 행 수.
+  @override
+  final int requests;
+
+  /// 벤더가 보고한 그대로. Anthropic 은 캐시를 뺀 값, OpenAI 는 캐시 읽기를 포함한 값.
   @override
   final int inputTokens;
+
+  /// 벤더가 보고한 그대로. 두 벤더 모두 생각(reasoning) 토큰을 포함한다.
   @override
   final int outputTokens;
+  @override
+  final int cacheReadTokens;
+  @override
+  final int cacheWriteTokens;
 
-  const ChatUsageModelRow({
+  const ChatUsageDailyRow({
+    required this.date,
     required this.vendor,
     required this.model,
     required this.purpose,
-    required this.questions,
+    required this.fastMode,
+    required this.requests,
     required this.inputTokens,
     required this.outputTokens,
+    required this.cacheReadTokens,
+    required this.cacheWriteTokens,
   });
+
+  /// 화면에 보일 입력 토큰 — 캐시 읽기 · 쓰기를 포함한 모든 입력. 벤더마다 보고 방식이 달라 맞춘다.
+  int get totalInputTokens => switch (vendor) {
+    ChatVendor.anthropic => inputTokens + cacheReadTokens + cacheWriteTokens,
+    ChatVendor.openai => inputTokens,
+  };
 }
 
-/// 그 달 위키 숫자 — purpose == chat · temporary == false 질문 기준.
+/// 기간의 위키 숫자 — purpose == chat · temporary == false 질문 기준.
 /// 색인 수 · 글자 수는 질문의 1라운드 값, read_wiki 는 그 질문 라운드 합이 1 이상이면 센다.
 @freezed
 class ChatUsageWikiStats with _$ChatUsageWikiStats {
@@ -83,29 +89,4 @@ class ChatUsageWikiStats with _$ChatUsageWikiStats {
     avgIndexChars: 0,
     questionsWithReadWiki: 0,
   );
-}
-
-@freezed
-class ChatUsageMonth with _$ChatUsageMonth {
-  @override
-  final int year;
-  @override
-  final int month;
-  @override
-  final ChatUsageTotals totals;
-
-  /// 입력 토큰 많은 순.
-  @override
-  final List<ChatUsageModelRow> rows;
-
-  @override
-  final ChatUsageWikiStats wiki;
-
-  const ChatUsageMonth({
-    required this.year,
-    required this.month,
-    required this.totals,
-    required this.rows,
-    this.wiki = ChatUsageWikiStats.empty,
-  });
 }

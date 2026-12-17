@@ -4382,6 +4382,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatUsageClearFailed => 'Couldn\'t clear usage records';
 
   @override
+  String get walkChatCostPeriodDay => 'Day';
+
+  @override
+  String get walkChatCostPeriodWeek => 'Week';
+
+  @override
+  String get walkChatCostPeriodMonth => 'Month';
+
+  @override
+  String get walkChatCostCurrentDay => 'Today';
+
+  @override
+  String get walkChatCostCurrentWeek => 'This week';
+
+  @override
+  String get walkChatCostCurrentMonth => 'This month';
+
+  @override
+  String get walkChatCostPreviousDay => 'Yesterday';
+
+  @override
+  String get walkChatCostPreviousWeek => 'Last week';
+
+  @override
+  String get walkChatCostPreviousMonth => 'Last month';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return 'Estimated cost · $label';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => 'By provider';
+
+  @override
+  String get walkChatCostByFeature => 'By feature';
+
+  @override
+  String get walkChatCostFeatureChat => 'Ask';
+
+  @override
+  String get walkChatCostFeatureDiary => 'Diary auto-writing';
+
+  @override
+  String get walkChatCostFeatureMemory => 'Auto memory · Wiki';
+
+  @override
+  String get walkChatCostFeatureImage => 'Image generation';
+
+  @override
+  String get walkChatCostFeatureOther => 'Other';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return '$requests requests · $input in · $output out';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return 'These are estimates. Check actual charges in each provider\'s console. Prices as of $date. Temporary chats are included.';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '$count requests to models with unknown prices aren\'t included in the amounts (shown as —).';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => 'No usage in this period';
+
+  @override
+  String get walkChatCostEmpty => 'No usage yet';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return 'Estimated cost bar chart, $count periods, total $total, highest $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label, $amount';
+  }
+
+  @override
   String get walkChatTemporaryStart => 'Start temporary chat';
 
   @override
