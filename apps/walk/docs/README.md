@@ -82,3 +82,4 @@ flutter run --dart-define-from-file=config/commute_keys.json
 | [설계 — 날씨](../../../docs/superpowers/specs/2026-11-14-walk-weather-design.md) | 도구 › 날씨 결정 기록 · Open-Meteo · 위치 · 캐시 규칙 |
 | [설계 — 대중교통 길찾기](../../../docs/superpowers/specs/2026-11-17-walk-transit-route-design.md) | 도구 › 길찾기 결정 기록 · ODsay · 키 설정 · 캐시 · 상단 탭 4개 |
 | [설계 — 통근 ETA](../../../docs/superpowers/specs/2026-10-21-commute-eta-design.md) | 통근 탭 결정 기록 · 경로 · 실시간 · 판단 · 도착 예상 · 키 |
+| [설계 — 번역](../../../docs/superpowers/specs/2026-12-17-walk-photo-translate-design.md) | 카메라 사각형 번역 · 원문 언어 자동 · 대상 언어 설정 · JSONL 스트리밍 · 기록 · 물어보기로 이어 묻기 · 직원에게 보여주기 · 결정 D1~D12 |
