@@ -194,7 +194,8 @@ class _TodoBodyState extends State<_TodoBody> {
   Widget build(BuildContext context) => BlocBuilder<TodoCubit, TodoState>(
     builder: (context, state) => Column(
       children: [
-        Expanded(child: _list(context, state)),
+        // 스낵바는 목록 아래 끝 — 입력창 바로 위에 뜬다.
+        Expanded(child: AppSnackBarArea(child: _list(context, state))),
         TodoInputBar(onSubmit: _submit, busy: state.submitting),
       ],
     ),

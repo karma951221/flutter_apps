@@ -22,6 +22,7 @@
 - [x] **문서 앱별 재배치** — 앱 문서는 `apps/<app>/docs/`, 공통 문서만 `docs/` (2026-09-27)
 - [x] **permission 패키지** — 권한 상태 · 세션당 1회 요청 정책, commute 적용 · walk 는 구현 때 적용 ([설계](superpowers/specs/2026-09-27-permission-package-design.md)) (2026-09-27)
 - [x] **공통 위젯 애니메이션** — `AppMotion` 토큰과 `AppCountAction` · `AppButton` · `AppPlaceholder` · `AppListFooter` · `AppAvatar` 의 선택 애니메이션(기본 꺼짐, 애니메이션 끄기 설정 존중). 화면별로 켜는 일은 남음 ([설계](superpowers/specs/2026-10-07-design-system-animations-design.md)) (2026-10-07)
+- [x] **스낵바 자리** — `AppSnackBar` 를 fixed + 카드(`AppSnackBarCard`)로 띄워 늘 화면 맨 아래에 앉고 FAB 이 비킨다. 맨 아래 입력 줄 위에 앉히는 `AppSnackBarArea` 추가. 다섯 앱 공통, 모양은 그대로 (walk QA, [기록](../apps/walk/docs/history.md#2026-12-17--스낵바-자리--폼-저장-버튼)) (2026-12-17)
 
 ### 패키지 경계 리팩터링
 

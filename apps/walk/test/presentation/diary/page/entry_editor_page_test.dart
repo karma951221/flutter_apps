@@ -790,6 +790,18 @@ void main() {
       expect(bodyText(tester), '카페');
       expect(find.text('연결이 끊겼어요. 다시 물어봐 주세요'), findsOneWidget);
       expect(find.byTooltip('초안 쓰기'), findsOneWidget);
+      // 스낵바는 도구줄을 가리지 않고 그 바로 위에 앉는다.
+      final card = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppSnackBarCard),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final toolbar = tester.getRect(find.byType(ComposerToolbar));
+      expect(card.overlaps(toolbar), isFalse, reason: '$card ∩ $toolbar');
+      expect(toolbar.top - card.bottom, lessThanOrEqualTo(AppSpacing.md * 2));
     });
 
     testWidgets('실패 스낵바는 진단(detail)을 둘째 줄에 작게 보인다', (tester) async {

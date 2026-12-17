@@ -302,7 +302,8 @@ class _ChatTabState extends State<ChatTab>
   void _hideReopenIfStale() {
     if (_reopenId == null || _onStartScreen) return;
     _reopenId = null;
-    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    // 스낵바는 입력 줄 위 영역([AppSnackBarArea])에 떴을 수 있다 — 그 영역의 messenger 로 걷는다.
+    AppSnackBarArea.messengerFor(context).hideCurrentSnackBar();
   }
 
   @override
@@ -888,11 +889,17 @@ class _ReadyBody extends StatelessWidget {
 
   final VoidCallback onOpenSettings;
 
+  /// 스낵바는 대화 영역 아래 끝 — 입력 줄 바로 위에 뜬다([AppSnackBarArea]). 탭 앱바 · 셸에서
+  /// 띄운 것도 이 탭이 보이면 여기로 온다.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Expanded(child: _Conversation(onOpenSettings: onOpenSettings)),
+      Expanded(
+        child: AppSnackBarArea(
+          child: _Conversation(onOpenSettings: onOpenSettings),
+        ),
+      ),
       const _TemporaryBanner(),
       const _InputArea(),
     ],

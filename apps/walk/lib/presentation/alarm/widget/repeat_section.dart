@@ -9,8 +9,8 @@ import 'alarm_time_wheel.dart';
 
 /// 반복 알람 편집 영역 — 시각 휠 · 빠른 버튼(매일 · 평일 · 주말) · 요일 원 7개 · 반복 요약.
 ///
-/// 빠른 버튼은 지금 요일 집합이 그 묶음과 같을 때 채워진다. 요일이 하나도 없으면 요약 줄을
-/// 숨기되 자리는 남긴다(화면이 저장을 잠그고 안내한다).
+/// 빠른 버튼은 지금 요일 집합이 그 묶음과 같을 때 채워진다. 요일이 하나도 없으면 요약 줄 자리에
+/// [emptyHint](저장이 꺼진 까닭)를 보인다 — 자리는 그대로라 아래가 뛰지 않는다.
 class RepeatSection extends StatelessWidget {
   const RepeatSection({
     required this.initialHour,
@@ -19,8 +19,12 @@ class RepeatSection extends StatelessWidget {
     required this.onTimeChanged,
     required this.onToggleDay,
     required this.onPreset,
+    this.emptyHint,
     super.key,
   });
+
+  /// 요일이 없을 때 요약 줄 자리에 보일 안내. 화면은 이때 저장을 잠근다.
+  final String? emptyHint;
 
   /// 휠의 처음 시각. 휠은 스스로 값을 들고 있어 처음 한 번만 쓴다.
   final int initialHour;
@@ -90,19 +94,34 @@ class RepeatSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        // 요일이 없으면 요약을 숨기되 자리는 남긴다 — 마지막 요일을 끌 때 아래가 위로 뛰지 않게.
-        Visibility(
-          visible: repeat.isNotEmpty,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: Text(
-            AlarmFormat.repeat(l10n, repeat),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+        // 요일이 없으면 요약을 숨기되 자리는 남기고 그 자리에 안내 — 마지막 요일을 끌 때 아래가
+        // 위로 뛰지 않게.
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Visibility(
+              visible: repeat.isNotEmpty,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Text(
+                AlarmFormat.repeat(l10n, repeat),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
-          ),
+            if (repeat.isEmpty && emptyHint != null)
+              Text(
+                emptyHint!,
+                key: const Key('alarm-cannot-save'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
         ),
       ],
     );

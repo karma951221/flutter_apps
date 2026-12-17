@@ -2533,6 +2533,35 @@ void main() {
       );
     }
 
+    testWidgets('스낵바는 입력 줄을 가리지 않고 그 바로 위에 앉는다(키보드가 열려도)', (tester) async {
+      await pumpInShell(tester);
+      Rect card() => tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppSnackBarCard),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+
+      // 탭 앱바(대화 영역 바깥) context 로 띄워도 대화 영역 아래 끝으로 온다.
+      AppSnackBar.show(
+        tester.element(find.byType(AppBar)),
+        message: '고른 모델이 없어져 추천 모델로 바꿨어요',
+        type: AppSnackBarType.warning,
+      );
+      await tester.pumpAndSettle();
+      var input = tester.getRect(find.byType(ChatInput));
+      expect(card().overlaps(input), isFalse, reason: '${card()} ∩ $input');
+      expect(input.top - card().bottom, lessThanOrEqualTo(AppSpacing.md));
+
+      await openKeyboard(tester);
+      await tester.pumpAndSettle();
+      input = tester.getRect(find.byType(ChatInput));
+      expect(card().overlaps(input), isFalse, reason: '${card()} ∩ $input');
+      expect(input.top - card().bottom, lessThanOrEqualTo(AppSpacing.md));
+    });
+
     testWidgets('키보드를 연 채 보내고 닫는 때를 바꿔 50번 — 늘 원래 높이로 돌아온다', (tester) async {
       var events = StreamController<ChatEvent>();
       when(() => session.ask(any())).thenAnswer((_) => events.stream);
