@@ -10,6 +10,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../core/background/background_task.dart';
 import '../../../core/ring_screen.dart';
+import '../../../domain/shortcut/app_shortcuts.dart';
 import '../../../domain/translate/translator.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
@@ -55,6 +56,7 @@ import '../../settings/cubit/diary_settings_cubit.dart';
 import '../../settings/cubit/holiday_settings_cubit.dart';
 import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
+import '../../translate/translate_flow.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
@@ -355,6 +357,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   /// 그 회차의 상세를 연다 — 뒤의 일을 기다리지 않는다.
   Future<void> _refresh({required bool syncSchedule}) async {
     await _openFromHomeWidget();
+    await _openFromShortcut();
     unawaited(_openFromEventReminder());
     await awaitBackgroundIdle();
     await _reload(_alarmUseCase.sync);
@@ -451,6 +454,26 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         _tab = ShellTab.tools;
         _toolsSection = ToolsSection.alarm;
       });
+    }
+  }
+
+  /// 앱 바로가기로 열었으면(시작 · 복귀) — 번역이면 위 화면을 닫고 도구 › 번역으로 가서 카메라를 연다(D6).
+  Future<void> _openFromShortcut() async {
+    if (!getIt.isRegistered<AppShortcuts>()) return;
+    final shortcut = await getIt<AppShortcuts>().take();
+    if (shortcut == null || !mounted) return;
+    switch (shortcut) {
+      case AppShortcut.translate:
+        final shellRoute = _route;
+        if (shellRoute != null) {
+          Navigator.of(context).popUntil((route) => route == shellRoute);
+        }
+        setState(() {
+          _tab = ShellTab.tools;
+          _toolsSection = ToolsSection.translate;
+        });
+        // 키가 없으면 startTranslate 가 아무것도 하지 않고, 탭이 키 안내를 보인다.
+        unawaited(startTranslate(context, camera: true));
     }
   }
 

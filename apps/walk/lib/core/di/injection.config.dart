@@ -97,6 +97,7 @@ import '../../data/schedule/drift_schedule_repository.dart' as _i777;
 import '../../data/schedule/drift_todo_repository.dart' as _i820;
 import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
+import '../../data/shortcut/channel_app_shortcuts.dart' as _i476;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
 import '../../data/transit/prefs_recent_points.dart' as _i697;
 import '../../data/transit/prefs_transit_cache.dart' as _i233;
@@ -214,6 +215,7 @@ import '../../domain/schedule/repository/todo_repository.dart' as _i980;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
 import '../../domain/schedule/usecase/todo_use_case.dart' as _i171;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
+import '../../domain/shortcut/app_shortcuts.dart' as _i337;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
 import '../../domain/transit/repository/transit_cache.dart' as _i857;
@@ -359,6 +361,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.diaryRoot,
       instanceName: 'diaryRoot',
       preResolve: true,
+    );
+    gh.lazySingleton<_i337.AppShortcuts>(
+      () => const _i476.ChannelAppShortcuts(),
     );
     gh.lazySingleton<_i287.MediaPicker>(
       () => _i287.MediaPicker(gh<_i488.MediaPickGuard>()),

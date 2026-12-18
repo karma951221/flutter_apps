@@ -1,5 +1,16 @@
+import '../../../support/fake_chat_model_registry.dart';
+import '../../../support/fake_chat_usage_log.dart';
+import '../../../support/translate_fakes.dart';
 import '../../../support/fake_profile_repository.dart';
 import '../../../support/fake_feed_repository.dart';
+import 'package:uuid/uuid.dart';
+import 'package:walk/domain/shortcut/app_shortcuts.dart';
+import 'package:walk/domain/translate/translate_photo_store.dart';
+import 'package:walk/domain/translate/translate_settings.dart';
+import 'package:walk/domain/translate/translation_repository.dart';
+import 'package:walk/domain/translate/translator.dart';
+import 'package:walk/presentation/diary/media_picker.dart';
+import 'package:walk/presentation/translate/page/translate_page.dart';
 import 'package:walk/domain/feed/feed_repository.dart';
 import 'package:walk/presentation/feed/page/feed_tab.dart';
 import 'dart:async';
@@ -180,6 +191,18 @@ class _FakeCalendar implements HolidayCalendar {
 
   @override
   String? nameOf(DateTime date) => null;
+}
+
+/// 다음 [take] 가 한 번 돌려줄 바로가기.
+class _FakeShortcuts implements AppShortcuts {
+  AppShortcut? next;
+
+  @override
+  Future<AppShortcut?> take() async {
+    final s = next;
+    next = null;
+    return s;
+  }
 }
 
 /// 위젯을 눌러 연 횟수만큼 [takeLaunch] 가 한 번씩 true.
@@ -1047,6 +1070,77 @@ void main() {
 
     expect(onstage(AlarmListPage), isTrue);
     expect(toolsSection(tester), ToolsSection.alarm);
+  });
+
+  group('앱 바로가기(번역, D6)', () {
+    late _FakeShortcuts shortcuts;
+
+    setUp(() {
+      shortcuts = _FakeShortcuts();
+      final repo = FakeTranslationRepository();
+      final settings = FakeTranslateSettings();
+      final photos = FakeTranslatePhotoStore();
+      getIt
+        ..registerSingleton<AppShortcuts>(shortcuts)
+        ..registerSingleton<TranslationRepository>(repo)
+        ..registerSingleton<TranslateSettings>(settings)
+        ..registerSingleton<TranslatePhotoStore>(photos)
+        ..registerSingleton<MediaPicker>(MediaPicker(getIt<MediaPickGuard>()))
+        ..registerSingleton<Translator>(
+          Translator(
+            FakeChatModelRegistry(const {}),
+            getIt<ChatSettings>(),
+            FakeChatModelCatalog(),
+            settings,
+            repo,
+            photos,
+            FakeChatUsageLog(),
+            const IdGenerator(Uuid()),
+            const Clock(),
+          ),
+        );
+    });
+
+    testWidgets('바로가기로 열면 도구 › 번역(키가 없으면 키 안내)', (tester) async {
+      shortcuts.next = AppShortcut.translate;
+      await pump(tester);
+
+      expect(toolsSection(tester), ToolsSection.translate);
+      expect(onstage(TranslatePage), isTrue);
+      expect(find.text('번역하려면 물어보기에 AI 키를 연결해 주세요'), findsOneWidget);
+    });
+
+    testWidgets('다른 탭 · 얹힌 화면에서 바로가기로 복귀하면 위 화면을 닫고 번역으로', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('얹힌 화면')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      shortcuts.next = AppShortcut.translate;
+      resume(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('얹힌 화면'), findsNothing);
+      expect(toolsSection(tester), ToolsSection.translate);
+      expect(onstage(TranslatePage), isTrue);
+    });
+
+    testWidgets('바로가기 없이 복귀하면 그대로', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+      resume(tester);
+      await tester.pumpAndSettle();
+      expect(onstage(TranslatePage), isFalse);
+    });
   });
 
   testWidgets('위젯으로 열지 않은 복귀는 탭을 그대로 둔다', (tester) async {
