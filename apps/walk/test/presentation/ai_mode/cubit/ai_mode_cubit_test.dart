@@ -209,4 +209,51 @@ void main() {
     cubit.send('둘');
     expect(asked, hasLength(1));
   });
+
+  group('＋ 에서 AI 먼저', () {
+    test('키가 없으면 열지 않고 false', () async {
+      settings.key = null;
+      expect(await cubit.openFor(AiModeEntry.event, () async {}), isFalse);
+      expect(cubit.state.open, isFalse);
+    });
+
+    test('열면 기능 안내 · 첫 질문에 ＋ 줄 · [직접 쓰기]는 닫고 작성 화면', () async {
+      var wrote = 0;
+      expect(
+        await cubit.openFor(AiModeEntry.event, () async => wrote++),
+        isTrue,
+      );
+      expect(cubit.state.open, isTrue);
+      expect(cubit.state.entry, AiModeEntry.event);
+
+      cubit.send('내일 3시 치과', screen: '도구 › 일정');
+      expect(asked.single, '[지금 화면: 도구 › 일정 · 새 일정 ＋ 로 열었다]\n내일 3시 치과');
+
+      await cubit.writeDirectly();
+      expect(wrote, 1);
+      expect(cubit.state.open, isFalse);
+      expect(cubit.state.entry, isNull);
+    });
+  });
+
+  test('저장 · 되돌리기마다 바뀐 기능을 알린다', () async {
+    final areas = <AiActionArea>[];
+    cubit.changes.listen(areas.add);
+    await openAndSend('7시 알람');
+    events.add(
+      ChatEvent.actionDone(
+        callId: 'a1',
+        receipt: AiActionReceipt(
+          area: AiActionArea.alarm,
+          verb: AiActionVerb.created,
+          title: '',
+          undo: () async => true,
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    await cubit.undo('a1');
+    await pumpEventQueue();
+    expect(areas, [AiActionArea.alarm, AiActionArea.alarm]);
+  });
 }

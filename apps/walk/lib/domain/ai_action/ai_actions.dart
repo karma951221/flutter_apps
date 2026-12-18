@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../alarm/ai_action/alarm_actions.dart';
 import '../schedule/ai_action/event_actions.dart';
 import '../schedule/ai_action/todo_actions.dart';
 import 'ai_action.dart';
@@ -8,7 +9,8 @@ import 'ai_action.dart';
 /// 시스템 줄 순서라 캐시 접두부를 흔들지 않게 뒤에 붙인다.
 @lazySingleton
 class AiActions {
-  AiActions(EventActions events, TodoActions todos) : groups = [events, todos];
+  AiActions(EventActions events, TodoActions todos, AlarmActions alarms)
+    : groups = [events, todos, alarms];
 
   /// 테스트 · 직접 조립용.
   const AiActions.of(this.groups);

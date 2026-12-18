@@ -6931,6 +6931,12 @@ class AppLocalizationsJa extends AppLocalizations {
       'todo_completed': 'ToDoを完了',
       'todo_reopened': 'ToDoを戻す',
       'todo_deleted': 'ToDoを削除',
+      'alarm_created': 'アラームを追加',
+      'alarm_updated': 'アラームを変更',
+      'alarm_turnedOn': 'アラームをオン',
+      'alarm_turnedOff': 'アラームをオフ',
+      'alarm_skipped': '次のアラームをスキップ',
+      'alarm_deleted': 'アラームを削除',
       'other': '変更',
     });
     return '$_temp0';
@@ -6943,6 +6949,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'event_updated': '繰り返し予定を変更',
       'event_moved': '繰り返し予定を移動',
       'todo_deleted': 'ToDoを$count件削除',
+      'alarm_deleted': 'アラームを削除',
       'other': '確認',
     });
     return '$_temp0';
@@ -6951,5 +6958,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String walkAiModeTitleMore(String title, int count) {
     return '$titleほか$count件';
+  }
+
+  @override
+  String get walkAiModeDirect => '自分で書く';
+
+  @override
+  String walkAiModeEntryExample(String entry) {
+    String _temp0 = intl.Intl.selectLogic(entry, {
+      'event': '例: 明日15時に歯医者・毎週金曜19時にヨガ',
+      'alarm': '例: 平日7時に起床・30分後に起こして',
+      'other': 'してほしいことを入力',
+    });
+    return '$_temp0';
   }
 }

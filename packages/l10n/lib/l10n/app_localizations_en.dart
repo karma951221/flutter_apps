@@ -7522,6 +7522,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'todo_completed': 'To-do done',
       'todo_reopened': 'To-do reopened',
       'todo_deleted': 'To-do deleted',
+      'alarm_created': 'Alarm added',
+      'alarm_updated': 'Alarm changed',
+      'alarm_turnedOn': 'Alarm on',
+      'alarm_turnedOff': 'Alarm off',
+      'alarm_skipped': 'Next alarm skipped',
+      'alarm_deleted': 'Alarm deleted',
       'other': 'Changed',
     });
     return '$_temp0';
@@ -7534,6 +7540,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'event_updated': 'Change repeating event',
       'event_moved': 'Move repeating event',
       'todo_deleted': 'Delete $count to-dos',
+      'alarm_deleted': 'Delete alarm',
       'other': 'Confirm',
     });
     return '$_temp0';
@@ -7542,5 +7549,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String walkAiModeTitleMore(String title, int count) {
     return '$title and $count more';
+  }
+
+  @override
+  String get walkAiModeDirect => 'Write myself';
+
+  @override
+  String walkAiModeEntryExample(String entry) {
+    String _temp0 = intl.Intl.selectLogic(entry, {
+      'event': 'e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm',
+      'alarm': 'e.g. Weekdays at 7 · Wake me in 30 minutes',
+      'other': 'Tell me what to do',
+    });
+    return '$_temp0';
   }
 }

@@ -63,8 +63,15 @@ presentation/shell/        ✨ 버튼(FAB 묶음) · 패널 자리 · 뒤로가�
 - [x] `TodoActions` — `todo_list` · `todo_create`(여러 개) · `todo_update`(끝냄 · 다시 · 제목 · 마감 · 메모) · `todo_delete`(여러 개, 확인)
 - [ ] 실제 키 · 기기 — [AM-1~AM-8](../../testing.md#ai-모드-기기-시나리오--대기)
 
+### 알람 · ＋ 에서 AI 먼저 (2단계, 2026-12-18)
+
+- [x] `AlarmActions` — `alarm_list` · `alarm_create` · `alarm_update`(시각 · 요일 · 이름 · 켬/끔 · 다음 건너뛰기) · `alarm_delete`(확인)
+- [x] 알람 목록은 저장소를 듣지 않는다 — 셸이 `AiModeCubit.changes` 를 듣고 다시 읽는다. **저장소를 듣지 않는 화면을 붙일 때는 같은 식으로 셸에서 다시 읽게 한다**
+- [x] ＋ 에서 AI 먼저 — 기능의 ＋ 는 `openAiFirst(context, AiModeEntry.x, 지금까지의 열기)` 한 줄. `AiModeEntry` 와 l10n `walkAiModeEntryExample` 에 기능을 더한다
+- [ ] 실제 키 · 기기 — [AM-9~AM-12](../../testing.md#ai-모드-기기-시나리오--대기)
+
 ### 다음 (설계 §7)
 
-- [ ] 알람 · 일기 · 걷기 목표 · 날씨 장소 · 위치 기록 · 피드 · 설정 · `open_screen`
-- [ ] ＋ 버튼 → AI 먼저(키가 있으면), 입력 줄 옆 "직접 쓰기"
+- [ ] 일기 · 걷기 목표 · 날씨 장소 · 위치 기록 · 피드 · 설정 · `open_screen`
+- [ ] 일기 ＋ 를 AI 먼저로(일기 저장 도구 뒤)
 - [ ] 물어보기 탭에 같은 도구 싣기(확인 카드 · 결과 카드를 말풍선에)

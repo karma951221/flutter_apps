@@ -12351,13 +12351,13 @@ abstract class AppLocalizations {
   /// AI 모드 결과 카드: 기능_동사 라벨
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} other{바꿈}}'**
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} other{바꿈}}'**
   String walkAiModeAction(String action);
 
   /// AI 모드 확인 카드: 머리
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} other{확인}}'**
+  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} other{확인}}'**
   String walkAiModeConfirmTitle(String action, int count);
 
   /// AI 모드 결과 카드: 여러 개를 한 번에 넣었을 때
@@ -12365,6 +12365,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{title} 외 {count}개'**
   String walkAiModeTitleMore(String title, int count);
+
+  /// AI 모드: ＋ 로 열었을 때 작성 화면으로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 쓰기'**
+  String get walkAiModeDirect;
+
+  /// AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} other{시킬 일을 적어 주세요}}'**
+  String walkAiModeEntryExample(String entry);
 }
 
 class _AppLocalizationsDelegate

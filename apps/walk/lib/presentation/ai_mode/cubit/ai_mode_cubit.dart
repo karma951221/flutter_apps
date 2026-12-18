@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
@@ -25,11 +26,46 @@ class AiModeCubit extends Cubit<AiModeState> {
 
   StreamSubscription<ChatEvent>? _sub;
 
+  /// AI 가 바꾼(또는 되돌린) 기능. 저장소 변화를 듣지 않는 화면(알람 목록)을 셸이 다시 읽게 한다.
+  final _changes = StreamController<AiActionArea>.broadcast();
+  Stream<AiActionArea> get changes => _changes.stream;
+
+  /// ＋ 로 열었을 때 [직접 쓰기] — 지금까지의 작성 화면을 연다.
+  Future<void> Function()? _writeDirectly;
+
   /// 입력 줄을 띄우고 키 · 동의를 확인한다.
   Future<void> open() async {
     if (state.open) return;
     emit(state.copyWith(open: true, access: AiModeAccess.checking));
     await _check();
+  }
+
+  /// 기능의 ＋ 에서 AI 먼저(스펙 §3). 키가 없으면 열지 않고 false — 부른 쪽이 작성 화면을 연다.
+  /// 열면 [entry] 안내를 보이고, [직접 쓰기]가 [writeDirectly] 로 작성 화면을 연다.
+  Future<bool> openFor(
+    AiModeEntry entry,
+    Future<void> Function() writeDirectly,
+  ) async {
+    bool hasKey;
+    try {
+      hasKey = await _settings.hasApiKey();
+    } on Object {
+      hasKey = false;
+    }
+    if (!hasKey || isClosed) return false;
+    _writeDirectly = writeDirectly;
+    emit(
+      state.copyWith(open: true, access: AiModeAccess.checking, entry: entry),
+    );
+    await _check();
+    return true;
+  }
+
+  /// [직접 쓰기] — 줄을 닫고 작성 화면을 연다.
+  Future<void> writeDirectly() async {
+    final open = _writeDirectly;
+    await dismiss();
+    await open?.call();
   }
 
   /// 셸이 키를 연결하고 돌아왔을 때처럼 다시 확인한다.
@@ -80,7 +116,19 @@ class AiModeCubit extends Cubit<AiModeState> {
       return;
     }
     _session.useRecords = _history?.useRecords ?? true;
-    final prompt = screen == null ? question : '[지금 화면: $screen]\n$question';
+    final where = [
+      if (screen != null) '지금 화면: $screen',
+      // ＋(새로 만들기)로 연 첫 질문 — 모델이 무엇을 만들려는지 안다.
+      if (state.turns.isEmpty)
+        if (state.entry case final entry?)
+          switch (entry) {
+            AiModeEntry.event => '새 일정 ＋ 로 열었다',
+            AiModeEntry.alarm => '새 알람 ＋ 로 열었다',
+          },
+    ];
+    final prompt = where.isEmpty
+        ? question
+        : '[${where.join(' · ')}]\n$question';
     final Stream<ChatEvent> events;
     try {
       events = _session.ask(prompt);
@@ -114,6 +162,7 @@ class AiModeCubit extends Cubit<AiModeState> {
     final sub = _sub;
     _sub = null;
     _session.reset(temporary: true);
+    _writeDirectly = null;
     emit(const AiModeState());
     await sub?.cancel();
   }
@@ -139,6 +188,7 @@ class AiModeCubit extends Cubit<AiModeState> {
       callId,
       ok ? AiModeCardStatus.undone : AiModeCardStatus.undoFailed,
     );
+    if (ok) _changes.add(card.receipt!.area);
   }
 
   /// 확인 카드 [callId] 에 답한다.
@@ -161,6 +211,7 @@ class AiModeCubit extends Cubit<AiModeState> {
       case ChatText(:final delta):
         _updateLast((t) => t.copyWith(answer: t.answer + delta));
       case ChatActionDone(:final callId, :final receipt):
+        _changes.add(receipt.area);
         _upsert(
           AiModeCard(
             callId: callId,
@@ -265,6 +316,7 @@ class AiModeCubit extends Cubit<AiModeState> {
   Future<void> close() async {
     _session.stop();
     await _sub?.cancel();
+    await _changes.close();
     return super.close();
   }
 }

@@ -2062,7 +2062,9 @@
   "walkAiModeFailed": "できませんでした",
   "walkAiModeSeries": "繰り返し予定の複数の回が変わります",
   "walkAiModeMoreTitles": "ほか{count}件",
-  "walkAiModeAction": "{action, select, event_created{予定を追加} event_updated{予定を変更} event_moved{予定を移動} event_deleted{予定を削除} todo_created{ToDoを追加} todo_updated{ToDoを変更} todo_completed{ToDoを完了} todo_reopened{ToDoを戻す} todo_deleted{ToDoを削除} other{変更}}",
-  "walkAiModeConfirmTitle": "{action, select, event_deleted{予定を削除} event_updated{繰り返し予定を変更} event_moved{繰り返し予定を移動} todo_deleted{ToDoを{count}件削除} other{確認}}",
-  "walkAiModeTitleMore": "{title}ほか{count}件"
+  "walkAiModeAction": "{action, select, event_created{予定を追加} event_updated{予定を変更} event_moved{予定を移動} event_deleted{予定を削除} todo_created{ToDoを追加} todo_updated{ToDoを変更} todo_completed{ToDoを完了} todo_reopened{ToDoを戻す} todo_deleted{ToDoを削除} alarm_created{アラームを追加} alarm_updated{アラームを変更} alarm_turnedOn{アラームをオン} alarm_turnedOff{アラームをオフ} alarm_skipped{次のアラームをスキップ} alarm_deleted{アラームを削除} other{変更}}",
+  "walkAiModeConfirmTitle": "{action, select, event_deleted{予定を削除} event_updated{繰り返し予定を変更} event_moved{繰り返し予定を移動} todo_deleted{ToDoを{count}件削除} alarm_deleted{アラームを削除} other{確認}}",
+  "walkAiModeTitleMore": "{title}ほか{count}件",
+  "walkAiModeDirect": "自分で書く",
+  "walkAiModeEntryExample": "{entry, select, event{例: 明日15時に歯医者・毎週金曜19時にヨガ} alarm{例: 平日7時に起床・30分後に起こして} other{してほしいことを入力}}"
 }

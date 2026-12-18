@@ -986,7 +986,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
 `test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
-`test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart` · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
 
 | # | 할 일 | 기대 |
 |---|---|---|
@@ -998,6 +998,10 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM-6 | "끝낸 할 일 다 지워 줘" | 확인 카드(개수 · 제목). [취소]면 그대로, 다시 시켜 [지우기]면 지워지고 결과 카드 [되돌리기]로 돌아온다 |
 | AM-7 | 반복 일정 "요가 이번 주부터 8시로" | 확인 카드("반복 일정의 여러 회차가 바뀌어요") → [적용] 뒤 반영 |
 | AM-8 | 답하는 중 [멈추기] · 뒤로가기 · 물어보기 탭으로 이동 | 멈추면 이미 한 일 카드는 남음. 뒤로가기 · 물어보기 탭은 줄을 닫고 대화를 비운다. 키보드 위에 줄이 붙고 탭바를 가린다 |
+| AM-9 | 알람 탭에서 "평일 6시 반 운동 알람 맞춰 줘" | 바로 저장, 알람 목록에 곧바로 보이고 남은 시간 카드가 갱신. 카드 [되돌리기]면 목록에서 사라짐 |
+| AM-10 | "출근 알람 꺼 줘" → "내일만 건너뛰어 줘" | 끔 카드 · 스위치 꺼짐 → 켠 알람에서 다음 건너뜀 카드 · 목록에 건너뜀 표시 |
+| AM-11 | 키가 있을 때 일정 ＋ · 알람 ＋ | 작성 화면 대신 AI 줄이 그 기능 예시로 열림. [직접 쓰기]면 줄이 닫히고 지금까지의 작성 화면(알람은 종류 시트) |
+| AM-12 | 키가 없을 때 일정 ＋ · 알람 ＋ | 바로 지금까지의 작성 화면 |
 
 ## 할 일 기기 시나리오 — 대기
 

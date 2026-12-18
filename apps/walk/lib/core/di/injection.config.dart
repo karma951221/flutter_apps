@@ -109,6 +109,7 @@ import '../../domain/ai_action/ai_actions.dart' as _i286;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
+import '../../domain/alarm/ai_action/alarm_actions.dart' as _i407;
 import '../../domain/alarm/ai_fill/alarm_form_tools.dart' as _i198;
 import '../../domain/alarm/holiday/device_holiday_source.dart' as _i77;
 import '../../domain/alarm/holiday/holiday_calendar.dart' as _i961;
@@ -905,6 +906,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i407.AlarmActions>(
+      () => _i407.AlarmActions(
+        gh<_i873.AlarmUseCase>(),
+        gh<_i198.AlarmFormTools>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i1072.EventFormTools>(
       () => _i1072.EventFormTools(
         gh<_i870.ScheduleUseCase>(),
@@ -1026,15 +1034,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
       ),
     );
-    gh.lazySingleton<_i286.AiActions>(
-      () => _i286.AiActions(gh<_i723.EventActions>(), gh<_i840.TodoActions>()),
-    );
     gh.lazySingleton<_i1056.AiFillForms>(
       () => _i1056.AiFillForms(
         gh<_i1072.EventFormTools>(),
         gh<_i465.TodoFormTools>(),
         gh<_i198.AlarmFormTools>(),
         gh<_i239.DiaryFormTools>(),
+      ),
+    );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(
+        gh<_i723.EventActions>(),
+        gh<_i840.TodoActions>(),
+        gh<_i407.AlarmActions>(),
       ),
     );
     gh.lazySingleton<List<_i355.BackupAreaSource>>(

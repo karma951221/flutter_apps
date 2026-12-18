@@ -43,6 +43,7 @@ String aiActionKey(AiActionArea area, AiActionVerb verb) =>
 IconData _iconOf(AiActionArea area) => switch (area) {
   AiActionArea.event => Icons.event_outlined,
   AiActionArea.todo => Icons.check_box_outlined,
+  AiActionArea.alarm => Icons.alarm_outlined,
 };
 
 /// 카드의 시각 줄. 옮겼으면 "12월 19일 (금) 14:00 → 15:00".
@@ -78,10 +79,14 @@ class _ReceiptCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final undone = status == AiModeCardStatus.undone;
-    final title = receipt.count > 1
+    final when = aiReceiptWhen(l10n.localeName, receipt);
+    // 이름 없는 알람처럼 제목이 비면 시각 줄을 제목으로 올린다.
+    final named = receipt.title.trim().isNotEmpty;
+    final title = !named
+        ? when ?? ''
+        : receipt.count > 1
         ? l10n.walkAiModeTitleMore(receipt.title, receipt.count - 1)
         : receipt.title;
-    final when = aiReceiptWhen(l10n.localeName, receipt);
     final trailing = switch (status) {
       AiModeCardStatus.saved when receipt.undo != null => AppButton.text(
         label: l10n.walkAiModeUndo,
@@ -141,7 +146,7 @@ class _ReceiptCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (when != null)
+                    if (named && when != null)
                       Text(
                         when,
                         style: theme.textTheme.bodySmall?.copyWith(

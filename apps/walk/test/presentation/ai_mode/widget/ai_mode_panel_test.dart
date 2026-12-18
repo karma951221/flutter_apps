@@ -9,6 +9,7 @@ import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
 import 'package:walk/presentation/ai_mode/cubit/ai_mode_cubit.dart';
+import 'package:walk/presentation/ai_mode/cubit/ai_mode_state.dart';
 import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
 
 import '../../../support/fake_chat_settings.dart';
@@ -212,4 +213,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('＋ 로 열면 기능 예시와 [직접 쓰기]', (tester) async {
+    var wrote = 0;
+    await cubit.openFor(AiModeEntry.alarm, () async => wrote++);
+    await pumpScheduleApp(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AiModePanel(screen: () => '도구 › 알람', onOpenSettings: () {}),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('평일 7시 기상'), findsOneWidget);
+    await tester.tap(find.text('직접 쓰기'));
+    await tester.pumpAndSettle();
+    expect(wrote, 1);
+    expect(cubit.state.open, isFalse);
+  });
 }

@@ -137,6 +137,13 @@ class _AiModePanelState extends State<AiModePanel> {
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
+                      // ＋ 로 열었으면 지금까지의 작성 화면으로 — 단순하거나 직접 고치고 싶을 때.
+                      if (state.entry != null)
+                        AppButton.text(
+                          label: l10n.walkAiModeDirect,
+                          onPressed: () => unawaited(cubit.writeDirectly()),
+                          compact: true,
+                        ),
                       IconButton(
                         tooltip: l10n.walkAiModeClose,
                         icon: const Icon(Icons.close),
@@ -172,7 +179,12 @@ class _AiModePanelState extends State<AiModePanel> {
                               bottom: AppSpacing.sm,
                             ),
                             child: Text(
-                              l10n.walkAiModeExamples,
+                              switch (state.entry) {
+                                null => l10n.walkAiModeExamples,
+                                final entry => l10n.walkAiModeEntryExample(
+                                  entry.name,
+                                ),
+                              },
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),

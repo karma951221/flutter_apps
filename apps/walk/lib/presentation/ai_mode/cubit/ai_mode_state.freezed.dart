@@ -393,7 +393,7 @@ case _:
 /// @nodoc
 mixin _$AiModeState {
 
- bool get open; AiModeAccess get access; ChatVendor? get vendor; List<AiModeTurn> get turns; bool get expanded; AiFillDraft? get formRequest;
+ bool get open; AiModeAccess get access; ChatVendor? get vendor; List<AiModeTurn> get turns; bool get expanded; AiFillDraft? get formRequest; AiModeEntry? get entry;
 /// Create a copy of AiModeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -404,16 +404,16 @@ $AiModeStateCopyWith<AiModeState> get copyWith => _$AiModeStateCopyWithImpl<AiMo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiModeState&&(identical(other.open, open) || other.open == open)&&(identical(other.access, access) || other.access == access)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&const DeepCollectionEquality().equals(other.turns, turns)&&(identical(other.expanded, expanded) || other.expanded == expanded)&&(identical(other.formRequest, formRequest) || other.formRequest == formRequest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiModeState&&(identical(other.open, open) || other.open == open)&&(identical(other.access, access) || other.access == access)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&const DeepCollectionEquality().equals(other.turns, turns)&&(identical(other.expanded, expanded) || other.expanded == expanded)&&(identical(other.formRequest, formRequest) || other.formRequest == formRequest)&&(identical(other.entry, entry) || other.entry == entry));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,open,access,vendor,const DeepCollectionEquality().hash(turns),expanded,formRequest);
+int get hashCode => Object.hash(runtimeType,open,access,vendor,const DeepCollectionEquality().hash(turns),expanded,formRequest,entry);
 
 @override
 String toString() {
-  return 'AiModeState(open: $open, access: $access, vendor: $vendor, turns: $turns, expanded: $expanded, formRequest: $formRequest)';
+  return 'AiModeState(open: $open, access: $access, vendor: $vendor, turns: $turns, expanded: $expanded, formRequest: $formRequest, entry: $entry)';
 }
 
 
@@ -424,7 +424,7 @@ abstract mixin class $AiModeStateCopyWith<$Res>  {
   factory $AiModeStateCopyWith(AiModeState value, $Res Function(AiModeState) _then) = _$AiModeStateCopyWithImpl;
 @useResult
 $Res call({
- bool open, AiModeAccess access, ChatVendor? vendor, List<AiModeTurn> turns, bool expanded, AiFillDraft? formRequest
+ bool open, AiModeAccess access, ChatVendor? vendor, List<AiModeTurn> turns, bool expanded, AiFillDraft? formRequest, AiModeEntry? entry
 });
 
 
@@ -441,7 +441,7 @@ class _$AiModeStateCopyWithImpl<$Res>
 
 /// Create a copy of AiModeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? open = null,Object? access = null,Object? vendor = freezed,Object? turns = null,Object? expanded = null,Object? formRequest = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? open = null,Object? access = null,Object? vendor = freezed,Object? turns = null,Object? expanded = null,Object? formRequest = freezed,Object? entry = freezed,}) {
   return _then(AiModeState(
 open: null == open ? _self.open : open // ignore: cast_nullable_to_non_nullable
 as bool,access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
@@ -449,7 +449,8 @@ as AiModeAccess,vendor: freezed == vendor ? _self.vendor : vendor // ignore: cas
 as ChatVendor?,turns: null == turns ? _self.turns : turns // ignore: cast_nullable_to_non_nullable
 as List<AiModeTurn>,expanded: null == expanded ? _self.expanded : expanded // ignore: cast_nullable_to_non_nullable
 as bool,formRequest: freezed == formRequest ? _self.formRequest : formRequest // ignore: cast_nullable_to_non_nullable
-as AiFillDraft?,
+as AiFillDraft?,entry: freezed == entry ? _self.entry : entry // ignore: cast_nullable_to_non_nullable
+as AiModeEntry?,
   ));
 }
 

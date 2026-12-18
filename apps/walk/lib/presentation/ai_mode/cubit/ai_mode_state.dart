@@ -11,6 +11,9 @@ part 'ai_mode_state.freezed.dart';
 /// AI 모드를 쓸 수 있는가. 키 · 동의를 읽기 전은 [checking].
 enum AiModeAccess { checking, noKey, needsConsent, ready }
 
+/// 기능의 ＋ 로 열었을 때 그 기능. 입력 칸 안내와 [직접 쓰기]를 고른다.
+enum AiModeEntry { event, alarm }
+
 /// 카드 한 장의 상태.
 enum AiModeCardStatus {
   /// 저장했다 — [되돌리기]를 보인다.
@@ -111,6 +114,10 @@ class AiModeState with _$AiModeState {
   @override
   final AiFillDraft? formRequest;
 
+  /// ＋ 로 열었으면 그 기능 — [직접 쓰기]를 보인다.
+  @override
+  final AiModeEntry? entry;
+
   const AiModeState({
     this.open = false,
     this.access = AiModeAccess.checking,
@@ -118,6 +125,7 @@ class AiModeState with _$AiModeState {
     this.turns = const [],
     this.expanded = false,
     this.formRequest,
+    this.entry,
   });
 
   bool get running => turns.lastOrNull?.running ?? false;

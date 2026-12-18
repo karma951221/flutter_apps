@@ -10,10 +10,20 @@ import '../chat/tool/tool_summary.dart';
 part 'ai_action.freezed.dart';
 
 /// AI 모드가 바꾼 것이 어느 기능 것인가. 결과 카드의 아이콘 · 문구를 고른다.
-enum AiActionArea { event, todo }
+enum AiActionArea { event, todo, alarm }
 
 /// 무엇을 했나. 결과 · 확인 카드의 동사.
-enum AiActionVerb { created, updated, moved, deleted, completed, reopened }
+enum AiActionVerb {
+  created,
+  updated,
+  moved,
+  deleted,
+  completed,
+  reopened,
+  turnedOn,
+  turnedOff,
+  skipped,
+}
 
 /// AI 모드가 저장한 것 하나 — 결과 카드 한 장. [undo] 가 있으면 [되돌리기]를 보인다.
 ///
