@@ -12351,7 +12351,7 @@ abstract class AppLocalizations {
   /// AI 모드 결과 카드: 기능_동사 라벨
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} other{바꿈}}'**
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} feed_turnedOn{북마크함} feed_turnedOff{북마크 뺌} settings_updated{화면 테마 바꿈} other{바꿈}}'**
   String walkAiModeAction(String action);
 
   /// AI 모드 확인 카드: 머리

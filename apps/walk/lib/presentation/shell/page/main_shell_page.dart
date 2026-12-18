@@ -18,6 +18,7 @@ import '../../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../../domain/alarm/usecase/ring_archiver.dart';
 import '../../../domain/alarm/widget/next_alarm_widget.dart';
 import '../../../domain/ai_action/ai_action.dart';
+import '../../../domain/ai_action/ai_screen.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/usecase/chat_history_pruner.dart';
@@ -57,6 +58,7 @@ import '../../settings/cubit/holiday_settings_cubit.dart';
 import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
+import '../../settings/cubit/theme_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../schedule/cubit/schedule_cubit.dart';
@@ -162,6 +164,58 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       ? getIt<AiDiaryAccess>()
       : null;
   StreamSubscription<DiaryLockState>? _aiDiaryLock;
+  StreamSubscription<AiScreen>? _aiScreens;
+
+  /// AI 모드의 `screen_open`. 탭 · 상단 탭은 바꾸고, 기능 설정은 설정 화면을 얹는다(AI 줄은 그대로 —
+  /// 돌아오면 이어서 시킨다).
+  void _openAiScreen(AiScreen screen) {
+    if (!mounted) return;
+    void tools(ToolsSection section) => setState(() {
+      _tab = ShellTab.tools;
+      _toolsSection = section;
+    });
+    void log(LogSection section) => setState(() {
+      _tab = ShellTab.log;
+      _logSection = section;
+    });
+    void settings(SettingsTarget target) => unawaited(
+      openSettings(_providerContext ?? context, target, highlight: true),
+    );
+    switch (screen) {
+      case AiScreen.alarm:
+        tools(ToolsSection.alarm);
+      case AiScreen.schedule:
+        tools(ToolsSection.schedule);
+      case AiScreen.weather:
+        tools(ToolsSection.weather);
+      case AiScreen.diary:
+        log(LogSection.diary);
+      case AiScreen.map:
+        log(LogSection.map);
+      case AiScreen.walk:
+        log(LogSection.walk);
+      case AiScreen.feed:
+        _select(ShellTab.feed);
+      case AiScreen.chat:
+        _select(ShellTab.chat);
+      case AiScreen.settings:
+        _select(ShellTab.settings);
+      case AiScreen.alarmSettings:
+        settings(SettingsTarget.alarm);
+      case AiScreen.scheduleSettings:
+        settings(SettingsTarget.schedule);
+      case AiScreen.diarySettings:
+        settings(SettingsTarget.diary);
+      case AiScreen.walkSettings:
+        settings(SettingsTarget.walk);
+      case AiScreen.mapSettings:
+        settings(SettingsTarget.map);
+      case AiScreen.chatSettings:
+        settings(SettingsTarget.chat);
+      case AiScreen.backup:
+        settings(SettingsTarget.backup);
+    }
+  }
 
   /// AI 모드(화면 아래 입력 줄). AI 모드 세션이 등록되지 않은 셸(테스트)에서는 없다.
   late final AiModeCubit? _aiMode =
@@ -226,7 +280,13 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         // 걸음 목표는 앱 위(MaterialApp 위)의 cubit 이 들고 있다.
         case AiActionArea.walk:
           if (mounted) context.read<StepGoalCubit>().reload();
-        case AiActionArea.event || AiActionArea.todo || AiActionArea.diary:
+        // 테마도 앱 위 cubit 이다.
+        case AiActionArea.settings:
+          if (mounted) context.read<ThemeCubit>().reload();
+        case AiActionArea.event ||
+            AiActionArea.todo ||
+            AiActionArea.diary ||
+            AiActionArea.feed:
           break; // 저장소 변화를 화면이 스스로 듣는다.
       }
     });
@@ -234,6 +294,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _aiDiaryLock = _diaryLock.stream.listen(
       (lock) => _aiDiaryAccess?.unlocked = lock is LockUnlocked,
     );
+    _aiScreens = getIt.isRegistered<AiScreenRequests>()
+        ? getIt<AiScreenRequests>().requests.listen(_openAiScreen)
+        : null;
     _refresh(syncSchedule: true);
   }
 
@@ -326,6 +389,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _connections.close();
     unawaited(_aiChanges?.cancel());
     unawaited(_aiDiaryLock?.cancel());
+    unawaited(_aiScreens?.cancel());
     unawaited(_aiMode?.close());
     super.dispose();
   }

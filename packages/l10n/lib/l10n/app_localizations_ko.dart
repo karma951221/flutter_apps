@@ -6952,6 +6952,9 @@ class AppLocalizationsKo extends AppLocalizations {
       'diary_created': '일기 올림',
       'diary_deleted': '일기 휴지통으로',
       'walk_updated': '걸음 목표 바꿈',
+      'feed_turnedOn': '북마크함',
+      'feed_turnedOff': '북마크 뺌',
+      'settings_updated': '화면 테마 바꿈',
       'other': '바꿈',
     });
     return '$_temp0';

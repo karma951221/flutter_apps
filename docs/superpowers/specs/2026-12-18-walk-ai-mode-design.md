@@ -132,7 +132,7 @@ presentation/shell/            셸이 ✨ 버튼과 AiModeBar 를 얹는다
 | 2. 알람 · AI 먼저 | `alarm_list/create/update/delete` · 켬/끔 · 건너뛰기(쉬는 기간은 뒤로). 알람 목록은 셸이 AI 모드 변화 알림으로 다시 읽음. 일정 · 알람 ＋ → AI 먼저 · [직접 쓰기] | §4 알람 줄 · 키 있으면 ＋ 에서 폼이 바로 뜨지 않는다 |
 | 3. 일기 · 걷기 · 잠금 | `diary_create` · `diary_trash` · `walk_set_goal` · 일기 잠금을 AI 모드에도(잠긴 동안 기록 도구 없음) · 일기 ＋ AI 먼저. 날씨 · 위치는 5단계로 | §4 일기 · 걷기 줄 |
 | 4. AI 먼저 | ＋ 버튼 → AI 모드 · "직접 쓰기" · 화면 문맥 | 키 있으면 ＋ 에서 폼이 바로 뜨지 않는다 |
-| 5. 설정 · 피드 · 열기 | `settings_update` 허용 목록 · `open_screen` · `list_tools` 묶음 | §4 전부 |
+| 5. 설정 · 피드 · 열기 | `settings_update`(테마) · `screen_open`(탭 · 기능 설정) · `feed_list` · `feed_bookmark`. 날씨 장소는 설정이 없어 뺐고, 위치 기록 켜기 · 권한은 `screen_open` 으로. `list_tools` 묶음은 도구가 23개라 아직 두지 않았다 | §4 중 위 범위 |
 
 단계마다 기존 규칙대로 `status.md` · `history.md` · `testing.md` 를 갱신하고, 기기(실제 키) 확인 시나리오를 남긴다.
 

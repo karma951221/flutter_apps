@@ -46,7 +46,18 @@ IconData _iconOf(AiActionArea area) => switch (area) {
   AiActionArea.alarm => Icons.alarm_outlined,
   AiActionArea.diary => Icons.auto_stories_outlined,
   AiActionArea.walk => Icons.directions_walk_outlined,
+  AiActionArea.feed => Icons.bookmark_outline,
+  AiActionArea.settings => Icons.palette_outlined,
 };
+
+/// 결과 카드에 보일 제목. 설정은 도메인이 값 이름(`dark`)을 주므로 화면 말로 바꾼다.
+String _receiptTitle(AppLocalizations l10n, AiActionReceipt r) =>
+    switch ((r.area, r.title)) {
+      (AiActionArea.settings, 'system') => l10n.walkSettingsThemeSystem,
+      (AiActionArea.settings, 'light') => l10n.walkSettingsThemeLight,
+      (AiActionArea.settings, 'dark') => l10n.walkSettingsThemeDark,
+      _ => r.title,
+    };
 
 /// 카드의 시각 줄. 옮겼으면 "12월 19일 (금) 14:00 → 15:00".
 String? aiReceiptWhen(String locale, AiActionReceipt r) {
@@ -84,11 +95,12 @@ class _ReceiptCard extends StatelessWidget {
     final when = aiReceiptWhen(l10n.localeName, receipt);
     // 이름 없는 알람처럼 제목이 비면 시각 줄을 제목으로 올린다.
     final named = receipt.title.trim().isNotEmpty;
+    final shown = _receiptTitle(l10n, receipt);
     final title = !named
         ? when ?? ''
         : receipt.count > 1
-        ? l10n.walkAiModeTitleMore(receipt.title, receipt.count - 1)
-        : receipt.title;
+        ? l10n.walkAiModeTitleMore(shown, receipt.count - 1)
+        : shown;
     final trailing = switch (status) {
       AiModeCardStatus.saved when receipt.undo != null => AppButton.text(
         label: l10n.walkAiModeUndo,

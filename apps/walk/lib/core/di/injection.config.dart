@@ -106,6 +106,8 @@ import '../../data/weather/open_meteo_weather_repository.dart' as _i850;
 import '../../data/weather/prefs_weather_cache.dart' as _i370;
 import '../../data/weather/weather_location_source.dart' as _i1033;
 import '../../domain/ai_action/ai_actions.dart' as _i286;
+import '../../domain/ai_action/ai_screen.dart' as _i354;
+import '../../domain/ai_action/app_actions.dart' as _i569;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
@@ -186,6 +188,7 @@ import '../../domain/diary/media/photo_meta_reader.dart' as _i733;
 import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
+import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
 import '../../domain/location/repository/location_preferences.dart' as _i279;
@@ -301,6 +304,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i354.AiScreenRequests>(() => _i354.AiScreenRequests());
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
@@ -699,6 +703,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i569.AppActions>(
+      () => _i569.AppActions(
+        gh<_i354.AiScreenRequests>(),
+        gh<_i91.SettingsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i5.ChatKeyVerifier>(
       () => _i5.ChatKeyVerifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -765,6 +775,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i279.LocationPreferences>(),
         gh<_i494.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i14.FeedActions>(
+      () => _i14.FeedActions(gh<_i540.FeedRepository>()),
     );
     gh.lazySingleton<_i58.MapStyleCubit>(
       () => _i58.MapStyleCubit(gh<_i483.MapStylePreferences>()),
@@ -1042,6 +1055,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i873.AlarmUseCase>(),
       ),
     );
+    gh.factory<_i245.TransitCubit>(
+      () => _i245.TransitCubit(
+        gh<_i510.FindTransitRoutes>(),
+        gh<_i693.PlaceSource>(),
+        gh<_i496.RecentPoints>(),
+        gh<_i910.TransitKeyStore>(),
+      ),
+    );
     gh.lazySingleton<_i286.AiActions>(
       () => _i286.AiActions(
         gh<_i723.EventActions>(),
@@ -1049,14 +1070,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i407.AlarmActions>(),
         gh<_i756.DiaryActions>(),
         gh<_i84.WalkActions>(),
-      ),
-    );
-    gh.factory<_i245.TransitCubit>(
-      () => _i245.TransitCubit(
-        gh<_i510.FindTransitRoutes>(),
-        gh<_i693.PlaceSource>(),
-        gh<_i496.RecentPoints>(),
-        gh<_i910.TransitKeyStore>(),
+        gh<_i14.FeedActions>(),
+        gh<_i569.AppActions>(),
       ),
     );
     gh.lazySingleton<_i1056.AiFillForms>(

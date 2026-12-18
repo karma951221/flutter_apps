@@ -6940,6 +6940,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'diary_created': '日記を投稿',
       'diary_deleted': '日記をゴミ箱へ',
       'walk_updated': '歩数目標を変更',
+      'feed_turnedOn': 'ブックマーク',
+      'feed_turnedOff': 'ブックマーク解除',
+      'settings_updated': '画面テーマを変更',
       'other': '変更',
     });
     return '$_temp0';

@@ -7531,6 +7531,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'diary_created': 'Diary posted',
       'diary_deleted': 'Diary moved to trash',
       'walk_updated': 'Step goal changed',
+      'feed_turnedOn': 'Bookmarked',
+      'feed_turnedOff': 'Bookmark removed',
+      'settings_updated': 'Theme changed',
       'other': 'Changed',
     });
     return '$_temp0';
