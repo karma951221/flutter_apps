@@ -7292,4 +7292,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkChatSeedPrompt => '붙인 내용에 대해 물어보세요';
+
+  @override
+  String get walkBackupAreaTranslate => '사진 번역';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '번역 $countString개',
+    );
+    return '$_temp0';
+  }
 }

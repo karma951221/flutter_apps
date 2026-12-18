@@ -22,6 +22,7 @@ import '../../data/backup/area/chat_backup_area.dart';
 import '../../data/backup/area/diary_backup_area.dart';
 import '../../data/backup/area/location_backup_area.dart';
 import '../../data/backup/area/schedule_backup_area.dart';
+import '../../data/backup/area/translate_backup_area.dart';
 import '../../data/backup/area/settings_backup_area.dart';
 import '../../data/backup/area/wiki_backup_area.dart';
 import '../../data/backup/default_backup_service.dart';
@@ -184,6 +185,13 @@ abstract class RegisterModule {
     ScheduleUseCase schedule,
   ) => ScheduleBackupArea(db, prefs, schedule.syncReminders);
 
+  @lazySingleton
+  TranslateBackupArea translateBackupArea(
+    TranslateDatabase db,
+    SharedPreferences prefs,
+    @Named('appDocs') Directory docs,
+  ) => TranslateBackupArea(db, prefs, docs);
+
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton
   List<BackupAreaSource> backupAreas(
@@ -194,7 +202,8 @@ abstract class RegisterModule {
     SettingsBackupArea settings,
     LocationBackupArea location,
     ScheduleBackupArea schedule,
-  ) => [diary, chat, wiki, alarm, settings, location, schedule];
+    TranslateBackupArea translate,
+  ) => [diary, chat, wiki, alarm, settings, location, schedule, translate];
 
   /// 여유 공간은 백업 채널이 앱 캐시 저장소(문서 폴더와 같은 데이터 파티션)에서 읽는다.
   @lazySingleton

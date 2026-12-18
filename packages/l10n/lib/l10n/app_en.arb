@@ -2165,5 +2165,7 @@
   "walkTranslateAskCilantro": "Any with cilantro?",
   "walkTranslateAskCombo": "Suggest a good combo for two",
   "walkTranslateAskExplain": "Explain in more detail",
-  "walkChatSeedPrompt": "Ask about the attached content"
+  "walkChatSeedPrompt": "Ask about the attached content",
+  "walkBackupAreaTranslate": "Photo translation",
+  "walkBackupCountTranslations": "{count, plural, one{{count} translation} other{{count} translations}}"
 }

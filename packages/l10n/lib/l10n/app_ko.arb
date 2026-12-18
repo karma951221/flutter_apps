@@ -6981,5 +6981,9 @@
   "walkTranslateAskExplain": "더 자세히 설명해 줘",
   "@walkTranslateAskExplain": {"description": "이어서 묻기 빠른 질문 — 안내문"},
   "walkChatSeedPrompt": "붙인 내용에 대해 물어보세요",
-  "@walkChatSeedPrompt": {"description": "물어보기: 다른 기능이 채워 연 새 대화의 첫 화면 안내"}
+  "@walkChatSeedPrompt": {"description": "물어보기: 다른 기능이 채워 연 새 대화의 첫 화면 안내"},
+  "walkBackupAreaTranslate": "사진 번역",
+  "@walkBackupAreaTranslate": {"description": "백업 영역 이름: 사진 번역"},
+  "walkBackupCountTranslations": "{count, plural, other{번역 {count}개}}",
+  "@walkBackupCountTranslations": {"description": "백업 영역 개수: 사진 번역", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}}
 }

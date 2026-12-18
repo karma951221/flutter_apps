@@ -7890,4 +7890,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatSeedPrompt => 'Ask about the attached content';
+
+  @override
+  String get walkBackupAreaTranslate => 'Photo translation';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString translations',
+      one: '$countString translation',
+    );
+    return '$_temp0';
+  }
 }

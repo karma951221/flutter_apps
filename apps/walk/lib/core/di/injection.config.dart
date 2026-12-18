@@ -42,6 +42,7 @@ import '../../data/backup/area/diary_backup_area.dart' as _i16;
 import '../../data/backup/area/location_backup_area.dart' as _i764;
 import '../../data/backup/area/schedule_backup_area.dart' as _i687;
 import '../../data/backup/area/settings_backup_area.dart' as _i830;
+import '../../data/backup/area/translate_backup_area.dart' as _i688;
 import '../../data/backup/area/wiki_backup_area.dart' as _i905;
 import '../../data/backup/channel_backup_files.dart' as _i515;
 import '../../data/backup/crypto/sniff_backup_file_probe.dart' as _i784;
@@ -520,6 +521,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i483.MapStylePreferences>(
       () => _i478.PrefsMapStylePreferences(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i688.TranslateBackupArea>(
+      () => registerModule.translateBackupArea(
+        gh<_i39.TranslateDatabase>(),
+        gh<_i460.SharedPreferences>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+      ),
+    );
     gh.lazySingleton<_i625.BackupPreferences>(
       () => _i134.PrefsBackupPreferences(gh<_i460.SharedPreferences>()),
     );
@@ -938,6 +946,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i870.ScheduleUseCase>(),
       ),
     );
+    gh.lazySingleton<List<_i355.BackupAreaSource>>(
+      () => registerModule.backupAreas(
+        gh<_i16.DiaryBackupArea>(),
+        gh<_i809.ChatBackupArea>(),
+        gh<_i905.WikiBackupArea>(),
+        gh<_i713.AlarmBackupArea>(),
+        gh<_i830.SettingsBackupArea>(),
+        gh<_i764.LocationBackupArea>(),
+        gh<_i687.ScheduleBackupArea>(),
+        gh<_i688.TranslateBackupArea>(),
+      ),
+    );
     gh.factory<_i510.FindTransitRoutes>(
       () => _i510.FindTransitRoutes(
         gh<_i859.TransitRouteSource>(),
@@ -1015,17 +1035,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i63.AddressSearch>(),
         gh<_i221.TransitPointSuggestions>(),
         gh<_i910.TransitKeyStore>(),
-      ),
-    );
-    gh.lazySingleton<List<_i355.BackupAreaSource>>(
-      () => registerModule.backupAreas(
-        gh<_i16.DiaryBackupArea>(),
-        gh<_i809.ChatBackupArea>(),
-        gh<_i905.WikiBackupArea>(),
-        gh<_i713.AlarmBackupArea>(),
-        gh<_i830.SettingsBackupArea>(),
-        gh<_i764.LocationBackupArea>(),
-        gh<_i687.ScheduleBackupArea>(),
       ),
     );
     gh.lazySingleton<_i317.ChatModelChoice>(

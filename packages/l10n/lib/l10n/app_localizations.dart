@@ -12976,6 +12976,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'붙인 내용에 대해 물어보세요'**
   String get walkChatSeedPrompt;
+
+  /// 백업 영역 이름: 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 번역'**
+  String get walkBackupAreaTranslate;
+
+  /// 백업 영역 개수: 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{번역 {count}개}}'**
+  String walkBackupCountTranslations(int count);
 }
 
 class _AppLocalizationsDelegate

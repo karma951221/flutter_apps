@@ -2165,5 +2165,7 @@
   "walkTranslateAskCilantro": "パクチーが入っているものは？",
   "walkTranslateAskCombo": "2人で食べるのにいい組み合わせは？",
   "walkTranslateAskExplain": "もっと詳しく説明して",
-  "walkChatSeedPrompt": "添付した内容について質問してください"
+  "walkChatSeedPrompt": "添付した内容について質問してください",
+  "walkBackupAreaTranslate": "写真翻訳",
+  "walkBackupCountTranslations": "{count, plural, other{翻訳 {count}件}}"
 }

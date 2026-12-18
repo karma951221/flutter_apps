@@ -7278,4 +7278,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkChatSeedPrompt => '添付した内容について質問してください';
+
+  @override
+  String get walkBackupAreaTranslate => '写真翻訳';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '翻訳 $countString件',
+    );
+    return '$_temp0';
+  }
 }
