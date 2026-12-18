@@ -14,6 +14,9 @@ enum ChatUsageFeature {
   /// 그림 만들기.
   image,
 
+  /// 사진 번역.
+  translate,
+
   /// 그 밖(더 쓰지 않는 할 일 정리).
   other;
 
@@ -27,6 +30,7 @@ enum ChatUsageFeature {
     ChatUsagePurpose.diaryMemory ||
     ChatUsagePurpose.tasteProfile => memory,
     ChatUsagePurpose.imageGenerate => image,
+    ChatUsagePurpose.translate => translate,
     ChatUsagePurpose.todoParse => other,
   };
 }

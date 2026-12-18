@@ -10,6 +10,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../core/background/background_task.dart';
 import '../../../core/ring_screen.dart';
+import '../../../domain/translate/translator.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
@@ -208,6 +209,10 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _lockChanges = _diaryLock.stream.listen(_onLockChanged);
     // 앱 시작 청소는 화면을 막지 않는다. 실패해도 다음 시작에 다시 한다.
     unawaited(getIt<DiaryUseCase>().cleanOrphans().catchError((Object _) {}));
+    // 지난번에 받던 중 끊긴 번역을 정리한다(시작 한 번 — 복귀 때는 받는 중일 수 있다).
+    if (getIt.isRegistered<Translator>()) {
+      unawaited(getIt<Translator>().settleInterrupted());
+    }
     _alarms.load();
     _refresh(syncSchedule: true);
   }

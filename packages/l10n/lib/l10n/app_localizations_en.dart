@@ -7705,4 +7705,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkChatWikiPinnedBadge => 'Pinned';
+
+  @override
+  String get walkToolsTabTranslate => 'Translate';
+
+  @override
+  String get walkChatCostFeatureTranslate => 'Photo translation';
+
+  @override
+  String get walkTranslateTakePhoto => 'Take photo';
+
+  @override
+  String get walkTranslatePickPhoto => 'From gallery';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return 'Translate to $language';
+  }
+
+  @override
+  String get walkTranslateEmpty =>
+      'Take a photo of a menu or sign to translate and explain it';
+
+  @override
+  String get walkTranslateRecent => 'Recent';
+
+  @override
+  String get walkTranslateNoKey => 'Connect an AI key in Ask to translate';
+
+  @override
+  String get walkTranslateOpenChatSettings => 'Connect';
+
+  @override
+  String get walkTranslateConsentTitle => 'Send the photo?';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return 'To translate, the area you choose is sent to $vendor. Keep faces and card numbers out of the photo.';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => 'Send';
+
+  @override
+  String get walkTranslateConsentDecline => 'Cancel';
+
+  @override
+  String get walkTranslateCropTitle => 'Area to translate';
+
+  @override
+  String get walkTranslateCropHint => 'Drag the corners to frame the text';
+
+  @override
+  String get walkTranslateCropAction => 'Translate';
+
+  @override
+  String get walkTranslateClose => 'Close';
+
+  @override
+  String get walkTranslateStartFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get walkTranslateResultTitle => 'Translation';
+
+  @override
+  String get walkTranslateWorking => 'Translating…';
+
+  @override
+  String get walkTranslateStop => 'Stop';
+
+  @override
+  String get walkTranslateRetry => 'Retry';
+
+  @override
+  String get walkTranslateRetryAccurate => 'Retry more accurately';
+
+  @override
+  String get walkTranslateDelete => 'Delete';
+
+  @override
+  String get walkTranslateDeleted => 'Translation deleted';
+
+  @override
+  String get walkTranslateUndo => 'Undo';
+
+  @override
+  String get walkTranslatePartial => 'Only part was translated';
+
+  @override
+  String get walkTranslateFailed =>
+      'Couldn\'t translate. Check your connection and try again';
+
+  @override
+  String get walkTranslateNone => 'No text to translate';
+
+  @override
+  String walkTranslateSame(String language) {
+    return 'Already in $language';
+  }
+
+  @override
+  String get walkTranslateKindMenu => 'Menu';
+
+  @override
+  String get walkTranslateKindText => 'Text';
+
+  @override
+  String get walkTranslateKindMixed => 'Menu & text';
+
+  @override
+  String walkTranslateShow(int count) {
+    return 'Show ($count)';
+  }
+
+  @override
+  String get walkTranslateShowTitle => 'Show to staff';
+
+  @override
+  String get walkTranslateSelectHint =>
+      'Tap items to pick them and show the original to staff. Long-press to copy';
+
+  @override
+  String get walkTranslateCopied => 'Original copied';
+
+  @override
+  String get walkTranslateLess => 'Remove one';
+
+  @override
+  String get walkTranslateMore => 'Add one';
+
+  @override
+  String get walkTranslateSettings => 'Translation settings';
+
+  @override
+  String get walkTranslateSettingTarget => 'Translate to';
+
+  @override
+  String get walkTranslateSettingAccurate => 'More accurate';
+
+  @override
+  String get walkTranslateSettingAccurateHint =>
+      'Slower and pricier, better with handwriting and blurry photos';
+
+  @override
+  String get walkTranslateSettingReading => 'Show pronunciation';
+
+  @override
+  String get walkTranslateSettingDataSaver => 'Data saver';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      'Sends a smaller photo: faster, but may miss small text';
+
+  @override
+  String get walkTranslateGptUnverified =>
+      'Translating with GPT hasn\'t been tested';
+
+  @override
+  String get walkTranslateShowPhoto => 'View photo';
 }

@@ -68,7 +68,7 @@
 
 | 화면 | 내용 | 비고 |
 |---|---|---|
-| 번역 카메라 `TranslateCameraPage` | 미리보기 · 사각형 · 셔터 · 앨범 · 플래시 · 핀치 줌 · 눌러서 초점 · 대상 언어 칩 | `camera` 패키지 새로 추가(지금은 `image_picker` 만). 컨트롤러는 화면이 보일 때만 열고(`TabKeepAlive` · 앱 생명주기 따라 닫음) 세로 고정. 권한 거절이면 `AppPlaceholder` + [설정 열기] · [앨범에서 고르기]. 가림막 · 손잡이 색은 토큰으로, 아이콘 버튼은 tooltip |
+| 찍기 | 시스템 카메라(`image_picker`, `MediaPicker.pickTranslatePhoto`) | **구현에서 바꿈(2026-12-18)**: D1(찍고 나서 조절)이면 라이브 미리보기가 필요 없어 `camera` 패키지를 더하지 않는다. 시스템 카메라가 초점 · 플래시 · 줌 · 고해상 촬영을 맡고, 앨범 · 잠금 가드 · 캐시 사본 정리는 일기와 같은 `MediaPicker` 를 탄다 |
 | 사각형 조절 `TranslateCropPage` | 찍은 사진 · 앨범 사진 위 사각형(기본 거의 전체, 모서리 끌기) · [번역] · [다시 찍기] | 카메라와 앨범이 같은 화면을 쓴다(D1) |
 | 결과 `TranslationResultPage` | 사진 + 결과 목록(스트리밍) · 이어서 묻기 · 다시 · 지우기 · 항목 길게 눌러 원문 복사 · 항목 고르기 → [보여주기] | 로딩은 `AppLoading(delayed: true)` 대신 항목이 오는 대로 그린다 |
 | 직원에게 보여주기 `TranslationShowPage` | 고른 항목의 원문 · 수량(×2)을 화면 가득 큰 글씨, 가로 돌리기 허용, 화면 꺼짐 방지 | D12. 대상 언어 번역은 작게 아래 |
@@ -137,7 +137,7 @@ Claude 만 보장한다(D3) — 스파이크 · QA 는 Claude 로. GPT 를 연�
 
 | 구간 | 목표 | 방법 |
 |---|---|---|
-| 셔터 → 요청 출발 | ≤ 600ms | 실제 촬영 1장(`ResolutionPreset.veryHigh` 이상 — `high` 는 720p 라 잘라내면 작은 글씨를 못 읽는다. 스파이크로 확정) → EXIF 회전 굽기 · 자르기 · 줄이기를 isolate 에서. 자르기 수단(`image` 패키지 vs 네이티브)은 스파이크에서 시간 재고 고른다 |
+| 셔터 → 요청 출발 | ≤ 600ms | 시스템 카메라 원본 → 들여올 때 `flutter_image_compress` 로 EXIF 회전 굽기 · 2048px · EXIF 제거(일기와 같은 방식) → 보낼 때 `dart:ui` 로 잘라 그린 뒤 JPEG 압축(`FileTranslatePhotoStore`). 기기에서 시간 재기 |
 | 업로드 | Wi-Fi ≤ 0.5s · 느린 망 ≤ 3s | 300~600KB(데이터 절약 150KB 안팎). 업로드 중 표시 |
 | 요청 → 첫 항목 | ≤ 2s(Wi-Fi) | Haiku · 생각 끔 · 이미지 1장 · JSONL 스트리밍 |
 | 전체(15항목) | ≤ 6s(Wi-Fi) | 짧은 설명 · 출력 상한 |
@@ -213,7 +213,7 @@ Claude 만 보장한다(D3) — 스파이크 · QA 는 Claude 로. GPT 를 연�
 
 1. 스파이크 — 실제 메뉴 사진 10장(번체 · 간체 · 일본어 · 손글씨 포함)으로 프롬프트 · JSONL · 빠르게/정확하게 시간 · 정확도를 **Claude 로** 측정(D3). 읽는 법 켬/끔 출력 차이 · 해상도 프리셋 · 자르기 시간도. 결과를 이 문서에 붙인다.
 2. 도메인 — `Translation` · `TranslationItem` · JSONL 파서(줄 단위 · 검증) · `TranslateUseCase`(자르기 → 요청 → 저장).
-3. 데이터 — drift DB · 사진 저장 · `camera` 연결 · 벤더 어댑터 재사용(이미지 첨부 경로).
+3. 데이터 — drift DB · 사진 저장 · 벤더 어댑터 재사용(이미지 첨부 경로).
 4. 화면 — 도구 탭 · 카메라 · 사각형 · 결과 · 직원에게 보여주기 · 기록 · 설정 · 홈 화면 바로가기. 공통 위젯(`AppPlaceholder` · `AppBanner` · `showAppSheet` · `AppSelectTile`)과 [UI 가이드](../../../apps/walk/docs/ui-guide.md).
 5. 이어서 묻기 — `ChatOpenRequest` union · `ChatCubit` 시드 진입점 · 셸 탭 전환(§8).
 6. 백업 영역 · 사용량 · 360dp/1.3배 폭 검사 · 기기 QA(대만 메뉴 사진).

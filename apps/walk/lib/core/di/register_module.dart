@@ -34,6 +34,7 @@ import '../../data/feed/feed_config.dart';
 import '../../data/location/database/location_database.dart';
 import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
+import '../../data/translate/database/translate_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../domain/backup/backup_area_source.dart';
@@ -58,6 +59,7 @@ FutureOr<void> disposeChatDatabase(ChatDatabase db) => db.close();
 FutureOr<void> disposeLocationDatabase(LocationDatabase db) => db.close();
 
 FutureOr<void> disposeScheduleDatabase(ScheduleDatabase db) => db.close();
+FutureOr<void> disposeTranslateDatabase(TranslateDatabase db) => db.close();
 
 /// 직접 소유하지 않는 인스턴스 등록.
 @module
@@ -95,6 +97,10 @@ abstract class RegisterModule {
   @LazySingleton(dispose: disposeScheduleDatabase)
   ScheduleDatabase scheduleDatabase() =>
       ScheduleDatabase(openScheduleDatabase());
+
+  @LazySingleton(dispose: disposeTranslateDatabase)
+  TranslateDatabase translateDatabase() =>
+      TranslateDatabase(openTranslateDatabase());
 
   /// 일기 미디어가 사는 폴더. DI 준비 중에 경로를 받아 둔다.
   @preResolve

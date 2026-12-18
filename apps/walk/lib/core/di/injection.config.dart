@@ -100,6 +100,10 @@ import '../../data/transit/odsay_transit_client.dart' as _i90;
 import '../../data/transit/prefs_recent_points.dart' as _i697;
 import '../../data/transit/prefs_transit_cache.dart' as _i233;
 import '../../data/transit/secure_transit_key_store.dart' as _i258;
+import '../../data/translate/database/translate_database.dart' as _i39;
+import '../../data/translate/drift_translation_repository.dart' as _i317;
+import '../../data/translate/file_translate_photo_store.dart' as _i503;
+import '../../data/translate/prefs_translate_settings.dart' as _i920;
 import '../../data/walk/health/health_gateway.dart' as _i332;
 import '../../data/walk/repository/health_connect_activity_repository.dart'
     as _i1016;
@@ -219,6 +223,10 @@ import '../../domain/transit/usecase/search_stations.dart' as _i341;
 import '../../domain/transit/usecase/transit_api_key.dart' as _i920;
 import '../../domain/transit/usecase/transit_point_suggestions.dart' as _i221;
 import '../../domain/transit/usecase/verify_transit_key.dart' as _i1051;
+import '../../domain/translate/translate_photo_store.dart' as _i565;
+import '../../domain/translate/translate_settings.dart' as _i227;
+import '../../domain/translate/translation_repository.dart' as _i730;
+import '../../domain/translate/translator.dart' as _i677;
 import '../../domain/walk/repository/activity_repository.dart' as _i204;
 import '../../domain/walk/usecase/walk_use_case.dart' as _i5;
 import '../../domain/weather/repository/weather_repository.dart' as _i903;
@@ -296,6 +304,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.scheduleDatabase(),
       dispose: _i291.disposeScheduleDatabase,
     );
+    gh.lazySingleton<_i39.TranslateDatabase>(
+      () => registerModule.translateDatabase(),
+      dispose: _i291.disposeTranslateDatabase,
+    );
     gh.lazySingleton<_i715.RingScreen>(() => _i715.RingScreen());
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
@@ -331,6 +343,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i194.ScreenLockSettings>(
       () => _i952.ChannelScreenLockSettings(),
+    );
+    gh.lazySingleton<_i730.TranslationRepository>(
+      () => _i317.DriftTranslationRepository(gh<_i39.TranslateDatabase>()),
     );
     gh.lazySingleton<_i752.ChatHistoryRepository>(
       () => _i991.DriftChatHistoryRepository(
@@ -443,6 +458,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i935.ImageGenerator>(
       () => _i857.OpenAiImageGenerator(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i227.TranslateSettings>(
+      () => _i920.PrefsTranslateSettings(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i920.TransitApiKey>(
       () => registerModule.transitApiKey(
         gh<_i910.TransitKeyStore>(),
@@ -516,6 +534,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i519.Client>(),
         gh<_i546.CommuteApiKeys>(),
         gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i565.TranslatePhotoStore>(
+      () => _i503.FileTranslatePhotoStore(
+        gh<_i497.Directory>(instanceName: 'appDocs'),
       ),
     );
     gh.lazySingleton<_i961.HolidayCalendar>(
@@ -680,6 +703,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i488.RouteFinder>(),
         gh<_i960.SubwayArrivalSource>(),
         gh<_i546.CommuteApiKeys>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i677.Translator>(
+      () => _i677.Translator(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i227.TranslateSettings>(),
+        gh<_i730.TranslationRepository>(),
+        gh<_i565.TranslatePhotoStore>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
       ),
     );

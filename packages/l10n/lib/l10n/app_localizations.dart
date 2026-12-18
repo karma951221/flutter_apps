@@ -12634,6 +12634,294 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'고정'**
   String get walkChatWikiPinnedBadge;
+
+  /// 도구 탭 상단 탭 — 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkToolsTabTranslate;
+
+  /// 비용 화면: 기능 — 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 번역'**
+  String get walkChatCostFeatureTranslate;
+
+  /// 번역 탭: 카메라로 찍기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 찍기'**
+  String get walkTranslateTakePhoto;
+
+  /// 번역 탭: 앨범에서 고르기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범에서'**
+  String get walkTranslatePickPhoto;
+
+  /// 번역 탭: 대상 언어 칩. 누르면 언어 고르기
+  ///
+  /// In ko, this message translates to:
+  /// **'{language}로 번역'**
+  String walkTranslateTarget(String language);
+
+  /// 번역 탭: 기록이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요'**
+  String get walkTranslateEmpty;
+
+  /// 번역 탭: 기록 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 번역'**
+  String get walkTranslateRecent;
+
+  /// 번역 탭: 키 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하려면 물어보기에 AI 키를 연결해 주세요'**
+  String get walkTranslateNoKey;
+
+  /// 번역 탭: 키 없음 → 물어보기 설정 열기
+  ///
+  /// In ko, this message translates to:
+  /// **'연결하러 가기'**
+  String get walkTranslateOpenChatSettings;
+
+  /// 번역 첫 사용 동의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 보낼까요?'**
+  String get walkTranslateConsentTitle;
+
+  /// 번역 첫 사용 동의 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하려면 고른 부분의 사진이 {vendor}로 보내져요. 사람 얼굴이나 카드 번호가 찍히지 않게 해 주세요.'**
+  String walkTranslateConsentNotice(String vendor);
+
+  /// 번역 동의 수락
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get walkTranslateConsentAccept;
+
+  /// 번역 동의 거절
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get walkTranslateConsentDecline;
+
+  /// 사각형 조절 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 부분'**
+  String get walkTranslateCropTitle;
+
+  /// 사각형 조절 화면 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'모서리를 끌어 번역할 부분을 고르세요'**
+  String get walkTranslateCropHint;
+
+  /// 사각형 조절 화면: 번역 시작 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkTranslateCropAction;
+
+  /// 번역 화면 닫기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkTranslateClose;
+
+  /// 번역 시작 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 불러오지 못했어요'**
+  String get walkTranslateStartFailed;
+
+  /// 결과 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkTranslateResultTitle;
+
+  /// 결과 화면: 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하는 중…'**
+  String get walkTranslateWorking;
+
+  /// 결과 화면: 받기 멈추기
+  ///
+  /// In ko, this message translates to:
+  /// **'멈추기'**
+  String get walkTranslateStop;
+
+  /// 결과 화면: 다시 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'다시'**
+  String get walkTranslateRetry;
+
+  /// 결과 화면 ⋮: 상위 모델로 다시
+  ///
+  /// In ko, this message translates to:
+  /// **'더 정확하게 다시'**
+  String get walkTranslateRetryAccurate;
+
+  /// 결과 화면 ⋮: 지우기
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkTranslateDelete;
+
+  /// 지운 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'번역을 지웠어요'**
+  String get walkTranslateDeleted;
+
+  /// 지우기 되돌리기
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkTranslateUndo;
+
+  /// 결과 화면: 부분 완료 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일부만 번역했어요'**
+  String get walkTranslatePartial;
+
+  /// 결과 화면: 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하지 못했어요. 연결을 확인하고 다시 해 보세요'**
+  String get walkTranslateFailed;
+
+  /// 결과 화면: 글자 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 글자를 찾지 못했어요'**
+  String get walkTranslateNone;
+
+  /// 결과 화면: 이미 대상 언어
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 {language}예요'**
+  String walkTranslateSame(String language);
+
+  /// 결과 머리: 종류 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴판'**
+  String get walkTranslateKindMenu;
+
+  /// 결과 머리: 종류 — 글
+  ///
+  /// In ko, this message translates to:
+  /// **'안내문'**
+  String get walkTranslateKindText;
+
+  /// 결과 머리: 종류 — 섞임
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴 · 안내'**
+  String get walkTranslateKindMixed;
+
+  /// 결과 화면: 고른 항목 직원에게 보여주기
+  ///
+  /// In ko, this message translates to:
+  /// **'보여주기 ({count})'**
+  String walkTranslateShow(int count);
+
+  /// 보여주기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직원에게 보여주기'**
+  String get walkTranslateShowTitle;
+
+  /// 결과 화면 아래 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'항목을 누르면 골라서 직원에게 원문을 크게 보여줄 수 있어요. 길게 누르면 원문을 복사해요'**
+  String get walkTranslateSelectHint;
+
+  /// 원문 복사 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'원문을 복사했어요'**
+  String get walkTranslateCopied;
+
+  /// 수량 줄이기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'하나 빼기'**
+  String get walkTranslateLess;
+
+  /// 수량 늘리기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'하나 더'**
+  String get walkTranslateMore;
+
+  /// 번역 ⋮: 설정
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 설정'**
+  String get walkTranslateSettings;
+
+  /// 번역 설정: 대상 언어
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 언어'**
+  String get walkTranslateSettingTarget;
+
+  /// 번역 설정: 상위 모델
+  ///
+  /// In ko, this message translates to:
+  /// **'정확하게'**
+  String get walkTranslateSettingAccurate;
+
+  /// 번역 설정: 정확하게 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'느리고 비싸지만 손글씨 · 흐린 사진에 강해요'**
+  String get walkTranslateSettingAccurateHint;
+
+  /// 번역 설정: 읽는 법
+  ///
+  /// In ko, this message translates to:
+  /// **'읽는 법 보이기'**
+  String get walkTranslateSettingReading;
+
+  /// 번역 설정: 작게 보내기
+  ///
+  /// In ko, this message translates to:
+  /// **'데이터 절약'**
+  String get walkTranslateSettingDataSaver;
+
+  /// 번역 설정: 데이터 절약 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 작게 보내 빨라지지만 작은 글씨는 놓칠 수 있어요'**
+  String get walkTranslateSettingDataSaverHint;
+
+  /// 번역 설정: GPT 연결일 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'GPT 로 번역하는 것은 시험하지 않았어요'**
+  String get walkTranslateGptUnverified;
+
+  /// 결과 화면: 사진 크게
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 크게 보기'**
+  String get walkTranslateShowPhoto;
 }
 
 class _AppLocalizationsDelegate

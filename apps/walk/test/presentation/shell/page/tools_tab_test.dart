@@ -66,6 +66,10 @@ class _NoHolidays implements HolidayCalendar {
       const HolidaySource.bundled(firstYear: 2026, lastYear: 2027);
 }
 
+/// 상단 탭이 넷(번역 추가, 2026-12-18)이라 en · 360dp · 1.3배에서 약 0.7배까지 준다. 사용자 결정으로
+/// 도구 탭만 하한을 낮춘다(기록 탭은 기본 0.8 그대로).
+const toolsTabsMinScale = 0.65;
+
 void main() {
   final h = SettingsHarness();
   late AlarmListCubit alarms;
@@ -289,11 +293,11 @@ void main() {
     expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 — 지도 · 걷기는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
-    expect(topTabLabels(tester), ['알람', '일정', '날씨']);
+    expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역']);
     // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
     expect(
       find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
@@ -335,7 +339,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expectTopTabsFit(tester);
+      expectTopTabsFit(tester, minScale: toolsTabsMinScale);
     });
   }
 
@@ -412,7 +416,7 @@ void main() {
           tester.getRect(find.byIcon(Icons.search)).right,
           lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
         );
-        expectTopTabsFit(tester);
+        expectTopTabsFit(tester, minScale: toolsTabsMinScale);
       });
     }
   });

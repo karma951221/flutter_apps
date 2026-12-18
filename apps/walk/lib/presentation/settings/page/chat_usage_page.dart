@@ -514,5 +514,6 @@ String _featureName(AppLocalizations l10n, ChatUsageFeature feature) =>
       ChatUsageFeature.diary => l10n.walkChatCostFeatureDiary,
       ChatUsageFeature.memory => l10n.walkChatCostFeatureMemory,
       ChatUsageFeature.image => l10n.walkChatCostFeatureImage,
+      ChatUsageFeature.translate => l10n.walkChatCostFeatureTranslate,
       ChatUsageFeature.other => l10n.walkChatCostFeatureOther,
     };

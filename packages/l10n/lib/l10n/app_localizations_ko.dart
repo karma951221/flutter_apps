@@ -7111,4 +7111,158 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkChatWikiPinnedBadge => '고정';
+
+  @override
+  String get walkToolsTabTranslate => '번역';
+
+  @override
+  String get walkChatCostFeatureTranslate => '사진 번역';
+
+  @override
+  String get walkTranslateTakePhoto => '사진 찍기';
+
+  @override
+  String get walkTranslatePickPhoto => '앨범에서';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return '$language로 번역';
+  }
+
+  @override
+  String get walkTranslateEmpty => '메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요';
+
+  @override
+  String get walkTranslateRecent => '최근 번역';
+
+  @override
+  String get walkTranslateNoKey => '번역하려면 물어보기에 AI 키를 연결해 주세요';
+
+  @override
+  String get walkTranslateOpenChatSettings => '연결하러 가기';
+
+  @override
+  String get walkTranslateConsentTitle => '사진을 보낼까요?';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return '번역하려면 고른 부분의 사진이 $vendor로 보내져요. 사람 얼굴이나 카드 번호가 찍히지 않게 해 주세요.';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => '보내기';
+
+  @override
+  String get walkTranslateConsentDecline => '취소';
+
+  @override
+  String get walkTranslateCropTitle => '번역할 부분';
+
+  @override
+  String get walkTranslateCropHint => '모서리를 끌어 번역할 부분을 고르세요';
+
+  @override
+  String get walkTranslateCropAction => '번역';
+
+  @override
+  String get walkTranslateClose => '닫기';
+
+  @override
+  String get walkTranslateStartFailed => '사진을 불러오지 못했어요';
+
+  @override
+  String get walkTranslateResultTitle => '번역';
+
+  @override
+  String get walkTranslateWorking => '번역하는 중…';
+
+  @override
+  String get walkTranslateStop => '멈추기';
+
+  @override
+  String get walkTranslateRetry => '다시';
+
+  @override
+  String get walkTranslateRetryAccurate => '더 정확하게 다시';
+
+  @override
+  String get walkTranslateDelete => '지우기';
+
+  @override
+  String get walkTranslateDeleted => '번역을 지웠어요';
+
+  @override
+  String get walkTranslateUndo => '되돌리기';
+
+  @override
+  String get walkTranslatePartial => '일부만 번역했어요';
+
+  @override
+  String get walkTranslateFailed => '번역하지 못했어요. 연결을 확인하고 다시 해 보세요';
+
+  @override
+  String get walkTranslateNone => '번역할 글자를 찾지 못했어요';
+
+  @override
+  String walkTranslateSame(String language) {
+    return '이미 $language예요';
+  }
+
+  @override
+  String get walkTranslateKindMenu => '메뉴판';
+
+  @override
+  String get walkTranslateKindText => '안내문';
+
+  @override
+  String get walkTranslateKindMixed => '메뉴 · 안내';
+
+  @override
+  String walkTranslateShow(int count) {
+    return '보여주기 ($count)';
+  }
+
+  @override
+  String get walkTranslateShowTitle => '직원에게 보여주기';
+
+  @override
+  String get walkTranslateSelectHint =>
+      '항목을 누르면 골라서 직원에게 원문을 크게 보여줄 수 있어요. 길게 누르면 원문을 복사해요';
+
+  @override
+  String get walkTranslateCopied => '원문을 복사했어요';
+
+  @override
+  String get walkTranslateLess => '하나 빼기';
+
+  @override
+  String get walkTranslateMore => '하나 더';
+
+  @override
+  String get walkTranslateSettings => '번역 설정';
+
+  @override
+  String get walkTranslateSettingTarget => '번역할 언어';
+
+  @override
+  String get walkTranslateSettingAccurate => '정확하게';
+
+  @override
+  String get walkTranslateSettingAccurateHint => '느리고 비싸지만 손글씨 · 흐린 사진에 강해요';
+
+  @override
+  String get walkTranslateSettingReading => '읽는 법 보이기';
+
+  @override
+  String get walkTranslateSettingDataSaver => '데이터 절약';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      '사진을 작게 보내 빨라지지만 작은 글씨는 놓칠 수 있어요';
+
+  @override
+  String get walkTranslateGptUnverified => 'GPT 로 번역하는 것은 시험하지 않았어요';
+
+  @override
+  String get walkTranslateShowPhoto => '사진 크게 보기';
 }

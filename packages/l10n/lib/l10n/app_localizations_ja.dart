@@ -7098,4 +7098,157 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkChatWikiPinnedBadge => '固定';
+
+  @override
+  String get walkToolsTabTranslate => '翻訳';
+
+  @override
+  String get walkChatCostFeatureTranslate => '写真翻訳';
+
+  @override
+  String get walkTranslateTakePhoto => '撮影';
+
+  @override
+  String get walkTranslatePickPhoto => 'アルバムから';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return '$languageに翻訳';
+  }
+
+  @override
+  String get walkTranslateEmpty => 'メニューや案内を撮ると、翻訳して説明します';
+
+  @override
+  String get walkTranslateRecent => '最近の翻訳';
+
+  @override
+  String get walkTranslateNoKey => '翻訳するには「質問」でAIキーを接続してください';
+
+  @override
+  String get walkTranslateOpenChatSettings => '接続する';
+
+  @override
+  String get walkTranslateConsentTitle => '写真を送信しますか？';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return '翻訳のため、選んだ範囲の写真が$vendorに送信されます。人の顔やカード番号が写らないようにしてください。';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => '送信';
+
+  @override
+  String get walkTranslateConsentDecline => 'キャンセル';
+
+  @override
+  String get walkTranslateCropTitle => '翻訳する範囲';
+
+  @override
+  String get walkTranslateCropHint => '角をドラッグして翻訳する範囲を選んでください';
+
+  @override
+  String get walkTranslateCropAction => '翻訳';
+
+  @override
+  String get walkTranslateClose => '閉じる';
+
+  @override
+  String get walkTranslateStartFailed => '写真を読み込めませんでした';
+
+  @override
+  String get walkTranslateResultTitle => '翻訳';
+
+  @override
+  String get walkTranslateWorking => '翻訳中…';
+
+  @override
+  String get walkTranslateStop => '停止';
+
+  @override
+  String get walkTranslateRetry => '再試行';
+
+  @override
+  String get walkTranslateRetryAccurate => 'より正確に再翻訳';
+
+  @override
+  String get walkTranslateDelete => '削除';
+
+  @override
+  String get walkTranslateDeleted => '翻訳を削除しました';
+
+  @override
+  String get walkTranslateUndo => '元に戻す';
+
+  @override
+  String get walkTranslatePartial => '一部だけ翻訳しました';
+
+  @override
+  String get walkTranslateFailed => '翻訳できませんでした。接続を確認してもう一度お試しください';
+
+  @override
+  String get walkTranslateNone => '翻訳する文字が見つかりませんでした';
+
+  @override
+  String walkTranslateSame(String language) {
+    return 'すでに$languageです';
+  }
+
+  @override
+  String get walkTranslateKindMenu => 'メニュー';
+
+  @override
+  String get walkTranslateKindText => '文章';
+
+  @override
+  String get walkTranslateKindMixed => 'メニュー・案内';
+
+  @override
+  String walkTranslateShow(int count) {
+    return '見せる（$count）';
+  }
+
+  @override
+  String get walkTranslateShowTitle => '店員に見せる';
+
+  @override
+  String get walkTranslateSelectHint => '項目をタップして選ぶと、原文を大きく店員に見せられます。長押しでコピー';
+
+  @override
+  String get walkTranslateCopied => '原文をコピーしました';
+
+  @override
+  String get walkTranslateLess => '1つ減らす';
+
+  @override
+  String get walkTranslateMore => '1つ増やす';
+
+  @override
+  String get walkTranslateSettings => '翻訳設定';
+
+  @override
+  String get walkTranslateSettingTarget => '翻訳先の言語';
+
+  @override
+  String get walkTranslateSettingAccurate => '高精度';
+
+  @override
+  String get walkTranslateSettingAccurateHint => '遅く料金も高めですが、手書きやぼやけた写真に強いです';
+
+  @override
+  String get walkTranslateSettingReading => '読み方を表示';
+
+  @override
+  String get walkTranslateSettingDataSaver => 'データ節約';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      '写真を小さく送るので速くなりますが、小さな文字を見落とすことがあります';
+
+  @override
+  String get walkTranslateGptUnverified => 'GPTでの翻訳はテストしていません';
+
+  @override
+  String get walkTranslateShowPhoto => '写真を拡大';
 }
