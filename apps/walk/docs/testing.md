@@ -986,7 +986,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
 `test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
-`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/domain/feed/ai_action/feed_actions_test.dart` · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/domain/feed/ai_action/feed_actions_test.dart` · `test/presentation/chat/cubit/chat_cubit_ai_action_test.dart`(물어보기 말풍선 카드) · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
 
 | # | 할 일 | 기대 |
 |---|---|---|
@@ -1009,6 +1009,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM-17 | "지도 보여 줘" · "위치 기록 켜 줘" · "API 키 바꾸고 싶어" | 기록 › 지도로 옮김 · 지도 설정이 열리고 거기서 켜라고 안내 · 물어보기 설정이 열림. 돌아오면 AI 줄이 그대로 |
 | AM-18 | "어두운 화면으로 바꿔 줘" | 앱이 곧바로 다크, 카드 "화면 테마 바꿈 · 다크" [되돌리기]면 원래대로 |
 | AM-19 | "북마크한 글 뭐 있어?" → "첫 번째 북마크 빼 줘" | 목록을 말로 답하고 북마크를 뺀 카드. 피드 북마크 화면을 다시 열면 빠져 있다 |
+| AM-20 | 물어보기 탭에서 "내일 7시 알람 맞춰 주고 우유 사기 할 일 넣어 줘" → "할 일은 지워 줘" | 답 말풍선 아래 결과 카드 둘, 알람 탭 목록에 곧바로 보임. 확인 카드 → [지우기]. 대화를 다시 열면 카드는 없다 |
 
 ## 할 일 기기 시나리오 — 대기
 

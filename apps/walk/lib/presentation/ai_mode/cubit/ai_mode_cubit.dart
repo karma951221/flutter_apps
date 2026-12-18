@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/ai_action/ai_action.dart';
+import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/chat_settings.dart';
@@ -21,8 +22,10 @@ class AiModeCubit extends Cubit<AiModeState> {
     this._choice, {
     ChatHistorySettings? history,
     AiDiaryAccess? diaryAccess,
+    AiActionChanges? sharedChanges,
   }) : _history = history,
        _diaryAccess = diaryAccess,
+       _shared = sharedChanges,
        super(const AiModeState());
 
   final ChatSession _session;
@@ -31,6 +34,14 @@ class AiModeCubit extends Cubit<AiModeState> {
 
   /// [내 기록 참고] 선택(물어보기와 같은 값). null(테스트)이면 켬.
   final ChatHistorySettings? _history;
+
+  /// 앱 전체 변화 알림(물어보기 탭과 같이 쓴다). null(테스트)이면 [changes] 로만.
+  final AiActionChanges? _shared;
+
+  void _notify(AiActionArea area) {
+    _changes.add(area);
+    _shared?.notify(area);
+  }
 
   /// 일기 잠금이 풀렸는가. 잠긴 동안은 [내 기록 참고]를 켜 두었어도 기록 도구(일기 찾기 등)를 싣지 않는다.
   /// null(테스트)이면 풀린 것으로 본다.
@@ -202,7 +213,7 @@ class AiModeCubit extends Cubit<AiModeState> {
       callId,
       ok ? AiModeCardStatus.undone : AiModeCardStatus.undoFailed,
     );
-    if (ok) _changes.add(card.receipt!.area);
+    if (ok) _notify(card.receipt!.area);
   }
 
   /// 확인 카드 [callId] 에 답한다.
@@ -225,7 +236,7 @@ class AiModeCubit extends Cubit<AiModeState> {
       case ChatText(:final delta):
         _updateLast((t) => t.copyWith(answer: t.answer + delta));
       case ChatActionDone(:final callId, :final receipt):
-        _changes.add(receipt.area);
+        _notify(receipt.area);
         _upsert(
           AiModeCard(
             callId: callId,

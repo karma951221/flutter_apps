@@ -105,6 +105,7 @@ import '../../data/walk/repository/health_connect_activity_repository.dart'
 import '../../data/weather/open_meteo_weather_repository.dart' as _i850;
 import '../../data/weather/prefs_weather_cache.dart' as _i370;
 import '../../data/weather/weather_location_source.dart' as _i1033;
+import '../../domain/ai_action/ai_action_changes.dart' as _i471;
 import '../../domain/ai_action/ai_actions.dart' as _i286;
 import '../../domain/ai_action/ai_screen.dart' as _i354;
 import '../../domain/ai_action/app_actions.dart' as _i569;
@@ -304,6 +305,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i471.AiActionChanges>(() => _i471.AiActionChanges());
     gh.lazySingleton<_i354.AiScreenRequests>(() => _i354.AiScreenRequests());
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
@@ -1134,6 +1136,7 @@ extension GetItInjectableX on _i174.GetIt {
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
         forms: gh<_i1056.AiFillForms>(),
+        actions: gh<_i286.AiActions>(),
       ),
     );
     gh.lazySingleton<_i1000.BackupService>(

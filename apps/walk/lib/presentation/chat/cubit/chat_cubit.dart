@@ -1,3 +1,5 @@
+import '../../../domain/ai_action/ai_action_changes.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -72,11 +74,13 @@ class ChatCubit extends Cubit<ChatState> {
     ChatHistorySettings? historySettings,
     ChatMemorizer? memorizer,
     bool Function()? canMemorize,
+    AiActionChanges? actionChanges,
     void Function(VoidCallback) schedulePostFrame = _addPostFrame,
     Duration tick = const Duration(seconds: 1),
   }) : _historySettings = historySettings,
        _memorizer = memorizer,
        _canMemorize = canMemorize,
+       _actionChanges = actionChanges,
        _schedulePostFrame = schedulePostFrame,
        _tick = tick,
        super(
@@ -135,6 +139,9 @@ class ChatCubit extends Cubit<ChatState> {
   /// 지금 자동 기억을 돌려도 되는가(잠기지 않았나). 떠나는 순간에 한 번 본다 — 앱이 백그라운드로
   /// 가며 곧 잠기더라도 떠날 때 보던 대화는 정리한다. null 이면 늘 된다.
   final bool Function()? _canMemorize;
+
+  /// 앱 조작을 앱 전체에 알린다(셸이 알람 목록 · 테마를 다시 읽는다). null(테스트)이면 알리지 않는다.
+  final AiActionChanges? _actionChanges;
 
   /// 경과 초를 다시 재는 간격.
   final Duration _tick;
@@ -1007,14 +1014,30 @@ class ChatCubit extends Cubit<ChatState> {
           ),
         );
         _onWriteFinished(callId, summary);
+        // 확인했는데 저장 결과(actionDone)가 오지 않았다 — 하지 못했다.
+        if (_actionCard(callId)?.status == AiModeCardStatus.applying) {
+          _setActionStatus(callId, AiModeCardStatus.failed);
+        }
       case ChatRoundStarted():
         break;
-      // 앱 조작 도구는 AI 모드 세션에만 실린다 — 이 탭의 세션에서는 오지 않는다. 혹시 오면 확인을
-      // 기다리며 멈추지 않게 거절로 답한다.
-      case ChatActionDone():
-        break;
-      case ChatActionConfirm(:final callId):
-        _session.decide(callId, false);
+      case ChatActionDone(:final callId, :final receipt):
+        _actionChanges?.notify(receipt.area);
+        _upsertAction(
+          AiModeCard(
+            callId: callId,
+            status: AiModeCardStatus.saved,
+            receipt: receipt,
+            preview: _actionCard(callId)?.preview,
+          ),
+        );
+      case ChatActionConfirm(:final callId, :final preview):
+        _upsertAction(
+          AiModeCard(
+            callId: callId,
+            status: AiModeCardStatus.confirming,
+            preview: preview,
+          ),
+        );
       case ChatFormFillReady(:final callId, :final draft):
         emit(
           state.copyWith(
@@ -1127,6 +1150,78 @@ class ChatCubit extends Cubit<ChatState> {
     WriteDelete() => ChatToolKind.deleteFile,
     null => ChatToolKind.other,
   };
+
+  /// 앱 조작 결과 카드 [callId] 를 되돌린다.
+  Future<void> undoAction(String callId) async {
+    final card = _actionCard(callId);
+    final undo = card?.receipt?.undo;
+    if (card == null || undo == null || card.status != AiModeCardStatus.saved) {
+      return;
+    }
+    _setActionStatus(callId, AiModeCardStatus.undoing);
+    bool ok;
+    try {
+      ok = await undo();
+    } on Object {
+      ok = false;
+    }
+    if (isClosed) return;
+    _setActionStatus(
+      callId,
+      ok ? AiModeCardStatus.undone : AiModeCardStatus.undoFailed,
+    );
+    if (ok) _actionChanges?.notify(card.receipt!.area);
+  }
+
+  /// 확인 카드 [callId] 에 답한다.
+  void confirmAction(String callId, bool approved) {
+    if (_actionCard(callId)?.status != AiModeCardStatus.confirming) return;
+    _setActionStatus(
+      callId,
+      approved ? AiModeCardStatus.applying : AiModeCardStatus.declined,
+    );
+    _session.decide(callId, approved);
+  }
+
+  AiModeCard? _actionCard(String callId) {
+    for (final b in state.bubbles) {
+      for (final c in b.actions) {
+        if (c.callId == callId) return c;
+      }
+    }
+    return null;
+  }
+
+  void _upsertAction(AiModeCard card) => emit(
+    state.copyWith(
+      bubbles: _withLast(
+        (b) => b.copyWith(
+          actions: b.actions.any((c) => c.callId == card.callId)
+              ? [
+                  for (final c in b.actions)
+                    if (c.callId == card.callId) card else c,
+                ]
+              : [...b.actions, card],
+        ),
+      ),
+    ),
+  );
+
+  void _setActionStatus(String callId, AiModeCardStatus status) => emit(
+    state.copyWith(
+      bubbles: [
+        for (final b in state.bubbles)
+          b.actions.any((c) => c.callId == callId)
+              ? b.copyWith(
+                  actions: [
+                    for (final c in b.actions)
+                      c.callId == callId ? c.copyWith(status: status) : c,
+                  ],
+                )
+              : b,
+      ],
+    ),
+  );
 
   /// 화면이 [ChatState.formRequest] 로 작성 화면을 열었다.
   void consumeFormRequest() {

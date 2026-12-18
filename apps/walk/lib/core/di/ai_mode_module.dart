@@ -19,8 +19,8 @@ import '../../domain/profile/profile_repository.dart';
 /// AI 모드 세션의 이름. 물어보기 탭의 세션(이름 없는 싱글턴)과 대화 · 진행을 나누지 않는다.
 const aiModeSessionName = 'aiModeSession';
 
-/// AI 모드가 쓰는 두 번째 [ChatSession]. 물어보기 탭과 같은 키 · 모델 · 사용량 기록을 쓰지만
-/// 앱 조작 도구([AiActions])를 싣고, 대화는 저장하지 않는다(임시 대화 — 위키 · 지난 대화 찾기 없음).
+/// AI 모드가 쓰는 두 번째 [ChatSession]. 물어보기 탭과 같은 키 · 모델 · 사용량 기록 · 앱 조작 도구([AiActions])를
+/// 쓰지만 대화는 저장하지 않는다(임시 대화 — 위키 · 지난 대화 찾기 없음). 답은 짧게(`aiMode`).
 @module
 abstract class AiModeModule {
   @lazySingleton
@@ -57,5 +57,6 @@ abstract class AiModeModule {
     style: style,
     forms: forms,
     actions: actions,
+    aiMode: true,
   )..reset(temporary: true);
 }

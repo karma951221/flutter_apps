@@ -192,21 +192,25 @@ void main() {
     choice = ChatModelChoice(settings, catalog, verifier, clock);
   });
 
-  ChatSession session(ChatModel model, {List<AiAction>? actions}) =>
-      ChatSession(
-        FakeChatModelRegistry({ChatVendor.anthropic: model}),
-        tools,
-        settings,
-        choice,
-        clock,
-        FakeChatUsageLog(),
-        _SeqIds(),
-        const NoopChatTrace(),
-        _NoWiki(),
-        _MockWikiTools(),
-        workspace,
-        actions: actions == null ? null : AiActions.of([_Group(actions)]),
-      );
+  ChatSession session(
+    ChatModel model, {
+    List<AiAction>? actions,
+    bool aiMode = true,
+  }) => ChatSession(
+    FakeChatModelRegistry({ChatVendor.anthropic: model}),
+    tools,
+    settings,
+    choice,
+    clock,
+    FakeChatUsageLog(),
+    _SeqIds(),
+    const NoopChatTrace(),
+    _NoWiki(),
+    _MockWikiTools(),
+    workspace,
+    actions: actions == null ? null : AiActions.of([_Group(actions)]),
+    aiMode: aiMode,
+  );
 
   ({List<ChatEvent> events, Future<void> done}) listen(
     ChatSession chat,
@@ -241,7 +245,23 @@ void main() {
       expect(request.system, contains('할 일 규칙'));
     });
 
-    test('물어보기 세션(도구 없음)은 싣지 않는다', () async {
+    test('물어보기 탭 세션은 앱 조작 규칙 · 도구는 싣고 AI 모드 줄은 뺀다', () async {
+      final model = _FakeModel([_answer('네')]);
+      final chat = session(
+        model,
+        actions: [_Action('todo_create', () => const AiActionOutcome.done({}))],
+        aiMode: false,
+      );
+
+      await chat.ask('질문').toList();
+
+      final request = model.requests.single;
+      expect(request.tools.map((t) => t.name), contains('todo_create'));
+      expect(request.system, contains('너는 앱을 직접 조작할 수 있다'));
+      expect(request.system, isNot(contains('지금은 AI 모드다')));
+    });
+
+    test('도구가 없는 세션은 싣지 않는다', () async {
       final model = _FakeModel([_answer('네')]);
 
       await session(model).ask('질문').toList();

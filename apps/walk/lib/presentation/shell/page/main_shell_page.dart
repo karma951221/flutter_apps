@@ -18,6 +18,7 @@ import '../../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../../domain/alarm/usecase/ring_archiver.dart';
 import '../../../domain/alarm/widget/next_alarm_widget.dart';
 import '../../../domain/ai_action/ai_action.dart';
+import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/ai_action/ai_screen.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/diary/ai_action/ai_diary_access.dart';
@@ -228,6 +229,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
               ? getIt<ChatHistorySettings>()
               : null,
           diaryAccess: _aiDiaryAccess,
+          sharedChanges: getIt.isRegistered<AiActionChanges>()
+              ? getIt<AiActionChanges>()
+              : null,
         )
       : null;
 
@@ -273,23 +277,28 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     unawaited(getIt<DiaryUseCase>().cleanOrphans().catchError((Object _) {}));
     _alarms.load();
     // AI 모드가 알람을 바꾸면 목록을 다시 읽는다 — 알람 목록은 저장소 변화를 듣지 않는다.
-    _aiChanges = _aiMode?.changes.listen((area) {
-      switch (area) {
-        case AiActionArea.alarm:
-          _alarms.load();
-        // 걸음 목표는 앱 위(MaterialApp 위)의 cubit 이 들고 있다.
-        case AiActionArea.walk:
-          if (mounted) context.read<StepGoalCubit>().reload();
-        // 테마도 앱 위 cubit 이다.
-        case AiActionArea.settings:
-          if (mounted) context.read<ThemeCubit>().reload();
-        case AiActionArea.event ||
-            AiActionArea.todo ||
-            AiActionArea.diary ||
-            AiActionArea.feed:
-          break; // 저장소 변화를 화면이 스스로 듣는다.
-      }
-    });
+    // 물어보기 탭과 AI 모드가 같이 낸다.
+    _aiChanges =
+        (getIt.isRegistered<AiActionChanges>()
+                ? getIt<AiActionChanges>().changes
+                : _aiMode?.changes)
+            ?.listen((area) {
+              switch (area) {
+                case AiActionArea.alarm:
+                  _alarms.load();
+                // 걸음 목표는 앱 위(MaterialApp 위)의 cubit 이 들고 있다.
+                case AiActionArea.walk:
+                  if (mounted) context.read<StepGoalCubit>().reload();
+                // 테마도 앱 위 cubit 이다.
+                case AiActionArea.settings:
+                  if (mounted) context.read<ThemeCubit>().reload();
+                case AiActionArea.event ||
+                    AiActionArea.todo ||
+                    AiActionArea.diary ||
+                    AiActionArea.feed:
+                  break; // 저장소 변화를 화면이 스스로 듣는다.
+              }
+            });
     _aiDiaryAccess?.unlocked = _diaryLock.state is LockUnlocked;
     _aiDiaryLock = _diaryLock.stream.listen(
       (lock) => _aiDiaryAccess?.unlocked = lock is LockUnlocked,

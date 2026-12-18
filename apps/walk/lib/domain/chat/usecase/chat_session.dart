@@ -233,15 +233,17 @@ class ChatSession {
     ChatMemorySettings? memory,
     ChatSearchTools? chatSearch,
     AiFillForms? forms,
-    // 물어보기 탭(이 싱글턴)은 앱 조작 도구를 싣지 않는다 — AI 모드 세션만 모듈이 넘긴다.
-    @ignoreParam AiActions? actions,
+    AiActions? actions,
+    // AI 모드 입력 줄의 세션인가(모듈이 참으로 만든다) — 답을 짧게, 화면을 띄워 둔 채 시킨다는 줄을 더한다.
+    @ignoreParam bool aiMode = false,
   }) : _profile = profile,
        _style = style,
        _imageTools = imageTools,
        _memory = memory,
        _chatSearch = chatSearch,
        _forms = forms?.all ?? const [],
-       _actions = actions;
+       _actions = actions,
+       _aiMode = aiMode;
 
   final ChatModelRegistry _registry;
   final LifeTools _tools;
@@ -277,6 +279,9 @@ class ChatSession {
   /// AI 모드 앱 조작 도구(일정 · 할 일 등). null 이면 싣지 않는다. 사용자가 AI 모드를 켜며 동의했으므로
   /// [useRecords] 와 상관없이 싣는다 — 그 밖의 기록 도구(일기 · 걸음 등)는 [useRecords] 를 따른다.
   final AiActions? _actions;
+
+  /// AI 모드 입력 줄의 세션인가.
+  final bool _aiMode;
 
   /// 이름이 [name] 인 AI 모드 도구. 실리지 않았으면 null.
   AiAction? _actionOf(String name) => _actions?.byName(name);
@@ -1544,7 +1549,7 @@ class ChatSession {
     return '$rules'
         '$_attachmentRule\n'
         '${forms.map((f) => '${f.chatRule}\n').join()}'
-        '${actions == null ? '' : '$_actionRule\n${actions.rules}\n'}'
+        '${actions == null ? '' : '$_actionRule\n${_aiMode ? '$_aiModeLine\n' : ''}${actions.rules}\n'}'
         '${records ? '$_workspaceRule\n$_writeRule\n' : ''}'
         '${imageTool ? '$_imageRule\n' : ''}'
         '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'
@@ -1555,13 +1560,16 @@ class ChatSession {
         '오늘은 $today, 시간대는 ${now.timeZoneName} 이다.';
   }
 
-  /// AI 모드 — 앱을 직접 조작한다. 폼 채우기보다 앞선다.
+  /// 앱을 직접 조작하는 도구 — 폼 채우기보다 앞선다(물어보기 탭 · AI 모드 공통).
   static const _actionRule =
-      '지금은 AI 모드다. 사용자는 앱 화면을 띄워 둔 채 일을 시킨다. 일정 · 할 일을 넣거나 고치라고 하면 '
-      'fill_*_form 으로 작성 화면을 열지 말고 아래 도구로 바로 저장한다(사용자가 "화면 열어 줘" · "내가 '
-      '쓸게" 라고 할 때만 fill_*_form). 이미 있는 항목을 고칠 때는 먼저 읽어서 id 를 찾는다. 무엇을 '
-      '가리키는지 모호하면 저장하지 말고 짧게 되묻는다. 답은 한두 문장으로 짧게 — 한 일은 결과 카드가 '
-      '화면에 보인다.';
+      '너는 앱을 직접 조작할 수 있다. 일정 · 할 일 · 알람 · 일기 등을 넣거나 고치라고 하면 fill_*_form 으로 '
+      '작성 화면을 열지 말고 아래 도구로 바로 저장한다(사용자가 "화면 열어 줘" · "내가 쓸게" 라고 할 때만 '
+      'fill_*_form). 이미 있는 항목을 고칠 때는 먼저 읽어서 id 를 찾는다. 무엇을 가리키는지 모호하면 저장하지 '
+      '말고 짧게 되묻는다. 한 일은 결과 카드로 보이고 사용자가 되돌릴 수 있다.';
+
+  /// AI 모드 입력 줄에서만.
+  static const _aiModeLine =
+      '지금은 AI 모드다. 사용자는 앱 화면을 띄워 둔 채 일을 시킨다. 답은 한두 문장으로 짧게.';
 
   /// 이 질문에 실린 폼 중 이름이 [name] 인 것.
   static AiFillForm? _formOf(List<AiFillForm> forms, String name) {

@@ -1,3 +1,4 @@
+import '../../ai_mode/widget/ai_mode_card_view.dart';
 import 'dart:typed_data';
 
 import 'package:design_system/design_system.dart';
@@ -34,10 +35,16 @@ class ChatBubbleView extends StatelessWidget {
     this.onOpenAttachment,
     this.readImage,
     this.onOpenForm,
+    this.onUndoAction,
+    this.onConfirmAction,
     super.key,
   });
 
   final ChatBubble bubble;
+
+  /// 앱 조작 결과 카드의 [되돌리기] · 확인 카드의 답. null 이면 카드 버튼이 아무것도 하지 않는다.
+  final ValueChanged<String>? onUndoAction;
+  final void Function(String callId, bool approved)? onConfirmAction;
 
   /// 인용 칩을 눌렀다 — 칩 목록 전체와 누른 기록.
   final void Function(List<DiaryEntry> cited, DiaryEntry entry) onOpenCited;
@@ -273,6 +280,16 @@ class ChatBubbleView extends StatelessWidget {
                       },
                     ),
                 ],
+              ),
+            ],
+            for (final card in bubble.actions) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AiModeCardView(
+                key: ValueKey('ai-action-${card.callId}'),
+                card: card,
+                onUndo: () => onUndoAction?.call(card.callId),
+                onConfirm: (approved) =>
+                    onConfirmAction?.call(card.callId, approved),
               ),
             ],
           ],

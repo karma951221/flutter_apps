@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/chat/attachment/attachment_loader.dart';
 import '../chat_back_controller.dart';
 import '../../../domain/chat/attachment/chat_attachment.dart';
@@ -118,6 +119,9 @@ class _ChatTabState extends State<ChatTab>
         ? getIt<ChatMemorizer>()
         : null,
     canMemorize: () => _lock?.state is LockUnlocked,
+    actionChanges: getIt.isRegistered<AiActionChanges>()
+        ? getIt<AiActionChanges>()
+        : null,
   );
 
   late final _secure = getIt<SecureWindow>();
@@ -1352,6 +1356,9 @@ class _BubbleItem extends StatelessWidget {
           onSaved: context.read<ChatCubit>().markFormSaved,
         ),
       ),
+      onUndoAction: (callId) =>
+          unawaited(context.read<ChatCubit>().undoAction(callId)),
+      onConfirmAction: context.read<ChatCubit>().confirmAction,
       // 답하는 중엔 턴을 지우지 않는다.
       onLongPress: busy ? null : () => unawaited(_actions(context, bubble)),
     );
