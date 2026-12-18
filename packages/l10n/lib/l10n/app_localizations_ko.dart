@@ -6848,4 +6848,120 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '다시 불러오기';
+
+  @override
+  String get walkChatToolAppAction => '앱 조작 중';
+
+  @override
+  String get walkAiModeOpen => 'AI 모드 켜기';
+
+  @override
+  String get walkAiModeTitle => 'AI 모드';
+
+  @override
+  String get walkAiModeClose => 'AI 모드 닫기';
+
+  @override
+  String get walkAiModeExpand => '대화 펼치기';
+
+  @override
+  String get walkAiModeCollapse => '대화 접기';
+
+  @override
+  String get walkAiModeHint => 'AI 에게 시킬 일';
+
+  @override
+  String get walkAiModeFollowUpHint => '이어서 시키기';
+
+  @override
+  String get walkAiModeSend => '보내기';
+
+  @override
+  String get walkAiModeStop => '멈추기';
+
+  @override
+  String get walkAiModeWorking => '하는 중…';
+
+  @override
+  String get walkAiModeExamples => '예: 금요일 회의 3시로 옮겨 줘 · 우유 사기 할 일 넣어 줘';
+
+  @override
+  String get walkAiModeNoKey => 'AI 모드를 쓰려면 Claude · GPT 키를 연결하세요';
+
+  @override
+  String get walkAiModeConnect => '연결하기';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => '켜기';
+
+  @override
+  String get walkAiModeUndo => '되돌리기';
+
+  @override
+  String get walkAiModeUndone => '되돌림';
+
+  @override
+  String get walkAiModeUndoFailed => '그사이 바뀌어 되돌리지 못했어요';
+
+  @override
+  String get walkAiModeCancel => '취소';
+
+  @override
+  String get walkAiModeApply => '적용';
+
+  @override
+  String get walkAiModeDelete => '지우기';
+
+  @override
+  String get walkAiModeDeclined => '취소함';
+
+  @override
+  String get walkAiModeFailed => '하지 못했어요';
+
+  @override
+  String get walkAiModeSeries => '반복 일정의 여러 회차가 바뀌어요';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return '그 밖 $count개';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': '일정 추가',
+      'event_updated': '일정 고침',
+      'event_moved': '일정 옮김',
+      'event_deleted': '일정 지움',
+      'todo_created': '할 일 추가',
+      'todo_updated': '할 일 고침',
+      'todo_completed': '할 일 끝냄',
+      'todo_reopened': '할 일 되살림',
+      'todo_deleted': '할 일 지움',
+      'other': '바꿈',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': '일정 지우기',
+      'event_updated': '반복 일정 고치기',
+      'event_moved': '반복 일정 옮기기',
+      'todo_deleted': '할 일 $count개 지우기',
+      'other': '확인',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$title 외 $count개';
+  }
 }

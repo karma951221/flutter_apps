@@ -7426,4 +7426,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => 'Reload';
+
+  @override
+  String get walkChatToolAppAction => 'Working in the app';
+
+  @override
+  String get walkAiModeOpen => 'Turn on AI mode';
+
+  @override
+  String get walkAiModeTitle => 'AI mode';
+
+  @override
+  String get walkAiModeClose => 'Close AI mode';
+
+  @override
+  String get walkAiModeExpand => 'Show conversation';
+
+  @override
+  String get walkAiModeCollapse => 'Hide conversation';
+
+  @override
+  String get walkAiModeHint => 'Tell AI what to do';
+
+  @override
+  String get walkAiModeFollowUpHint => 'Ask for more';
+
+  @override
+  String get walkAiModeSend => 'Send';
+
+  @override
+  String get walkAiModeStop => 'Stop';
+
+  @override
+  String get walkAiModeWorking => 'Working…';
+
+  @override
+  String get walkAiModeExamples =>
+      'e.g. Move Friday\'s meeting to 3pm · Add \"buy milk\" to my to-dos';
+
+  @override
+  String get walkAiModeNoKey => 'Connect a Claude or GPT key to use AI mode';
+
+  @override
+  String get walkAiModeConnect => 'Connect';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AI reads your schedule and to-dos and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => 'Turn on';
+
+  @override
+  String get walkAiModeUndo => 'Undo';
+
+  @override
+  String get walkAiModeUndone => 'Undone';
+
+  @override
+  String get walkAiModeUndoFailed => 'Changed since — couldn\'t undo';
+
+  @override
+  String get walkAiModeCancel => 'Cancel';
+
+  @override
+  String get walkAiModeApply => 'Apply';
+
+  @override
+  String get walkAiModeDelete => 'Delete';
+
+  @override
+  String get walkAiModeDeclined => 'Cancelled';
+
+  @override
+  String get walkAiModeFailed => 'Couldn\'t do it';
+
+  @override
+  String get walkAiModeSeries => 'This changes several repeats';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return '$count more';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': 'Event added',
+      'event_updated': 'Event changed',
+      'event_moved': 'Event moved',
+      'event_deleted': 'Event deleted',
+      'todo_created': 'To-do added',
+      'todo_updated': 'To-do changed',
+      'todo_completed': 'To-do done',
+      'todo_reopened': 'To-do reopened',
+      'todo_deleted': 'To-do deleted',
+      'other': 'Changed',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': 'Delete event',
+      'event_updated': 'Change repeating event',
+      'event_moved': 'Move repeating event',
+      'todo_deleted': 'Delete $count to-dos',
+      'other': 'Confirm',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$title and $count more';
+  }
 }

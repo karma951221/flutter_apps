@@ -980,6 +980,25 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | R-QA6 | 작업 폴더가 빈 새 설치에서 "내 파일 뭐 있어?" | 진행 줄 "작업 폴더에 파일 없음", 없다고 답한다 | 대기 |
 
 
+## AI 모드 기기 시나리오 — 대기
+
+[설계](../../../docs/superpowers/specs/2026-12-18-walk-ai-mode-design.md) · [붙이는 방법](features/ai-mode/README.md). 실제 Claude 또는 GPT 키가 필요하다.
+
+자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
+`test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
+`test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart` · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+
+| # | 할 일 | 기대 |
+|---|---|---|
+| AM-1 | 키 없이 도구 탭에서 ✨ | 아래 줄에 "키를 연결하세요" 띠 · [연결하기]가 물어보기 설정을 연다. 연결하고 돌아오면 동의 안내 |
+| AM-2 | 동의 → 일정 탭에서 "내일 오후 4시 장보기 일정 넣어 줘" | 작성 화면 없이 바로 저장, 뒤 일정 화면에 곧바로 보인다. 카드 "일정 추가 · 장보기 · 날짜 16:00" |
+| AM-3 | AM-2 카드 [되돌리기] | 일정이 사라지고 카드가 "되돌림" |
+| AM-4 | "금요일 팀 회의 3시로 옮겨 줘"(일정이 있을 때) | event_list 로 찾아 옮김, 카드 "14:00 → 15:00", 길이 유지 |
+| AM-5 | "우유 사기 · 설거지 할 일 넣어 줘" → "우유 끝냈어" | 할 일 둘 추가 카드 → 끝냄 카드, 할 일 보기에 곧바로 반영 |
+| AM-6 | "끝낸 할 일 다 지워 줘" | 확인 카드(개수 · 제목). [취소]면 그대로, 다시 시켜 [지우기]면 지워지고 결과 카드 [되돌리기]로 돌아온다 |
+| AM-7 | 반복 일정 "요가 이번 주부터 8시로" | 확인 카드("반복 일정의 여러 회차가 바뀌어요") → [적용] 뒤 반영 |
+| AM-8 | 답하는 중 [멈추기] · 뒤로가기 · 물어보기 탭으로 이동 | 멈추면 이미 한 일 카드는 남음. 뒤로가기 · 물어보기 탭은 줄을 닫고 대화를 비운다. 키보드 위에 줄이 붙고 탭바를 가린다 |
+
 ## 할 일 기기 시나리오 — 대기
 
 [설계](../../../docs/superpowers/specs/2026-12-06-walk-todo-design.md) · [실행 계획](../../../docs/superpowers/plans/2026-12-06-walk-todo.md). AI 정리 · `fill_todo_form` 은 물어보기 실제 키(Claude · GPT 각각)가 필요하다. 아직 한 번도 돌려 보지 않았다.

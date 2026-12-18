@@ -6836,4 +6836,120 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '再読み込み';
+
+  @override
+  String get walkChatToolAppAction => 'アプリを操作中';
+
+  @override
+  String get walkAiModeOpen => 'AIモードをオン';
+
+  @override
+  String get walkAiModeTitle => 'AIモード';
+
+  @override
+  String get walkAiModeClose => 'AIモードを閉じる';
+
+  @override
+  String get walkAiModeExpand => '会話を広げる';
+
+  @override
+  String get walkAiModeCollapse => '会話をたたむ';
+
+  @override
+  String get walkAiModeHint => 'AIに頼むこと';
+
+  @override
+  String get walkAiModeFollowUpHint => '続けて頼む';
+
+  @override
+  String get walkAiModeSend => '送信';
+
+  @override
+  String get walkAiModeStop => '停止';
+
+  @override
+  String get walkAiModeWorking => '作業中…';
+
+  @override
+  String get walkAiModeExamples => '例: 金曜の会議を15時に移して・「牛乳を買う」をToDoに追加';
+
+  @override
+  String get walkAiModeNoKey => 'AIモードを使うにはClaude・GPTのキーを接続してください';
+
+  @override
+  String get walkAiModeConnect => '接続';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AIが予定・ToDoを読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => 'オンにする';
+
+  @override
+  String get walkAiModeUndo => '元に戻す';
+
+  @override
+  String get walkAiModeUndone => '元に戻しました';
+
+  @override
+  String get walkAiModeUndoFailed => 'その後変更されたため元に戻せませんでした';
+
+  @override
+  String get walkAiModeCancel => 'キャンセル';
+
+  @override
+  String get walkAiModeApply => '適用';
+
+  @override
+  String get walkAiModeDelete => '削除';
+
+  @override
+  String get walkAiModeDeclined => 'キャンセルしました';
+
+  @override
+  String get walkAiModeFailed => 'できませんでした';
+
+  @override
+  String get walkAiModeSeries => '繰り返し予定の複数の回が変わります';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': '予定を追加',
+      'event_updated': '予定を変更',
+      'event_moved': '予定を移動',
+      'event_deleted': '予定を削除',
+      'todo_created': 'ToDoを追加',
+      'todo_updated': 'ToDoを変更',
+      'todo_completed': 'ToDoを完了',
+      'todo_reopened': 'ToDoを戻す',
+      'todo_deleted': 'ToDoを削除',
+      'other': '変更',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': '予定を削除',
+      'event_updated': '繰り返し予定を変更',
+      'event_moved': '繰り返し予定を移動',
+      'todo_deleted': 'ToDoを$count件削除',
+      'other': '確認',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$titleほか$count件';
+  }
 }

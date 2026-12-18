@@ -12191,6 +12191,180 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 불러오기'**
   String get walkFunFeedReload;
+
+  /// 진행 줄: AI 모드 앱 조작 도구 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 조작 중'**
+  String get walkChatToolAppAction;
+
+  /// 셸 ✨ 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드 켜기'**
+  String get walkAiModeOpen;
+
+  /// AI 모드 패널 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드'**
+  String get walkAiModeTitle;
+
+  /// AI 모드 패널 닫기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드 닫기'**
+  String get walkAiModeClose;
+
+  /// AI 모드 패널 손잡이: 펼치기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 펼치기'**
+  String get walkAiModeExpand;
+
+  /// AI 모드 패널 손잡이: 접기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 접기'**
+  String get walkAiModeCollapse;
+
+  /// AI 모드 입력 칸 안내(처음)
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 에게 시킬 일'**
+  String get walkAiModeHint;
+
+  /// AI 모드 입력 칸 안내(답 뒤)
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 시키기'**
+  String get walkAiModeFollowUpHint;
+
+  /// AI 모드 보내기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get walkAiModeSend;
+
+  /// AI 모드 멈추기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'멈추기'**
+  String get walkAiModeStop;
+
+  /// AI 모드: 답을 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'하는 중…'**
+  String get walkAiModeWorking;
+
+  /// AI 모드: 처음 보이는 예시 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 금요일 회의 3시로 옮겨 줘 · 우유 사기 할 일 넣어 줘'**
+  String get walkAiModeExamples;
+
+  /// AI 모드: 키 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드를 쓰려면 Claude · GPT 키를 연결하세요'**
+  String get walkAiModeNoKey;
+
+  /// AI 모드: 키 연결 화면 열기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'연결하기'**
+  String get walkAiModeConnect;
+
+  /// AI 모드: 처음 켤 때 동의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
+  String walkAiModeConsent(String vendor);
+
+  /// AI 모드: 동의 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get walkAiModeConsentAccept;
+
+  /// AI 모드 결과 카드: 되돌리기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkAiModeUndo;
+
+  /// AI 모드 결과 카드: 되돌린 뒤 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌림'**
+  String get walkAiModeUndone;
+
+  /// AI 모드 결과 카드: 되돌리기 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'그사이 바뀌어 되돌리지 못했어요'**
+  String get walkAiModeUndoFailed;
+
+  /// AI 모드 확인 카드: 취소 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get walkAiModeCancel;
+
+  /// AI 모드 확인 카드: 적용 버튼(고치기)
+  ///
+  /// In ko, this message translates to:
+  /// **'적용'**
+  String get walkAiModeApply;
+
+  /// AI 모드 확인 카드: 지우기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkAiModeDelete;
+
+  /// AI 모드 확인 카드: 취소한 뒤 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'취소함'**
+  String get walkAiModeDeclined;
+
+  /// AI 모드 확인 카드: 확인했지만 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'하지 못했어요'**
+  String get walkAiModeFailed;
+
+  /// AI 모드 확인 카드: 반복 일정 여러 회차 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 일정의 여러 회차가 바뀌어요'**
+  String get walkAiModeSeries;
+
+  /// AI 모드 확인 카드: 목록에 다 못 보인 수
+  ///
+  /// In ko, this message translates to:
+  /// **'그 밖 {count}개'**
+  String walkAiModeMoreTitles(int count);
+
+  /// AI 모드 결과 카드: 기능_동사 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} other{바꿈}}'**
+  String walkAiModeAction(String action);
+
+  /// AI 모드 확인 카드: 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} other{확인}}'**
+  String walkAiModeConfirmTitle(String action, int count);
+
+  /// AI 모드 결과 카드: 여러 개를 한 번에 넣었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{title} 외 {count}개'**
+  String walkAiModeTitleMore(String title, int count);
 }
 
 class _AppLocalizationsDelegate

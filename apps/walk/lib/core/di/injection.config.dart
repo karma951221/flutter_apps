@@ -105,6 +105,7 @@ import '../../data/walk/repository/health_connect_activity_repository.dart'
 import '../../data/weather/open_meteo_weather_repository.dart' as _i850;
 import '../../data/weather/prefs_weather_cache.dart' as _i370;
 import '../../data/weather/weather_location_source.dart' as _i1033;
+import '../../domain/ai_action/ai_actions.dart' as _i286;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
@@ -194,6 +195,8 @@ import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
+import '../../domain/schedule/ai_action/event_actions.dart' as _i723;
+import '../../domain/schedule/ai_action/todo_actions.dart' as _i840;
 import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
 import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
@@ -238,6 +241,7 @@ import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
 import '../config/commute_api_keys.dart' as _i546;
 import '../ring_screen.dart' as _i715;
+import 'ai_mode_module.dart' as _i617;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -251,6 +255,7 @@ extension GetItInjectableX on _i174.GetIt {
     final alarmPermissionModule = _$AlarmPermissionModule();
     final holidayModule = _$HolidayModule();
     final transitModule = _$TransitModule();
+    final aiModeModule = _$AiModeModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
@@ -703,6 +708,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i840.TodoActions>(
+      () =>
+          _i840.TodoActions(gh<_i171.TodoUseCase>(), gh<_i465.TodoFormTools>()),
+    );
     gh.lazySingleton<_i795.WikiContextPolicy>(
       () => _i795.IndexAndReadPolicy(
         gh<_i624.WikiRepository>(),
@@ -957,6 +966,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i122.DiaryRepository>(),
       ),
     );
+    gh.lazySingleton<_i723.EventActions>(
+      () => _i723.EventActions(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1072.EventFormTools>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
+      ),
+    );
     gh.lazySingleton<_i470.StoryClassifier>(
       () => _i470.StoryClassifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -1008,6 +1025,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
       ),
+    );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(gh<_i723.EventActions>(), gh<_i840.TodoActions>()),
     );
     gh.lazySingleton<_i1056.AiFillForms>(
       () => _i1056.AiFillForms(
@@ -1080,6 +1100,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1041.BackupFiles>(),
       ),
     );
+    gh.lazySingleton<_i502.ChatSession>(
+      () => aiModeModule.aiModeSession(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i70.LifeTools>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i317.ChatModelChoice>(),
+        gh<_i494.Clock>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i825.ChatTrace>(),
+        gh<_i795.WikiContextPolicy>(),
+        gh<_i268.WikiTools>(),
+        gh<_i215.WorkspaceTools>(),
+        gh<_i716.ProfileRepository>(),
+        gh<_i367.ChatStyleSettings>(),
+        gh<_i1056.AiFillForms>(),
+        gh<_i286.AiActions>(),
+      ),
+      instanceName: 'aiModeSession',
+    );
     gh.factory<_i221.BackupCubit>(
       () => _i221.BackupCubit(
         gh<_i1000.BackupService>(),
@@ -1101,3 +1141,5 @@ class _$AlarmPermissionModule extends _i343.AlarmPermissionModule {}
 class _$HolidayModule extends _i183.HolidayModule {}
 
 class _$TransitModule extends _i90.TransitModule {}
+
+class _$AiModeModule extends _i617.AiModeModule {}

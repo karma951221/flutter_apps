@@ -1009,6 +1009,12 @@ class ChatCubit extends Cubit<ChatState> {
         _onWriteFinished(callId, summary);
       case ChatRoundStarted():
         break;
+      // 앱 조작 도구는 AI 모드 세션에만 실린다 — 이 탭의 세션에서는 오지 않는다. 혹시 오면 확인을
+      // 기다리며 멈추지 않게 거절로 답한다.
+      case ChatActionDone():
+        break;
+      case ChatActionConfirm(:final callId):
+        _session.decide(callId, false);
       case ChatFormFillReady(:final callId, :final draft):
         emit(
           state.copyWith(
