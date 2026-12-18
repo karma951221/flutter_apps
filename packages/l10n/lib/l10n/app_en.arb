@@ -2062,9 +2062,9 @@
   "walkAiModeFailed": "Couldn't do it",
   "walkAiModeSeries": "This changes several repeats",
   "walkAiModeMoreTitles": "{count} more",
-  "walkAiModeAction": "{action, select, event_created{Event added} event_updated{Event changed} event_moved{Event moved} event_deleted{Event deleted} todo_created{To-do added} todo_updated{To-do changed} todo_completed{To-do done} todo_reopened{To-do reopened} todo_deleted{To-do deleted} alarm_created{Alarm added} alarm_updated{Alarm changed} alarm_turnedOn{Alarm on} alarm_turnedOff{Alarm off} alarm_skipped{Next alarm skipped} alarm_deleted{Alarm deleted} other{Changed}}",
-  "walkAiModeConfirmTitle": "{action, select, event_deleted{Delete event} event_updated{Change repeating event} event_moved{Move repeating event} todo_deleted{Delete {count} to-dos} alarm_deleted{Delete alarm} other{Confirm}}",
+  "walkAiModeAction": "{action, select, event_created{Event added} event_updated{Event changed} event_moved{Event moved} event_deleted{Event deleted} todo_created{To-do added} todo_updated{To-do changed} todo_completed{To-do done} todo_reopened{To-do reopened} todo_deleted{To-do deleted} alarm_created{Alarm added} alarm_updated{Alarm changed} alarm_turnedOn{Alarm on} alarm_turnedOff{Alarm off} alarm_skipped{Next alarm skipped} alarm_deleted{Alarm deleted} diary_created{Diary posted} diary_deleted{Diary moved to trash} walk_updated{Step goal changed} other{Changed}}",
+  "walkAiModeConfirmTitle": "{action, select, event_deleted{Delete event} event_updated{Change repeating event} event_moved{Move repeating event} todo_deleted{Delete {count} to-dos} alarm_deleted{Delete alarm} diary_deleted{Move diary to trash} other{Confirm}}",
   "walkAiModeTitleMore": "{title} and {count} more",
   "walkAiModeDirect": "Write myself",
-  "walkAiModeEntryExample": "{entry, select, event{e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm} alarm{e.g. Weekdays at 7 · Wake me in 30 minutes} other{Tell me what to do}}"
+  "walkAiModeEntryExample": "{entry, select, event{e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm} alarm{e.g. Weekdays at 7 · Wake me in 30 minutes} diary{e.g. Walked by the river today, the sunset was lovely} other{Tell me what to do}}"
 }

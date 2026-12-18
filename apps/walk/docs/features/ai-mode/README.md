@@ -70,8 +70,16 @@ presentation/shell/        ✨ 버튼(FAB 묶음) · 패널 자리 · 뒤로가�
 - [x] ＋ 에서 AI 먼저 — 기능의 ＋ 는 `openAiFirst(context, AiModeEntry.x, 지금까지의 열기)` 한 줄. `AiModeEntry` 와 l10n `walkAiModeEntryExample` 에 기능을 더한다
 - [ ] 실제 키 · 기기 — [AM-9~AM-12](../../testing.md#ai-모드-기기-시나리오--대기)
 
+### 일기 · 걸음 목표 · 일기 잠금 (3단계, 2026-12-18)
+
+- [x] `DiaryActions` — `diary_create` · `diary_trash`(확인). 잠겨 있으면 `diary_locked` — **일기처럼 잠금이 있는 기능은 `AiDiaryAccess` 같은 게이트를 도구 안에서 본다**
+- [x] AI 모드 세션은 일기가 잠긴 동안 기록 도구(일기 찾기 등)를 싣지 않는다(`AiModeCubit(diaryAccess:)`)
+- [x] `WalkActions` — `walk_set_goal`. 앱 위 cubit 은 셸이 `changes` 를 듣고 `reload()`
+- [x] 일기 ＋ 를 AI 먼저로
+- [ ] 실제 키 · 기기 — [AM-13~AM-16](../../testing.md#ai-모드-기기-시나리오--대기)
+
 ### 다음 (설계 §7)
 
-- [ ] 일기 · 걷기 목표 · 날씨 장소 · 위치 기록 · 피드 · 설정 · `open_screen`
-- [ ] 일기 ＋ 를 AI 먼저로(일기 저장 도구 뒤)
+- [ ] 날씨 장소 · 위치 기록 · 피드 · 설정 · `open_screen`
+- [ ] 일기 고치기(글 · 태그) · 알람 쉬는 기간
 - [ ] 물어보기 탭에 같은 도구 싣기(확인 카드 · 결과 카드를 말풍선에)

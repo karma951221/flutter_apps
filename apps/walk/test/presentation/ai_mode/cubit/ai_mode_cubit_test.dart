@@ -7,6 +7,7 @@ import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/tool/tool_summary.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
+import 'package:walk/domain/diary/ai_action/ai_diary_access.dart';
 import 'package:walk/presentation/ai_mode/cubit/ai_mode_cubit.dart';
 import 'package:walk/presentation/ai_mode/cubit/ai_mode_state.dart';
 
@@ -255,5 +256,22 @@ void main() {
     await cubit.undo('a1');
     await pumpEventQueue();
     expect(areas, [AiActionArea.alarm, AiActionArea.alarm]);
+  });
+
+  test('일기가 잠겨 있으면 [내 기록 참고]와 상관없이 기록 도구를 싣지 않는다', () async {
+    final access = AiDiaryAccess();
+    final locked = AiModeCubit(session, settings, choice, diaryAccess: access);
+    addTearDown(locked.close);
+    await locked.open();
+
+    locked.send('어제 일기 찾아 줘');
+    verify(() => session.useRecords = false).called(1);
+
+    await locked.dismiss();
+    access.unlocked = true;
+    events = StreamController<ChatEvent>();
+    await locked.open();
+    locked.send('어제 일기 찾아 줘');
+    verify(() => session.useRecords = true).called(1);
   });
 }

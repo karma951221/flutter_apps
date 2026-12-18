@@ -986,7 +986,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
 `test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
-`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
 
 | # | 할 일 | 기대 |
 |---|---|---|
@@ -1002,6 +1002,10 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM-10 | "출근 알람 꺼 줘" → "내일만 건너뛰어 줘" | 끔 카드 · 스위치 꺼짐 → 켠 알람에서 다음 건너뜀 카드 · 목록에 건너뜀 표시 |
 | AM-11 | 키가 있을 때 일정 ＋ · 알람 ＋ | 작성 화면 대신 AI 줄이 그 기능 예시로 열림. [직접 쓰기]면 줄이 닫히고 지금까지의 작성 화면(알람은 종류 시트) |
 | AM-12 | 키가 없을 때 일정 ＋ · 알람 ＋ | 바로 지금까지의 작성 화면 |
+| AM-13 | 일기 잠금을 켜고 잠근 채 ✨ → "어제 일기 찾아 줘" · "오늘 일기 써 줘" | 일기를 찾지도 쓰지도 않고 잠금을 풀어 달라고 답한다. 풀고 나서 같은 말이면 된다 |
+| AM-14 | "오늘 한강에서 걸었는데 노을이 예뻤어, 일기로 남겨 줘" | 작성 화면 없이 올라가고 일기 탭에 곧바로 보인다. 카드 [되돌리기]면 휴지통으로 |
+| AM-15 | "그 일기 지워 줘" | 확인 카드 → [지우기]면 휴지통, 결과 카드 [되돌리기]면 다시 보인다 |
+| AM-16 | "하루 목표 12000보로" · 키가 있을 때 일기 ＋ | 걷기 화면 목표 링이 12000 으로. 일기 ＋ 는 AI 줄(일기 예시) · [직접 쓰기]면 작성 화면 |
 
 ## 할 일 기기 시나리오 — 대기
 

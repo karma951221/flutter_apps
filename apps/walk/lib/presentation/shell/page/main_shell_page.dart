@@ -19,6 +19,7 @@ import '../../../domain/alarm/usecase/ring_archiver.dart';
 import '../../../domain/alarm/widget/next_alarm_widget.dart';
 import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/chat/chat_history_settings.dart';
+import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/usecase/chat_history_pruner.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
@@ -63,6 +64,7 @@ import '../../schedule/page/event_detail_page.dart';
 import '../../schedule/widget/schedule_new_event_button.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
+import '../../walk/cubit/step_goal_cubit.dart';
 import '../../weather/cubit/weather_cubit.dart';
 import '../widget/system_bar_bottom_padding.dart';
 import 'log_tab.dart';
@@ -155,6 +157,12 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
 
   StreamSubscription<AiActionArea>? _aiChanges;
 
+  /// AI 모드가 일기를 읽고 쓸 수 있는지 — 일기 잠금을 따라 채운다.
+  late final AiDiaryAccess? _aiDiaryAccess = getIt.isRegistered<AiDiaryAccess>()
+      ? getIt<AiDiaryAccess>()
+      : null;
+  StreamSubscription<DiaryLockState>? _aiDiaryLock;
+
   /// AI 모드(화면 아래 입력 줄). AI 모드 세션이 등록되지 않은 셸(테스트)에서는 없다.
   late final AiModeCubit? _aiMode =
       getIt.isRegistered<ChatSession>(instanceName: aiModeSessionName)
@@ -162,9 +170,10 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
           getIt<ChatSession>(instanceName: aiModeSessionName),
           getIt<ChatSettings>(),
           getIt<ChatModelChoice>(),
-          getIt.isRegistered<ChatHistorySettings>()
+          history: getIt.isRegistered<ChatHistorySettings>()
               ? getIt<ChatHistorySettings>()
               : null,
+          diaryAccess: _aiDiaryAccess,
         )
       : null;
 
@@ -211,8 +220,20 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _alarms.load();
     // AI 모드가 알람을 바꾸면 목록을 다시 읽는다 — 알람 목록은 저장소 변화를 듣지 않는다.
     _aiChanges = _aiMode?.changes.listen((area) {
-      if (area == AiActionArea.alarm) _alarms.load();
+      switch (area) {
+        case AiActionArea.alarm:
+          _alarms.load();
+        // 걸음 목표는 앱 위(MaterialApp 위)의 cubit 이 들고 있다.
+        case AiActionArea.walk:
+          if (mounted) context.read<StepGoalCubit>().reload();
+        case AiActionArea.event || AiActionArea.todo || AiActionArea.diary:
+          break; // 저장소 변화를 화면이 스스로 듣는다.
+      }
     });
+    _aiDiaryAccess?.unlocked = _diaryLock.state is LockUnlocked;
+    _aiDiaryLock = _diaryLock.stream.listen(
+      (lock) => _aiDiaryAccess?.unlocked = lock is LockUnlocked,
+    );
     _refresh(syncSchedule: true);
   }
 
@@ -304,6 +325,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _profile.close();
     _connections.close();
     unawaited(_aiChanges?.cancel());
+    unawaited(_aiDiaryLock?.cancel());
     unawaited(_aiMode?.close());
     super.dispose();
   }

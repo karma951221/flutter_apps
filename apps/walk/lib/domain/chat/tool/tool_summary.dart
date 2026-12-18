@@ -93,7 +93,7 @@ bool isAiActionName(String name) =>
     aiActionPrefixes.any((p) => name.length > p.length && name.startsWith(p));
 
 /// AI 모드 도구 이름의 기능 접두사.
-const aiActionPrefixes = ['event_', 'todo_', 'alarm_'];
+const aiActionPrefixes = ['event_', 'todo_', 'alarm_', 'diary_', 'walk_'];
 
 /// 도구 입력에서 라벨용으로 꺼낸 것만. 잘못된 날짜는 null.
 /// toString 은 kind · 날짜 유무만 — 검색어(query) · 파일 이름(name)은 찍지 않는다.

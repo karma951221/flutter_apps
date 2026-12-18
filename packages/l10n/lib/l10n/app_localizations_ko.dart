@@ -6949,6 +6949,9 @@ class AppLocalizationsKo extends AppLocalizations {
       'alarm_turnedOff': '알람 끔',
       'alarm_skipped': '다음 알람 건너뜀',
       'alarm_deleted': '알람 지움',
+      'diary_created': '일기 올림',
+      'diary_deleted': '일기 휴지통으로',
+      'walk_updated': '걸음 목표 바꿈',
       'other': '바꿈',
     });
     return '$_temp0';
@@ -6962,6 +6965,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'event_moved': '반복 일정 옮기기',
       'todo_deleted': '할 일 $count개 지우기',
       'alarm_deleted': '알람 지우기',
+      'diary_deleted': '일기 휴지통으로 보내기',
       'other': '확인',
     });
     return '$_temp0';
@@ -6980,6 +6984,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(entry, {
       'event': '예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가',
       'alarm': '예: 평일 7시 기상 · 30분 뒤 깨워 줘',
+      'diary': '예: 오늘 한강에서 걸었는데 노을이 예뻤어',
       'other': '시킬 일을 적어 주세요',
     });
     return '$_temp0';

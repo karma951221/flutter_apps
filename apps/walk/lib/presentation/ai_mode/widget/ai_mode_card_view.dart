@@ -44,6 +44,8 @@ IconData _iconOf(AiActionArea area) => switch (area) {
   AiActionArea.event => Icons.event_outlined,
   AiActionArea.todo => Icons.check_box_outlined,
   AiActionArea.alarm => Icons.alarm_outlined,
+  AiActionArea.diary => Icons.auto_stories_outlined,
+  AiActionArea.walk => Icons.directions_walk_outlined,
 };
 
 /// 카드의 시각 줄. 옮겼으면 "12월 19일 (금) 14:00 → 15:00".

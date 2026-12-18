@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/chat/chat_history_settings.dart';
+import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
@@ -14,8 +15,15 @@ import 'ai_mode_state.dart';
 /// 물어보기 탭과 따로 둔 [ChatSession](앱 조작 도구가 실린 임시 대화)을 쓴다. 닫으면 대화를 비운다 —
 /// 되돌리기는 열려 있는 동안만.
 class AiModeCubit extends Cubit<AiModeState> {
-  AiModeCubit(this._session, this._settings, this._choice, [this._history])
-    : super(const AiModeState());
+  AiModeCubit(
+    this._session,
+    this._settings,
+    this._choice, {
+    ChatHistorySettings? history,
+    AiDiaryAccess? diaryAccess,
+  }) : _history = history,
+       _diaryAccess = diaryAccess,
+       super(const AiModeState());
 
   final ChatSession _session;
   final ChatSettings _settings;
@@ -23,6 +31,10 @@ class AiModeCubit extends Cubit<AiModeState> {
 
   /// [내 기록 참고] 선택(물어보기와 같은 값). null(테스트)이면 켬.
   final ChatHistorySettings? _history;
+
+  /// 일기 잠금이 풀렸는가. 잠긴 동안은 [내 기록 참고]를 켜 두었어도 기록 도구(일기 찾기 등)를 싣지 않는다.
+  /// null(테스트)이면 풀린 것으로 본다.
+  final AiDiaryAccess? _diaryAccess;
 
   StreamSubscription<ChatEvent>? _sub;
 
@@ -115,7 +127,8 @@ class AiModeCubit extends Cubit<AiModeState> {
         state.access != AiModeAccess.ready) {
       return;
     }
-    _session.useRecords = _history?.useRecords ?? true;
+    _session.useRecords =
+        (_history?.useRecords ?? true) && (_diaryAccess?.unlocked ?? true);
     final where = [
       if (screen != null) '지금 화면: $screen',
       // ＋(새로 만들기)로 연 첫 질문 — 모델이 무엇을 만들려는지 안다.
@@ -124,6 +137,7 @@ class AiModeCubit extends Cubit<AiModeState> {
           switch (entry) {
             AiModeEntry.event => '새 일정 ＋ 로 열었다',
             AiModeEntry.alarm => '새 알람 ＋ 로 열었다',
+            AiModeEntry.diary => '새 일기 ＋ 로 열었다',
           },
     ];
     final prompt = where.isEmpty

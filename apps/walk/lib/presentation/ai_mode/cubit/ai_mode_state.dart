@@ -12,7 +12,7 @@ part 'ai_mode_state.freezed.dart';
 enum AiModeAccess { checking, noKey, needsConsent, ready }
 
 /// 기능의 ＋ 로 열었을 때 그 기능. 입력 칸 안내와 [직접 쓰기]를 고른다.
-enum AiModeEntry { event, alarm }
+enum AiModeEntry { event, alarm, diary }
 
 /// 카드 한 장의 상태.
 enum AiModeCardStatus {

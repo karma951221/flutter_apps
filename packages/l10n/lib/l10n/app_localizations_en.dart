@@ -7528,6 +7528,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'alarm_turnedOff': 'Alarm off',
       'alarm_skipped': 'Next alarm skipped',
       'alarm_deleted': 'Alarm deleted',
+      'diary_created': 'Diary posted',
+      'diary_deleted': 'Diary moved to trash',
+      'walk_updated': 'Step goal changed',
       'other': 'Changed',
     });
     return '$_temp0';
@@ -7541,6 +7544,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'event_moved': 'Move repeating event',
       'todo_deleted': 'Delete $count to-dos',
       'alarm_deleted': 'Delete alarm',
+      'diary_deleted': 'Move diary to trash',
       'other': 'Confirm',
     });
     return '$_temp0';
@@ -7559,6 +7563,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(entry, {
       'event': 'e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm',
       'alarm': 'e.g. Weekdays at 7 · Wake me in 30 minutes',
+      'diary': 'e.g. Walked by the river today, the sunset was lovely',
       'other': 'Tell me what to do',
     });
     return '$_temp0';
