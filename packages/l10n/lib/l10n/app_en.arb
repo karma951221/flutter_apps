@@ -2156,5 +2156,14 @@
   "walkTranslateSettingDataSaver": "Data saver",
   "walkTranslateSettingDataSaverHint": "Sends a smaller photo: faster, but may miss small text",
   "walkTranslateGptUnverified": "Translating with GPT hasn't been tested",
-  "walkTranslateShowPhoto": "View photo"
+  "walkTranslateShowPhoto": "View photo",
+  "walkTranslateFollowUp": "Ask a follow-up",
+  "walkTranslateOpenConversation": "Open conversation",
+  "walkTranslateFollowUpFile": "Translation",
+  "walkTranslateAttachPhoto": "Attach photo",
+  "walkTranslateAskNotSpicy": "Which ones aren't spicy?",
+  "walkTranslateAskCilantro": "Any with cilantro?",
+  "walkTranslateAskCombo": "Suggest a good combo for two",
+  "walkTranslateAskExplain": "Explain in more detail",
+  "walkChatSeedPrompt": "Ask about the attached content"
 }

@@ -12,6 +12,7 @@ import '../../../domain/translate/translation.dart';
 import '../../../domain/translate/translation_repository.dart';
 import '../../../domain/translate/translator.dart';
 import '../format/translate_format.dart';
+import '../translate_follow_up.dart';
 import '../widget/translation_line_tile.dart';
 import 'translation_show_page.dart';
 
@@ -162,20 +163,45 @@ class _TranslationResultPageState extends State<TranslationResultPage> {
             ),
             _ => _body(context, t),
           },
-          bottomNavigationBar: _picked.isEmpty || t == null
-              ? null
-              : SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: AppButton.primary(
-                      key: const Key('translate-show'),
-                      label: l10n.walkTranslateShow(_pickedCount),
-                      onPressed: () => _show(t),
-                    ),
-                  ),
-                ),
+          bottomNavigationBar: t == null ? null : _bottom(context, t),
         );
       },
+    );
+  }
+
+  /// 아래 버튼 — 고른 항목이 있으면 [보여주기], 아니면 받은 결과가 있을 때 [이어서 묻기](이어 묻던 대화가
+  /// 있으면 [대화 열기]).
+  Widget? _bottom(BuildContext context, Translation t) {
+    final l10n = AppLocalizations.of(context);
+    final Widget button;
+    if (_picked.isNotEmpty) {
+      button = AppButton.primary(
+        key: const Key('translate-show'),
+        label: l10n.walkTranslateShow(_pickedCount),
+        onPressed: () => _show(t),
+      );
+    } else if (t.status != TranslationStatus.streaming &&
+        t.lines.any((l) => l is! TranslationSection)) {
+      final conversation = t.conversationId;
+      button = conversation == null
+          ? AppButton.secondary(
+              key: const Key('translate-follow-up'),
+              label: l10n.walkTranslateFollowUp,
+              onPressed: () => unawaited(startTranslateFollowUp(context, t)),
+            )
+          : AppButton.secondary(
+              key: const Key('translate-open-conversation'),
+              label: l10n.walkTranslateOpenConversation,
+              onPressed: () => openTranslateConversation(conversation),
+            );
+    } else {
+      return null;
+    }
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: button,
+      ),
     );
   }
 

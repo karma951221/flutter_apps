@@ -2822,6 +2822,112 @@ void main() {
       unawaited(events.close());
     });
   });
+
+  group('다른 기능이 채워 연 대화(ChatSeed)', () {
+    late _RecordingLoader loader;
+    late ChatOpenRequests requests;
+
+    setUp(() {
+      loader = _RecordingLoader();
+      requests = ChatOpenRequests();
+      getIt
+        ..unregister<Workspace>()
+        ..registerSingleton<Workspace>(MemoryWorkspace())
+        ..registerSingleton<WorkspaceChanges>(WorkspaceChanges())
+        ..unregister<AttachmentLoader>()
+        ..registerSingleton<AttachmentLoader>(loader)
+        ..registerSingleton<ChatOpenRequests>(requests);
+    });
+
+    const digest = PickedFile(
+      name: '번역 결과.txt',
+      path: '/cache/translate-t1/번역 결과.txt',
+      sizeBytes: 3,
+    );
+
+    testWidgets('파일을 입력칸에 담고, 사진 칩은 한 번, 첫 답을 저장하면 대화 id 를 알린다', (
+      tester,
+    ) async {
+      final linked = <String>[];
+      var offered = 0;
+      await pump(tester);
+      requests.seed(
+        ChatSeed(
+          files: const [digest],
+          questions: const ['안 매운 것만 골라 줘'],
+          offerLabel: '사진 붙이기',
+          offer: () async {
+            offered++;
+            return const PickedFile(
+              name: 'photo.jpg',
+              path: '/cache/translate-t1/photo.jpg',
+              sizeBytes: 3,
+            );
+          },
+          onConversation: linked.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('번역 결과.txt'), findsOneWidget);
+      expect(find.text('붙인 내용에 대해 물어보세요'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('chat-seed-offer')));
+      await tester.pumpAndSettle();
+      expect(offered, 1);
+      expect(find.text('photo.jpg'), findsOneWidget);
+      expect(find.byKey(const Key('chat-seed-offer')), findsNothing);
+
+      when(
+        () => session.ask(any(), attachments: any(named: 'attachments')),
+      ).thenAnswer(
+        (_) => Stream.fromIterable([
+          const ChatEvent.text('맵지 않은 건 滷蛋이에요'),
+          const ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+      await tester.tap(find.text('안 매운 것만 골라 줘'));
+      await tester.pumpAndSettle();
+      expect(find.text('맵지 않은 건 滷蛋이에요'), findsOneWidget);
+      // 번역 결과 · 사진이 그 질문에 함께 실렸다.
+      final sent =
+          verify(
+                () => session.ask(
+                  '안 매운 것만 골라 줘',
+                  attachments: captureAny(named: 'attachments'),
+                ),
+              ).captured.single
+              as List<ChatAttachment>;
+      expect(sent.map((a) => a.name), ['번역 결과.txt', 'photo.jpg']);
+      expect(linked, ['c1']);
+    });
+
+    testWidgets('탭이 만들어지기 전에 온 시드도 받는다', (tester) async {
+      requests.seed(const ChatSeed(files: [digest]));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('번역 결과.txt'), findsOneWidget);
+    });
+
+    testWidgets('저장된 대화를 열면 시드는 사라진다', (tester) async {
+      final linked = <String>[];
+      when(
+        () => history.turns('c9'),
+      ).thenAnswer((_) async => const <ChatTurnRecord>[]);
+      await pump(tester);
+      requests.seed(
+        ChatSeed(
+          files: const [digest],
+          questions: const ['질문'],
+          onConversation: linked.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      requests.open('c9');
+      await tester.pumpAndSettle();
+      expect(find.text('붙인 내용에 대해 물어보세요'), findsNothing);
+      expect(linked, isEmpty);
+    });
+  });
 }
 
 class _PendingSettings extends FakeChatSettings {

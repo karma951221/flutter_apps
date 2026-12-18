@@ -12922,6 +12922,60 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진 크게 보기'**
   String get walkTranslateShowPhoto;
+
+  /// 결과 화면: 물어보기 대화로 이어 묻기
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 묻기'**
+  String get walkTranslateFollowUp;
+
+  /// 결과 화면: 이어 묻던 물어보기 대화 열기
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 열기'**
+  String get walkTranslateOpenConversation;
+
+  /// 이어서 묻기에 붙이는 텍스트 파일 이름(확장자 제외)
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 결과'**
+  String get walkTranslateFollowUpFile;
+
+  /// 이어서 묻기 첫 화면: 번역한 사진을 한 번 붙이는 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 붙이기'**
+  String get walkTranslateAttachPhoto;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'안 매운 것만 골라 줘'**
+  String get walkTranslateAskNotSpicy;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'고수 들어간 게 있어?'**
+  String get walkTranslateAskCilantro;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'둘이 먹기 좋은 조합 추천해 줘'**
+  String get walkTranslateAskCombo;
+
+  /// 이어서 묻기 빠른 질문 — 안내문
+  ///
+  /// In ko, this message translates to:
+  /// **'더 자세히 설명해 줘'**
+  String get walkTranslateAskExplain;
+
+  /// 물어보기: 다른 기능이 채워 연 새 대화의 첫 화면 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'붙인 내용에 대해 물어보세요'**
+  String get walkChatSeedPrompt;
 }
 
 class _AppLocalizationsDelegate

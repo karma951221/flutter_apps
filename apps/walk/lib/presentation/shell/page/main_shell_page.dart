@@ -169,6 +169,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ModalRoute<void>? _route;
   StreamSubscription<Story>? _mapRequests;
 
+  /// 셸 위 화면(번역 결과)이 물어보기 대화를 열어 달라고 했다.
+  StreamSubscription<void>? _chatTabRequests;
+
   /// 지도 cubit 들이 있는 아래 context — 스토리 뷰어의 요청(`MapOpenRequests`)이 cubit 을 만들며 읽는다.
   BuildContext? _providerContext;
 
@@ -199,6 +202,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _ringScreen.addListener(_onRingScreen);
     _diaryLock.start();
     _mapRequests = getIt<MapOpenRequests>().requests.listen(_openMapForStory);
+    if (getIt.isRegistered<ChatOpenRequests>()) {
+      _chatTabRequests = getIt<ChatOpenRequests>().tabRequests.listen(
+        (_) => _openChatTab(),
+      );
+    }
     if (getIt.isRegistered<MemoryNotices>()) {
       _memoryNotice = MemoryNoticePresenter(
         getIt<MemoryNotices>(),
@@ -235,6 +243,16 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     final context = _providerContext;
     if (context == null) return;
     unawaited(context.read<MapViewCubit>().show(MapPeriod.story(story)));
+  }
+
+  /// 셸 위 화면들을 닫고 물어보기 탭으로 — 대화를 여는 일은 탭이 [ChatOpenRequests] 로 받는다.
+  void _openChatTab() {
+    if (!mounted) return;
+    final shellRoute = _route;
+    if (shellRoute != null) {
+      Navigator.of(context).popUntil((route) => route == shellRoute);
+    }
+    _select(ShellTab.chat);
   }
 
   /// 백그라운드로 간다. 입력 포커스를 놓아 키보드를 닫는다 — 키보드가 열린 채 나갔다 오면
@@ -296,6 +314,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     backgroundChannel.setMethodCallHandler(null);
     _ringScreen.removeListener(_onRingScreen);
     unawaited(_mapRequests?.cancel());
+    unawaited(_chatTabRequests?.cancel());
     unawaited(_lockChanges?.cancel());
     _memoryNotice?.dispose();
     appRouteObserver.unsubscribe(this);

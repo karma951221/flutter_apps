@@ -7863,4 +7863,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkTranslateShowPhoto => 'View photo';
+
+  @override
+  String get walkTranslateFollowUp => 'Ask a follow-up';
+
+  @override
+  String get walkTranslateOpenConversation => 'Open conversation';
+
+  @override
+  String get walkTranslateFollowUpFile => 'Translation';
+
+  @override
+  String get walkTranslateAttachPhoto => 'Attach photo';
+
+  @override
+  String get walkTranslateAskNotSpicy => 'Which ones aren\'t spicy?';
+
+  @override
+  String get walkTranslateAskCilantro => 'Any with cilantro?';
+
+  @override
+  String get walkTranslateAskCombo => 'Suggest a good combo for two';
+
+  @override
+  String get walkTranslateAskExplain => 'Explain in more detail';
+
+  @override
+  String get walkChatSeedPrompt => 'Ask about the attached content';
 }

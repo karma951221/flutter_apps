@@ -196,13 +196,40 @@ class _ChatTabState extends State<ChatTab>
   /// 셸이 보낸 "이 대화를 열어 줘"([ChatOpenRequests]).
   StreamSubscription<String>? _openRequests;
 
+  /// 다른 기능이 채워 연 새 대화([ChatSeed]) — 첫 질문을 보내 대화가 생기면 비운다.
+  final _seed = ValueNotifier<ChatSeed?>(null);
+  StreamSubscription<ChatSeed>? _seedRequests;
+
+  Future<void> _applySeed(ChatSeed seed) async {
+    _seed.value = seed;
+    _cubit.newConversation();
+    await _cubit.addFiles(seed.files);
+  }
+
+  /// 시드를 쓰는 동안 대화 id 가 생겼다 — 첫 질문의 답을 저장해 생긴 것이라 알리고 비운다. 다른 대화를
+  /// 열면 그 전에 [ChatState.loading] 이 켜져 시드를 먼저 비운다.
+  void _onSeedConversation(ChatState state) {
+    final seed = _seed.value;
+    final id = state.conversationId;
+    if (seed == null || id == null) return;
+    seed.onConversation?.call(id);
+    _seed.value = null;
+  }
+
   @override
   void initState() {
     super.initState();
     if (getIt.isRegistered<ChatOpenRequests>()) {
-      _openRequests = getIt<ChatOpenRequests>().requests.listen(
+      final requests = getIt<ChatOpenRequests>();
+      _openRequests = requests.requests.listen(
         (id) => unawaited(_cubit.open(id)),
       );
+      _seedRequests = requests.seeds.listen((seed) {
+        requests.takeSeed();
+        unawaited(_applySeed(seed));
+      });
+      final pending = requests.takeSeed();
+      if (pending != null) unawaited(_applySeed(pending));
     }
     widget.back?.attach(_handleBack);
     WidgetsBinding.instance.addObserver(this);
@@ -361,6 +388,8 @@ class _ChatTabState extends State<ChatTab>
   @override
   void dispose() {
     unawaited(_openRequests?.cancel());
+    unawaited(_seedRequests?.cancel());
+    _seed.dispose();
     widget.back?.detach(_handleBack);
     WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
@@ -393,6 +422,17 @@ class _ChatTabState extends State<ChatTab>
             listenWhen: (_, _) => _reopenId != null,
             listener: (_, _) => _hideReopenIfStale(),
           ),
+          BlocListener<ChatCubit, ChatState>(
+            listenWhen: (a, b) =>
+                _seed.value != null && a.conversationId != b.conversationId,
+            listener: (_, state) => _onSeedConversation(state),
+          ),
+          BlocListener<ChatCubit, ChatState>(
+            // 저장된 대화를 연다 — 시드는 그 대화와 상관없다.
+            listenWhen: (a, b) =>
+                _seed.value != null && !a.loading && b.loading,
+            listener: (_, _) => _seed.value = null,
+          ),
         ],
         child: Scaffold(
           appBar: AppBar(
@@ -420,9 +460,12 @@ class _ChatTabState extends State<ChatTab>
           ),
           body: DiaryLockGate(
             dismissPopups: widget.active,
-            child: _ChatBody(
-              active: widget.active,
-              onOpenSettings: widget.onOpenSettings,
+            child: RepositoryProvider<_SeedBox>.value(
+              value: _SeedBox(_seed),
+              child: _ChatBody(
+                active: widget.active,
+                onOpenSettings: widget.onOpenSettings,
+              ),
             ),
           ),
         ),
@@ -999,19 +1042,111 @@ class _Conversation extends StatelessWidget {
     );
     if (empty) {
       final cubit = context.read<ChatCubit>();
-      // 카드는 추천 질문 아래 · 입력칸 바로 위 — 추천 질문이 가운데 주인공으로 남고, 카드는
-      // 엄지 가까이에서 한 번 누르면 된다.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: ChatSuggestionArea(onAsk: (q) => unawaited(cubit.send(q))),
-          ),
-          const _ResumeSlot(),
-        ],
+      final seed = context.read<_SeedBox>().notifier;
+      return ValueListenableBuilder<ChatSeed?>(
+        valueListenable: seed,
+        builder: (context, value, _) {
+          // 다른 기능이 채워 연 대화 — 그 기능의 질문 · 칩(예: 번역 결과에 대해).
+          if (value != null) {
+            return _SeedQuestions(
+              seed: value,
+              onAsk: (q) => unawaited(cubit.send(q)),
+              onOffer: () async {
+                final offer = value.offer;
+                if (offer == null) return;
+                // 한 번만 — 칩을 먼저 빼고 담는다.
+                seed.value = ChatSeed(
+                  files: value.files,
+                  questions: value.questions,
+                  onConversation: value.onConversation,
+                );
+                final file = await offer();
+                if (file != null) await cubit.addFiles([file]);
+              },
+            );
+          }
+          // 카드는 추천 질문 아래 · 입력칸 바로 위 — 추천 질문이 가운데 주인공으로 남고, 카드는
+          // 엄지 가까이에서 한 번 누르면 된다.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ChatSuggestionArea(
+                  onAsk: (q) => unawaited(cubit.send(q)),
+                ),
+              ),
+              const _ResumeSlot(),
+            ],
+          );
+        },
       );
     }
     return _BubbleList(onOpenSettings: onOpenSettings);
+  }
+}
+
+/// [ChatSeed] 알림을 아래 위젯에 건넨다 — Provider 는 Listenable 을 바로 담지 못한다.
+class _SeedBox {
+  const _SeedBox(this.notifier);
+
+  final ValueNotifier<ChatSeed?> notifier;
+}
+
+/// 다른 기능이 채워 연 새 대화의 첫 화면 — 안내 한 줄 · 그 기능의 질문 칩 · 덧붙이기 칩(있으면).
+class _SeedQuestions extends StatelessWidget {
+  const _SeedQuestions({
+    required this.seed,
+    required this.onAsk,
+    required this.onOffer,
+  });
+
+  final ChatSeed seed;
+  final ValueChanged<String> onAsk;
+  final Future<void> Function() onOffer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final offerLabel = seed.offer == null ? null : seed.offerLabel;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.attach_file,
+              size: AppSpacing.xl,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.walkChatSeedPrompt,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                if (offerLabel != null)
+                  ActionChip(
+                    key: const Key('chat-seed-offer'),
+                    avatar: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(offerLabel),
+                    onPressed: () => unawaited(onOffer()),
+                  ),
+                for (final q in seed.questions)
+                  ActionChip(label: Text(q), onPressed: () => onAsk(q)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

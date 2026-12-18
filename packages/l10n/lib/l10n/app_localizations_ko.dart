@@ -7265,4 +7265,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkTranslateShowPhoto => '사진 크게 보기';
+
+  @override
+  String get walkTranslateFollowUp => '이어서 묻기';
+
+  @override
+  String get walkTranslateOpenConversation => '대화 열기';
+
+  @override
+  String get walkTranslateFollowUpFile => '번역 결과';
+
+  @override
+  String get walkTranslateAttachPhoto => '사진 붙이기';
+
+  @override
+  String get walkTranslateAskNotSpicy => '안 매운 것만 골라 줘';
+
+  @override
+  String get walkTranslateAskCilantro => '고수 들어간 게 있어?';
+
+  @override
+  String get walkTranslateAskCombo => '둘이 먹기 좋은 조합 추천해 줘';
+
+  @override
+  String get walkTranslateAskExplain => '더 자세히 설명해 줘';
+
+  @override
+  String get walkChatSeedPrompt => '붙인 내용에 대해 물어보세요';
 }

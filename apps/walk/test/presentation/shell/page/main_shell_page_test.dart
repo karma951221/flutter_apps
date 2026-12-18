@@ -2442,6 +2442,32 @@ void main() {
       expect(canRuns.last(), isTrue);
     });
 
+    testWidgets('셸 위 화면이 채워 연 대화(ChatSeed) — 위 화면을 닫고 물어보기 탭으로', (
+      tester,
+    ) async {
+      await pump(tester);
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('번역 결과')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      getIt<ChatOpenRequests>().seed(
+        const ChatSeed(files: [], questions: ['안 매운 것만 골라 줘']),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('번역 결과'), findsNothing);
+      expect(onstage(ChatTab), isTrue);
+      // 질문 칩 · 첨부는 탭이 그린다(chat_tab_test 의 ChatSeed 묶음).
+    });
+
     testWidgets('기억한 결과는 잠깐 모아 "위키에 n개 기억했어요" 하나로, [보기]는 위키를 연다', (
       tester,
     ) async {

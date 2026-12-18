@@ -52,6 +52,16 @@ class ChatFilePicker implements PickedFileCache {
     return picked;
   }
 
+  /// 앱이 만든 파일(번역 결과 · 사진 등)을 선택기 캐시 `<캐시>/file_picker/<folder>/<name>` 에 써서
+  /// 고른 파일처럼 돌려준다 — 입력칸에 담고 보내면(또는 빼면) [release] 가 지운다.
+  Future<PickedFile> stage(String folder, String name, List<int> bytes) async {
+    final dir = Directory(p.join((await _cacheRoot()).path, folder));
+    await dir.create(recursive: true);
+    final file = File(p.join(dir.path, name));
+    await file.writeAsBytes(bytes, flush: true);
+    return PickedFile(name: name, path: file.path, sizeBytes: bytes.length);
+  }
+
   /// 링크를 푼 실경로가 캐시 폴더 안일 때만 지운다. 그 뒤 비게 된 상위 폴더를 캐시 폴더
   /// 바로 아래까지 지운다.
   @override

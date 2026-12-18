@@ -7251,4 +7251,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkTranslateShowPhoto => '写真を拡大';
+
+  @override
+  String get walkTranslateFollowUp => '続けて質問';
+
+  @override
+  String get walkTranslateOpenConversation => '会話を開く';
+
+  @override
+  String get walkTranslateFollowUpFile => '翻訳結果';
+
+  @override
+  String get walkTranslateAttachPhoto => '写真を添付';
+
+  @override
+  String get walkTranslateAskNotSpicy => '辛くないものだけ選んで';
+
+  @override
+  String get walkTranslateAskCilantro => 'パクチーが入っているものは？';
+
+  @override
+  String get walkTranslateAskCombo => '2人で食べるのにいい組み合わせは？';
+
+  @override
+  String get walkTranslateAskExplain => 'もっと詳しく説明して';
+
+  @override
+  String get walkChatSeedPrompt => '添付した内容について質問してください';
 }

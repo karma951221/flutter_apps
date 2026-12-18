@@ -10,6 +10,8 @@ import 'package:walk/domain/translate/translation.dart';
 import 'package:walk/domain/translate/translation_repository.dart';
 import 'package:walk/domain/translate/translator.dart';
 import 'package:walk/presentation/translate/page/translation_result_page.dart';
+import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
+import 'package:walk/presentation/chat/chat_open_requests.dart';
 import 'package:walk/presentation/translate/page/translation_show_page.dart';
 
 import '../../../support/fake_chat_model_catalog.dart';
@@ -17,6 +19,7 @@ import '../../../support/fake_chat_model_registry.dart';
 import '../../../support/fake_chat_settings.dart';
 import '../../../support/fake_chat_usage_log.dart';
 import '../../../support/translate_fakes.dart';
+import '../../../support/unused_chat_attachments.dart';
 
 class _Ids implements IdGenerator {
   var _n = 0;
@@ -54,9 +57,14 @@ const _lines = <TranslationLine>[
 
 void main() {
   late FakeTranslationRepository repo;
+  late ChatOpenRequests requests;
 
   setUp(() {
     repo = FakeTranslationRepository();
+    requests = ChatOpenRequests();
+    getIt
+      ..registerSingleton<ChatOpenRequests>(requests)
+      ..registerSingleton<ChatFilePicker>(const NoopChatFilePicker());
     final photos = FakeTranslatePhotoStore();
     final settings = FakeTranslateSettings()
       ..consentedVendor = ChatVendor.anthropic;
@@ -177,5 +185,54 @@ void main() {
     );
     expect(find.text('번역할 글자를 찾지 못했어요'), findsOneWidget);
     expect(find.text('흐려요'), findsOneWidget);
+  });
+
+  testWidgets('[이어서 묻기] — 번역 결과 글 파일 · 메뉴 질문 · 사진 칩으로 새 대화를 연다', (
+    tester,
+  ) async {
+    final seeds = <ChatSeed>[];
+    final tabs = <void>[];
+    requests.seeds.listen(seeds.add);
+    requests.tabRequests.listen(tabs.add);
+    await pump(tester, _t(lines: _lines));
+
+    await tester.tap(find.byKey(const Key('translate-follow-up')));
+    await tester.pump();
+    await tester.pump();
+    expect(tabs, hasLength(1));
+    final seed = seeds.single;
+    expect(seed.files.single.name, '번역 결과.txt');
+    expect(seed.files.single.path, '/staged/translate-t1/번역 결과.txt');
+    expect(seed.questions, hasLength(3));
+    expect(seed.offerLabel, '사진 붙이기');
+    final photo = await seed.offer!();
+    expect(photo?.name, 'photo.jpg');
+
+    // 첫 답을 저장하면 번역 기록에 대화를 잇는다 → [대화 열기].
+    seed.onConversation!('c7');
+    await tester.pump();
+    await tester.pump();
+    expect((await repo.get('t1'))!.conversationId, 'c7');
+    expect(
+      find.byKey(const Key('translate-open-conversation')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('[대화 열기] 는 그 대화를 탭 전환과 함께 연다', (tester) async {
+    final opened = <String>[];
+    final tabs = <void>[];
+    requests.requests.listen(opened.add);
+    requests.tabRequests.listen(tabs.add);
+    await pump(tester, _t(lines: _lines).copyWith(conversationId: 'c7'));
+    await tester.tap(find.byKey(const Key('translate-open-conversation')));
+    await tester.pump();
+    expect(opened, ['c7']);
+    expect(tabs, hasLength(1));
+  });
+
+  testWidgets('받는 중 · 줄이 없으면 [이어서 묻기] 가 없다', (tester) async {
+    await pump(tester, _t(status: TranslationStatus.streaming, lines: _lines));
+    expect(find.byKey(const Key('translate-follow-up')), findsNothing);
   });
 }

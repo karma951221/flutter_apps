@@ -2156,5 +2156,14 @@
   "walkTranslateSettingDataSaver": "データ節約",
   "walkTranslateSettingDataSaverHint": "写真を小さく送るので速くなりますが、小さな文字を見落とすことがあります",
   "walkTranslateGptUnverified": "GPTでの翻訳はテストしていません",
-  "walkTranslateShowPhoto": "写真を拡大"
+  "walkTranslateShowPhoto": "写真を拡大",
+  "walkTranslateFollowUp": "続けて質問",
+  "walkTranslateOpenConversation": "会話を開く",
+  "walkTranslateFollowUpFile": "翻訳結果",
+  "walkTranslateAttachPhoto": "写真を添付",
+  "walkTranslateAskNotSpicy": "辛くないものだけ選んで",
+  "walkTranslateAskCilantro": "パクチーが入っているものは？",
+  "walkTranslateAskCombo": "2人で食べるのにいい組み合わせは？",
+  "walkTranslateAskExplain": "もっと詳しく説明して",
+  "walkChatSeedPrompt": "添付した内容について質問してください"
 }
