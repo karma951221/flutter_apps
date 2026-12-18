@@ -823,5 +823,6 @@ QA 정리 중 받은 요청(2026-11-29 착수).
 - [x] **0 외부 리뷰 · 결정** (2026-12-17) — Fable 리뷰 반영(R1~R8) · 사용자 질의로 D1~D12 결정
 - [ ] **1 스파이크** — 실제 메뉴 사진으로 Claude · GPT 모델 · 프롬프트 · 속도 · 해상도 측정
   - [x] 하네스(2026-12-17) — `apps/walk/tool/translate_spike/`: 지시문 `system_prompt.md` · 합성 메뉴 사진 `make_samples.py`(번체 · 간체 · 일본어, 작게 · 흐리게) · `spike.py`(자르기 · 줄이기 → 스트리밍 → JSONL 파싱, 첫 항목 · 전체 시간 · 토큰 · 재현율 · 가격 일치). 오프라인 점검: 자르기 · 줄이기 70~200ms(파이썬), 1568px 이미지 약 1.3k~3.1k 토큰
-  - [ ] 실제 호출(Claude) — 환경 변수 `ANTHROPIC_API_KEY` 가 있는 새 세션에서. 실제 메뉴 사진 대기
+  - [x] 지시문 · 파서 점검(2026-12-18, API 측정 아님) — replay 모드 · `test_parser.py` 엣지 17건 · 합성 4장 재현율 · 가격 1.00. 한 줄 여러 객체 읽기, 지시문 5곳(가격 줄 짝 · section · tr 규칙 · desc · price) 고침, 읽는 법 한글 발음(D13). [기획 §10](../../../docs/superpowers/specs/2026-12-17-walk-photo-translate-design.md)
+  - [ ] 실제 호출(Claude) — 받은 키는 Anthropic 쪽 접속 제한(403)으로 이 컨테이너에서 못 씀. 제한 없는 키를 `ANTHROPIC_API_KEY` 로 넣은 세션에서. 실제 메뉴 사진 대기
   - [x] GPT 측정은 하지 않는다 — OpenAI 키 없음, D3 를 'Claude 만 보장'으로 바꿈(2026-12-17)

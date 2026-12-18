@@ -54,11 +54,15 @@ def prepare(path: Path, rect: list[float] | None, max_side: int, quality: int) -
 
 def tail(target: str, reading: bool) -> str:
     lang = LANG_NAMES.get(target, target)
-    read = (
-        'Include "read" (pinyin with tone marks for Chinese, romaji for Japanese).'
-        if reading
-        else 'Omit the "read" field.'
-    )
+    # D13: 대상 언어가 한국어면 한글 발음, 아니면 로마자(병음 · 로마지).
+    if not reading:
+        read = 'Omit the "read" field.'
+    elif target == "ko":
+        read = ('Reading rule: write "read" in Hangul as the source is pronounced locally '
+                '(e.g. 牛肉麵 -> 뉴러우몐, 小籠包 -> 샤오룽바오, 唐揚げ -> 가라아게), no tone marks or romanization.')
+    else:
+        read = 'Reading rule: write "read" in romanization (pinyin with tone marks for Chinese, romaji for Japanese).'
+
     return f"Target language: {lang} ({target}). {read}"
 
 
@@ -70,20 +74,41 @@ class Parsed:
     meta: dict | None = None
     items: list = field(default_factory=list)
     texts: list = field(default_factory=list)
+    sections: list = field(default_factory=list)
     special: str | None = None  # same | none
     ended: bool = False
     skipped: int = 0
 
 
+_DECODER = json.JSONDecoder()
+
+
 def feed_line(p: Parsed, line: str) -> str | None:
+    """한 줄을 읽는다. 규칙을 어기고 한 줄에 객체를 붙여 써도(`{…}{…}`) 차례로 읽는다.
+    돌려주는 값은 그 줄의 마지막으로 받아들인 t."""
     line = line.strip()
     if not line or line.startswith("```"):
         return None
-    try:
-        obj = json.loads(line)
-    except json.JSONDecodeError:
-        p.skipped += 1
-        return None
+    last = None
+    pos = 0
+    while pos < len(line):
+        try:
+            obj, end = _DECODER.raw_decode(line, pos)
+        except json.JSONDecodeError:
+            p.skipped += 1
+            return last
+        t = _accept(p, obj)
+        if t == "item" and last != "item":
+            last = "item"
+        elif t and last is None:
+            last = t
+        pos = end
+        while pos < len(line) and line[pos] in " ,\t":
+            pos += 1
+    return last
+
+
+def _accept(p: Parsed, obj) -> str | None:
     if not isinstance(obj, dict):
         p.skipped += 1
         return None
@@ -94,6 +119,8 @@ def feed_line(p: Parsed, line: str) -> str | None:
         p.items.append(obj)
     elif t == "text" and obj.get("orig") and obj.get("tr"):
         p.texts.append(obj)
+    elif t == "section" and obj.get("orig"):
+        p.sections.append(obj)
     elif t in ("same", "none"):
         p.special = t
     elif t == "end":
@@ -189,6 +216,19 @@ def stream_openai(model: str, image: bytes, user_tail: str, usage: dict, max_tok
     )
 
 
+def make_replay(directory: Path):
+    """저장된 출력(<이미지 이름>.jsonl)을 작은 조각으로 흘린다 — 키 없이 파서 · 채점을 점검한다.
+    시간 · 토큰은 의미 없다. `--run replay:<dir>`."""
+
+    def stream_replay(model: str, image: bytes, user_tail: str, usage: dict, max_tokens: int, *, name: str):
+        text = (directory / (Path(name).stem + ".jsonl")).read_text()
+        for i in range(0, len(text), 17):  # 줄 경계와 어긋난 조각으로 쪼갠다
+            yield text[i : i + 17]
+        usage.update(input=0, output=0, cache_read=0, cache_write=0, stop="end_turn")
+
+    return stream_replay
+
+
 VENDORS = {"anthropic": stream_anthropic, "openai": stream_openai}
 
 
@@ -205,7 +245,11 @@ def run_one(vendor: str, model: str, path: Path, truth: dict | None, args) -> di
     first_byte = first_item = None
     error = None
     try:
-        for chunk in VENDORS[vendor](model, image, tail(args.target, args.reading == "on"), usage, args.max_tokens):
+        if vendor == "replay":
+            stream = make_replay(Path(model))(model, image, "", usage, args.max_tokens, name=path.name)
+        else:
+            stream = VENDORS[vendor](model, image, tail(args.target, args.reading == "on"), usage, args.max_tokens)
+        for chunk in stream:
             if first_byte is None:
                 first_byte = time.perf_counter() - t0
             buf += chunk
