@@ -6985,5 +6985,17 @@
   "walkBackupAreaTranslate": "사진 번역",
   "@walkBackupAreaTranslate": {"description": "백업 영역 이름: 사진 번역"},
   "walkBackupCountTranslations": "{count, plural, other{번역 {count}개}}",
-  "@walkBackupCountTranslations": {"description": "백업 영역 개수: 사진 번역", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}}
+  "@walkBackupCountTranslations": {"description": "백업 영역 개수: 사진 번역", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "walkTranslateSearch": "번역 찾기",
+  "@walkTranslateSearch": {"description": "도구 › 번역 앱바: 찾기 tooltip"},
+  "walkTranslateSearchHint": "원문 · 번역 · 설명으로 찾기",
+  "@walkTranslateSearchHint": {"description": "번역 찾기 입력 칸 안내"},
+  "walkTranslateSearchEmpty": "찾는 번역이 없어요",
+  "@walkTranslateSearchEmpty": {"description": "번역 찾기: 결과 없음"},
+  "walkTranslateHistoryHint": "길게 누르면 지울 수 있어요",
+  "@walkTranslateHistoryHint": {"description": "번역 기록 아래 보조 설명"},
+  "walkTranslateStorage": "번역 사진이 {size} 쓰고 있어요",
+  "@walkTranslateStorage": {"description": "번역 설정: 사진 용량", "placeholders": {"size": {"type": "String"}}},
+  "walkTranslateSettingHow": "번역하는 방법",
+  "@walkTranslateSettingHow": {"description": "번역 설정: 정확하게 · 읽는 법 · 데이터 절약 묶음 머리"}
 }

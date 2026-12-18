@@ -7,11 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../../domain/translate/translate_photo_store.dart';
 import '../../../domain/translate/translation.dart';
 import '../../../domain/translate/translation_repository.dart';
 import '../../../domain/translate/translator.dart';
 import '../format/translate_format.dart';
+import '../translate_actions.dart';
 import '../translate_follow_up.dart';
 import '../widget/translation_line_tile.dart';
 import 'translation_show_page.dart';
@@ -72,29 +72,10 @@ class _TranslationResultPageState extends State<TranslationResultPage> {
   }
 
   Future<void> _delete(Translation t) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = Navigator.of(context).context;
-    _translator.cancel(t.id);
-    await _repository.delete(t.id);
-    if (!mounted) return;
+    // 스낵바는 아래 화면에 — 이 화면은 곧 닫힌다.
+    final below = Navigator.of(context).context;
     Navigator.of(context).pop();
-    if (!messenger.mounted) return;
-    // 사진은 스낵바가 닫힌 뒤 지운다 — 되돌리면 그대로 다시 쓴다.
-    var undone = false;
-    AppSnackBar.info(
-      messenger,
-      message: l10n.walkTranslateDeleted,
-      actionLabel: l10n.walkTranslateUndo,
-      onAction: () {
-        undone = true;
-        unawaited(_repository.restore(t));
-      },
-    );
-    unawaited(
-      Future<void>.delayed(const Duration(seconds: 8), () async {
-        if (!undone) await getIt<TranslatePhotoStore>().delete(t.id);
-      }),
-    );
+    await deleteTranslation(below, t);
   }
 
   void _show(Translation t) {

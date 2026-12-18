@@ -2167,5 +2167,11 @@
   "walkTranslateAskExplain": "Explain in more detail",
   "walkChatSeedPrompt": "Ask about the attached content",
   "walkBackupAreaTranslate": "Photo translation",
-  "walkBackupCountTranslations": "{count, plural, one{{count} translation} other{{count} translations}}"
+  "walkBackupCountTranslations": "{count, plural, one{{count} translation} other{{count} translations}}",
+  "walkTranslateSearch": "Search translations",
+  "walkTranslateSearchHint": "Search original, translation, notes",
+  "walkTranslateSearchEmpty": "No matching translations",
+  "walkTranslateHistoryHint": "Long-press to delete",
+  "walkTranslateStorage": "Translation photos use {size}",
+  "walkTranslateSettingHow": "How to translate"
 }

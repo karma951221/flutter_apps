@@ -145,4 +145,58 @@ void main() {
     expect(settings.target.code, 'ja');
     expect(find.text('日本語로 번역'), findsOneWidget);
   });
+
+  testWidgets('기록 행을 길게 눌러 지우고 [되돌리기]로 살린다', (tester) async {
+    final photos = getIt<TranslatePhotoStore>() as FakeTranslatePhotoStore;
+    repo.put(
+      Translation(
+        id: 'a',
+        createdAt: DateTime(2026, 12, 18, 9),
+        photoPath: '/nope/a.jpg',
+        rect: TranslateRect.full,
+        targetLang: 'ko',
+        model: 'm',
+        status: TranslationStatus.done,
+        lines: const [TranslationLine.item(orig: '枝豆', tr: '풋콩')],
+      ),
+    );
+    await pump(tester);
+    expect(find.text('길게 누르면 지울 수 있어요'), findsOneWidget);
+
+    await tester.longPress(find.byKey(const ValueKey('translate-history-a')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('translate-row-delete')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('translate-history-a')), findsNothing);
+    expect(find.text('번역을 지웠어요'), findsOneWidget);
+
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('translate-history-a')), findsOneWidget);
+    // 되돌렸으니 시간이 지나도 사진을 지우지 않는다.
+    await tester.pump(const Duration(seconds: 9));
+    expect(photos.deleted, isEmpty);
+  });
+
+  testWidgets('지우고 그대로 두면 잠시 뒤 사진도 지운다', (tester) async {
+    final photos = getIt<TranslatePhotoStore>() as FakeTranslatePhotoStore;
+    repo.put(
+      Translation(
+        id: 'a',
+        createdAt: DateTime(2026, 12, 18, 9),
+        photoPath: '/nope/a.jpg',
+        rect: TranslateRect.full,
+        targetLang: 'ko',
+        model: 'm',
+        status: TranslationStatus.done,
+      ),
+    );
+    await pump(tester);
+    await tester.longPress(find.byKey(const ValueKey('translate-history-a')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('translate-row-delete')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 9));
+    expect(photos.deleted, ['a']);
+  });
 }

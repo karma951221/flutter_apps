@@ -11,6 +11,7 @@ import '../../schedule/page/schedule_search_page.dart';
 import '../../schedule/page/schedule_trash_page.dart';
 import '../../settings/open_settings.dart';
 import '../../translate/page/translate_page.dart';
+import '../../translate/page/translate_search_page.dart';
 import '../../translate/widget/translate_settings_sheet.dart';
 import '../../weather/page/weather_page.dart';
 import '../widget/feature_menu.dart';
@@ -141,6 +142,12 @@ class _ToolsTabState extends State<ToolsTab>
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
           ToolsSection.weather => const [FeatureMenu()],
           ToolsSection.translate => [
+            IconButton(
+              key: const Key('translate-search'),
+              icon: const Icon(Icons.search),
+              tooltip: l10n.walkTranslateSearch,
+              onPressed: () => unawaited(TranslateSearchPage.open(context)),
+            ),
             FeatureMenu(
               customSettings: FeatureMenuEntry(
                 key: const Key('menu-translate-settings'),

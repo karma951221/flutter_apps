@@ -505,6 +505,28 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/backup/backup_fakes.dart` · `backup_test_app.dart` | 지원 파일 | 가짜 서비스 · 파일 채널 · 테스트 앱 |
 | `android/app/.../BackupFileRulesTest.kt` | `BackupFileRules`(JUnit) | 영역 밖 · 경로 규칙 · 파일 채널 규칙 |
 
+### 사진 번역 (2026-12-18)
+
+[기록](history.md#2026-12-18--사진-번역) · [설계](../../../docs/superpowers/specs/2026-12-17-walk-photo-translate-design.md). 모델은 가짜(`ScriptedTranslateModel`), 사진 저장소는 가짜(`FakeTranslatePhotoStore`) — 실제 호출 · 사진 처리는 기기 시나리오.
+
+| 파일 | 확인 |
+|---|---|
+| `domain/translate/translation_parser_test.dart` | 끝 판정 표 16경우(정상 · 펜스 · 머리말 · 끊김 · 상한 · 거절 · same · none · 깨진 줄 · 한 줄 여러 객체 · CRLF · 섹션만) · 조각 크기 무관 · 필드 · 길이 자르기 |
+| `domain/translate/translate_prompt_test.dart` | 지시문이 `tool/translate_spike/system_prompt.md` 와 같음 · 한국어면 한글 발음 · 끄면 read 뺌 |
+| `domain/translate/translate_rect_test.dart` | 뒤집힌 변 · 최소 크기 · encode/decode |
+| `domain/translate/translator_test.dart` | 키 · 자체 동의 · 요청 모양(초안 모델 · 생각 끔 · 이미지 첨부 · 사용량 translate) · 데이터 절약 · 정확하게 · partial · failed · none · 첫 조각 시간 초과 · 취소 · 다시 · 받는 중 다시 · 사진 실패 · 끊긴 건 정리 |
+| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 |
+| `data/translate/drift_translation_repository_test.dart` | 만들기 · 메타 · 줄 · 끝 · watchAll 순서 · restart · 지우기 · 되돌리기 · 대화 잇기 |
+| `data/backup/area/translate_backup_area_test.dart` | 다른 기기 폴더로 복원(사진 경로 고침) · 바꿔 넣기 · 동의 제외 · 무결성 |
+| `data/shortcut/channel_app_shortcuts_test.dart` | `take` · 모르는 이름 · 오류 · 채널 없음 |
+| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · 버튼 · GPT 미검증 줄 · 기록 순서 · 언어 칩 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
+| `presentation/translate/page/translate_crop_page_test.dart` | 모서리 끌기 → 0~1 영역 |
+| `presentation/translate/page/translation_result_page_test.dart` | 섹션 · 항목 · 글 · 고르기 · 수량 · 보여주기 · 복사 · 부분/받는 중/글자 없음 · 이어서 묻기 · 대화 열기 |
+| `presentation/translate/page/translate_search_page_test.dart` | 검색 결과 · 없음 |
+| `presentation/chat/chat_open_requests_test.dart` · `chat/page/chat_tab_test.dart`(ChatSeed) | 시드 남기기 · 탭 전환 · 첨부 · 사진 칩 한 번 · 첫 답에 대화 id · 다른 대화 열면 버림 |
+| `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 상단 탭 넷 · 🔍 · ⋮ · 360dp 1.3배 ko/en/ja(하한 0.65) · 시드 · 바로가기로 번역 탭 |
+| `android/app/.../ShortcutRulesTest.kt` | 바로가기 인텐트 → 이름 · 최근 앱 인텐트 제외(JUnit) |
+
 ### 스낵바 자리 · 폼 저장 버튼 (2026-12-17)
 
 [기록](history.md#2026-12-17--스낵바-자리--폼-저장-버튼). 겹침은 카드(`AppSnackBarCard` 안 `Material`)와 FAB · 하단 탭 · 입력 줄의 사각형으로 본다.
@@ -520,6 +542,9 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/diary/page/entry_editor_page_test.dart` | 초안 실패 스낵바가 도구줄 바로 위 · "올렸어요"는 닫힌 뒤 아래 화면에 남음 |
 
 ## 테스트가 없는 것
+
+사진 번역: 실제 Messages API 호출 · 사진 들여오기(`flutter_image_compress`) · `dart:ui` 자르기 · 시스템 카메라 · 안드로이드 바로가기는
+[사진 번역 기기 시나리오](#사진-번역-기기-시나리오--대기)로 본다.
 
 물어보기: 실제 Messages API 호출(네트워크 · 키 · 서버 fallback) · 실제 사진을 모델에 보내기 · `RingLog` 네이티브가 채우는 실제 기록은
 테스트하지 않고 아래 [물어보기 기기 시나리오](#물어보기-기기-시나리오--대기)로 본다.
@@ -588,6 +613,23 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | SC-10 | 잠금 화면 "민감한 내용 숨기기" | "일정 알림"만 보임 | 대기 |
 | SC-11 | 알림 · 정확한 알람 권한 끄기, 12/24시간제 바꾸기 | 띠 + 설정 열기, 알림 글의 시각 형식이 따라감 | 대기 |
 | SC-12 | 네 보기 · 작성 · 반복 · 범위 고르기 · 되돌리기를 라이트/다크 · 큰 글씨 · TalkBack 으로 | 잘림 없음, 밀기 · 길게 누르기가 다투지 않음, 빈 칸 만들기가 낭독됨 | 대기 |
+
+## 사진 번역 기기 시나리오 — 대기
+
+실제 키(Claude)와 실제 메뉴판 · 안내문으로 본다. 시간은 개발 빌드 로그로 잰다.
+
+| # | 시나리오 | 기대 | 결과 |
+|---|---|---|---|
+| TR-1 | 대만 번체 메뉴판을 찍어 사각형으로 반쯤 고르고 번역(Wi-Fi) | 첫 항목 2초 · 전체 6초 안팎, 항목 · 가격이 맞고 한글 발음 | 대기 |
+| TR-2 | 작게 · 기울여 · 반사 있게 찍기, 손글씨 메뉴 | 빠르게로 대부분 읽음, 놓치면 [더 정확하게 다시] 로 나아짐 | 대기 |
+| TR-3 | 로밍 · 느린 망 · 데이터 절약 켜기 · 비행기 모드 | 업로드 표시 · 느려도 받음 · 오프라인은 실패 + [다시], 사진은 남음 | 대기 |
+| TR-4 | 받는 중 화면 닫기 · 앱 내리기 · 앱 강제 종료 | 닫아도 끝까지 저장, 강제 종료 뒤 열면 부분 · 실패로 정리 | 대기 |
+| TR-5 | 일본어 메뉴 · 영어 안내문 · 한국어 글 · 글자 없는 사진 | 원문 언어 자동 · 이미 한국어면 안내 · 글자 없음 안내 | 대기 |
+| TR-6 | 항목 고르기 · 수량 · 보여주기 · 가로 돌리기 | 원문이 크게, 수량 표시 | 대기 |
+| TR-7 | 이어서 묻기 → "안 매운 것" → 사진 붙이기 → 다른 질문 · 결과에서 대화 열기 | 첨부 칩 · 답 · 사진 한 번만 · 대화로 오감 | 대기 |
+| TR-8 | 앱 아이콘 길게 눌러 "번역"(앱 꺼짐 · 다른 탭 · 위 화면) · 최근 앱에서 다시 열기 | 번역 탭 + 카메라, 최근 앱에선 카메라 안 뜸 | 대기 |
+| TR-9 | 백업 → 지우기 → 복원(다른 폰 포함) | 기록 · 사진 · 설정 돌아옴, 처음 번역 때 동의 다시 묻기 | 대기 |
+| TR-10 | 360dp · 큰 글씨 · 다크 · TalkBack 으로 탭 · 영역 · 결과 · 보여주기 | 잘림 없음, 버튼 이름 읽힘 | 대기 |
 
 ## 날씨 기기 시나리오 — 대기
 

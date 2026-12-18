@@ -2167,5 +2167,11 @@
   "walkTranslateAskExplain": "もっと詳しく説明して",
   "walkChatSeedPrompt": "添付した内容について質問してください",
   "walkBackupAreaTranslate": "写真翻訳",
-  "walkBackupCountTranslations": "{count, plural, other{翻訳 {count}件}}"
+  "walkBackupCountTranslations": "{count, plural, other{翻訳 {count}件}}",
+  "walkTranslateSearch": "翻訳を検索",
+  "walkTranslateSearchHint": "原文・翻訳・説明で検索",
+  "walkTranslateSearchEmpty": "該当する翻訳はありません",
+  "walkTranslateHistoryHint": "長押しで削除できます",
+  "walkTranslateStorage": "翻訳の写真が{size}使用しています",
+  "walkTranslateSettingHow": "翻訳の方法"
 }

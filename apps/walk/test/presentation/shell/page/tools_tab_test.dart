@@ -5,6 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:uuid/uuid.dart';
+import 'package:walk/domain/chat/chat_settings.dart';
+import 'package:walk/domain/translate/translate_photo_store.dart';
+import 'package:walk/domain/translate/translate_settings.dart';
+import 'package:walk/domain/translate/translation_repository.dart';
+import 'package:walk/domain/translate/translator.dart';
+import 'package:walk/presentation/translate/page/translate_search_page.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/alarm/permission/alarm_permissions.dart';
 import 'package:walk/domain/alarm/usecase/alarm_use_case.dart';
@@ -44,6 +51,11 @@ import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
 import '../widget/top_tabs_fit.dart';
+import '../../../support/fake_chat_model_catalog.dart';
+import '../../../support/fake_chat_model_registry.dart';
+import '../../../support/fake_chat_settings.dart';
+import '../../../support/fake_chat_usage_log.dart';
+import '../../../support/translate_fakes.dart';
 
 class _MockAlarmUseCase extends Mock implements AlarmUseCase {}
 
@@ -412,6 +424,73 @@ void main() {
           expect(tester.getRect(f).right, lessThanOrEqualTo(bar.right));
         }
         // 상단 탭 · 두 동작이 겹치지 않는다.
+        expect(
+          tester.getRect(find.byIcon(Icons.search)).right,
+          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
+        );
+        expectTopTabsFit(tester, minScale: toolsTabsMinScale);
+      });
+    }
+  });
+
+  group('번역 상단 탭', () {
+    setUp(() {
+      final repo = FakeTranslationRepository();
+      final settings = FakeTranslateSettings();
+      final photos = FakeTranslatePhotoStore();
+      final chat = FakeChatSettings();
+      if (!getIt.isRegistered<ChatSettings>()) {
+        getIt.registerSingleton<ChatSettings>(chat);
+      }
+      getIt
+        ..registerSingleton<TranslationRepository>(repo)
+        ..registerSingleton<TranslateSettings>(settings)
+        ..registerSingleton<TranslatePhotoStore>(photos)
+        ..registerSingleton<Translator>(
+          Translator(
+            FakeChatModelRegistry(const {}),
+            getIt<ChatSettings>(),
+            FakeChatModelCatalog(),
+            settings,
+            repo,
+            photos,
+            FakeChatUsageLog(),
+            const IdGenerator(Uuid()),
+            const Clock(),
+          ),
+        );
+    });
+
+    testWidgets('🔍 는 번역 찾기, ⋮ 는 번역 설정', (tester) async {
+      await pump(tester, initial: ToolsSection.translate);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('translate-search')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TranslateSearchPage), findsOneWidget);
+      Navigator.of(tester.element(find.byType(TranslateSearchPage))).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('번역 설정'));
+      await tester.pumpAndSettle();
+      expect(find.text('번역하는 방법'), findsOneWidget);
+      // 사진 용량 줄(가짜 저장소는 0).
+      await tester.drag(find.text('번역하는 방법'), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('translate-storage')), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      testWidgets('360dp · 글자 1.3배에서 🔍 · ⋮ 가 들어간다($locale)', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(360, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, initial: ToolsSection.translate, locale: locale);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
         expect(
           tester.getRect(find.byIcon(Icons.search)).right,
           lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),

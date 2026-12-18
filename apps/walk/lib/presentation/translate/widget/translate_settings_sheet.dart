@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/translate/translate_language.dart';
+import '../../../domain/translate/translate_photo_store.dart';
 import '../../../domain/translate/translate_settings.dart';
+import '../../common/format_bytes.dart';
 
 /// 번역 설정 시트 — 대상 언어 · 정확하게 · 읽는 법 · 데이터 절약(설계 §4). 바꾸면 바로 저장한다.
 Future<void> showTranslateSettingsSheet(BuildContext context) => showAppSheet(
@@ -30,6 +32,11 @@ class _TranslateSettingsSheet extends StatefulWidget {
 
 class _TranslateSettingsSheetState extends State<_TranslateSettingsSheet> {
   final _settings = getIt<TranslateSettings>();
+
+  /// 번역 사진이 차지하는 크기(설계 §7 — 설정에 용량 표시).
+  late final Future<int> _photoBytes = getIt<TranslatePhotoStore>()
+      .totalBytes()
+      .catchError((Object _) => 0);
 
   Future<void> _set(Future<void> Function() write) async {
     await write();
@@ -63,6 +70,7 @@ class _TranslateSettingsSheetState extends State<_TranslateSettingsSheet> {
       title: l10n.walkTranslateSettings,
       initialSize: 0.75,
       children: [
+        AppSectionHeader(l10n.walkTranslateSettingHow),
         AppSwitchTile(
           title: Text(l10n.walkTranslateSettingAccurate),
           subtitle: Text(l10n.walkTranslateSettingAccurateHint),
@@ -82,6 +90,15 @@ class _TranslateSettingsSheetState extends State<_TranslateSettingsSheet> {
         ),
         AppSectionHeader(l10n.walkTranslateSettingTarget),
         ...languages,
+        FutureBuilder<int>(
+          future: _photoBytes,
+          builder: (context, snap) => snap.hasData
+              ? AppFootnote(
+                  l10n.walkTranslateStorage(formatBytes(snap.data!)),
+                  key: const Key('translate-storage'),
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }

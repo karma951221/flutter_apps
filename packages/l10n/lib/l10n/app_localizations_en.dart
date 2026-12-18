@@ -7908,4 +7908,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get walkTranslateSearch => 'Search translations';
+
+  @override
+  String get walkTranslateSearchHint => 'Search original, translation, notes';
+
+  @override
+  String get walkTranslateSearchEmpty => 'No matching translations';
+
+  @override
+  String get walkTranslateHistoryHint => 'Long-press to delete';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return 'Translation photos use $size';
+  }
+
+  @override
+  String get walkTranslateSettingHow => 'How to translate';
 }

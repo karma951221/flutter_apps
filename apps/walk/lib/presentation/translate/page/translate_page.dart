@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -13,10 +12,9 @@ import '../../../domain/translate/translation.dart';
 import '../../../domain/translate/translation_repository.dart';
 import '../../../domain/translate/translator.dart';
 import '../../settings/open_settings.dart';
-import '../format/translate_format.dart';
 import '../translate_flow.dart';
 import '../widget/translate_settings_sheet.dart';
-import 'translation_result_page.dart';
+import '../widget/translation_history_tile.dart';
 
 /// 도구 탭 › 번역(D6) — [사진 찍기] · [앨범에서] · 대상 언어 칩, 그 아래 최근 번역.
 ///
@@ -150,61 +148,10 @@ class _TranslatePageState extends State<TranslatePage> {
           )
         else ...[
           AppSectionHeader(l10n.walkTranslateRecent),
-          for (final t in all) _HistoryTile(translation: t),
+          for (final t in all) TranslationHistoryTile(translation: t),
+          AppFootnote(l10n.walkTranslateHistoryHint),
         ],
       ],
-    );
-  }
-}
-
-/// 기록 한 줄 — 썸네일 · 첫 항목들 · 언어 · 시각.
-class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.translation});
-
-  final Translation translation;
-
-  static const _thumb = 56.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = translation;
-    final firsts = t.lines
-        .where((l) => l is! TranslationSection)
-        .take(2)
-        .map((l) => l.tr)
-        .join(' · ');
-    final title = switch (t.status) {
-      _ when firsts.isNotEmpty => firsts,
-      TranslationStatus.streaming => l10n.walkTranslateWorking,
-      TranslationStatus.none => l10n.walkTranslateNone,
-      TranslationStatus.same => l10n.walkTranslateSame(
-        translateLanguageName(t.targetLang),
-      ),
-      _ => l10n.walkTranslateFailed,
-    };
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return AppListTile(
-      key: ValueKey('translate-history-${t.id}'),
-      leading: ClipRRect(
-        borderRadius: AppRadius.smAll,
-        child: SizedBox.square(
-          dimension: _thumb,
-          child: Image.file(
-            File(t.photoPath),
-            fit: BoxFit.cover,
-            cacheWidth: 168,
-            errorBuilder: (_, _, _) => const Icon(Icons.image_outlined),
-          ),
-        ),
-      ),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${translateHeadline(l10n, t)} · ${translateWhen(locale, t.createdAt)}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      onTap: () => TranslationResultPage.open(context, t.id),
     );
   }
 }

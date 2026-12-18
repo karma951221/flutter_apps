@@ -12988,6 +12988,42 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{count, plural, other{번역 {count}개}}'**
   String walkBackupCountTranslations(int count);
+
+  /// 도구 › 번역 앱바: 찾기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 찾기'**
+  String get walkTranslateSearch;
+
+  /// 번역 찾기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 · 번역 · 설명으로 찾기'**
+  String get walkTranslateSearchHint;
+
+  /// 번역 찾기: 결과 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 번역이 없어요'**
+  String get walkTranslateSearchEmpty;
+
+  /// 번역 기록 아래 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'길게 누르면 지울 수 있어요'**
+  String get walkTranslateHistoryHint;
+
+  /// 번역 설정: 사진 용량
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 사진이 {size} 쓰고 있어요'**
+  String walkTranslateStorage(String size);
+
+  /// 번역 설정: 정확하게 · 읽는 법 · 데이터 절약 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하는 방법'**
+  String get walkTranslateSettingHow;
 }
 
 class _AppLocalizationsDelegate

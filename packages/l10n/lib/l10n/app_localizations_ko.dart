@@ -7309,4 +7309,24 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get walkTranslateSearch => '번역 찾기';
+
+  @override
+  String get walkTranslateSearchHint => '원문 · 번역 · 설명으로 찾기';
+
+  @override
+  String get walkTranslateSearchEmpty => '찾는 번역이 없어요';
+
+  @override
+  String get walkTranslateHistoryHint => '길게 누르면 지울 수 있어요';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return '번역 사진이 $size 쓰고 있어요';
+  }
+
+  @override
+  String get walkTranslateSettingHow => '번역하는 방법';
 }

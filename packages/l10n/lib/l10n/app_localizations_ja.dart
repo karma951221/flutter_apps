@@ -7295,4 +7295,24 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get walkTranslateSearch => '翻訳を検索';
+
+  @override
+  String get walkTranslateSearchHint => '原文・翻訳・説明で検索';
+
+  @override
+  String get walkTranslateSearchEmpty => '該当する翻訳はありません';
+
+  @override
+  String get walkTranslateHistoryHint => '長押しで削除できます';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return '翻訳の写真が$size使用しています';
+  }
+
+  @override
+  String get walkTranslateSettingHow => '翻訳の方法';
 }
