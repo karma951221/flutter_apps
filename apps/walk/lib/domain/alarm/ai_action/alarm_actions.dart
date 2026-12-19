@@ -4,8 +4,10 @@ import 'package:injectable/injectable.dart';
 import '../../ai_action/ai_action.dart';
 import '../../ai_fill/ai_fill_form.dart';
 import '../../chat/chat_model.dart';
+import '../../chat/tool/tool_input.dart';
 import '../ai_fill/alarm_form_tools.dart';
 import '../entity/alarm.dart';
+import '../entity/alarm_pause.dart';
 import '../usecase/alarm_use_case.dart';
 
 /// 알람 AI 모드 도구 — 읽기 · 만들기 · 고치기(켬 · 끔 · 다음 건너뛰기 포함) · 지우기(스펙 2026-12-18 §4).
@@ -26,6 +28,7 @@ class AlarmActions extends AiActionGroup {
       '알람: 알람을 보거나 찾을 때는 alarm_list. 새 알람 · 기상 시각은 alarm_create 로 바로 맞춘다(작성 '
       '화면을 열지 않는다). 시각 · 요일 · 이름 바꾸기, 켜기 · 끄기, 다음 한 번 건너뛰기는 alarm_list 로 '
       'alarm_id 를 찾고 alarm_update, 지우기는 alarm_delete(사용자가 화면에서 확인해야 지워진다). '
+      '"이번 주말 알람 다 쉬어" 처럼 기간 동안 모든 알람을 쉬려면 alarm_pause(끝내려면 clear 참). '
       '약속 · 일정은 event_create.';
 
   @override
@@ -34,12 +37,17 @@ class AlarmActions extends AiActionGroup {
     _AlarmCreate(this),
     _AlarmUpdate(this),
     _AlarmDelete(this),
+    _AlarmPause(this),
   ];
 
   static const listName = 'alarm_list';
   static const createName = 'alarm_create';
   static const updateName = 'alarm_update';
   static const deleteName = 'alarm_delete';
+  static const pauseName = 'alarm_pause';
+
+  /// 쉬는 기간 최대 날 수.
+  static const maxPauseDays = 90;
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -364,6 +372,75 @@ class _AlarmDelete extends AiAction {
           ),
         );
       },
+    );
+  }
+}
+
+class _AlarmPause extends AiAction {
+  const _AlarmPause(this._g);
+
+  final AlarmActions _g;
+
+  @override
+  String get name => AlarmActions.pauseName;
+
+  @override
+  ToolSpec get spec => const ToolSpec(
+    name: AlarmActions.pauseName,
+    description:
+        '모든 알람을 쉬는 기간을 정한다(from ~ to, 날짜 포함, 최대 ${AlarmActions.maxPauseDays}일). 그 날짜엔 '
+        '어떤 알람도 울리지 않고 스위치는 그대로다. clear 가 참이면 쉬는 기간을 끝낸다. 바로 저장한다.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'from': {'type': 'string', 'description': '시작 날 YYYY-MM-DD(오늘 이후)'},
+        'to': {'type': 'string', 'description': '끝 날 YYYY-MM-DD(포함)'},
+        'clear': {'type': 'boolean', 'description': '쉬는 기간을 끝낸다'},
+      },
+    },
+  );
+
+  @override
+  Future<AiActionOutcome> perform(Map<String, Object?> input) async {
+    final before = await _g._alarms.pause();
+    final AlarmPause? next;
+    if (input['clear'] == true) {
+      if (before == null) return const AiActionOutcome.rejected('no_change');
+      next = null;
+    } else {
+      final range = toolRange(input, maxDays: AlarmActions.maxPauseDays);
+      if (range == null || range.clamped) {
+        return const AiActionOutcome.rejected('invalid_range');
+      }
+      final now = _g._clock.now();
+      final today = DateTime(now.year, now.month, now.day);
+      if (range.to.isBefore(today)) {
+        return const AiActionOutcome.rejected('past_range');
+      }
+      next = AlarmPause(
+        from: range.from.isBefore(today) ? today : range.from,
+        until: range.to,
+      );
+      if (next == before) return const AiActionOutcome.rejected('no_change');
+    }
+    await _g._alarms.setPause(next);
+    final shown = next ?? before!;
+    return AiActionOutcome.done(
+      {
+        'paused': next == null
+            ? null
+            : {'from': toolDay(next.from), 'to': toolDay(next.until)},
+      },
+      receipt: AiActionReceipt(
+        area: AiActionArea.alarm,
+        verb: next == null ? AiActionVerb.resumed : AiActionVerb.paused,
+        title: '${toolDay(shown.from)} ~ ${toolDay(shown.until)}',
+        undo: () async {
+          if (await _g._alarms.pause() != next) return false;
+          await _g._alarms.setPause(before);
+          return true;
+        },
+      ),
     );
   }
 }

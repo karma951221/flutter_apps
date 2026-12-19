@@ -31,14 +31,20 @@ class DiaryActions extends AiActionGroup {
   String get rule =>
       '일기: 오늘 · 지난 일 · 기분을 일기로 남기라고 하면 diary_create 로 바로 올린다(작성 화면을 열지 '
       '않는다). 글은 사용자가 말한 것만으로 1인칭으로 쓰고 지어내지 않는다. 지우기는 search_diary 로 '
-      'entry_id 를 찾고 diary_trash(사용자가 화면에서 확인해야 휴지통으로 간다). diary_locked 면 일기 '
-      '잠금을 풀어 달라고 말한다.';
+      'entry_id 를 찾고 diary_trash(사용자가 화면에서 확인해야 휴지통으로 간다). 고치기는 diary_update '
+      '— 사용자가 쓴 글이라 고친 글을 확인 카드로 보여 주고, 사용자가 [적용]해야 바뀐다. 사용자가 고치라고 한 '
+      '곳만 바꾸고 나머지 글은 그대로 둔다. diary_locked 면 일기 잠금을 풀어 달라고 말한다.';
 
   @override
-  late final List<AiAction> actions = [_DiaryCreate(this), _DiaryTrash(this)];
+  late final List<AiAction> actions = [
+    _DiaryCreate(this),
+    _DiaryTrash(this),
+    _DiaryUpdate(this),
+  ];
 
   static const createName = 'diary_create';
   static const trashName = 'diary_trash';
+  static const updateName = 'diary_update';
 
   static const _locked = AiActionOutcome.rejected('diary_locked');
 
@@ -167,6 +173,121 @@ class _DiaryTrash extends AiAction {
             title: title,
             when: entry.occurredAt,
             undo: () async => await _g._diary.restore(id) is Ok,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DiaryUpdate extends AiAction {
+  const _DiaryUpdate(this._g);
+
+  final DiaryActions _g;
+
+  @override
+  String get name => DiaryActions.updateName;
+
+  @override
+  ToolSpec get spec => ToolSpec(
+    name: DiaryActions.updateName,
+    description:
+        '일기 하나를 고친다(글 · 태그 · 날짜/시각 · 장소 중 준 것만). body 는 고친 뒤의 글 전체다. 사용자가 '
+        '화면의 확인 카드에서 [적용]을 눌러야 바뀐다 — 결과가 declined_by_user 면 바꾸지 않은 것이다. '
+        '사진은 그대로 둔다.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'entry_id': {'type': 'string', 'description': 'search_diary 가 준 일기 id'},
+        ...(DiaryFormTools.toolSpec.parameters['properties']!
+            as Map<String, Object?>),
+      },
+      'required': ['entry_id'],
+    },
+  );
+
+  @override
+  Future<AiActionOutcome> perform(Map<String, Object?> input) async {
+    if (!_g._access.unlocked) return DiaryActions._locked;
+    final id = input['entry_id'];
+    if (id is! String || id.isEmpty) {
+      return const AiActionOutcome.rejected('not_found');
+    }
+    final found = await _g._repo.entry(id);
+    if (found case Err()) return const AiActionOutcome.rejected('not_found');
+    final entry = (found as Ok).value;
+
+    final timed = input['date'] != null || input['time'] != null;
+    final filled = await _g._form.fill({
+      'body': input['body'] ?? entry.body,
+      'tags': ?input['tags'],
+      'date': ?input['date'],
+      'time': ?input['time'],
+      'place': ?input['place'],
+    });
+    final DiaryFillDraft draft;
+    switch (filled) {
+      case AiFillRejected(:final code):
+        return AiActionOutcome.rejected(code);
+      case AiFillFilled(draft: final d):
+        draft = d;
+    }
+    final placeInput = input['place'];
+    final place = draft.placeName?.trim() ?? '';
+    final edited = EntryDraft(
+      storyId: entry.storyId,
+      body: draft.body,
+      occurredAt: timed
+          ? (draft.occurredAt ?? entry.occurredAt)
+          : entry.occurredAt,
+      location: placeInput == null
+          ? entry.location
+          : place.isEmpty
+          ? null
+          : EntryLocation(placeName: place),
+      media: entry.media,
+      tags: input['tags'] == null ? entry.tags : draft.tags,
+    );
+    final before = EntryDraft(
+      storyId: entry.storyId,
+      body: entry.body,
+      occurredAt: entry.occurredAt,
+      location: entry.location,
+      media: entry.media,
+      tags: entry.tags,
+    );
+    if (edited == before) return const AiActionOutcome.rejected('no_change');
+    final title = DiaryActions._title(edited.body);
+    return AiActionOutcome.confirm(
+      AiActionPreview(
+        area: AiActionArea.diary,
+        verb: AiActionVerb.updated,
+        titles: [title],
+        count: 1,
+      ),
+      () async {
+        if (!_g._access.unlocked) return DiaryActions._locked;
+        final saved = await _g._diary.save(edited, editingId: id);
+        if (saved case Err()) {
+          return const AiActionOutcome.rejected('save_failed');
+        }
+        final after = (saved as Ok).value;
+        return AiActionOutcome.done(
+          {'entry_id': id, 'updated': true},
+          receipt: AiActionReceipt(
+            area: AiActionArea.diary,
+            verb: AiActionVerb.updated,
+            title: title,
+            when: edited.occurredAt,
+            undo: () async {
+              // 그사이 사람이 다시 고쳤으면 덮지 않는다.
+              final current = await _g._repo.entry(id);
+              if (current case Err()) return false;
+              if ((current as Ok).value.updatedAt != after.updatedAt) {
+                return false;
+              }
+              return await _g._diary.save(before, editingId: id) is Ok;
+            },
           ),
         );
       },

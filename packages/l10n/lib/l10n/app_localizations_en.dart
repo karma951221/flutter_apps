@@ -7534,6 +7534,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'feed_turnedOn': 'Bookmarked',
       'feed_turnedOff': 'Bookmark removed',
       'settings_updated': 'Theme changed',
+      'alarm_paused': 'Alarms paused',
+      'alarm_resumed': 'Alarm pause ended',
+      'diary_updated': 'Diary edited',
       'other': 'Changed',
     });
     return '$_temp0';
@@ -7548,6 +7551,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'todo_deleted': 'Delete $count to-dos',
       'alarm_deleted': 'Delete alarm',
       'diary_deleted': 'Move diary to trash',
+      'diary_updated': 'Edit diary',
       'other': 'Confirm',
     });
     return '$_temp0';

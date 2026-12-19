@@ -6955,6 +6955,9 @@ class AppLocalizationsKo extends AppLocalizations {
       'feed_turnedOn': '북마크함',
       'feed_turnedOff': '북마크 뺌',
       'settings_updated': '화면 테마 바꿈',
+      'alarm_paused': '알람 쉬기',
+      'alarm_resumed': '알람 쉬기 끝',
+      'diary_updated': '일기 고침',
       'other': '바꿈',
     });
     return '$_temp0';
@@ -6969,6 +6972,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'todo_deleted': '할 일 $count개 지우기',
       'alarm_deleted': '알람 지우기',
       'diary_deleted': '일기 휴지통으로 보내기',
+      'diary_updated': '일기 고치기',
       'other': '확인',
     });
     return '$_temp0';

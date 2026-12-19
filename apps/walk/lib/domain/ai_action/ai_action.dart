@@ -23,6 +23,8 @@ enum AiActionVerb {
   turnedOn,
   turnedOff,
   skipped,
+  paused,
+  resumed,
 }
 
 /// AI 모드가 저장한 것 하나 — 결과 카드 한 장. [undo] 가 있으면 [되돌리기]를 보인다.

@@ -6943,6 +6943,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'feed_turnedOn': 'ブックマーク',
       'feed_turnedOff': 'ブックマーク解除',
       'settings_updated': '画面テーマを変更',
+      'alarm_paused': 'アラームを休止',
+      'alarm_resumed': 'アラーム休止を終了',
+      'diary_updated': '日記を修正',
       'other': '変更',
     });
     return '$_temp0';
@@ -6957,6 +6960,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'todo_deleted': 'ToDoを$count件削除',
       'alarm_deleted': 'アラームを削除',
       'diary_deleted': '日記をゴミ箱へ移動',
+      'diary_updated': '日記を修正',
       'other': '確認',
     });
     return '$_temp0';

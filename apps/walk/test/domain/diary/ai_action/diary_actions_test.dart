@@ -102,7 +102,11 @@ void main() {
       actions.actions.firstWhere((a) => a.name == name).perform(input);
 
   test('도구 이름은 diary_ 접두사', () {
-    expect(actions.actions.map((a) => a.name), ['diary_create', 'diary_trash']);
+    expect(actions.actions.map((a) => a.name), [
+      'diary_create',
+      'diary_trash',
+      'diary_update',
+    ]);
     for (final a in actions.actions) {
       expect(chatToolKindOf(a.name), ChatToolKind.appAction);
     }
@@ -187,5 +191,67 @@ void main() {
       const AiActionOutcome.rejected('diary_locked'),
     );
     verifyNever(() => diary.trash(any()));
+  });
+
+  group('diary_update', () {
+    late DiaryEntry original;
+
+    setUp(() {
+      original = DiaryEntry(
+        id: 'e1',
+        storyId: 'trip',
+        body: '바다에 갔다.',
+        occurredAt: DateTime(2026, 12, 17, 15),
+        createdAt: _now,
+        updatedAt: DateTime(2026, 12, 17, 16),
+        media: const [],
+        tags: const ['여행'],
+      );
+      var current = original;
+      when(() => repo.entry('e1')).thenAnswer((_) async => Ok(current));
+      when(() => diary.save(any(), editingId: 'e1')).thenAnswer((i) async {
+        final d = i.positionalArguments.single as EntryDraft;
+        saved.add(d);
+        current = _entry(
+          'e1',
+          d,
+        ).copyWith(updatedAt: DateTime(2026, 12, 18, 22));
+        return Ok(current);
+      });
+    });
+
+    test('고친 글은 확인 카드 뒤에만 저장 · 준 것만 바뀐다 · 되돌리면 원래 글', () async {
+      final confirm =
+          (await run('diary_update', {
+                'entry_id': 'e1',
+                'body': '바다에 갔다. 바람이 셌다.',
+              }))
+              as AiActionNeedsConfirm;
+      expect(confirm.preview.verb, AiActionVerb.updated);
+      expect(confirm.preview.titles, ['바다에 갔다. 바람이 셌다.']);
+      expect(saved, isEmpty);
+
+      final receipt = ((await confirm.apply()) as AiActionDone).receipt!;
+      final edited = saved.single;
+      expect(edited.body, '바다에 갔다. 바람이 셌다.');
+      expect(edited.storyId, 'trip');
+      expect(edited.occurredAt, original.occurredAt);
+      expect(edited.tags, ['여행']);
+
+      expect(await receipt.undo!(), isTrue);
+      expect(saved.last.body, '바다에 갔다.');
+    });
+
+    test('바뀐 것이 없으면 no_change · 잠겨 있으면 diary_locked', () async {
+      expect(
+        await run('diary_update', {'entry_id': 'e1', 'body': '바다에 갔다.'}),
+        const AiActionOutcome.rejected('no_change'),
+      );
+      access.unlocked = false;
+      expect(
+        await run('diary_update', {'entry_id': 'e1', 'body': 'x'}),
+        const AiActionOutcome.rejected('diary_locked'),
+      );
+    });
   });
 }

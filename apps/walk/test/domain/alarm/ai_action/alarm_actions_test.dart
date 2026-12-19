@@ -3,6 +3,7 @@ import 'package:walk/domain/ai_action/ai_action.dart';
 import 'package:walk/domain/alarm/ai_action/alarm_actions.dart';
 import 'package:walk/domain/alarm/ai_fill/alarm_form_tools.dart';
 import 'package:walk/domain/alarm/entity/alarm.dart';
+import 'package:walk/domain/alarm/entity/alarm_pause.dart';
 import 'package:walk/domain/alarm/usecase/alarm_use_case.dart';
 import 'package:walk/domain/chat/tool/tool_summary.dart';
 
@@ -65,6 +66,14 @@ class _Alarms implements AlarmUseCase {
       if (a.enabled) a.id: DateTime(2026, 12, 19, a.hour, a.minute),
   };
 
+  AlarmPause? paused;
+
+  @override
+  Future<AlarmPause?> pause() async => paused;
+
+  @override
+  Future<void> setPause(AlarmPause? pause) async => paused = pause;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -99,6 +108,7 @@ void main() {
       'alarm_create',
       'alarm_update',
       'alarm_delete',
+      'alarm_pause',
     ]);
     for (final a in actions.actions) {
       expect(chatToolKindOf(a.name), ChatToolKind.appAction);
@@ -223,5 +233,40 @@ void main() {
     expect(alarms.stored, isEmpty);
     expect(await receipt.undo!(), isTrue);
     expect(alarms.stored[5]!.label, '출근');
+  });
+
+  test('alarm_pause 는 기간을 저장하고, 지난 시작 날은 오늘로 · 되돌리면 원래대로', () async {
+    final out = await run('alarm_pause', {
+      'from': '2026-12-17',
+      'to': '2026-12-20',
+    });
+    final receipt = (out as AiActionDone).receipt!;
+    expect(
+      alarms.paused,
+      AlarmPause(from: DateTime(2026, 12, 18), until: DateTime(2026, 12, 20)),
+    );
+    expect(receipt.verb, AiActionVerb.paused);
+    expect(receipt.title, '2026-12-18 ~ 2026-12-20');
+
+    expect(await receipt.undo!(), isTrue);
+    expect(alarms.paused, isNull);
+  });
+
+  test('alarm_pause clear 는 쉬는 기간을 끝낸다 · 지난 기간 · 없는 기간은 거절', () async {
+    alarms.paused = AlarmPause(
+      from: DateTime(2026, 12, 18),
+      until: DateTime(2026, 12, 19),
+    );
+    final out = await run('alarm_pause', {'clear': true});
+    expect((out as AiActionDone).receipt!.verb, AiActionVerb.resumed);
+    expect(alarms.paused, isNull);
+    expect(
+      await run('alarm_pause', {'clear': true}),
+      const AiActionOutcome.rejected('no_change'),
+    );
+    expect(
+      await run('alarm_pause', {'from': '2026-12-01', 'to': '2026-12-02'}),
+      const AiActionOutcome.rejected('past_range'),
+    );
   });
 }
