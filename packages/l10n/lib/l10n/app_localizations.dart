@@ -12677,11 +12677,23 @@ abstract class AppLocalizations {
   /// **'그 분류는 지금 숨겨져 있어 일정 화면에 보이지 않아요. 알림은 와요.'**
   String get walkScheduleCategoryDeleteHidden;
 
-  /// 일정 보기 고르기: 할 일 목록
+  /// 일정 화면의 할 일 묶음 머리(월 · 일 보기의 고른 날)
   ///
   /// In ko, this message translates to:
   /// **'할 일'**
   String get walkScheduleViewTodo;
+
+  /// 일정 머리의 할 일 추가 버튼 툴팁 · 할 일 추가 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'할 일 추가'**
+  String get walkTodoAddTitle;
+
+  /// 월 달력 칸 · 일 보기의 남은 할 일 수 화면 낭독(일정 수 뒤에 붙는다)
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{할 일 {count}개}}'**
+  String walkScheduleDayTodos(int count);
 
   /// 할 일 묶음 머리: 마감이 지난 것
   ///

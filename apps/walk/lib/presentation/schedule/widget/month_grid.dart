@@ -20,6 +20,7 @@ class MonthGrid extends StatelessWidget {
     required this.weekStart,
     required this.byDay,
     required this.categories,
+    this.todoCounts = const {},
     required this.holidayOf,
     required this.onSelectDay,
     required this.onMonthChanged,
@@ -33,6 +34,9 @@ class MonthGrid extends StatelessWidget {
   final int weekStart;
   final Map<DateTime, List<Occurrence>> byDay;
   final Map<String, EventCategory> categories;
+
+  /// 날짜(자정) → 그날 마감인 남은 할 일 수. 칸의 날짜 줄에 작게 보인다.
+  final Map<DateTime, int> todoCounts;
   final String? Function(DateTime day) holidayOf;
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<DateTime> onMonthChanged;
@@ -100,6 +104,7 @@ class MonthGrid extends StatelessWidget {
       selected: day == selectedDay,
       holiday: holidayOf(day),
       occurrences: byDay[day] ?? const [],
+      todos: todoCounts[day] ?? 0,
       categories: categories,
       metrics: metrics,
       onTap: () => onSelectDay(day),

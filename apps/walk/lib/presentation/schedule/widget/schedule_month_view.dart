@@ -6,14 +6,17 @@ import '../../../domain/schedule/entity/occurrence.dart';
 import '../../../domain/schedule/usecase/occurrences.dart';
 import '../../diary/format/diary_format.dart';
 import '../cubit/schedule_state.dart';
+import '../cubit/todo_state.dart';
 import 'agenda_list.dart';
 import 'month_grid.dart';
 import 'schedule_new_event_button.dart';
+import 'todo_actions.dart';
 
-/// 월 보기 — 달력 아래에 고른 날의 일정.
+/// 월 보기 — 달력 아래에 고른 날의 할 일과 일정. 칸에는 그날 마감인 남은 할 일 수가 작게 붙는다.
 class ScheduleMonthView extends StatelessWidget {
   const ScheduleMonthView({
     required this.state,
+    required this.todos,
     required this.holidayOf,
     required this.onSelectDay,
     required this.onMonthChanged,
@@ -23,6 +26,7 @@ class ScheduleMonthView extends StatelessWidget {
   });
 
   final ScheduleState state;
+  final TodoState todos;
   final String? Function(DateTime day) holidayOf;
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<DateTime> onMonthChanged;
@@ -41,6 +45,8 @@ class ScheduleMonthView extends StatelessWidget {
       to: DateTime(month.year, month.month + 2),
     );
     final ofDay = byDay[day];
+    final todosOfDay = todos.ofDay(day);
+    final actions = TodoActions(context);
     final date = DiaryFormat.dateWithWeekday(l10n, day, state.today);
     final holiday = holidayOf(day);
     return CustomScrollView(
@@ -53,6 +59,7 @@ class ScheduleMonthView extends StatelessWidget {
             weekStart: state.weekStart,
             byDay: byDay,
             categories: state.categories,
+            todoCounts: todos.openCountsByDay,
             holidayOf: holidayOf,
             onSelectDay: onSelectDay,
             onMonthChanged: onMonthChanged,
@@ -61,7 +68,7 @@ class ScheduleMonthView extends StatelessWidget {
         SliverToBoxAdapter(
           child: AppSectionHeader(holiday == null ? date : '$date · $holiday'),
         ),
-        if (ofDay == null)
+        if (ofDay == null && todosOfDay.isEmpty)
           SliverToBoxAdapter(
             child: AppPlaceholder(
               icon: Icons.event_outlined,
@@ -75,14 +82,17 @@ class ScheduleMonthView extends StatelessWidget {
           )
         else ...[
           AgendaList(
-            byDay: {day: ofDay},
+            byDay: {day: ?ofDay},
+            todosByDay: {if (todosOfDay.isNotEmpty) day: todosOfDay},
+            todoRow: (t) => actions.tile(todos, t, showDue: t.due != day),
             categories: state.categories,
             onOpen: onOpen,
             onLongPress: onLongPress,
           ),
-          SliverToBoxAdapter(
-            child: AppFootnote(l10n.walkScheduleLongPressHint),
-          ),
+          if (ofDay != null)
+            SliverToBoxAdapter(
+              child: AppFootnote(l10n.walkScheduleLongPressHint),
+            ),
         ],
         const SliverToBoxAdapter(
           child: SizedBox(height: ScheduleNewEventButton.clearance),

@@ -1,3 +1,4 @@
+import '../../../support/todo_fakes.dart';
 import '../../../support/fake_chat_model_registry.dart';
 import '../../../support/fake_chat_usage_log.dart';
 import '../../../support/translate_fakes.dart';
@@ -405,6 +406,8 @@ void main() {
           fullScreenIntent: fullScreen,
         ),
       );
+    // 일정 화면이 할 일을 함께 본다(2026-12-19).
+    registerFakeTodos(clock);
   });
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

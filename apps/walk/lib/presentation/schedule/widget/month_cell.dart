@@ -53,7 +53,7 @@ class MonthCellMetrics {
       gap + dateHeight + (1 + maxBars) * (lineHeight + gap) + gap;
 }
 
-/// 월 달력의 한 칸 — 날짜(오른쪽에 `+n`) · 공휴일 이름 · 막대 두 줄까지.
+/// 월 달력의 한 칸 — 날짜(오른쪽에 남은 할 일 수 · `+n`) · 공휴일 이름 · 막대 두 줄까지.
 class MonthCell extends StatelessWidget {
   const MonthCell({
     required this.day,
@@ -65,6 +65,7 @@ class MonthCell extends StatelessWidget {
     required this.categories,
     required this.metrics,
     required this.onTap,
+    this.todos = 0,
     super.key,
   });
 
@@ -80,6 +81,9 @@ class MonthCell extends StatelessWidget {
   /// 공휴일 이름. 아니면 null.
   final String? holiday;
   final List<Occurrence> occurrences;
+
+  /// 그날 마감인 남은 할 일 수.
+  final int todos;
   final Map<String, EventCategory> categories;
   final MonthCellMetrics metrics;
   final VoidCallback onTap;
@@ -95,10 +99,13 @@ class MonthCell extends StatelessWidget {
       excludeSemantics: true,
       button: true,
       selected: selected,
-      label: l10n.walkScheduleDayCell(
-        name == null ? date : '$date $name',
-        occurrences.length,
-      ),
+      label: [
+        l10n.walkScheduleDayCell(
+          name == null ? date : '$date $name',
+          occurrences.length,
+        ),
+        if (todos > 0) l10n.walkScheduleDayTodos(todos),
+      ].join(', '),
       onTap: onTap,
       child: Material(
         color: selected ? scheme.secondaryContainer : scheme.surface,
@@ -151,16 +158,39 @@ class MonthCell extends StatelessWidget {
             metrics: metrics,
           ),
           Expanded(
-            child: hidden > 0
+            child: hidden > 0 || todos > 0
                 ? FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      l10n.walkScheduleMore(hidden),
-                      maxLines: 1,
-                      style: metrics.smallStyle.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (todos > 0) ...[
+                          Icon(
+                            Icons.check_box_outline_blank,
+                            key: const Key('month-cell-todos'),
+                            size: metrics.lineHeight,
+                            color: scheme.primary,
+                          ),
+                          Text(
+                            '$todos',
+                            maxLines: 1,
+                            style: metrics.smallStyle.copyWith(
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ],
+                        if (hidden > 0 && todos > 0)
+                          const SizedBox(width: MonthCellMetrics.gap),
+                        if (hidden > 0)
+                          Text(
+                            l10n.walkScheduleMore(hidden),
+                            maxLines: 1,
+                            style: metrics.smallStyle.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   )
                 : const SizedBox.shrink(),

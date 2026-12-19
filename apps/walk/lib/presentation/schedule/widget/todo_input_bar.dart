@@ -7,15 +7,21 @@ import 'package:l10n/l10n.dart';
 
 import '../../../domain/chat/keyboard_insets.dart';
 
-/// 할 일 보기 아래 입력창 — 짧게 적고 보낸다.
+/// 할 일 입력 줄 — 짧게 적고 보낸다. 할 일 추가 시트(`showTodoAddSheet`)가 쓴다.
 ///
 /// [onSubmit] 이 true 를 주면 입력을 비운다(넣었다). false 면 글을 남긴다(시트를 닫음 · 실패).
 /// [busy] 동안(정리 · 넣는 중) 보내기를 막는다.
 class TodoInputBar extends StatefulWidget {
-  const TodoInputBar({required this.onSubmit, required this.busy, super.key});
+  const TodoInputBar({
+    required this.onSubmit,
+    required this.busy,
+    this.autofocus = false,
+    super.key,
+  });
 
   final Future<bool> Function(String text) onSubmit;
   final bool busy;
+  final bool autofocus;
 
   @override
   State<TodoInputBar> createState() => _TodoInputBarState();
@@ -68,6 +74,7 @@ class _TodoInputBarState extends State<TodoInputBar> {
               child: TextField(
                 key: const Key('todo-input'),
                 controller: _controller,
+                autofocus: widget.autofocus,
                 enabled: !widget.busy,
                 minLines: 1,
                 maxLines: 4,
