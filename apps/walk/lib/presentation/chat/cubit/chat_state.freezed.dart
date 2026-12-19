@@ -752,7 +752,7 @@ case _:
 /// @nodoc
 mixin _$ChatBubble {
 
- ChatRole get role; String get text; List<DiaryEntry> get cited; ChatFailure? get failure; ChatErrorDetail? get failureDetail; bool get stopped; int? get seq; ChatProgress? get progress; List<ChatAttachmentRef> get attachments; String? get model; List<ChatFormFill> get forms;
+ ChatRole get role; String get text; List<DiaryEntry> get cited; ChatFailure? get failure; ChatErrorDetail? get failureDetail; bool get stopped; int? get seq; ChatProgress? get progress; List<ChatAttachmentRef> get attachments; String? get model; List<ChatFormFill> get forms; List<AiModeCard> get actions;
 /// Create a copy of ChatBubble
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -763,12 +763,12 @@ $ChatBubbleCopyWith<ChatBubble> get copyWith => _$ChatBubbleCopyWithImpl<ChatBub
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatBubble&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.cited, cited)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureDetail, failureDetail) || other.failureDetail == failureDetail)&&(identical(other.stopped, stopped) || other.stopped == stopped)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.progress, progress) || other.progress == progress)&&const DeepCollectionEquality().equals(other.attachments, attachments)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.forms, forms));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatBubble&&(identical(other.role, role) || other.role == role)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.cited, cited)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.failureDetail, failureDetail) || other.failureDetail == failureDetail)&&(identical(other.stopped, stopped) || other.stopped == stopped)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.progress, progress) || other.progress == progress)&&const DeepCollectionEquality().equals(other.attachments, attachments)&&(identical(other.model, model) || other.model == model)&&const DeepCollectionEquality().equals(other.forms, forms)&&const DeepCollectionEquality().equals(other.actions, actions));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,role,text,const DeepCollectionEquality().hash(cited),failure,failureDetail,stopped,seq,progress,const DeepCollectionEquality().hash(attachments),model,const DeepCollectionEquality().hash(forms));
+int get hashCode => Object.hash(runtimeType,role,text,const DeepCollectionEquality().hash(cited),failure,failureDetail,stopped,seq,progress,const DeepCollectionEquality().hash(attachments),model,const DeepCollectionEquality().hash(forms),const DeepCollectionEquality().hash(actions));
 
 
 
@@ -779,7 +779,7 @@ abstract mixin class $ChatBubbleCopyWith<$Res>  {
   factory $ChatBubbleCopyWith(ChatBubble value, $Res Function(ChatBubble) _then) = _$ChatBubbleCopyWithImpl;
 @useResult
 $Res call({
- ChatRole role, String text, List<DiaryEntry> cited, ChatFailure? failure, ChatErrorDetail? failureDetail, bool stopped, int? seq, ChatProgress? progress, List<ChatAttachmentRef> attachments, String? model, List<ChatFormFill> forms
+ ChatRole role, String text, List<DiaryEntry> cited, ChatFailure? failure, ChatErrorDetail? failureDetail, bool stopped, int? seq, ChatProgress? progress, List<ChatAttachmentRef> attachments, String? model, List<ChatFormFill> forms, List<AiModeCard> actions
 });
 
 
@@ -796,7 +796,7 @@ class _$ChatBubbleCopyWithImpl<$Res>
 
 /// Create a copy of ChatBubble
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? role = null,Object? text = null,Object? cited = null,Object? failure = freezed,Object? failureDetail = freezed,Object? stopped = null,Object? seq = freezed,Object? progress = freezed,Object? attachments = null,Object? model = freezed,Object? forms = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? role = null,Object? text = null,Object? cited = null,Object? failure = freezed,Object? failureDetail = freezed,Object? stopped = null,Object? seq = freezed,Object? progress = freezed,Object? attachments = null,Object? model = freezed,Object? forms = null,Object? actions = null,}) {
   return _then(ChatBubble(
 role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as ChatRole,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -809,7 +809,8 @@ as int?,progress: freezed == progress ? _self.progress : progress // ignore: cas
 as ChatProgress?,attachments: null == attachments ? _self.attachments : attachments // ignore: cast_nullable_to_non_nullable
 as List<ChatAttachmentRef>,model: freezed == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
 as String?,forms: null == forms ? _self.forms : forms // ignore: cast_nullable_to_non_nullable
-as List<ChatFormFill>,
+as List<ChatFormFill>,actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as List<AiModeCard>,
   ));
 }
 

@@ -6,6 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
 
+import '../../ai_action/ai_action.dart';
+import '../../ai_action/ai_actions.dart';
 import '../../ai_fill/ai_fill_draft.dart';
 import '../../ai_fill/ai_fill_form.dart';
 import '../../ai_fill/ai_fill_forms.dart';
@@ -120,6 +122,20 @@ sealed class ChatEvent with _$ChatEvent {
     required AiFillDraft draft,
   }) = ChatFormFillReady;
 
+  /// AI 모드 도구(`AiAction`) [callId] 가 저장했다 — 결과 카드 [receipt](되돌리기 포함). 그 호출의
+  /// toolFinished 앞에 온다.
+  const factory ChatEvent.actionDone({
+    required String callId,
+    required AiActionReceipt receipt,
+  }) = ChatActionDone;
+
+  /// AI 모드 도구 [callId] 가 [preview] 대로 하려고 사용자 확인을 기다린다. [ChatSession.decide] 로
+  /// 답하고, 끝나면 approvalClosed 가 온다.
+  const factory ChatEvent.actionConfirm({
+    required String callId,
+    required AiActionPreview preview,
+  }) = ChatActionConfirm;
+
   /// 2라운드부터. 1라운드는 phase(sending) 가 시작이다.
   const factory ChatEvent.roundStarted(int round) = ChatRoundStarted;
   const factory ChatEvent.text(String delta) = ChatText;
@@ -150,6 +166,11 @@ sealed class ChatEvent with _$ChatEvent {
     // 초안 내용(제목 · 장소 · 메모)은 찍지 않는다.
     ChatFormFillReady(:final callId, :final draft) =>
       'ChatEvent.formFill(callId: $callId, form: ${draft.formName})',
+    // 결과 · 확인 카드의 toString 은 종류 · 개수만 — 제목을 찍지 않는다.
+    ChatActionDone(:final callId, :final receipt) =>
+      'ChatEvent.actionDone(callId: $callId, receipt: $receipt)',
+    ChatActionConfirm(:final callId, :final preview) =>
+      'ChatEvent.actionConfirm(callId: $callId, preview: $preview)',
     ChatRoundStarted(:final round) => 'ChatEvent.roundStarted($round)',
     ChatText(:final delta) => 'ChatEvent.text(${delta.length} chars)',
     ChatFinished(:final citedEntryIds) =>
@@ -212,12 +233,17 @@ class ChatSession {
     ChatMemorySettings? memory,
     ChatSearchTools? chatSearch,
     AiFillForms? forms,
+    AiActions? actions,
+    // AI 모드 입력 줄의 세션인가(모듈이 참으로 만든다) — 답을 짧게, 화면을 띄워 둔 채 시킨다는 줄을 더한다.
+    @ignoreParam bool aiMode = false,
   }) : _profile = profile,
        _style = style,
        _imageTools = imageTools,
        _memory = memory,
        _chatSearch = chatSearch,
-       _forms = forms?.all ?? const [];
+       _forms = forms?.all ?? const [],
+       _actions = actions,
+       _aiMode = aiMode;
 
   final ChatModelRegistry _registry;
   final LifeTools _tools;
@@ -249,6 +275,16 @@ class ChatSession {
   /// "AI로 채우기" 폼(일정 등, 등록 순서). 사용자 기록을 보내지 않아 기록 참고 · 임시 대화와 상관없이
   /// 싣는다. 비었으면(테스트) 싣지 않는다.
   final List<AiFillForm> _forms;
+
+  /// AI 모드 앱 조작 도구(일정 · 할 일 등). null 이면 싣지 않는다. 사용자가 AI 모드를 켜며 동의했으므로
+  /// [useRecords] 와 상관없이 싣는다 — 그 밖의 기록 도구(일기 · 걸음 등)는 [useRecords] 를 따른다.
+  final AiActions? _actions;
+
+  /// AI 모드 입력 줄의 세션인가.
+  final bool _aiMode;
+
+  /// 이름이 [name] 인 AI 모드 도구. 실리지 않았으면 null.
+  AiAction? _actionOf(String name) => _actions?.byName(name);
 
   static const maxRounds = 8;
 
@@ -630,7 +666,9 @@ class ChatSession {
       // 그림 만들기는 OpenAI 연결 · 스위치 켬일 때만 — 기록 참고와 상관없이 싣는다.
       final imageOn = _imageToolOn(target.vendor);
       final forms = _forms;
+      final actions = _actions;
       final system = _systemPrompt(
+        actions: actions,
         progressNotes: model.progressNotes,
         records: records,
         wikiSection: wiki.systemSection,
@@ -681,6 +719,7 @@ class ChatSession {
               chatSearch: searchOn,
               image: imageOn,
               forms: forms,
+              actions: actions,
             ),
             webSearch: true,
           );
@@ -805,8 +844,10 @@ class ChatSession {
                 if (p case ToolCallPart c) c,
             ];
             // 기록을 끈 질문의 쓰기는 아래 records_off 로 — 준비도 하지 않는다.
+            // AI 모드의 쓰는 도구도 호출 순서대로 하나씩 — 같은 항목을 고치는 호출이 겹치지 않게.
             bool isWrite(ToolCallPart c) =>
-                records && WorkspaceTools.writeNames.contains(c.name);
+                (records && WorkspaceTools.writeNames.contains(c.name)) ||
+                _actionOf(c.name)?.readOnly == false;
             for (final c in calls) {
               if (announced.contains(c.id)) continue;
               yield ChatEvent.toolStarted(
@@ -845,6 +886,9 @@ class ChatSession {
                   _wikiTools.readWiki(c.input)
                 else if (searchOn && c.name == ChatSearchTools.searchChatsName)
                   _chatSearch!.run(c.input)
+                // AI 모드 읽기 도구 — AI 모드를 켜며 동의했으므로 기록 참고와 상관없이.
+                else if (_actionOf(c.name) case final action?)
+                  _performAction(action, c.input).then(aiActionToolResult)
                 // AI로 채우기 폼은 기록을 읽지 않는다 — 기록 참고와 상관없이 실행한다.
                 else if (_formOf(forms, c.name) case final form?)
                   form.run(c.input)
@@ -896,6 +940,65 @@ class ChatSession {
             if (stale()) return;
             for (final (i, call) in calls.indexed) {
               if (!isWrite(call)) continue;
+              if (_actionOf(call.name) case final action?) {
+                var outcome = await _performAction(action, call.input);
+                if (stale()) return;
+                var approved = true;
+                if (outcome case AiActionNeedsConfirm(
+                  :final preview,
+                  :final apply,
+                )) {
+                  final waiting = (callId: call.id, answer: Completer<bool>());
+                  _approval = waiting;
+                  yield ChatEvent.actionConfirm(
+                    callId: call.id,
+                    preview: preview,
+                  );
+                  // 사용자를 기다린다 — 시간 제한 없음. 멈춤 · 초기화는 false 로 끝낸다.
+                  approved = await waiting.answer.future;
+                  if (identical(_approval, waiting)) _approval = null;
+                  if (stale()) return;
+                  yield ChatEvent.approvalClosed(callId: call.id);
+                  if (stale()) return;
+                  if (approved) outcome = await _guardAction(apply);
+                  if (stale()) return;
+                }
+                final ToolResult result;
+                if (!approved) {
+                  result = const ToolResult(
+                    json: aiActionDeclinedJson,
+                    summary: ToolSummary(
+                      kind: ChatToolKind.appAction,
+                      count: 0,
+                      declined: true,
+                    ),
+                  );
+                } else {
+                  if (outcome case AiActionDone(:final receipt?)) {
+                    yield ChatEvent.actionDone(
+                      callId: call.id,
+                      receipt: receipt,
+                    );
+                  }
+                  result = aiActionToolResult(outcome);
+                }
+                results[i] = result;
+                if (_trace.enabled) {
+                  // 이름과 승인 여부만 — 입력 · 제목은 찍지 않는다.
+                  _trace.mark(ChatTraceMark.toolEnd, {
+                    'tool': call.name,
+                    'approved': approved,
+                  });
+                }
+                yield ChatEvent.toolFinished(
+                  callId: call.id,
+                  name: call.name,
+                  summary:
+                      result.summary ??
+                      ToolSummary(kind: chatToolKindOf(call.name), count: 0),
+                );
+                continue;
+              }
               final prepared = await _prepareWrite(call);
               if (stale()) return;
               var approved = false;
@@ -1038,6 +1141,23 @@ class ChatSession {
     }
   }
 
+  /// [action] 을 실행한다. 던지면 tool_failed 로(모델이 다시 부르거나 사용자에게 알린다).
+  static Future<AiActionOutcome> _performAction(
+    AiAction action,
+    Map<String, Object?> input,
+  ) => _guardAction(() => action.perform(input));
+
+  static Future<AiActionOutcome> _guardAction(
+    Future<AiActionOutcome> Function() run,
+  ) async {
+    try {
+      final outcome = await run();
+      return outcome;
+    } catch (_) {
+      return const AiActionOutcome.rejected('tool_failed');
+    }
+  }
+
   /// [WorkspaceTools.prepareWrite] 를 부른다. 계획([WritePlan]) 또는 오류 [ToolResult].
   /// 던지지 않는다고 하지만 방어로 tool_failed.
   Future<Object> _prepareWrite(ToolCallPart call) async {
@@ -1174,14 +1294,16 @@ class ChatSession {
     required bool chatSearch,
     required bool image,
     required List<AiFillForm> forms,
+    AiActions? actions,
   }) {
     final base = records ? _toolsFor(images: images, wiki: wiki) : wiki.tools;
-    if (!chatSearch && !image && forms.isEmpty) return base;
+    if (!chatSearch && !image && forms.isEmpty && actions == null) return base;
     return [
       ...base,
       if (chatSearch) ChatSearchTools.spec,
       if (image) ImageTools.spec,
       for (final f in forms) f.spec,
+      ...?actions?.all.map((a) => a.spec),
     ];
   }
 
@@ -1414,6 +1536,7 @@ class ChatSession {
     bool imageTool = false,
     bool chatSearch = false,
     List<AiFillForm> forms = const [],
+    AiActions? actions,
   }) {
     final now = _clock.now();
     final today = DateFormat('yyyy-MM-dd (E)', 'ko').format(now);
@@ -1426,6 +1549,7 @@ class ChatSession {
     return '$rules'
         '$_attachmentRule\n'
         '${forms.map((f) => '${f.chatRule}\n').join()}'
+        '${actions == null ? '' : '$_actionRule\n${_aiMode ? '$_aiModeLine\n' : ''}${actions.rules}\n'}'
         '${records ? '$_workspaceRule\n$_writeRule\n' : ''}'
         '${imageTool ? '$_imageRule\n' : ''}'
         '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'
@@ -1435,6 +1559,17 @@ class ChatSession {
         '${_nameLine()}'
         '오늘은 $today, 시간대는 ${now.timeZoneName} 이다.';
   }
+
+  /// 앱을 직접 조작하는 도구 — 폼 채우기보다 앞선다(물어보기 탭 · AI 모드 공통).
+  static const _actionRule =
+      '너는 앱을 직접 조작할 수 있다. 일정 · 할 일 · 알람 · 일기 등을 넣거나 고치라고 하면 fill_*_form 으로 '
+      '작성 화면을 열지 말고 아래 도구로 바로 저장한다(사용자가 "화면 열어 줘" · "내가 쓸게" 라고 할 때만 '
+      'fill_*_form). 이미 있는 항목을 고칠 때는 먼저 읽어서 id 를 찾는다. 무엇을 가리키는지 모호하면 저장하지 '
+      '말고 짧게 되묻는다. 한 일은 결과 카드로 보이고 사용자가 되돌릴 수 있다.';
+
+  /// AI 모드 입력 줄에서만.
+  static const _aiModeLine =
+      '지금은 AI 모드다. 사용자는 앱 화면을 띄워 둔 채 일을 시킨다. 답은 한두 문장으로 짧게.';
 
   /// 이 질문에 실린 폼 중 이름이 [name] 인 것.
   static AiFillForm? _formOf(List<AiFillForm> forms, String name) {

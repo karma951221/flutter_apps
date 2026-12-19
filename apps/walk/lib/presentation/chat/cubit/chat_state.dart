@@ -9,6 +9,7 @@ import '../../../domain/chat/tool/write_plan.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../widget/model_chip.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import 'chat_progress.dart';
 
 part 'chat_state.freezed.dart';
@@ -138,6 +139,11 @@ class ChatBubble with _$ChatBubble {
   @override
   final List<ChatFormFill> forms;
 
+  /// 이 답이 앱을 조작한 결과 · 확인 카드(assistant 말풍선만, 호출 순서). AI 모드와 같은 카드다.
+  /// 대화 기록에는 남기지 않는다 — 다시 열면 없다(되돌리기는 이 화면에 있는 동안만).
+  @override
+  final List<AiModeCard> actions;
+
   const ChatBubble({
     required this.role,
     required this.text,
@@ -150,6 +156,7 @@ class ChatBubble with _$ChatBubble {
     this.attachments = const [],
     this.model,
     this.forms = const [],
+    this.actions = const [],
   });
 
   /// 글은 남기지 않는다 — 길이와 표시만. 진행 노트도 [ChatProgressStep.toString] 이 글을 뺀다.

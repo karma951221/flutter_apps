@@ -6131,7 +6131,7 @@ abstract class AppLocalizations {
   /// 채팅 탭: 전송 동의 안내 — 연결한 벤더 이름
   ///
   /// In ko, this message translates to:
-  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요.'**
+  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.'**
   String walkChatConsentNotice(String vendor);
 
   /// 채팅 탭: 전송 안내 동의 버튼
@@ -12191,6 +12191,216 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 불러오기'**
   String get walkFunFeedReload;
+
+  /// 진행 줄: AI 모드 앱 조작 도구 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 조작 중'**
+  String get walkChatToolAppAction;
+
+  /// 셸 ✨ 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드 켜기'**
+  String get walkAiModeOpen;
+
+  /// AI 모드 패널 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드'**
+  String get walkAiModeTitle;
+
+  /// AI 모드 패널 닫기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드 닫기'**
+  String get walkAiModeClose;
+
+  /// AI 모드 패널 손잡이: 펼치기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 펼치기'**
+  String get walkAiModeExpand;
+
+  /// AI 모드 패널 손잡이: 접기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 접기'**
+  String get walkAiModeCollapse;
+
+  /// AI 모드 입력 칸 안내(처음)
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 에게 시킬 일'**
+  String get walkAiModeHint;
+
+  /// AI 모드 입력 칸 안내(답 뒤)
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 시키기'**
+  String get walkAiModeFollowUpHint;
+
+  /// AI 모드 보내기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get walkAiModeSend;
+
+  /// AI 모드 멈추기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'멈추기'**
+  String get walkAiModeStop;
+
+  /// AI 모드: 답을 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'하는 중…'**
+  String get walkAiModeWorking;
+
+  /// AI 모드: 처음 보이는 예시 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 금요일 회의 3시로 옮겨 줘 · 우유 사기 할 일 넣어 줘'**
+  String get walkAiModeExamples;
+
+  /// AI 모드: 키 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 모드를 쓰려면 Claude · GPT 키를 연결하세요'**
+  String get walkAiModeNoKey;
+
+  /// AI 모드: 키 연결 화면 열기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'연결하기'**
+  String get walkAiModeConnect;
+
+  /// AI 모드: 처음 켤 때 동의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
+  String walkAiModeConsent(String vendor);
+
+  /// AI 모드: 동의 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get walkAiModeConsentAccept;
+
+  /// AI 모드 결과 카드: 되돌리기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkAiModeUndo;
+
+  /// AI 모드 결과 카드: 되돌린 뒤 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌림'**
+  String get walkAiModeUndone;
+
+  /// AI 모드 결과 카드: 되돌리기 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'그사이 바뀌어 되돌리지 못했어요'**
+  String get walkAiModeUndoFailed;
+
+  /// AI 모드 확인 카드: 취소 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get walkAiModeCancel;
+
+  /// AI 모드 확인 카드: 적용 버튼(고치기)
+  ///
+  /// In ko, this message translates to:
+  /// **'적용'**
+  String get walkAiModeApply;
+
+  /// AI 모드 확인 카드: 지우기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkAiModeDelete;
+
+  /// AI 모드 확인 카드: 취소한 뒤 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'취소함'**
+  String get walkAiModeDeclined;
+
+  /// AI 모드 확인 카드: 확인했지만 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'하지 못했어요'**
+  String get walkAiModeFailed;
+
+  /// AI 모드 확인 카드: 반복 일정 여러 회차 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'반복 일정의 여러 회차가 바뀌어요'**
+  String get walkAiModeSeries;
+
+  /// AI 모드 확인 카드: 목록에 다 못 보인 수
+  ///
+  /// In ko, this message translates to:
+  /// **'그 밖 {count}개'**
+  String walkAiModeMoreTitles(int count);
+
+  /// AI 모드 결과 카드: 기능_동사 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} feed_turnedOn{북마크함} feed_turnedOff{북마크 뺌} settings_updated{화면 테마 바꿈} alarm_paused{알람 쉬기} alarm_resumed{알람 쉬기 끝} diary_updated{일기 고침} other{바꿈}}'**
+  String walkAiModeAction(String action);
+
+  /// AI 모드 확인 카드: 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} diary_deleted{일기 휴지통으로 보내기} diary_updated{일기 고치기} other{확인}}'**
+  String walkAiModeConfirmTitle(String action, int count);
+
+  /// AI 모드 결과 카드: 여러 개를 한 번에 넣었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{title} 외 {count}개'**
+  String walkAiModeTitleMore(String title, int count);
+
+  /// AI 모드: ＋ 로 열었을 때 작성 화면으로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 쓰기'**
+  String get walkAiModeDirect;
+
+  /// AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} other{시킬 일을 적어 주세요}}'**
+  String walkAiModeEntryExample(String entry);
+
+  /// AI 모드: 마이크 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'말로 하기'**
+  String get walkAiModeSpeak;
+
+  /// AI 모드: 듣는 중 마이크 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'듣기 멈추기'**
+  String get walkAiModeStopListening;
+
+  /// AI 모드: 듣는 중 안내 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'듣는 중… 말을 멈추면 칸에 적혀요'**
+  String get walkAiModeListening;
+
+  /// AI 모드: 음성 인식을 시작하지 못했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요'**
+  String get walkAiModeSpeechUnavailable;
 }
 
 class _AppLocalizationsDelegate

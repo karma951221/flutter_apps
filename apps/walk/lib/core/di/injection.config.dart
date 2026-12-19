@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:uuid/uuid.dart' as _i706;
 
 import '../../data/ai_fill/prefs_ai_fill_settings.dart' as _i101;
+import '../../data/ai_mode/speech_to_text_input.dart' as _i208;
 import '../../data/alarm/alarm_permission_module.dart' as _i343;
 import '../../data/alarm/archive/drift_ring_archive.dart' as _i380;
 import '../../data/alarm/archive/ring_archive_database.dart' as _i869;
@@ -105,9 +106,15 @@ import '../../data/walk/repository/health_connect_activity_repository.dart'
 import '../../data/weather/open_meteo_weather_repository.dart' as _i850;
 import '../../data/weather/prefs_weather_cache.dart' as _i370;
 import '../../data/weather/weather_location_source.dart' as _i1033;
+import '../../domain/ai_action/ai_action_changes.dart' as _i471;
+import '../../domain/ai_action/ai_actions.dart' as _i286;
+import '../../domain/ai_action/ai_screen.dart' as _i354;
+import '../../domain/ai_action/app_actions.dart' as _i569;
+import '../../domain/ai_action/speech_input.dart' as _i780;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
+import '../../domain/alarm/ai_action/alarm_actions.dart' as _i407;
 import '../../domain/alarm/ai_fill/alarm_form_tools.dart' as _i198;
 import '../../domain/alarm/holiday/device_holiday_source.dart' as _i77;
 import '../../domain/alarm/holiday/holiday_calendar.dart' as _i961;
@@ -172,6 +179,8 @@ import '../../domain/commute/repository/route_preference_repository.dart'
     as _i130;
 import '../../domain/commute/repository/subway_arrival_source.dart' as _i960;
 import '../../domain/commute/usecase/commute_use_case.dart' as _i453;
+import '../../domain/diary/ai_action/ai_diary_access.dart' as _i697;
+import '../../domain/diary/ai_action/diary_actions.dart' as _i756;
 import '../../domain/diary/ai_fill/diary_form_tools.dart' as _i239;
 import '../../domain/diary/classify/story_classifier.dart' as _i470;
 import '../../domain/diary/draft/draft_writer.dart' as _i856;
@@ -182,6 +191,7 @@ import '../../domain/diary/media/photo_meta_reader.dart' as _i733;
 import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
+import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
 import '../../domain/location/repository/location_preferences.dart' as _i279;
@@ -194,6 +204,8 @@ import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
 import '../../domain/profile/profile_repository.dart' as _i716;
+import '../../domain/schedule/ai_action/event_actions.dart' as _i723;
+import '../../domain/schedule/ai_action/todo_actions.dart' as _i840;
 import '../../domain/schedule/reminder/event_reminder_scheduler.dart' as _i714;
 import '../../domain/schedule/reminder/event_reminder_texts.dart' as _i658;
 import '../../domain/schedule/repository/schedule_preferences.dart' as _i1013;
@@ -212,6 +224,7 @@ import '../../domain/transit/usecase/search_stations.dart' as _i341;
 import '../../domain/transit/usecase/transit_api_key.dart' as _i920;
 import '../../domain/transit/usecase/transit_point_suggestions.dart' as _i221;
 import '../../domain/transit/usecase/verify_transit_key.dart' as _i1051;
+import '../../domain/walk/ai_action/walk_actions.dart' as _i84;
 import '../../domain/walk/repository/activity_repository.dart' as _i204;
 import '../../domain/walk/usecase/walk_use_case.dart' as _i5;
 import '../../domain/weather/repository/weather_repository.dart' as _i903;
@@ -238,6 +251,7 @@ import '../../presentation/transit/cubit/transit_cubit.dart' as _i245;
 import '../../presentation/weather/cubit/weather_cubit.dart' as _i931;
 import '../config/commute_api_keys.dart' as _i546;
 import '../ring_screen.dart' as _i715;
+import 'ai_mode_module.dart' as _i617;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -251,6 +265,7 @@ extension GetItInjectableX on _i174.GetIt {
     final alarmPermissionModule = _$AlarmPermissionModule();
     final holidayModule = _$HolidayModule();
     final transitModule = _$TransitModule();
+    final aiModeModule = _$AiModeModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => registerModule.sharedPreferences,
       preResolve: true,
@@ -292,10 +307,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i471.AiActionChanges>(() => _i471.AiActionChanges());
+    gh.lazySingleton<_i354.AiScreenRequests>(() => _i354.AiScreenRequests());
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
+    gh.lazySingleton<_i697.AiDiaryAccess>(() => _i697.AiDiaryAccess());
     gh.lazySingleton<_i488.MediaPickGuard>(() => _i488.MediaPickGuard());
     gh.lazySingleton<_i98.MapOpenRequests>(
       () => _i98.MapOpenRequests(),
@@ -388,6 +406,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i63.AddressSearch>(
       () => _i667.GeocodingAddressSearch(gh<_i693.PlaceNamer>()),
     );
+    gh.lazySingleton<_i780.SpeechInput>(() => _i208.SpeechToTextInput());
     gh.lazySingleton<_i77.DeviceHolidaySource>(
       () => const _i279.ChannelDeviceHolidaySource(),
     );
@@ -654,6 +673,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i993.LocationRecorder>(),
       ),
     );
+    gh.lazySingleton<_i84.WalkActions>(
+      () => _i84.WalkActions(gh<_i91.SettingsRepository>()),
+    );
     gh.lazySingleton<_i453.CommuteUseCase>(
       () => _i453.CommuteUseCase(
         gh<_i142.PlaceRepository>(),
@@ -686,6 +708,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i569.AppActions>(
+      () => _i569.AppActions(
+        gh<_i354.AiScreenRequests>(),
+        gh<_i91.SettingsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i5.ChatKeyVerifier>(
       () => _i5.ChatKeyVerifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -702,6 +730,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i840.TodoActions>(
+      () =>
+          _i840.TodoActions(gh<_i171.TodoUseCase>(), gh<_i465.TodoFormTools>()),
     );
     gh.lazySingleton<_i795.WikiContextPolicy>(
       () => _i795.IndexAndReadPolicy(
@@ -748,6 +780,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i279.LocationPreferences>(),
         gh<_i494.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i14.FeedActions>(
+      () => _i14.FeedActions(gh<_i540.FeedRepository>()),
     );
     gh.lazySingleton<_i58.MapStyleCubit>(
       () => _i58.MapStyleCubit(gh<_i483.MapStylePreferences>()),
@@ -896,6 +931,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i407.AlarmActions>(
+      () => _i407.AlarmActions(
+        gh<_i873.AlarmUseCase>(),
+        gh<_i198.AlarmFormTools>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i1072.EventFormTools>(
       () => _i1072.EventFormTools(
         gh<_i870.ScheduleUseCase>(),
@@ -951,10 +993,27 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i756.DiaryActions>(
+      () => _i756.DiaryActions(
+        gh<_i567.DiaryUseCase>(),
+        gh<_i122.DiaryRepository>(),
+        gh<_i239.DiaryFormTools>(),
+        gh<_i697.AiDiaryAccess>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i268.WikiTools>(
       () => _i268.WikiTools(
         gh<_i624.WikiRepository>(),
         gh<_i122.DiaryRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i723.EventActions>(
+      () => _i723.EventActions(
+        gh<_i870.ScheduleUseCase>(),
+        gh<_i1072.EventFormTools>(),
+        gh<_i494.Clock>(),
+        gh<_i494.IdGenerator>(),
       ),
     );
     gh.lazySingleton<_i470.StoryClassifier>(
@@ -1007,6 +1066,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceSource>(),
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
+      ),
+    );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(
+        gh<_i723.EventActions>(),
+        gh<_i840.TodoActions>(),
+        gh<_i407.AlarmActions>(),
+        gh<_i756.DiaryActions>(),
+        gh<_i84.WalkActions>(),
+        gh<_i14.FeedActions>(),
+        gh<_i569.AppActions>(),
       ),
     );
     gh.lazySingleton<_i1056.AiFillForms>(
@@ -1069,6 +1139,7 @@ extension GetItInjectableX on _i174.GetIt {
         memory: gh<_i69.ChatMemorySettings>(),
         chatSearch: gh<_i382.ChatSearchTools>(),
         forms: gh<_i1056.AiFillForms>(),
+        actions: gh<_i286.AiActions>(),
       ),
     );
     gh.lazySingleton<_i1000.BackupService>(
@@ -1079,6 +1150,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
         gh<_i1041.BackupFiles>(),
       ),
+    );
+    gh.lazySingleton<_i502.ChatSession>(
+      () => aiModeModule.aiModeSession(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i70.LifeTools>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i317.ChatModelChoice>(),
+        gh<_i494.Clock>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i825.ChatTrace>(),
+        gh<_i795.WikiContextPolicy>(),
+        gh<_i268.WikiTools>(),
+        gh<_i215.WorkspaceTools>(),
+        gh<_i716.ProfileRepository>(),
+        gh<_i367.ChatStyleSettings>(),
+        gh<_i1056.AiFillForms>(),
+        gh<_i286.AiActions>(),
+      ),
+      instanceName: 'aiModeSession',
     );
     gh.factory<_i221.BackupCubit>(
       () => _i221.BackupCubit(
@@ -1101,3 +1192,5 @@ class _$AlarmPermissionModule extends _i343.AlarmPermissionModule {}
 class _$HolidayModule extends _i183.HolidayModule {}
 
 class _$TransitModule extends _i90.TransitModule {}
+
+class _$AiModeModule extends _i617.AiModeModule {}

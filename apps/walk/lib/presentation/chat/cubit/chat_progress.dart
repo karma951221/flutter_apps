@@ -91,6 +91,7 @@ class ChatProgress with _$ChatProgress {
     ChatToolKind.webSearch,
     ChatToolKind.generateImage,
     ChatToolKind.fillForm,
+    ChatToolKind.appAction,
     ChatToolKind.writeFile,
     ChatToolKind.editFile,
     ChatToolKind.deleteFile,

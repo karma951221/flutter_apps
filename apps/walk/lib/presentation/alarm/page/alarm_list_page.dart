@@ -9,6 +9,8 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/alarm/entity/alarm.dart';
 import '../../../domain/alarm/entity/repeat_preset.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
+import '../../ai_mode/ai_first.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../cubit/alarm_edit_result.dart';
 import '../cubit/alarm_list_cubit.dart';
 import '../cubit/alarm_list_state.dart';
@@ -235,7 +237,8 @@ class _AlarmListPageState extends State<AlarmListPage> {
         builder: (context) => Scaffold(
           floatingActionButton: FloatingActionButton(
             tooltip: l10n.walkAlarmAdd,
-            onPressed: () => _add(context),
+            // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 종류 시트 → 편집 화면.
+            onPressed: () => unawaited(openAiFirst(context, AiModeEntry.alarm, () => _add(context))),
             child: const Icon(Icons.add),
           ),
           body: BlocBuilder<AlarmListCubit, AlarmListState>(

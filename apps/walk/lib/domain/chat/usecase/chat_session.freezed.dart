@@ -51,7 +51,7 @@ extension ChatEventPatterns on ChatEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ChatPhaseChanged value)?  phase,TResult Function( ChatProgressNote value)?  progress,TResult Function( ChatToolStarted value)?  toolStarted,TResult Function( ChatToolFinished value)?  toolFinished,TResult Function( ChatApprovalRequested value)?  approvalRequested,TResult Function( ChatApprovalClosed value)?  approvalClosed,TResult Function( ChatFormFillReady value)?  formFill,TResult Function( ChatRoundStarted value)?  roundStarted,TResult Function( ChatText value)?  text,TResult Function( ChatFinished value)?  finished,TResult Function( ChatFailed value)?  failed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ChatPhaseChanged value)?  phase,TResult Function( ChatProgressNote value)?  progress,TResult Function( ChatToolStarted value)?  toolStarted,TResult Function( ChatToolFinished value)?  toolFinished,TResult Function( ChatApprovalRequested value)?  approvalRequested,TResult Function( ChatApprovalClosed value)?  approvalClosed,TResult Function( ChatFormFillReady value)?  formFill,TResult Function( ChatActionDone value)?  actionDone,TResult Function( ChatActionConfirm value)?  actionConfirm,TResult Function( ChatRoundStarted value)?  roundStarted,TResult Function( ChatText value)?  text,TResult Function( ChatFinished value)?  finished,TResult Function( ChatFailed value)?  failed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
@@ -61,7 +61,9 @@ return toolStarted(_that);case ChatToolFinished() when toolFinished != null:
 return toolFinished(_that);case ChatApprovalRequested() when approvalRequested != null:
 return approvalRequested(_that);case ChatApprovalClosed() when approvalClosed != null:
 return approvalClosed(_that);case ChatFormFillReady() when formFill != null:
-return formFill(_that);case ChatRoundStarted() when roundStarted != null:
+return formFill(_that);case ChatActionDone() when actionDone != null:
+return actionDone(_that);case ChatActionConfirm() when actionConfirm != null:
+return actionConfirm(_that);case ChatRoundStarted() when roundStarted != null:
 return roundStarted(_that);case ChatText() when text != null:
 return text(_that);case ChatFinished() when finished != null:
 return finished(_that);case ChatFailed() when failed != null:
@@ -83,7 +85,7 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ChatPhaseChanged value)  phase,required TResult Function( ChatProgressNote value)  progress,required TResult Function( ChatToolStarted value)  toolStarted,required TResult Function( ChatToolFinished value)  toolFinished,required TResult Function( ChatApprovalRequested value)  approvalRequested,required TResult Function( ChatApprovalClosed value)  approvalClosed,required TResult Function( ChatFormFillReady value)  formFill,required TResult Function( ChatRoundStarted value)  roundStarted,required TResult Function( ChatText value)  text,required TResult Function( ChatFinished value)  finished,required TResult Function( ChatFailed value)  failed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ChatPhaseChanged value)  phase,required TResult Function( ChatProgressNote value)  progress,required TResult Function( ChatToolStarted value)  toolStarted,required TResult Function( ChatToolFinished value)  toolFinished,required TResult Function( ChatApprovalRequested value)  approvalRequested,required TResult Function( ChatApprovalClosed value)  approvalClosed,required TResult Function( ChatFormFillReady value)  formFill,required TResult Function( ChatActionDone value)  actionDone,required TResult Function( ChatActionConfirm value)  actionConfirm,required TResult Function( ChatRoundStarted value)  roundStarted,required TResult Function( ChatText value)  text,required TResult Function( ChatFinished value)  finished,required TResult Function( ChatFailed value)  failed,}){
 final _that = this;
 switch (_that) {
 case ChatPhaseChanged():
@@ -93,7 +95,9 @@ return toolStarted(_that);case ChatToolFinished():
 return toolFinished(_that);case ChatApprovalRequested():
 return approvalRequested(_that);case ChatApprovalClosed():
 return approvalClosed(_that);case ChatFormFillReady():
-return formFill(_that);case ChatRoundStarted():
+return formFill(_that);case ChatActionDone():
+return actionDone(_that);case ChatActionConfirm():
+return actionConfirm(_that);case ChatRoundStarted():
 return roundStarted(_that);case ChatText():
 return text(_that);case ChatFinished():
 return finished(_that);case ChatFailed():
@@ -111,7 +115,7 @@ return failed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ChatPhaseChanged value)?  phase,TResult? Function( ChatProgressNote value)?  progress,TResult? Function( ChatToolStarted value)?  toolStarted,TResult? Function( ChatToolFinished value)?  toolFinished,TResult? Function( ChatApprovalRequested value)?  approvalRequested,TResult? Function( ChatApprovalClosed value)?  approvalClosed,TResult? Function( ChatFormFillReady value)?  formFill,TResult? Function( ChatRoundStarted value)?  roundStarted,TResult? Function( ChatText value)?  text,TResult? Function( ChatFinished value)?  finished,TResult? Function( ChatFailed value)?  failed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ChatPhaseChanged value)?  phase,TResult? Function( ChatProgressNote value)?  progress,TResult? Function( ChatToolStarted value)?  toolStarted,TResult? Function( ChatToolFinished value)?  toolFinished,TResult? Function( ChatApprovalRequested value)?  approvalRequested,TResult? Function( ChatApprovalClosed value)?  approvalClosed,TResult? Function( ChatFormFillReady value)?  formFill,TResult? Function( ChatActionDone value)?  actionDone,TResult? Function( ChatActionConfirm value)?  actionConfirm,TResult? Function( ChatRoundStarted value)?  roundStarted,TResult? Function( ChatText value)?  text,TResult? Function( ChatFinished value)?  finished,TResult? Function( ChatFailed value)?  failed,}){
 final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
@@ -121,7 +125,9 @@ return toolStarted(_that);case ChatToolFinished() when toolFinished != null:
 return toolFinished(_that);case ChatApprovalRequested() when approvalRequested != null:
 return approvalRequested(_that);case ChatApprovalClosed() when approvalClosed != null:
 return approvalClosed(_that);case ChatFormFillReady() when formFill != null:
-return formFill(_that);case ChatRoundStarted() when roundStarted != null:
+return formFill(_that);case ChatActionDone() when actionDone != null:
+return actionDone(_that);case ChatActionConfirm() when actionConfirm != null:
+return actionConfirm(_that);case ChatRoundStarted() when roundStarted != null:
 return roundStarted(_that);case ChatText() when text != null:
 return text(_that);case ChatFinished() when finished != null:
 return finished(_that);case ChatFailed() when failed != null:
@@ -142,7 +148,7 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ChatPhase phase)?  phase,TResult Function( String note)?  progress,TResult Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult Function( String callId,  WritePlan plan)?  approvalRequested,TResult Function( String callId)?  approvalClosed,TResult Function( String callId,  AiFillDraft draft)?  formFill,TResult Function( int round)?  roundStarted,TResult Function( String delta)?  text,TResult Function( List<String> citedEntryIds)?  finished,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ChatPhase phase)?  phase,TResult Function( String note)?  progress,TResult Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult Function( String callId,  WritePlan plan)?  approvalRequested,TResult Function( String callId)?  approvalClosed,TResult Function( String callId,  AiFillDraft draft)?  formFill,TResult Function( String callId,  AiActionReceipt receipt)?  actionDone,TResult Function( String callId,  AiActionPreview preview)?  actionConfirm,TResult Function( int round)?  roundStarted,TResult Function( String delta)?  text,TResult Function( List<String> citedEntryIds)?  finished,TResult Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
 return phase(_that.phase);case ChatProgressNote() when progress != null:
@@ -151,7 +157,9 @@ return toolStarted(_that.callId,_that.name,_that.input);case ChatToolFinished() 
 return toolFinished(_that.callId,_that.name,_that.summary);case ChatApprovalRequested() when approvalRequested != null:
 return approvalRequested(_that.callId,_that.plan);case ChatApprovalClosed() when approvalClosed != null:
 return approvalClosed(_that.callId);case ChatFormFillReady() when formFill != null:
-return formFill(_that.callId,_that.draft);case ChatRoundStarted() when roundStarted != null:
+return formFill(_that.callId,_that.draft);case ChatActionDone() when actionDone != null:
+return actionDone(_that.callId,_that.receipt);case ChatActionConfirm() when actionConfirm != null:
+return actionConfirm(_that.callId,_that.preview);case ChatRoundStarted() when roundStarted != null:
 return roundStarted(_that.round);case ChatText() when text != null:
 return text(_that.delta);case ChatFinished() when finished != null:
 return finished(_that.citedEntryIds);case ChatFailed() when failed != null:
@@ -173,7 +181,7 @@ return failed(_that.failure,_that.detail);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ChatPhase phase)  phase,required TResult Function( String note)  progress,required TResult Function( String callId,  String name,  ToolInputSummary? input)  toolStarted,required TResult Function( String callId,  String name,  ToolSummary summary)  toolFinished,required TResult Function( String callId,  WritePlan plan)  approvalRequested,required TResult Function( String callId)  approvalClosed,required TResult Function( String callId,  AiFillDraft draft)  formFill,required TResult Function( int round)  roundStarted,required TResult Function( String delta)  text,required TResult Function( List<String> citedEntryIds)  finished,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ChatPhase phase)  phase,required TResult Function( String note)  progress,required TResult Function( String callId,  String name,  ToolInputSummary? input)  toolStarted,required TResult Function( String callId,  String name,  ToolSummary summary)  toolFinished,required TResult Function( String callId,  WritePlan plan)  approvalRequested,required TResult Function( String callId)  approvalClosed,required TResult Function( String callId,  AiFillDraft draft)  formFill,required TResult Function( String callId,  AiActionReceipt receipt)  actionDone,required TResult Function( String callId,  AiActionPreview preview)  actionConfirm,required TResult Function( int round)  roundStarted,required TResult Function( String delta)  text,required TResult Function( List<String> citedEntryIds)  finished,required TResult Function( ChatFailure failure,  ChatErrorDetail? detail)  failed,}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged():
 return phase(_that.phase);case ChatProgressNote():
@@ -182,7 +190,9 @@ return toolStarted(_that.callId,_that.name,_that.input);case ChatToolFinished():
 return toolFinished(_that.callId,_that.name,_that.summary);case ChatApprovalRequested():
 return approvalRequested(_that.callId,_that.plan);case ChatApprovalClosed():
 return approvalClosed(_that.callId);case ChatFormFillReady():
-return formFill(_that.callId,_that.draft);case ChatRoundStarted():
+return formFill(_that.callId,_that.draft);case ChatActionDone():
+return actionDone(_that.callId,_that.receipt);case ChatActionConfirm():
+return actionConfirm(_that.callId,_that.preview);case ChatRoundStarted():
 return roundStarted(_that.round);case ChatText():
 return text(_that.delta);case ChatFinished():
 return finished(_that.citedEntryIds);case ChatFailed():
@@ -200,7 +210,7 @@ return failed(_that.failure,_that.detail);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ChatPhase phase)?  phase,TResult? Function( String note)?  progress,TResult? Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult? Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult? Function( String callId,  WritePlan plan)?  approvalRequested,TResult? Function( String callId)?  approvalClosed,TResult? Function( String callId,  AiFillDraft draft)?  formFill,TResult? Function( int round)?  roundStarted,TResult? Function( String delta)?  text,TResult? Function( List<String> citedEntryIds)?  finished,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ChatPhase phase)?  phase,TResult? Function( String note)?  progress,TResult? Function( String callId,  String name,  ToolInputSummary? input)?  toolStarted,TResult? Function( String callId,  String name,  ToolSummary summary)?  toolFinished,TResult? Function( String callId,  WritePlan plan)?  approvalRequested,TResult? Function( String callId)?  approvalClosed,TResult? Function( String callId,  AiFillDraft draft)?  formFill,TResult? Function( String callId,  AiActionReceipt receipt)?  actionDone,TResult? Function( String callId,  AiActionPreview preview)?  actionConfirm,TResult? Function( int round)?  roundStarted,TResult? Function( String delta)?  text,TResult? Function( List<String> citedEntryIds)?  finished,TResult? Function( ChatFailure failure,  ChatErrorDetail? detail)?  failed,}) {final _that = this;
 switch (_that) {
 case ChatPhaseChanged() when phase != null:
 return phase(_that.phase);case ChatProgressNote() when progress != null:
@@ -209,7 +219,9 @@ return toolStarted(_that.callId,_that.name,_that.input);case ChatToolFinished() 
 return toolFinished(_that.callId,_that.name,_that.summary);case ChatApprovalRequested() when approvalRequested != null:
 return approvalRequested(_that.callId,_that.plan);case ChatApprovalClosed() when approvalClosed != null:
 return approvalClosed(_that.callId);case ChatFormFillReady() when formFill != null:
-return formFill(_that.callId,_that.draft);case ChatRoundStarted() when roundStarted != null:
+return formFill(_that.callId,_that.draft);case ChatActionDone() when actionDone != null:
+return actionDone(_that.callId,_that.receipt);case ChatActionConfirm() when actionConfirm != null:
+return actionConfirm(_that.callId,_that.preview);case ChatRoundStarted() when roundStarted != null:
 return roundStarted(_that.round);case ChatText() when text != null:
 return text(_that.delta);case ChatFinished() when finished != null:
 return finished(_that.citedEntryIds);case ChatFailed() when failed != null:
@@ -695,6 +707,152 @@ as AiFillDraft,
 }
 
 
+}
+
+/// @nodoc
+
+
+class ChatActionDone extends ChatEvent {
+  const ChatActionDone({required this.callId, required this.receipt}): super._();
+  
+
+ final  String callId;
+ final  AiActionReceipt receipt;
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChatActionDoneCopyWith<ChatActionDone> get copyWith => _$ChatActionDoneCopyWithImpl<ChatActionDone>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatActionDone&&(identical(other.callId, callId) || other.callId == callId)&&(identical(other.receipt, receipt) || other.receipt == receipt));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,callId,receipt);
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChatActionDoneCopyWith<$Res> implements $ChatEventCopyWith<$Res> {
+  factory $ChatActionDoneCopyWith(ChatActionDone value, $Res Function(ChatActionDone) _then) = _$ChatActionDoneCopyWithImpl;
+@useResult
+$Res call({
+ String callId, AiActionReceipt receipt
+});
+
+
+$AiActionReceiptCopyWith<$Res> get receipt;
+
+}
+/// @nodoc
+class _$ChatActionDoneCopyWithImpl<$Res>
+    implements $ChatActionDoneCopyWith<$Res> {
+  _$ChatActionDoneCopyWithImpl(this._self, this._then);
+
+  final ChatActionDone _self;
+  final $Res Function(ChatActionDone) _then;
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? callId = null,Object? receipt = null,}) {
+  return _then(ChatActionDone(
+callId: null == callId ? _self.callId : callId // ignore: cast_nullable_to_non_nullable
+as String,receipt: null == receipt ? _self.receipt : receipt // ignore: cast_nullable_to_non_nullable
+as AiActionReceipt,
+  ));
+}
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AiActionReceiptCopyWith<$Res> get receipt {
+  
+  return $AiActionReceiptCopyWith<$Res>(_self.receipt, (value) {
+    return _then(_self.copyWith(receipt: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class ChatActionConfirm extends ChatEvent {
+  const ChatActionConfirm({required this.callId, required this.preview}): super._();
+  
+
+ final  String callId;
+ final  AiActionPreview preview;
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChatActionConfirmCopyWith<ChatActionConfirm> get copyWith => _$ChatActionConfirmCopyWithImpl<ChatActionConfirm>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatActionConfirm&&(identical(other.callId, callId) || other.callId == callId)&&(identical(other.preview, preview) || other.preview == preview));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,callId,preview);
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChatActionConfirmCopyWith<$Res> implements $ChatEventCopyWith<$Res> {
+  factory $ChatActionConfirmCopyWith(ChatActionConfirm value, $Res Function(ChatActionConfirm) _then) = _$ChatActionConfirmCopyWithImpl;
+@useResult
+$Res call({
+ String callId, AiActionPreview preview
+});
+
+
+$AiActionPreviewCopyWith<$Res> get preview;
+
+}
+/// @nodoc
+class _$ChatActionConfirmCopyWithImpl<$Res>
+    implements $ChatActionConfirmCopyWith<$Res> {
+  _$ChatActionConfirmCopyWithImpl(this._self, this._then);
+
+  final ChatActionConfirm _self;
+  final $Res Function(ChatActionConfirm) _then;
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? callId = null,Object? preview = null,}) {
+  return _then(ChatActionConfirm(
+callId: null == callId ? _self.callId : callId // ignore: cast_nullable_to_non_nullable
+as String,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
+as AiActionPreview,
+  ));
+}
+
+/// Create a copy of ChatEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AiActionPreviewCopyWith<$Res> get preview {
+  
+  return $AiActionPreviewCopyWith<$Res>(_self.preview, (value) {
+    return _then(_self.copyWith(preview: value));
+  });
+}
 }
 
 /// @nodoc
