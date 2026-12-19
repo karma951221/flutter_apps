@@ -6984,4 +6984,17 @@ class AppLocalizationsJa extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkAiModeSpeak => '話して入力';
+
+  @override
+  String get walkAiModeStopListening => '聞き取りを止める';
+
+  @override
+  String get walkAiModeListening => '聞き取り中… 話し終えると欄に入ります';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      '音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください';
 }

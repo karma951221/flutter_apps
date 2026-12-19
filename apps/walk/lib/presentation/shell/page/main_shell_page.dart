@@ -20,6 +20,7 @@ import '../../../domain/alarm/widget/next_alarm_widget.dart';
 import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/ai_action/ai_screen.dart';
+import '../../../domain/ai_action/speech_input.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/usecase/chat_history_pruner.dart';
@@ -827,6 +828,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                     builder: (context, state) => state.open
                         ? AiModePanel(
                             screen: _aiScreen,
+                            speech: getIt.isRegistered<SpeechInput>()
+                                ? getIt<SpeechInput>()
+                                : null,
                             onOpenSettings: () => unawaited(_openAiSettings()),
                           )
                         : const SizedBox.shrink(),

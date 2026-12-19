@@ -6996,4 +6996,17 @@ class AppLocalizationsKo extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkAiModeSpeak => '말로 하기';
+
+  @override
+  String get walkAiModeStopListening => '듣기 멈추기';
+
+  @override
+  String get walkAiModeListening => '듣는 중… 말을 멈추면 칸에 적혀요';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      '음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요';
 }

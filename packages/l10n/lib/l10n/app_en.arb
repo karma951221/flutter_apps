@@ -2066,5 +2066,9 @@
   "walkAiModeConfirmTitle": "{action, select, event_deleted{Delete event} event_updated{Change repeating event} event_moved{Move repeating event} todo_deleted{Delete {count} to-dos} alarm_deleted{Delete alarm} diary_deleted{Move diary to trash} diary_updated{Edit diary} other{Confirm}}",
   "walkAiModeTitleMore": "{title} and {count} more",
   "walkAiModeDirect": "Write myself",
-  "walkAiModeEntryExample": "{entry, select, event{e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm} alarm{e.g. Weekdays at 7 · Wake me in 30 minutes} diary{e.g. Walked by the river today, the sunset was lovely} other{Tell me what to do}}"
+  "walkAiModeEntryExample": "{entry, select, event{e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm} alarm{e.g. Weekdays at 7 · Wake me in 30 minutes} diary{e.g. Walked by the river today, the sunset was lovely} other{Tell me what to do}}",
+  "walkAiModeSpeak": "Speak",
+  "walkAiModeStopListening": "Stop listening",
+  "walkAiModeListening": "Listening… it's written in the box when you pause",
+  "walkAiModeSpeechUnavailable": "Speech recognition isn't available — check the microphone permission and your phone's speech app"
 }

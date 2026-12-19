@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:uuid/uuid.dart' as _i706;
 
 import '../../data/ai_fill/prefs_ai_fill_settings.dart' as _i101;
+import '../../data/ai_mode/speech_to_text_input.dart' as _i208;
 import '../../data/alarm/alarm_permission_module.dart' as _i343;
 import '../../data/alarm/archive/drift_ring_archive.dart' as _i380;
 import '../../data/alarm/archive/ring_archive_database.dart' as _i869;
@@ -109,6 +110,7 @@ import '../../domain/ai_action/ai_action_changes.dart' as _i471;
 import '../../domain/ai_action/ai_actions.dart' as _i286;
 import '../../domain/ai_action/ai_screen.dart' as _i354;
 import '../../domain/ai_action/app_actions.dart' as _i569;
+import '../../domain/ai_action/speech_input.dart' as _i780;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
@@ -404,6 +406,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i63.AddressSearch>(
       () => _i667.GeocodingAddressSearch(gh<_i693.PlaceNamer>()),
     );
+    gh.lazySingleton<_i780.SpeechInput>(() => _i208.SpeechToTextInput());
     gh.lazySingleton<_i77.DeviceHolidaySource>(
       () => const _i279.ChannelDeviceHolidaySource(),
     );

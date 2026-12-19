@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:walk/domain/ai_action/ai_action.dart';
+import 'package:walk/domain/ai_action/speech_input.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
@@ -18,6 +19,33 @@ import '../../schedule/schedule_test_app.dart';
 class _Session extends Mock implements ChatSession {}
 
 class _Choice extends Mock implements ChatModelChoice {}
+
+/// 정해 둔 말을 돌려주는 말로 하기.
+class _Speech implements SpeechInput {
+  bool available = true;
+  int starts = 0;
+  int stops = 0;
+  void Function(String, bool)? onWords;
+  void Function()? onEnd;
+
+  @override
+  Future<bool> start({
+    required void Function(String words, bool done) onWords,
+    required void Function() onEnd,
+  }) async {
+    starts++;
+    if (!available) return false;
+    this.onWords = onWords;
+    this.onEnd = onEnd;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    onEnd?.call();
+  }
+}
 
 void main() {
   late _Session session;
@@ -233,5 +261,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(wrote, 1);
     expect(cubit.state.open, isFalse);
+  });
+
+  group('말로 하기', () {
+    late _Speech speech;
+
+    Future<void> pumpWithSpeech(WidgetTester tester) async {
+      await cubit.open();
+      await pumpScheduleApp(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: AiModePanel(
+              screen: () => '도구 › 일정',
+              onOpenSettings: () {},
+              speech: speech,
+            ),
+          ),
+        ),
+      );
+    }
+
+    setUp(() => speech = _Speech());
+
+    testWidgets('칸이 비면 마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
+      await pumpWithSpeech(tester);
+      expect(find.byTooltip('말로 하기'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsNothing);
+
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pump();
+      expect(speech.starts, 1);
+      expect(find.textContaining('듣는 중'), findsOneWidget);
+
+      speech.onWords!('내일 세 시 치과', false);
+      await tester.pump();
+      speech.onWords!('내일 세 시 치과 넣어 줘', true);
+      speech.onEnd!();
+      await tester.pump();
+
+      expect(find.text('내일 세 시 치과 넣어 줘'), findsOneWidget);
+      expect(find.textContaining('듣는 중'), findsNothing);
+      expect(asked, isEmpty);
+      await tester.tap(find.byIcon(Icons.arrow_upward));
+      await tester.pump();
+      expect(asked.single, endsWith('내일 세 시 치과 넣어 줘'));
+    });
+
+    testWidgets('듣는 중에 마이크를 다시 누르면 멈춘다', (tester) async {
+      await pumpWithSpeech(tester);
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('듣기 멈추기'));
+      await tester.pump();
+      expect(speech.stops, 1);
+      expect(find.byTooltip('말로 하기'), findsOneWidget);
+    });
+
+    testWidgets('시작하지 못하면 안내 한 줄', (tester) async {
+      speech.available = false;
+      await pumpWithSpeech(tester);
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('음성 인식을 쓸 수 없어요'), findsOneWidget);
+    });
+
+    testWidgets('글을 적으면 마이크 대신 보내기', (tester) async {
+      await pumpWithSpeech(tester);
+      await tester.enterText(find.byType(TextField), '하나');
+      await tester.pump();
+      expect(find.byTooltip('말로 하기'), findsNothing);
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+    });
   });
 }

@@ -7575,4 +7575,18 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkAiModeSpeak => 'Speak';
+
+  @override
+  String get walkAiModeStopListening => 'Stop listening';
+
+  @override
+  String get walkAiModeListening =>
+      'Listening… it\'s written in the box when you pause';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      'Speech recognition isn\'t available — check the microphone permission and your phone\'s speech app';
 }

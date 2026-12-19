@@ -6774,5 +6774,13 @@
   "walkAiModeDirect": "직접 쓰기",
   "@walkAiModeDirect": {"description": "AI 모드: ＋ 로 열었을 때 작성 화면으로 가는 버튼"},
   "walkAiModeEntryExample": "{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} other{시킬 일을 적어 주세요}}",
-  "@walkAiModeEntryExample": {"description": "AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄", "placeholders": {"entry": {"type": "String"}}}
+  "@walkAiModeEntryExample": {"description": "AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄", "placeholders": {"entry": {"type": "String"}}},
+  "walkAiModeSpeak": "말로 하기",
+  "@walkAiModeSpeak": {"description": "AI 모드: 마이크 버튼 툴팁"},
+  "walkAiModeStopListening": "듣기 멈추기",
+  "@walkAiModeStopListening": {"description": "AI 모드: 듣는 중 마이크 버튼 툴팁"},
+  "walkAiModeListening": "듣는 중… 말을 멈추면 칸에 적혀요",
+  "@walkAiModeListening": {"description": "AI 모드: 듣는 중 안내 한 줄"},
+  "walkAiModeSpeechUnavailable": "음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요",
+  "@walkAiModeSpeechUnavailable": {"description": "AI 모드: 음성 인식을 시작하지 못했을 때"}
 }

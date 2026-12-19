@@ -2066,5 +2066,9 @@
   "walkAiModeConfirmTitle": "{action, select, event_deleted{予定を削除} event_updated{繰り返し予定を変更} event_moved{繰り返し予定を移動} todo_deleted{ToDoを{count}件削除} alarm_deleted{アラームを削除} diary_deleted{日記をゴミ箱へ移動} diary_updated{日記を修正} other{確認}}",
   "walkAiModeTitleMore": "{title}ほか{count}件",
   "walkAiModeDirect": "自分で書く",
-  "walkAiModeEntryExample": "{entry, select, event{例: 明日15時に歯医者・毎週金曜19時にヨガ} alarm{例: 平日7時に起床・30分後に起こして} diary{例: 今日は川沿いを歩いた、夕焼けがきれいだった} other{してほしいことを入力}}"
+  "walkAiModeEntryExample": "{entry, select, event{例: 明日15時に歯医者・毎週金曜19時にヨガ} alarm{例: 平日7時に起床・30分後に起こして} diary{例: 今日は川沿いを歩いた、夕焼けがきれいだった} other{してほしいことを入力}}",
+  "walkAiModeSpeak": "話して入力",
+  "walkAiModeStopListening": "聞き取りを止める",
+  "walkAiModeListening": "聞き取り中… 話し終えると欄に入ります",
+  "walkAiModeSpeechUnavailable": "音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください"
 }

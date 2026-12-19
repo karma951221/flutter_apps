@@ -12377,6 +12377,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} other{시킬 일을 적어 주세요}}'**
   String walkAiModeEntryExample(String entry);
+
+  /// AI 모드: 마이크 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'말로 하기'**
+  String get walkAiModeSpeak;
+
+  /// AI 모드: 듣는 중 마이크 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'듣기 멈추기'**
+  String get walkAiModeStopListening;
+
+  /// AI 모드: 듣는 중 안내 한 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'듣는 중… 말을 멈추면 칸에 적혀요'**
+  String get walkAiModeListening;
+
+  /// AI 모드: 음성 인식을 시작하지 못했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요'**
+  String get walkAiModeSpeechUnavailable;
 }
 
 class _AppLocalizationsDelegate
