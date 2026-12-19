@@ -63,6 +63,7 @@ import '../../data/chat/database/drift_persona_repository.dart' as _i188;
 import '../../data/chat/database/drift_wiki_repository.dart' as _i3;
 import '../../data/chat/openai_chat_model.dart' as _i442;
 import '../../data/chat/openai_image_generator.dart' as _i857;
+import '../../data/chat/persona/http_persona_source_fetcher.dart' as _i693;
 import '../../data/chat/prefs_chat_history_settings.dart' as _i433;
 import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
@@ -151,6 +152,8 @@ import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
 import '../../domain/chat/persona/answer_feedback_repository.dart' as _i561;
+import '../../domain/chat/persona/import/persona_importer.dart' as _i684;
+import '../../domain/chat/persona/import/persona_source.dart' as _i758;
 import '../../domain/chat/persona/persona_learner.dart' as _i433;
 import '../../domain/chat/persona/persona_repository.dart' as _i235;
 import '../../domain/chat/persona/persona_settings.dart' as _i94;
@@ -561,6 +564,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i561.AnswerFeedbackRepository>(
       () => _i345.DriftAnswerFeedbackRepository(gh<_i933.ChatDatabase>()),
     );
+    gh.lazySingleton<_i758.PersonaSourceFetcher>(
+      () => _i693.HttpPersonaSourceFetcher(gh<_i519.Client>()),
+    );
     gh.factory<_i673.StayNamer>(
       () => _i673.StayNamer(
         gh<_i379.LocationRepository>(),
@@ -873,6 +879,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i583.CategoriesCubit(
         gh<_i870.ScheduleUseCase>(),
         gh<_i494.IdGenerator>(),
+      ),
+    );
+    gh.lazySingleton<_i684.PersonaImporter>(
+      () => _i684.PersonaImporter(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i235.PersonaRepository>(),
+        gh<_i94.PersonaSettings>(),
+        gh<_i433.PersonaLearner>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
       ),
     );
     gh.lazySingleton<_i873.AlarmUseCase>(

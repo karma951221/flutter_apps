@@ -194,7 +194,7 @@ abstract final class PersonaPrompt {
         '[${t.category.promptLabel}] ${t.text} '
             '(${t.effectiveStrength(now).clamp(minPersonaStrength, maxPersonaStrength)})',
     ].join('\n');
-    return '아래는 이 사용자와 대화하며 배운 성향이다(괄호 숫자는 확신도 2~5).\n'
+    return '아래는 이 사용자에 대해 배운 성향이다(괄호 숫자는 확신도 2~5).\n'
         '답의 길이 · 형식 · 추천에 자연스럽게 반영하고, 성향을 안다고 따로 언급하지 않는다.\n'
         '사용자가 이번에 직접 요청한 것과 말투 설정이 성향보다 먼저다.\n'
         '무엇을 고를지 묻는 질문이면 이 성향과 위키 · 기록을 근거로 하나를 추천하고 이유를 한 줄로 말한 뒤, '

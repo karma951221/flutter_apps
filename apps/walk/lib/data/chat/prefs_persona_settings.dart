@@ -13,6 +13,13 @@ class PrefsPersonaSettings implements PersonaSettings {
 
   static const learnKey = 'walk.chat.personaLearn';
   static const forgottenKey = 'walk.chat.personaForgotten';
+  static const importConsentKey = 'walk.chat.personaImportConsent';
+
+  @override
+  bool get importConsented => _prefs.get(importConsentKey) == true;
+
+  @override
+  Future<void> setImportConsented() => _prefs.setBool(importConsentKey, true);
 
   @override
   bool get learn => switch (_prefs.get(learnKey)) {

@@ -21,7 +21,7 @@ const _sourceColumn = 'source_conversation_id';
 /// LLM 위키 영역. `wiki/notes.json`(`wiki_notes` 행, 정수 id 그대로 · v5 부터 "AI가 아는 나"
 /// `persona_traits` 행도 — 예전 백업에는 없어 빈 목록) ·
 /// `wiki/prefs.json`(`walk.chat.wikiIndexSize` · `walk.chat.memoryForgotten` ·
-/// `walk.chat.personaLearn` · `walk.chat.personaForgotten`)을 쓴다.
+/// `walk.chat.personaLearn` · `walk.chat.personaForgotten` · `walk.chat.personaImportConsent`)을 쓴다.
 ///
 /// 같은 DB 의 대화 테이블은 건드리지 않는다. 지금 기기에 없는 대화를 가리키는 출처는
 /// null 로 넣는다(대화를 지울 때의 규칙과 같다).
@@ -37,6 +37,7 @@ class WikiBackupArea implements BackupAreaSource {
     PrefsChatMemorySettings.forgottenKey,
     PrefsPersonaSettings.learnKey,
     PrefsPersonaSettings.forgottenKey,
+    PrefsPersonaSettings.importConsentKey,
   };
 
   String get _table => _db.wikiNotes.actualTableName;

@@ -7,8 +7,12 @@ abstract interface class PersonaRepository {
 
   Future<List<PersonaTrait>> all();
 
-  /// 새 항목. 강도 [minPersonaStrength] · 근거 1. 만든 항목을 돌려준다.
-  Future<PersonaTrait> add(PersonaTraitDraft draft, {required DateTime now});
+  /// 새 항목. 강도 [strength](기본 [minPersonaStrength]) · 근거 1. 만든 항목을 돌려준다.
+  Future<PersonaTrait> add(
+    PersonaTraitDraft draft, {
+    required DateTime now,
+    int strength = minPersonaStrength,
+  });
 
   /// 글 · 분류 · 강도 · 근거 수 · 마지막 확인을 [trait] 값으로. 없으면 아무것도 안 한다.
   Future<void> update(PersonaTrait trait);

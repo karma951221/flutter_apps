@@ -269,6 +269,8 @@ class _ModelRow extends StatelessWidget {
         title.write(' · ${l10n.walkChatUsageAiFill}');
       case ChatUsagePurpose.personaLearn:
         title.write(' · ${l10n.walkChatUsagePersonaLearn}');
+      case ChatUsagePurpose.personaImport:
+        title.write(' · ${l10n.walkChatUsagePersonaImport}');
     }
     return AppListTile(
       title: Text(title.toString()),

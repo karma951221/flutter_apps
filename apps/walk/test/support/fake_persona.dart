@@ -38,12 +38,13 @@ class FakePersonaRepository implements PersonaRepository {
   Future<PersonaTrait> add(
     PersonaTraitDraft draft, {
     required DateTime now,
+    int strength = minPersonaStrength,
   }) async {
     final t = PersonaTrait(
       id: _nextId,
       category: draft.category,
       text: draft.text,
-      strength: minPersonaStrength,
+      strength: strength,
       evidenceCount: 1,
       createdAt: now,
       lastSeenAt: now,
@@ -98,6 +99,12 @@ class FakePersonaSettings implements PersonaSettings {
 
   @override
   Future<void> setLearn(bool value) async => learn = value;
+
+  @override
+  bool importConsented = false;
+
+  @override
+  Future<void> setImportConsented() async => importConsented = true;
 
   @override
   Future<void> forget(String text) async {

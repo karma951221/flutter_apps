@@ -88,6 +88,23 @@ class PersonaLearner {
 
   Future<void>? _running;
   bool _again = false;
+  Future<void>? _writing;
+
+  /// 성향 저장소에 쓰는 일을 한 줄로 세운다 — 배우기 반영과 글에서 가져오기 저장이 겹치면
+  /// 상한 · 중복 판정이 어긋나서다. [run] 이 던져도 다음 일은 돈다.
+  Future<T> serialized<T>(Future<T> Function() run) async {
+    final previous = _writing;
+    final done = Completer<void>();
+    _writing = done.future;
+    try {
+      if (previous != null) await previous;
+      return await run();
+    } finally {
+      done.complete();
+      if (identical(_writing, done.future)) _writing = null;
+    }
+  }
+
   final _failures = <String, int>{};
 
   /// 지금 돌고 있는 배우기(없으면 바로 끝나는 Future). 테스트가 기다린다.
@@ -171,7 +188,7 @@ class PersonaLearner {
     }
 
     final now = _clock.now();
-    var traits = await _prune(await _persona.all(), now);
+    final traits = await _prune(await _persona.all(), now);
     if (feedback.isEmpty && conversations.isEmpty) {
       for (final (id, seq) in seen) {
         await _store.markSeen(id, seq);
@@ -246,8 +263,9 @@ class PersonaLearner {
     }
     // 배우는 사이 잠겼으면 쓰지 않는다 — 다음 기회에 다시.
     if (canRun != null && !canRun()) return PersonaLearnOutcome.skipped;
-    traits = await _persona.all();
-    await apply(ops, traits, _clock.now());
+    await serialized(() async {
+      await apply(ops, await _persona.all(), _clock.now());
+    });
     _failures.remove(signature);
     await _markDone(feedback, seen);
     return PersonaLearnOutcome.applied;

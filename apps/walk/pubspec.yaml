@@ -21,6 +21,7 @@ dependencies:
   freezed_annotation: ^3.1.0
   get_it: ^9.2.1
   health: ^13.3.2
+  html: ^0.15.6
   http: ^1.5.0
   injectable: ^3.0.0
   intl: ^0.20.2
@@ -38,6 +39,7 @@ dependencies:
   # 7.5 부터 Flutter 3.44 · Dart 3.12 가 필요하다 — 저장소 잠금(Flutter 3.4x)에 맞춰 7.4 대로 둔다.
   speech_to_text: '>=7.4.0 <7.5.0'
   drift: ^2.34.4
+  xml: ^7.0.0
   drift_flutter: ^0.3.1
   path: ^1.9.1
   path_provider: ^2.1.6

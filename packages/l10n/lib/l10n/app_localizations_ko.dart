@@ -7104,4 +7104,119 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkPersonaSummary(int count) {
     return '답에 쓰는 성향 $count개';
   }
+
+  @override
+  String get walkChatUsagePersonaImport => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportOpen => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportTitle => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportModeLink => '링크';
+
+  @override
+  String get walkPersonaImportModeText => '글';
+
+  @override
+  String get walkPersonaImportLinkHint => '블로그나 글 주소';
+
+  @override
+  String get walkPersonaImportLinkNote =>
+      '네이버 블로그 주소를 넣으면 최근 글 15개를 읽어요. 그 밖의 주소는 그 페이지 하나를 읽어요.';
+
+  @override
+  String get walkPersonaImportTextHint => '내가 쓴 글을 붙여 넣어 주세요';
+
+  @override
+  String get walkPersonaImportSendNote =>
+      '가져온 글은 연결된 AI 로 보내 성향 후보를 뽑아요. 글은 저장하지 않고, 고른 성향만 저장해요.';
+
+  @override
+  String get walkPersonaImportStart => '가져오기';
+
+  @override
+  String get walkPersonaImportConsentTitle => '글을 AI 로 보낼까요?';
+
+  @override
+  String get walkPersonaImportConsentBody =>
+      '내가 쓴 글만 가져와 주세요. 가져온 글은 연결된 AI 회사로 보내 성향 후보를 뽑고, 앱에는 저장하지 않아요.';
+
+  @override
+  String get walkPersonaImportNotReady => '물어보기 키와 전송 동의가 있어야 가져올 수 있어요.';
+
+  @override
+  String get walkPersonaImportLearnOff =>
+      '\'대화에서 배우기\'가 꺼져 있어 저장해도 답에는 쓰이지 않아요.';
+
+  @override
+  String get walkPersonaImportFetching => '글 가져오는 중';
+
+  @override
+  String walkPersonaImportAnalyzing(int count) {
+    return '성향 찾는 중(글 $count개)';
+  }
+
+  @override
+  String walkPersonaImportFound(int count) {
+    return '글 $count개에서 찾았어요. 고른 것만 저장해요.';
+  }
+
+  @override
+  String get walkPersonaImportNone => '글에서 성향을 찾지 못했어요';
+
+  @override
+  String get walkPersonaImportRetry => '다시';
+
+  @override
+  String get walkPersonaImportExisting => '이미 있음';
+
+  @override
+  String walkPersonaImportSave(int count) {
+    return '$count개 저장';
+  }
+
+  @override
+  String walkPersonaImportNoRoom(int count) {
+    return '자리가 없어 $count개는 빠져요';
+  }
+
+  @override
+  String walkPersonaImportSaved(int count) {
+    return '$count개를 저장했어요';
+  }
+
+  @override
+  String walkPersonaImportSkipped(int count) {
+    return '$count개는 자리가 없어 빠졌어요';
+  }
+
+  @override
+  String get walkPersonaImportErrorInvalidUrl => '주소를 확인해 주세요';
+
+  @override
+  String get walkPersonaImportErrorUnreachable =>
+      '글을 가져오지 못했어요. 네트워크를 확인하고 다시 해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorNotFound => '그 주소에서 글을 찾지 못했어요';
+
+  @override
+  String get walkPersonaImportErrorUnsupported =>
+      '읽을 수 없는 형식이에요(그림 · 파일 · 너무 큼 · 글자 인코딩)';
+
+  @override
+  String get walkPersonaImportErrorEmpty => '읽을 글이 없어요. 공개 글인지 확인해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorInvalidKey =>
+      '키가 거절됐어요. 물어보기 설정에서 키를 확인해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorAi => '성향을 찾지 못했어요. 잠시 뒤 다시 해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorSave => '저장하지 못했어요';
 }

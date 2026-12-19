@@ -12581,6 +12581,198 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'답에 쓰는 성향 {count}개'**
   String walkPersonaSummary(int count);
+
+  /// 사용량: 쓰임 — 글에서 가져오기
+  ///
+  /// In ko, this message translates to:
+  /// **'글에서 가져오기'**
+  String get walkChatUsagePersonaImport;
+
+  /// AI가 아는 나: 글에서 가져오기 화면 여는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'글에서 가져오기'**
+  String get walkPersonaImportOpen;
+
+  /// 글에서 가져오기: 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'글에서 가져오기'**
+  String get walkPersonaImportTitle;
+
+  /// 글에서 가져오기: 입력 방식 — 링크
+  ///
+  /// In ko, this message translates to:
+  /// **'링크'**
+  String get walkPersonaImportModeLink;
+
+  /// 글에서 가져오기: 입력 방식 — 붙여넣은 글
+  ///
+  /// In ko, this message translates to:
+  /// **'글'**
+  String get walkPersonaImportModeText;
+
+  /// 글에서 가져오기: 링크 칸 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'블로그나 글 주소'**
+  String get walkPersonaImportLinkHint;
+
+  /// 글에서 가져오기: 링크 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'네이버 블로그 주소를 넣으면 최근 글 15개를 읽어요. 그 밖의 주소는 그 페이지 하나를 읽어요.'**
+  String get walkPersonaImportLinkNote;
+
+  /// 글에서 가져오기: 글 칸 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 쓴 글을 붙여 넣어 주세요'**
+  String get walkPersonaImportTextHint;
+
+  /// 글에서 가져오기: 전송 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'가져온 글은 연결된 AI 로 보내 성향 후보를 뽑아요. 글은 저장하지 않고, 고른 성향만 저장해요.'**
+  String get walkPersonaImportSendNote;
+
+  /// 글에서 가져오기: 시작 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'가져오기'**
+  String get walkPersonaImportStart;
+
+  /// 글에서 가져오기: 첫 전송 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'글을 AI 로 보낼까요?'**
+  String get walkPersonaImportConsentTitle;
+
+  /// 글에서 가져오기: 첫 전송 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 쓴 글만 가져와 주세요. 가져온 글은 연결된 AI 회사로 보내 성향 후보를 뽑고, 앱에는 저장하지 않아요.'**
+  String get walkPersonaImportConsentBody;
+
+  /// 글에서 가져오기: 키 · 동의 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기 키와 전송 동의가 있어야 가져올 수 있어요.'**
+  String get walkPersonaImportNotReady;
+
+  /// 글에서 가져오기: 배우기 꺼짐 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'\'대화에서 배우기\'가 꺼져 있어 저장해도 답에는 쓰이지 않아요.'**
+  String get walkPersonaImportLearnOff;
+
+  /// 글에서 가져오기: 진행 — 글 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'글 가져오는 중'**
+  String get walkPersonaImportFetching;
+
+  /// 글에서 가져오기: 진행 — 후보 뽑는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'성향 찾는 중(글 {count}개)'**
+  String walkPersonaImportAnalyzing(int count);
+
+  /// 글에서 가져오기: 후보 머리 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'글 {count}개에서 찾았어요. 고른 것만 저장해요.'**
+  String walkPersonaImportFound(int count);
+
+  /// 글에서 가져오기: 후보 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'글에서 성향을 찾지 못했어요'**
+  String get walkPersonaImportNone;
+
+  /// 글에서 가져오기: 다시 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다시'**
+  String get walkPersonaImportRetry;
+
+  /// 글에서 가져오기: 이미 있는 항목 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 있음'**
+  String get walkPersonaImportExisting;
+
+  /// 글에서 가져오기: 저장 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 저장'**
+  String walkPersonaImportSave(int count);
+
+  /// 글에서 가져오기: 빈 자리 넘침 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'자리가 없어 {count}개는 빠져요'**
+  String walkPersonaImportNoRoom(int count);
+
+  /// 글에서 가져오기: 저장 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개를 저장했어요'**
+  String walkPersonaImportSaved(int count);
+
+  /// 글에서 가져오기: 저장 스낵바 둘째 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개는 자리가 없어 빠졌어요'**
+  String walkPersonaImportSkipped(int count);
+
+  /// 글에서 가져오기: 오류 — 주소 형식
+  ///
+  /// In ko, this message translates to:
+  /// **'주소를 확인해 주세요'**
+  String get walkPersonaImportErrorInvalidUrl;
+
+  /// 글에서 가져오기: 오류 — 네트워크
+  ///
+  /// In ko, this message translates to:
+  /// **'글을 가져오지 못했어요. 네트워크를 확인하고 다시 해 주세요.'**
+  String get walkPersonaImportErrorUnreachable;
+
+  /// 글에서 가져오기: 오류 — 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'그 주소에서 글을 찾지 못했어요'**
+  String get walkPersonaImportErrorNotFound;
+
+  /// 글에서 가져오기: 오류 — 형식
+  ///
+  /// In ko, this message translates to:
+  /// **'읽을 수 없는 형식이에요(그림 · 파일 · 너무 큼 · 글자 인코딩)'**
+  String get walkPersonaImportErrorUnsupported;
+
+  /// 글에서 가져오기: 오류 — 본문 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'읽을 글이 없어요. 공개 글인지 확인해 주세요.'**
+  String get walkPersonaImportErrorEmpty;
+
+  /// 글에서 가져오기: 오류 — 키
+  ///
+  /// In ko, this message translates to:
+  /// **'키가 거절됐어요. 물어보기 설정에서 키를 확인해 주세요.'**
+  String get walkPersonaImportErrorInvalidKey;
+
+  /// 글에서 가져오기: 오류 — AI 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'성향을 찾지 못했어요. 잠시 뒤 다시 해 주세요.'**
+  String get walkPersonaImportErrorAi;
+
+  /// 글에서 가져오기: 오류 — 저장
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하지 못했어요'**
+  String get walkPersonaImportErrorSave;
 }
 
 class _AppLocalizationsDelegate

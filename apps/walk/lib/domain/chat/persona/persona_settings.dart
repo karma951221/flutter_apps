@@ -13,6 +13,11 @@ abstract interface class PersonaSettings {
 
   /// 지운 글에서 뺀다(되돌리기).
   Future<void> unforget(String text);
+
+  /// 글에서 가져오기 전송 확인을 받았나(설계 import §3). 처음엔 false.
+  bool get importConsented;
+
+  Future<void> setImportConsented();
 }
 
 const maxForgottenTraits = 50;

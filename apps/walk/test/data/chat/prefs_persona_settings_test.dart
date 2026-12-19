@@ -30,4 +30,14 @@ void main() {
     expect(s.forgotten, hasLength(maxForgottenTraits));
     expect(s.forgotten.last, 't${maxForgottenTraits + 4}');
   });
+
+  test('가져오기 확인은 처음 false, 받으면 true, 다른 타입이면 false', () async {
+    SharedPreferences.setMockInitialValues({
+      PrefsPersonaSettings.importConsentKey: 'yes',
+    });
+    final s = PrefsPersonaSettings(await SharedPreferences.getInstance());
+    expect(s.importConsented, isFalse);
+    await s.setImportConsented();
+    expect(s.importConsented, isTrue);
+  });
 }

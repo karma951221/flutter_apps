@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:core/core.dart';
@@ -443,5 +444,27 @@ void main() {
     await Future.wait([first, second]);
     await subject.idle;
     expect(store.learned.map((l) => l.seq), containsAll([1, 2]));
+  });
+
+  test('serialized 는 쓰기를 한 줄로 세우고, 앞 일이 던져도 다음 일은 돈다', () async {
+    final l = learner();
+    final order = <String>[];
+    final gate = Completer<void>();
+    final first = l.serialized(() async {
+      order.add('a:start');
+      await gate.future;
+      order.add('a:end');
+      throw StateError('x');
+    });
+    final second = l.serialized(() async {
+      order.add('b');
+      return 2;
+    });
+    await pumpEventQueue();
+    expect(order, ['a:start']);
+    gate.complete();
+    await expectLater(first, throwsStateError);
+    expect(await second, 2);
+    expect(order, ['a:start', 'a:end', 'b']);
   });
 }

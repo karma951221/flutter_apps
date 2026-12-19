@@ -13,6 +13,8 @@ import '../../../../domain/chat/persona/persona_settings.dart';
 import '../../../../domain/chat/persona/persona_trait.dart';
 import '../cubit/persona_cubit.dart';
 import '../cubit/persona_state.dart';
+import '../../../diary/page/diary_route.dart';
+import 'persona_import_page.dart';
 
 /// 분류 이름.
 String personaCategoryLabel(AppLocalizations l10n, PersonaCategory c) =>
@@ -116,6 +118,17 @@ class _PersonaView extends StatelessWidget {
                 onChanged: (v) => _setLearn(context, v),
               ),
               AppFootnote(l10n.walkPersonaLearnNote),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AppButton.secondary(
+                  key: const Key('persona-import-open'),
+                  label: l10n.walkPersonaImportOpen,
+                  onPressed: () => pushDiaryRoute<void>(
+                    context,
+                    page: (_) => const PersonaImportPage(),
+                  ),
+                ),
+              ),
               Expanded(
                 child: state.loading
                     ? const AppLoading(delayed: true)

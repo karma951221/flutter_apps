@@ -30,6 +30,7 @@ class DriftPersonaRepository implements PersonaRepository {
   Future<PersonaTrait> add(
     PersonaTraitDraft draft, {
     required DateTime now,
+    int strength = minPersonaStrength,
   }) async {
     final text = normalizePersonaText(draft.text);
     if (text.isEmpty) throw ArgumentError.value(draft.text, 'text');
@@ -39,7 +40,7 @@ class DriftPersonaRepository implements PersonaRepository {
           PersonaTraitsCompanion.insert(
             category: draft.category,
             body: text,
-            strength: minPersonaStrength,
+            strength: strength.clamp(minPersonaStrength, maxPersonaStrength),
             evidenceCount: const Value(1),
             createdAt: now,
             lastSeenAt: now,

@@ -7699,4 +7699,153 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get walkChatUsagePersonaImport => 'Import from writing';
+
+  @override
+  String get walkPersonaImportOpen => 'Import from my writing';
+
+  @override
+  String get walkPersonaImportTitle => 'Import from writing';
+
+  @override
+  String get walkPersonaImportModeLink => 'Link';
+
+  @override
+  String get walkPersonaImportModeText => 'Text';
+
+  @override
+  String get walkPersonaImportLinkHint => 'Blog or post URL';
+
+  @override
+  String get walkPersonaImportLinkNote =>
+      'A Naver blog address reads its 15 latest posts. Any other address reads just that page.';
+
+  @override
+  String get walkPersonaImportTextHint => 'Paste something you wrote';
+
+  @override
+  String get walkPersonaImportSendNote =>
+      'The text is sent to your connected AI to find trait suggestions. The text isn\'t saved — only the traits you pick.';
+
+  @override
+  String get walkPersonaImportStart => 'Import';
+
+  @override
+  String get walkPersonaImportConsentTitle => 'Send the text to AI?';
+
+  @override
+  String get walkPersonaImportConsentBody =>
+      'Only import things you wrote. The text goes to your connected AI provider to find trait suggestions and isn\'t kept in the app.';
+
+  @override
+  String get walkPersonaImportNotReady =>
+      'You need an Ask key and send consent to import.';
+
+  @override
+  String get walkPersonaImportLearnOff =>
+      'Learning is off, so saved traits won\'t be used in answers.';
+
+  @override
+  String get walkPersonaImportFetching => 'Fetching the text';
+
+  @override
+  String walkPersonaImportAnalyzing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts',
+      one: '1 post',
+    );
+    return 'Finding traits ($_temp0)';
+  }
+
+  @override
+  String walkPersonaImportFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts',
+      one: '1 post',
+    );
+    return 'Found in $_temp0. Only the checked ones are saved.';
+  }
+
+  @override
+  String get walkPersonaImportNone => 'No traits found in the text';
+
+  @override
+  String get walkPersonaImportRetry => 'Try again';
+
+  @override
+  String get walkPersonaImportExisting => 'Already known';
+
+  @override
+  String walkPersonaImportSave(int count) {
+    return 'Save $count';
+  }
+
+  @override
+  String walkPersonaImportNoRoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count won\'t fit',
+      one: '1 won\'t fit',
+    );
+    return '$_temp0 (30 max)';
+  }
+
+  @override
+  String walkPersonaImportSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count',
+      one: 'Saved 1',
+      zero: 'Nothing new saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkPersonaImportSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count didn\'t fit',
+      one: '1 didn\'t fit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkPersonaImportErrorInvalidUrl => 'Check the address';
+
+  @override
+  String get walkPersonaImportErrorUnreachable =>
+      'Couldn\'t fetch the text. Check your connection and try again.';
+
+  @override
+  String get walkPersonaImportErrorNotFound => 'Nothing found at that address';
+
+  @override
+  String get walkPersonaImportErrorUnsupported =>
+      'That format can\'t be read (image, file, too large or text encoding)';
+
+  @override
+  String get walkPersonaImportErrorEmpty =>
+      'There\'s no readable text. Make sure it\'s public.';
+
+  @override
+  String get walkPersonaImportErrorInvalidKey =>
+      'Your key was rejected. Check it in Ask settings.';
+
+  @override
+  String get walkPersonaImportErrorAi =>
+      'Couldn\'t find traits. Try again in a moment.';
+
+  @override
+  String get walkPersonaImportErrorSave => 'Couldn\'t save';
 }
