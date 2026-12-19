@@ -9,6 +9,139 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get walkLifeAiNoKey =>
+      'Connect an AI in Ask to get questions and a written draft';
+
+  @override
+  String get walkLifeAiOpenSettings => 'Open settings';
+
+  @override
+  String get walkLifeAiConsentAction => 'Allow';
+
+  @override
+  String get walkLifeAiRetry => 'Try again';
+
+  @override
+  String get walkLifeAiErrorNetwork =>
+      'Connection problem — please try again shortly';
+
+  @override
+  String get walkLifeAiErrorInvalidKey =>
+      'The AI key was rejected — check it in settings';
+
+  @override
+  String get walkLifeAiErrorQuota =>
+      'Out of credits — check your vendor console';
+
+  @override
+  String get walkLifeAiErrorUnusable =>
+      'Couldn\'t read the answer — please try again';
+
+  @override
+  String get walkRecapTitleToday => 'Recap today';
+
+  @override
+  String get walkRecapTitleYesterday => 'Recap yesterday';
+
+  @override
+  String walkRecapConsent(String vendor) {
+    return 'Your day (place names, times, steps, wake-ups, that day\'s diary) is sent to $vendor to make questions and a draft. No coordinates or photos.';
+  }
+
+  @override
+  String get walkRecapQuestionsHeader => 'Fill in the gaps';
+
+  @override
+  String get walkRecapAsking => 'Picking a few questions…';
+
+  @override
+  String get walkRecapNoQuestions =>
+      'Nothing to ask — even one line makes a draft';
+
+  @override
+  String get walkRecapAnswerHint => 'A few words is enough';
+
+  @override
+  String get walkRecapSkip => 'Skip';
+
+  @override
+  String get walkRecapUnskip => 'Answer';
+
+  @override
+  String get walkRecapExtraLabel => 'One more line';
+
+  @override
+  String get walkRecapExtraHint => 'Something to remember about today';
+
+  @override
+  String get walkRecapMakeDraft => 'Make a draft';
+
+  @override
+  String get walkRecapJustWrite => 'Just write';
+
+  @override
+  String get walkRecapDraftFailed =>
+      'Couldn\'t make a draft — your notes were kept as-is';
+
+  @override
+  String get walkRecapEmptyFacts => 'No records collected — one line is fine';
+
+  @override
+  String get walkRecapNoLocation =>
+      'Location history is off, so places are missing';
+
+  @override
+  String walkRecapWake(String time) {
+    return 'Woke up $time';
+  }
+
+  @override
+  String walkRecapSnoozes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Snoozed $count times',
+      one: 'Snoozed once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkRecapStayUnnamed => 'Unnamed place';
+
+  @override
+  String walkRecapStaySpan(String from, String to, int minutes) {
+    return '$from–$to · $minutes min';
+  }
+
+  @override
+  String get walkRecapEntry => 'Diary entry';
+
+  @override
+  String walkRecapSteps(String steps) {
+    return '$steps steps';
+  }
+
+  @override
+  String walkRecapStepGoal(String goal) {
+    return 'Goal $goal steps';
+  }
+
+  @override
+  String walkRecapCardPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkRecapCardDismiss => 'Hide for today';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override

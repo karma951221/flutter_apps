@@ -7,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../ai_mode/ai_first.dart';
+import '../../day_recap/day_recap_card.dart';
+import '../../day_recap/day_recap_page.dart';
 import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/diary/entity/entry_filter.dart';
@@ -170,6 +172,12 @@ class DiaryMenu extends StatelessWidget {
           icon: Icons.delete_outline,
           onTap: () => unawaited(openTrash(context)),
         ),
+        FeatureMenuEntry(
+          key: const Key('menu-diary-recap'),
+          label: l10n.walkRecapTitleToday,
+          icon: Icons.nightlight_outlined,
+          onTap: () => unawaited(openDayRecap(context)),
+        ),
       ],
     );
   }
@@ -192,6 +200,7 @@ class _Timeline extends StatelessWidget {
             entries: state.entries,
             now: getIt<Clock>().now(),
             stories: stories,
+            header: DayRecapCard(entries: state.entries),
             onOpen: (entry) => _openEntry(context, stories, entry),
             onOpenStory: (story) => unawaited(openStoryPage(context, story.id)),
             onTag: (tag) =>

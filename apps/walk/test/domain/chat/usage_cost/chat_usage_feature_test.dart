@@ -10,6 +10,8 @@ void main() {
       ChatUsagePurpose.diaryDraft: ChatUsageFeature.diary,
       ChatUsagePurpose.storyClassify: ChatUsageFeature.diary,
       ChatUsagePurpose.aiFill: ChatUsageFeature.diary,
+      ChatUsagePurpose.dayRecap: ChatUsageFeature.diary,
+      ChatUsagePurpose.periodReview: ChatUsageFeature.diary,
       ChatUsagePurpose.wikiDistill: ChatUsageFeature.memory,
       ChatUsagePurpose.autoMemory: ChatUsageFeature.memory,
       ChatUsagePurpose.diaryMemory: ChatUsageFeature.memory,

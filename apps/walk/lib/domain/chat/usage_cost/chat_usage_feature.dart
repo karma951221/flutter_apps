@@ -5,7 +5,7 @@ enum ChatUsageFeature {
   /// 물어보기 — 대화 · 추천 질문.
   chat,
 
-  /// 일기 자동 생성 — 초안 · 스토리 고르기 · 작성 화면 AI로 채우기.
+  /// 일기 자동 생성 — 초안 · 스토리 고르기 · 작성 화면 AI로 채우기 · 하루 되짚기 · 돌아보기.
   diary,
 
   /// 자동 기억 · 위키 — 위키 정리 · 대화 자동 기억.
@@ -24,7 +24,9 @@ enum ChatUsageFeature {
     ChatUsagePurpose.chat || ChatUsagePurpose.chatSuggest => chat,
     ChatUsagePurpose.diaryDraft ||
     ChatUsagePurpose.storyClassify ||
-    ChatUsagePurpose.aiFill => diary,
+    ChatUsagePurpose.aiFill ||
+    ChatUsagePurpose.dayRecap ||
+    ChatUsagePurpose.periodReview => diary,
     ChatUsagePurpose.wikiDistill ||
     ChatUsagePurpose.autoMemory ||
     ChatUsagePurpose.diaryMemory ||

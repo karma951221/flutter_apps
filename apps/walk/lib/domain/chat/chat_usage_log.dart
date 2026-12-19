@@ -34,6 +34,12 @@ enum ChatUsagePurpose {
 
   /// 사진 번역(2026-12-18, `Translator`). 저장값이 순번이라 늘 맨 끝에 더한다.
   translate,
+
+  /// 하루 되짚기 — 질문 만들기 · 초안(2026-12-19, `DayRecapper`). 저장값이 순번이라 늘 맨 끝에 더한다.
+  dayRecap,
+
+  /// 주간 · 월간 돌아보기 글(2026-12-19, `ReviewWriter`).
+  periodReview,
 }
 
 /// 요청(도구 라운드) 하나의 토큰 사용량. 질문 · 답 글 · 대화 id 는 담지 않는다.

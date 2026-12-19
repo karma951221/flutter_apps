@@ -9,6 +9,119 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get walkLifeAiNoKey => '「質問」にAIをつなぐと、すき間を尋ねて文章を書いてくれます';
+
+  @override
+  String get walkLifeAiOpenSettings => '設定を開く';
+
+  @override
+  String get walkLifeAiConsentAction => '送ってOK';
+
+  @override
+  String get walkLifeAiRetry => '再試行';
+
+  @override
+  String get walkLifeAiErrorNetwork => '接続が不安定です — 少し後で再試行してください';
+
+  @override
+  String get walkLifeAiErrorInvalidKey => 'AIキーが拒否されました — 設定で確認してください';
+
+  @override
+  String get walkLifeAiErrorQuota => 'クレジットが不足しています — ベンダーのコンソールで確認してください';
+
+  @override
+  String get walkLifeAiErrorUnusable => '回答を読み取れませんでした — 再試行してください';
+
+  @override
+  String get walkRecapTitleToday => '今日をふり返る';
+
+  @override
+  String get walkRecapTitleYesterday => '昨日をふり返る';
+
+  @override
+  String walkRecapConsent(String vendor) {
+    return '一日の記録（滞在先の名前・時間・歩数・起床・その日の日記）を$vendorに送って質問と下書きを作ります。座標・写真は送りません。';
+  }
+
+  @override
+  String get walkRecapQuestionsHeader => 'すき間をうめる';
+
+  @override
+  String get walkRecapAsking => '質問を選んでいます…';
+
+  @override
+  String get walkRecapNoQuestions => '特に聞くことはありません — 一行でも下書きを作ります';
+
+  @override
+  String get walkRecapAnswerHint => '短くどうぞ';
+
+  @override
+  String get walkRecapSkip => 'スキップ';
+
+  @override
+  String get walkRecapUnskip => '答える';
+
+  @override
+  String get walkRecapExtraLabel => 'もう一行';
+
+  @override
+  String get walkRecapExtraHint => '今日おぼえておきたいこと';
+
+  @override
+  String get walkRecapMakeDraft => '下書きを作る';
+
+  @override
+  String get walkRecapJustWrite => 'そのまま書く';
+
+  @override
+  String get walkRecapDraftFailed => '下書きを作れなかったので、書いた内容をそのまま入れました';
+
+  @override
+  String get walkRecapEmptyFacts => 'アプリが集めた記録はありません — 一行でも大丈夫です';
+
+  @override
+  String get walkRecapNoLocation => '位置の記録がオフなので、行った場所は入っていません';
+
+  @override
+  String walkRecapWake(String time) {
+    return '$time 起床';
+  }
+
+  @override
+  String walkRecapSnoozes(int count) {
+    return 'スヌーズ $count回';
+  }
+
+  @override
+  String get walkRecapStayUnnamed => '名前のない場所';
+
+  @override
+  String walkRecapStaySpan(String from, String to, int minutes) {
+    return '$from–$to · $minutes分';
+  }
+
+  @override
+  String get walkRecapEntry => '書いた日記';
+
+  @override
+  String walkRecapSteps(String steps) {
+    return '$steps歩';
+  }
+
+  @override
+  String walkRecapStepGoal(String goal) {
+    return '目標 $goal歩';
+  }
+
+  @override
+  String walkRecapCardPlaces(int count) {
+    return '行った場所 $count';
+  }
+
+  @override
+  String get walkRecapCardDismiss => '今日は閉じる';
+
+  @override
   String get commonCancel => 'キャンセル';
 
   @override

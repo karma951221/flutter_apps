@@ -100,6 +100,204 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// 하루 되짚기 · 돌아보기: 키가 없을 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기에 AI 를 연결하면 빈 곳을 물어보고 글을 써 줘요'**
+  String get walkLifeAiNoKey;
+
+  /// 하루 되짚기 · 돌아보기: 물어보기 설정 열기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get walkLifeAiOpenSettings;
+
+  /// 하루 되짚기 · 돌아보기: 전송 동의 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'보내도 돼요'**
+  String get walkLifeAiConsentAction;
+
+  /// 하루 되짚기 · 돌아보기: 다시 시도 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get walkLifeAiRetry;
+
+  /// 하루 되짚기 · 돌아보기: 오프라인 · 서버 오류
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 불안정해요 — 잠시 뒤 다시 시도해 주세요'**
+  String get walkLifeAiErrorNetwork;
+
+  /// 하루 되짚기 · 돌아보기: 키 거부
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 키가 거부됐어요 — 설정에서 확인해 주세요'**
+  String get walkLifeAiErrorInvalidKey;
+
+  /// 하루 되짚기 · 돌아보기: 크레딧 부족
+  ///
+  /// In ko, this message translates to:
+  /// **'크레딧이 부족해요 — 벤더 콘솔에서 확인해 주세요'**
+  String get walkLifeAiErrorQuota;
+
+  /// 하루 되짚기 · 돌아보기: 거절 · 읽을 수 없는 답
+  ///
+  /// In ko, this message translates to:
+  /// **'답을 읽지 못했어요 — 다시 시도해 주세요'**
+  String get walkLifeAiErrorUnusable;
+
+  /// 하루 되짚기: 제목 · 메뉴 · 카드(오늘)
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 되짚기'**
+  String get walkRecapTitleToday;
+
+  /// 하루 되짚기: 제목 · 카드(새벽 4시 전 — 어제)
+  ///
+  /// In ko, this message translates to:
+  /// **'어제 되짚기'**
+  String get walkRecapTitleYesterday;
+
+  /// 하루 되짚기: 첫 전송 동의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 기록(머문 곳 이름 · 시간 · 걸음 · 기상 · 그날 일기)을 {vendor} 에 보내 질문과 초안을 만들어요. 좌표 · 사진은 보내지 않아요.'**
+  String walkRecapConsent(String vendor);
+
+  /// 하루 되짚기: 질문 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'빈 곳 채우기'**
+  String get walkRecapQuestionsHeader;
+
+  /// 하루 되짚기: 질문 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'물어볼 것을 고르는 중…'**
+  String get walkRecapAsking;
+
+  /// 하루 되짚기: 질문이 0개
+  ///
+  /// In ko, this message translates to:
+  /// **'따로 물어볼 게 없어요 — 한 줄만 적어도 초안을 만들어요'**
+  String get walkRecapNoQuestions;
+
+  /// 하루 되짚기: 답 칸 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'짧게 적어 주세요'**
+  String get walkRecapAnswerHint;
+
+  /// 하루 되짚기: 질문 건너뛰기
+  ///
+  /// In ko, this message translates to:
+  /// **'건너뛰기'**
+  String get walkRecapSkip;
+
+  /// 하루 되짚기: 건너뛴 질문 다시 적기
+  ///
+  /// In ko, this message translates to:
+  /// **'적기'**
+  String get walkRecapUnskip;
+
+  /// 하루 되짚기: 자유 메모 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄 더'**
+  String get walkRecapExtraLabel;
+
+  /// 하루 되짚기: 자유 메모 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기억하고 싶은 것'**
+  String get walkRecapExtraHint;
+
+  /// 하루 되짚기: 초안 만들기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'초안 만들기'**
+  String get walkRecapMakeDraft;
+
+  /// 하루 되짚기: AI 없이 작성 화면 열기
+  ///
+  /// In ko, this message translates to:
+  /// **'그냥 쓰기'**
+  String get walkRecapJustWrite;
+
+  /// 하루 되짚기: 초안 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'초안을 만들지 못해 적은 글을 그대로 넣었어요'**
+  String get walkRecapDraftFailed;
+
+  /// 하루 되짚기: 사실이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'앱이 모은 기록이 없어요 — 한 줄만 적어도 돼요'**
+  String get walkRecapEmptyFacts;
+
+  /// 하루 되짚기: 위치 기록 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 기록이 꺼져 있어 다닌 곳은 빠졌어요'**
+  String get walkRecapNoLocation;
+
+  /// 하루 되짚기: 기상 행
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} 기상'**
+  String walkRecapWake(String time);
+
+  /// 하루 되짚기: 스누즈 횟수
+  ///
+  /// In ko, this message translates to:
+  /// **'스누즈 {count}번'**
+  String walkRecapSnoozes(int count);
+
+  /// 하루 되짚기: 이름 없는 머문 곳
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 모를 곳'**
+  String get walkRecapStayUnnamed;
+
+  /// 하루 되짚기: 머문 시간
+  ///
+  /// In ko, this message translates to:
+  /// **'{from}–{to} · {minutes}분'**
+  String walkRecapStaySpan(String from, String to, int minutes);
+
+  /// 하루 되짚기: 그날 일기 행
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 쓴 일기'**
+  String get walkRecapEntry;
+
+  /// 하루 되짚기: 걸음 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{steps}걸음'**
+  String walkRecapSteps(String steps);
+
+  /// 하루 되짚기: 걸음 목표
+  ///
+  /// In ko, this message translates to:
+  /// **'목표 {goal}걸음'**
+  String walkRecapStepGoal(String goal);
+
+  /// 하루 되짚기 카드: 다닌 곳 수
+  ///
+  /// In ko, this message translates to:
+  /// **'다닌 곳 {count}'**
+  String walkRecapCardPlaces(int count);
+
+  /// 하루 되짚기 카드: 닫기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 닫기'**
+  String get walkRecapCardDismiss;
+
   /// 다이얼로그의 취소 버튼
   ///
   /// In ko, this message translates to:

@@ -192,6 +192,7 @@ import '../../domain/commute/repository/route_preference_repository.dart'
     as _i130;
 import '../../domain/commute/repository/subway_arrival_source.dart' as _i960;
 import '../../domain/commute/usecase/commute_use_case.dart' as _i453;
+import '../../domain/day_recap/day_recapper.dart' as _i61;
 import '../../domain/diary/ai_action/ai_diary_access.dart' as _i697;
 import '../../domain/diary/ai_action/diary_actions.dart' as _i756;
 import '../../domain/diary/ai_fill/diary_form_tools.dart' as _i239;
@@ -206,6 +207,8 @@ import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
+import '../../domain/life_review/life_ai.dart' as _i396;
+import '../../domain/life_review/life_facts_reader.dart' as _i1058;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
 import '../../domain/location/repository/location_preferences.dart' as _i279;
 import '../../domain/location/repository/location_repository.dart' as _i379;
@@ -849,6 +852,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i396.LifeAi>(
+      () => _i396.LifeAi(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i14.FeedActions>(
       () => _i14.FeedActions(gh<_i540.FeedRepository>()),
     );
@@ -1133,6 +1146,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i1058.LifeFactsReader>(
+      () => _i1058.LifeFactsReader(
+        gh<_i361.LocationTools>(),
+        gh<_i204.ActivityRepository>(),
+        gh<_i626.RingArchiver>(),
+        gh<_i361.RingArchive>(),
+        gh<_i122.DiaryRepository>(),
+        gh<_i91.SettingsRepository>(),
+      ),
+    );
     gh.lazySingleton<_i470.StoryClassifier>(
       () => _i470.StoryClassifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -1159,6 +1182,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
         catalog: gh<_i880.ChatModelCatalog>(),
+      ),
+    );
+    gh.lazySingleton<_i61.DayRecapper>(
+      () => _i61.DayRecapper(
+        gh<_i1058.LifeFactsReader>(),
+        gh<_i396.LifeAi>(),
+        gh<_i300.DiaryPreferences>(),
       ),
     );
     gh.lazySingleton<_i502.ChatSession>(
