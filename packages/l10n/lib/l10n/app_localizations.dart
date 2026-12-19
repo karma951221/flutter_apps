@@ -12401,6 +12401,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요'**
   String get walkAiModeSpeechUnavailable;
+
+  /// 하단 탭바 가운데 ✨ 칸 라벨 — 누르면 AI 모드 입력 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'AI'**
+  String get walkShellTabAi;
+
+  /// AI 모드 머리: 물어보기 전체 화면(대화 기록 · 위키 · 작업 폴더)으로 가는 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 기록 · 전체 화면'**
+  String get walkAiModeOpenChat;
 }
 
 class _AppLocalizationsDelegate

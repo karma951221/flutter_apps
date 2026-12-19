@@ -199,7 +199,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       case AiScreen.feed:
         _select(ShellTab.feed);
       case AiScreen.chat:
-        _select(ShellTab.chat);
+        _openChat();
       case AiScreen.settings:
         _select(ShellTab.settings);
       case AiScreen.alarmSettings:
@@ -611,38 +611,47 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     await _aiMode?.recheck();
   }
 
-  /// 셸 오른쪽 아래 버튼 묶음 — ✨(AI 모드) 위, 기능의 ＋ 아래. 물어보기 탭 · AI 모드가 열린 동안은 ✨ 없음.
-  Widget? _fab(Widget? feature) {
+  /// 탭바 칸 ↔ 탭. 가운데 칸(null)은 탭이 아니라 ✨(AI 모드 입력 줄)다 — 물어보기는 ✨ 의 전체 화면이다.
+  static const _navTabs = [
+    ShellTab.tools,
+    ShellTab.log,
+    null,
+    ShellTab.feed,
+    ShellTab.settings,
+  ];
+
+  /// 지금 탭의 탭바 칸. 물어보기(✨ 전체 화면)는 가운데 칸.
+  int get _navIndex => switch (_tab) {
+    ShellTab.tools => 0,
+    ShellTab.log => 1,
+    ShellTab.chat => 2,
+    ShellTab.feed => 3,
+    ShellTab.settings => 4,
+  };
+
+  void _onNav(int index) {
+    if (_navTabs[index] case final tab?) {
+      _select(tab);
+      return;
+    }
     final ai = _aiMode;
-    if (ai == null || _tab == ShellTab.chat) return feature;
-    final l10n = AppLocalizations.of(context);
-    // 도구 › 알람은 ＋ 를 알람 화면이 자기 Scaffold 에 둔다 — 같은 자리라 ✨ 를 그 위로 비킨다.
-    final alarmAdd =
-        _tab == ShellTab.tools && _toolsSection == ToolsSection.alarm;
-    return BlocBuilder<AiModeCubit, AiModeState>(
-      bloc: ai,
-      buildWhen: (a, b) => a.open != b.open,
-      builder: (context, state) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (!state.open)
-            FloatingActionButton.small(
-              // 셸에 FAB 가 여럿 — 기본 Hero 태그가 겹치지 않게 끈다.
-              heroTag: null,
-              tooltip: l10n.walkAiModeOpen,
-              onPressed: () => unawaited(ai.open()),
-              child: const Icon(Icons.auto_awesome_outlined),
-            ),
-          if (feature != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            feature,
-          ] else if (alarmAdd)
-            // FloatingActionButton 기본 크기(56) + 사이.
-            const SizedBox(height: 56 + AppSpacing.md),
-        ],
-      ),
-    );
+    // AI 모드가 없는 셸(테스트)이면 전체 화면(물어보기)으로.
+    if (ai == null) {
+      _openChat();
+      return;
+    }
+    if (_tab == ShellTab.chat) return;
+    // ✨ 를 다시 누르면 접는다.
+    unawaited(ai.state.open ? ai.dismiss() : ai.open());
+  }
+
+  /// 물어보기로 들어가기 전 탭 — 뒤로가기가 여기로 돌아간다.
+  ShellTab _beforeChat = ShellTab.tools;
+
+  /// ✨ 의 전체 화면(물어보기 — 대화 기록 · 위키 · 작업 폴더 · 첨부).
+  void _openChat() {
+    if (_tab != ShellTab.chat) _beforeChat = _tab;
+    _select(ShellTab.chat);
   }
 
   /// 셸(루트 라우트)의 뒤로가기. 루트라 그냥 두면 앱이 바로 닫힌다 — 차례로
@@ -667,6 +676,12 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     }
     if (_tab == ShellTab.chat && _chatBack.handleBack()) {
       _exitArmedAt = null;
+      return;
+    }
+    // ✨ 전체 화면(물어보기)은 들어오기 전 탭으로 돌아간다.
+    if (_tab == ShellTab.chat) {
+      _exitArmedAt = null;
+      _select(_beforeChat);
       return;
     }
     if (_tab != ShellTab.tools) {
@@ -772,19 +787,18 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                 },
               ),
               // 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
-              floatingActionButton: _fab(switch (_tab) {
+              floatingActionButton: switch (_tab) {
                 ShellTab.log when _logSection == LogSection.diary =>
                   const DiaryNewEntryButton(),
                 ShellTab.tools when _toolsSection == ToolsSection.schedule =>
                   const ScheduleNewEventButton(),
                 _ => null,
-              }),
+              },
               // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
               bottomNavigationBar: SystemBarBottomPadding(
                 child: NavigationBar(
-                  selectedIndex: _tab.index,
-                  onDestinationSelected: (index) =>
-                      _select(ShellTab.values[index]),
+                  selectedIndex: _navIndex,
+                  onDestinationSelected: _onNav,
                   destinations: [
                     NavigationDestination(
                       icon: const Icon(Icons.handyman_outlined),
@@ -796,15 +810,17 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                       selectedIcon: const Icon(Icons.auto_stories),
                       label: l10n.walkShellTabLog,
                     ),
+                    // 가운데 ✨ — 누르면 AI 모드 입력 줄(탭이 아니다). 물어보기 전체 화면에 있으면 채운다.
+                    NavigationDestination(
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      selectedIcon: const Icon(Icons.auto_awesome),
+                      label: l10n.walkShellTabAi,
+                      tooltip: l10n.walkAiModeOpen,
+                    ),
                     NavigationDestination(
                       icon: const Icon(Icons.dynamic_feed_outlined),
                       selectedIcon: const Icon(Icons.dynamic_feed),
                       label: l10n.walkShellTabFeed,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.chat_bubble_outline),
-                      selectedIcon: const Icon(Icons.chat_bubble),
-                      label: l10n.walkShellTabChat,
                     ),
                     NavigationDestination(
                       icon: const Icon(Icons.settings_outlined),
@@ -828,6 +844,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                     builder: (context, state) => state.open
                         ? AiModePanel(
                             screen: _aiScreen,
+                            onOpenChat: _openChat,
                             speech: getIt.isRegistered<SpeechInput>()
                                 ? getIt<SpeechInput>()
                                 : null,

@@ -6782,5 +6782,9 @@
   "walkAiModeListening": "듣는 중… 말을 멈추면 칸에 적혀요",
   "@walkAiModeListening": {"description": "AI 모드: 듣는 중 안내 한 줄"},
   "walkAiModeSpeechUnavailable": "음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요",
-  "@walkAiModeSpeechUnavailable": {"description": "AI 모드: 음성 인식을 시작하지 못했을 때"}
+  "@walkAiModeSpeechUnavailable": {"description": "AI 모드: 음성 인식을 시작하지 못했을 때"},
+  "walkShellTabAi": "AI",
+  "@walkShellTabAi": {"description": "하단 탭바 가운데 ✨ 칸 라벨 — 누르면 AI 모드 입력 줄"},
+  "walkAiModeOpenChat": "대화 기록 · 전체 화면",
+  "@walkAiModeOpenChat": {"description": "AI 모드 머리: 물어보기 전체 화면(대화 기록 · 위키 · 작업 폴더)으로 가는 버튼 툴팁"}
 }
