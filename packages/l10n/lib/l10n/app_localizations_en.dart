@@ -7589,4 +7589,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       'Speech recognition isn\'t available — check the microphone permission and your phone\'s speech app';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => 'Full screen · history';
 }

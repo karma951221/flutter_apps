@@ -2070,5 +2070,7 @@
   "walkAiModeSpeak": "話して入力",
   "walkAiModeStopListening": "聞き取りを止める",
   "walkAiModeListening": "聞き取り中… 話し終えると欄に入ります",
-  "walkAiModeSpeechUnavailable": "音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください"
+  "walkAiModeSpeechUnavailable": "音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください",
+  "walkShellTabAi": "AI",
+  "walkAiModeOpenChat": "会話履歴・全画面"
 }

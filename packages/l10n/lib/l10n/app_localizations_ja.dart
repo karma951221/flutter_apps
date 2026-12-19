@@ -6997,4 +6997,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => '会話履歴・全画面';
 }

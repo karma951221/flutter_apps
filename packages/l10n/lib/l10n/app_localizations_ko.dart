@@ -7009,4 +7009,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => '대화 기록 · 전체 화면';
 }

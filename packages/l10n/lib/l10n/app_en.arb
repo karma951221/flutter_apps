@@ -2070,5 +2070,7 @@
   "walkAiModeSpeak": "Speak",
   "walkAiModeStopListening": "Stop listening",
   "walkAiModeListening": "Listening… it's written in the box when you pause",
-  "walkAiModeSpeechUnavailable": "Speech recognition isn't available — check the microphone permission and your phone's speech app"
+  "walkAiModeSpeechUnavailable": "Speech recognition isn't available — check the microphone permission and your phone's speech app",
+  "walkShellTabAi": "AI",
+  "walkAiModeOpenChat": "Full screen · history"
 }
