@@ -9,6 +9,138 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get walkReviewTitle => 'ふり返り';
+
+  @override
+  String get walkReviewWeekly => '週ごと';
+
+  @override
+  String get walkReviewMonthly => '月ごと';
+
+  @override
+  String get walkReviewAutoWeekly => '週が終わったら自動で作る';
+
+  @override
+  String get walkReviewAutoMonthly => '月が終わったら自動で作る';
+
+  @override
+  String get walkReviewAutoHint => '日記タブを開いたとき1日1回、逃した期間も少しさかのぼります';
+
+  @override
+  String get walkReviewAutoNotice =>
+      '期間が終わると、その期間の日記の文章すべてと歩数・起床・滞在先の名前を「質問」につないだAIにまとめて送り、文章を作ります。座標・写真は送りません。「質問」で選んだモデルを使うので少し費用がかかります。';
+
+  @override
+  String get walkReviewAutoTurnOn => 'オンにする';
+
+  @override
+  String get walkReviewEndedHeader => '過去の期間';
+
+  @override
+  String get walkReviewNotYet => 'まだ文章はありません';
+
+  @override
+  String get walkReviewLastWeek => '先週';
+
+  @override
+  String get walkReviewLastMonth => '先月';
+
+  @override
+  String walkReviewCardTitle(String period) {
+    return '$periodのふり返り';
+  }
+
+  @override
+  String get walkReviewCardDismiss => '閉じる';
+
+  @override
+  String get walkReviewStepsHeader => '歩数';
+
+  @override
+  String get walkReviewWakeHeader => '起床';
+
+  @override
+  String get walkReviewPlacesHeader => 'よく行った場所';
+
+  @override
+  String get walkReviewTextHeader => '文章';
+
+  @override
+  String walkReviewAverageSteps(String steps) {
+    return '1日平均 $steps歩';
+  }
+
+  @override
+  String walkReviewGoalDays(int done, int total) {
+    return '目標達成 $done/$total日';
+  }
+
+  @override
+  String get walkReviewVsLastWeek => '先週より';
+
+  @override
+  String get walkReviewVsLastMonth => '先月より';
+
+  @override
+  String get walkReviewNoSteps => '歩数の記録がありません';
+
+  @override
+  String walkReviewAverageWake(String time) {
+    return '平均 $time 起床';
+  }
+
+  @override
+  String walkReviewWakeDays(int days, int snoozes) {
+    return 'アラーム $days日 · スヌーズ $snoozes回';
+  }
+
+  @override
+  String get walkReviewNoPlaces => '名前のある滞在先がありません';
+
+  @override
+  String walkReviewPlaceDays(int days) {
+    return '$days日';
+  }
+
+  @override
+  String walkReviewEntries(int count) {
+    return '日記 $count件';
+  }
+
+  @override
+  String walkReviewConsent(String vendor) {
+    return 'この期間の日記の文章すべてと歩数・起床・滞在先の名前を$vendorに送って文章を作ります。座標・写真は送りません。';
+  }
+
+  @override
+  String get walkReviewTooLittle => '記録がもう少したまると文章がつきます（日記2件または位置記録3日）';
+
+  @override
+  String get walkReviewWrite => '文章を作る';
+
+  @override
+  String get walkReviewRewrite => '書き直す';
+
+  @override
+  String get walkReviewSaveAsDiary => '日記に残す';
+
+  @override
+  String walkReviewMadeWith(String model, String date) {
+    return '$model · $date に作成';
+  }
+
+  @override
+  String walkReviewEntryChip(String date) {
+    return '$dateの日記';
+  }
+
+  @override
+  String get walkReviewEntryChipGone => '削除した日記';
+
+  @override
+  String get walkReviewEntryGone => '作成後に日記が削除されました — 書き直すと今の記録で直します';
+
+  @override
   String get walkLifeAiNoKey => '「質問」にAIをつなぐと、すき間を尋ねて文章を書いてくれます';
 
   @override

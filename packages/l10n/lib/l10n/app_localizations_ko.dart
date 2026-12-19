@@ -9,6 +9,138 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get walkReviewTitle => '돌아보기';
+
+  @override
+  String get walkReviewWeekly => '주간';
+
+  @override
+  String get walkReviewMonthly => '월간';
+
+  @override
+  String get walkReviewAutoWeekly => '주가 끝나면 저절로 만들기';
+
+  @override
+  String get walkReviewAutoMonthly => '달이 끝나면 저절로 만들기';
+
+  @override
+  String get walkReviewAutoHint => '일기 탭을 열 때 하루 한 번, 놓친 기간도 조금 거슬러 만들어요';
+
+  @override
+  String get walkReviewAutoNotice =>
+      '기간이 끝나면 그 기간 일기 글 전부와 걸음 · 기상 · 머문 곳 이름을 물어보기에 연결한 AI 에 한 번에 보내 글을 만들어요. 좌표 · 사진은 보내지 않아요. 물어보기에서 고른 모델을 써서 비용이 조금 들어요.';
+
+  @override
+  String get walkReviewAutoTurnOn => '켜기';
+
+  @override
+  String get walkReviewEndedHeader => '지난 기간';
+
+  @override
+  String get walkReviewNotYet => '아직 글이 없어요';
+
+  @override
+  String get walkReviewLastWeek => '지난주';
+
+  @override
+  String get walkReviewLastMonth => '지난달';
+
+  @override
+  String walkReviewCardTitle(String period) {
+    return '$period 돌아보기';
+  }
+
+  @override
+  String get walkReviewCardDismiss => '닫기';
+
+  @override
+  String get walkReviewStepsHeader => '걸음';
+
+  @override
+  String get walkReviewWakeHeader => '기상';
+
+  @override
+  String get walkReviewPlacesHeader => '자주 간 곳';
+
+  @override
+  String get walkReviewTextHeader => '글';
+
+  @override
+  String walkReviewAverageSteps(String steps) {
+    return '하루 평균 $steps걸음';
+  }
+
+  @override
+  String walkReviewGoalDays(int done, int total) {
+    return '목표 달성 $done/$total일';
+  }
+
+  @override
+  String get walkReviewVsLastWeek => '지난주보다';
+
+  @override
+  String get walkReviewVsLastMonth => '지난달보다';
+
+  @override
+  String get walkReviewNoSteps => '걸음 기록이 없어요';
+
+  @override
+  String walkReviewAverageWake(String time) {
+    return '평균 $time 기상';
+  }
+
+  @override
+  String walkReviewWakeDays(int days, int snoozes) {
+    return '알람 $days일 · 스누즈 $snoozes번';
+  }
+
+  @override
+  String get walkReviewNoPlaces => '이름이 붙은 머문 곳이 없어요';
+
+  @override
+  String walkReviewPlaceDays(int days) {
+    return '$days일';
+  }
+
+  @override
+  String walkReviewEntries(int count) {
+    return '일기 $count편';
+  }
+
+  @override
+  String walkReviewConsent(String vendor) {
+    return '이 기간의 일기 글 전부와 걸음 · 기상 · 머문 곳 이름을 $vendor 에 보내 글을 만들어요. 좌표 · 사진은 보내지 않아요.';
+  }
+
+  @override
+  String get walkReviewTooLittle => '기록이 더 쌓이면 글이 붙어요(일기 2편 또는 위치 기록 3일)';
+
+  @override
+  String get walkReviewWrite => '글 만들기';
+
+  @override
+  String get walkReviewRewrite => '다시 쓰기';
+
+  @override
+  String get walkReviewSaveAsDiary => '일기로 남기기';
+
+  @override
+  String walkReviewMadeWith(String model, String date) {
+    return '$model · $date 에 썼어요';
+  }
+
+  @override
+  String walkReviewEntryChip(String date) {
+    return '$date 일기';
+  }
+
+  @override
+  String get walkReviewEntryChipGone => '지운 일기';
+
+  @override
+  String get walkReviewEntryGone => '글을 쓴 뒤 일기가 지워졌어요 — 다시 쓰면 지금 기록으로 고쳐요';
+
+  @override
   String get walkLifeAiNoKey => '물어보기에 AI 를 연결하면 빈 곳을 물어보고 글을 써 줘요';
 
   @override

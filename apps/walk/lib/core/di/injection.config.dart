@@ -91,6 +91,7 @@ import '../../data/location/prefs_map_style_preferences.dart' as _i478;
 import '../../data/lock/channel_screen_lock_settings.dart' as _i952;
 import '../../data/lock/local_auth_device_auth.dart' as _i982;
 import '../../data/lock/prefs_lock_repository.dart' as _i691;
+import '../../data/period_review/prefs_review_store.dart' as _i115;
 import '../../data/profile/prefs_profile_repository.dart' as _i33;
 import '../../data/schedule/channel_event_reminder_scheduler.dart' as _i591;
 import '../../data/schedule/database/schedule_database.dart' as _i444;
@@ -219,6 +220,8 @@ import '../../domain/location/usecase/stay_namer.dart' as _i673;
 import '../../domain/lock/device_auth.dart' as _i439;
 import '../../domain/lock/lock_repository.dart' as _i43;
 import '../../domain/lock/screen_lock_settings.dart' as _i194;
+import '../../domain/period_review/review_store.dart' as _i872;
+import '../../domain/period_review/review_writer.dart' as _i854;
 import '../../domain/profile/profile_repository.dart' as _i716;
 import '../../domain/schedule/ai_action/event_actions.dart' as _i723;
 import '../../domain/schedule/ai_action/todo_actions.dart' as _i840;
@@ -494,6 +497,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
         gh<_i546.CommuteApiKeys>(),
       ),
+    );
+    gh.lazySingleton<_i872.ReviewStore>(
+      () => _i115.PrefsReviewStore(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i1004.ChatModelRegistry>(
       () => _i1037.VendorChatModelRegistry(
@@ -1154,6 +1160,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.RingArchive>(),
         gh<_i122.DiaryRepository>(),
         gh<_i91.SettingsRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i854.ReviewWriter>(
+      () => _i854.ReviewWriter(
+        gh<_i1058.LifeFactsReader>(),
+        gh<_i396.LifeAi>(),
+        gh<_i872.ReviewStore>(),
+        gh<_i494.Clock>(),
       ),
     );
     gh.lazySingleton<_i470.StoryClassifier>(

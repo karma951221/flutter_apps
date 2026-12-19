@@ -100,6 +100,228 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// 돌아보기: 목록 제목 · 일기 ⋮ 항목
+  ///
+  /// In ko, this message translates to:
+  /// **'돌아보기'**
+  String get walkReviewTitle;
+
+  /// 돌아보기: 주간 세그먼트
+  ///
+  /// In ko, this message translates to:
+  /// **'주간'**
+  String get walkReviewWeekly;
+
+  /// 돌아보기: 월간 세그먼트
+  ///
+  /// In ko, this message translates to:
+  /// **'월간'**
+  String get walkReviewMonthly;
+
+  /// 돌아보기: 주간 자동 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'주가 끝나면 저절로 만들기'**
+  String get walkReviewAutoWeekly;
+
+  /// 돌아보기: 월간 자동 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'달이 끝나면 저절로 만들기'**
+  String get walkReviewAutoMonthly;
+
+  /// 돌아보기: 자동 스위치 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 탭을 열 때 하루 한 번, 놓친 기간도 조금 거슬러 만들어요'**
+  String get walkReviewAutoHint;
+
+  /// 돌아보기: 자동 켜기 안내 다이얼로그
+  ///
+  /// In ko, this message translates to:
+  /// **'기간이 끝나면 그 기간 일기 글 전부와 걸음 · 기상 · 머문 곳 이름을 물어보기에 연결한 AI 에 한 번에 보내 글을 만들어요. 좌표 · 사진은 보내지 않아요. 물어보기에서 고른 모델을 써서 비용이 조금 들어요.'**
+  String get walkReviewAutoNotice;
+
+  /// 돌아보기: 자동 켜기 확인
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get walkReviewAutoTurnOn;
+
+  /// 돌아보기: 목록 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기간'**
+  String get walkReviewEndedHeader;
+
+  /// 돌아보기: 글 없는 기간
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 글이 없어요'**
+  String get walkReviewNotYet;
+
+  /// 돌아보기: 지난주
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주'**
+  String get walkReviewLastWeek;
+
+  /// 돌아보기: 지난달
+  ///
+  /// In ko, this message translates to:
+  /// **'지난달'**
+  String get walkReviewLastMonth;
+
+  /// 돌아보기 카드 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{period} 돌아보기'**
+  String walkReviewCardTitle(String period);
+
+  /// 돌아보기 카드: 닫기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkReviewCardDismiss;
+
+  /// 돌아보기: 걸음 섹션
+  ///
+  /// In ko, this message translates to:
+  /// **'걸음'**
+  String get walkReviewStepsHeader;
+
+  /// 돌아보기: 기상 섹션
+  ///
+  /// In ko, this message translates to:
+  /// **'기상'**
+  String get walkReviewWakeHeader;
+
+  /// 돌아보기: 자주 간 곳 섹션
+  ///
+  /// In ko, this message translates to:
+  /// **'자주 간 곳'**
+  String get walkReviewPlacesHeader;
+
+  /// 돌아보기: 글 섹션
+  ///
+  /// In ko, this message translates to:
+  /// **'글'**
+  String get walkReviewTextHeader;
+
+  /// 돌아보기: 평균 걸음
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 평균 {steps}걸음'**
+  String walkReviewAverageSteps(String steps);
+
+  /// 돌아보기: 목표 달성 일수
+  ///
+  /// In ko, this message translates to:
+  /// **'목표 달성 {done}/{total}일'**
+  String walkReviewGoalDays(int done, int total);
+
+  /// 돌아보기: 지난주 비교 앞말
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주보다'**
+  String get walkReviewVsLastWeek;
+
+  /// 돌아보기: 지난달 비교 앞말
+  ///
+  /// In ko, this message translates to:
+  /// **'지난달보다'**
+  String get walkReviewVsLastMonth;
+
+  /// 돌아보기: 걸음 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'걸음 기록이 없어요'**
+  String get walkReviewNoSteps;
+
+  /// 돌아보기: 평균 기상
+  ///
+  /// In ko, this message translates to:
+  /// **'평균 {time} 기상'**
+  String walkReviewAverageWake(String time);
+
+  /// 돌아보기: 기상 일수 · 스누즈
+  ///
+  /// In ko, this message translates to:
+  /// **'알람 {days}일 · 스누즈 {snoozes}번'**
+  String walkReviewWakeDays(int days, int snoozes);
+
+  /// 돌아보기: 자주 간 곳 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'이름이 붙은 머문 곳이 없어요'**
+  String get walkReviewNoPlaces;
+
+  /// 돌아보기: 머문 날 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{days}일'**
+  String walkReviewPlaceDays(int days);
+
+  /// 돌아보기: 일기 수
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 {count}편'**
+  String walkReviewEntries(int count);
+
+  /// 돌아보기: 전송 동의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간의 일기 글 전부와 걸음 · 기상 · 머문 곳 이름을 {vendor} 에 보내 글을 만들어요. 좌표 · 사진은 보내지 않아요.'**
+  String walkReviewConsent(String vendor);
+
+  /// 돌아보기: 기록 부족
+  ///
+  /// In ko, this message translates to:
+  /// **'기록이 더 쌓이면 글이 붙어요(일기 2편 또는 위치 기록 3일)'**
+  String get walkReviewTooLittle;
+
+  /// 돌아보기: 글 만들기
+  ///
+  /// In ko, this message translates to:
+  /// **'글 만들기'**
+  String get walkReviewWrite;
+
+  /// 돌아보기: 다시 쓰기
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 쓰기'**
+  String get walkReviewRewrite;
+
+  /// 돌아보기: 일기로 남기기
+  ///
+  /// In ko, this message translates to:
+  /// **'일기로 남기기'**
+  String get walkReviewSaveAsDiary;
+
+  /// 돌아보기: 글 출처 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'{model} · {date} 에 썼어요'**
+  String walkReviewMadeWith(String model, String date);
+
+  /// 돌아보기: 근거 일기 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 일기'**
+  String walkReviewEntryChip(String date);
+
+  /// 돌아보기: 지운 근거 일기 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 일기'**
+  String get walkReviewEntryChipGone;
+
+  /// 돌아보기: 근거 일기가 지워짐
+  ///
+  /// In ko, this message translates to:
+  /// **'글을 쓴 뒤 일기가 지워졌어요 — 다시 쓰면 지금 기록으로 고쳐요'**
+  String get walkReviewEntryGone;
+
   /// 하루 되짚기 · 돌아보기: 키가 없을 때 안내
   ///
   /// In ko, this message translates to:

@@ -9,6 +9,8 @@ import 'package:l10n/l10n.dart';
 import '../../ai_mode/ai_first.dart';
 import '../../day_recap/day_recap_card.dart';
 import '../../day_recap/day_recap_page.dart';
+import '../../period_review/review_card.dart';
+import '../../period_review/review_list_page.dart';
 import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/diary/entity/entry_filter.dart';
@@ -178,6 +180,12 @@ class DiaryMenu extends StatelessWidget {
           icon: Icons.nightlight_outlined,
           onTap: () => unawaited(openDayRecap(context)),
         ),
+        FeatureMenuEntry(
+          key: const Key('menu-diary-review'),
+          label: l10n.walkReviewTitle,
+          icon: Icons.insights_outlined,
+          onTap: () => unawaited(openReviewList(context)),
+        ),
       ],
     );
   }
@@ -200,7 +208,12 @@ class _Timeline extends StatelessWidget {
             entries: state.entries,
             now: getIt<Clock>().now(),
             stories: stories,
-            header: DayRecapCard(entries: state.entries),
+            header: Column(
+              children: [
+                const ReviewCard(),
+                DayRecapCard(entries: state.entries),
+              ],
+            ),
             onOpen: (entry) => _openEntry(context, stories, entry),
             onOpenStory: (story) => unawaited(openStoryPage(context, story.id)),
             onTag: (tag) =>

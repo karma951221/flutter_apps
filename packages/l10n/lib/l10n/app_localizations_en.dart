@@ -9,6 +9,153 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get walkReviewTitle => 'Look back';
+
+  @override
+  String get walkReviewWeekly => 'Weekly';
+
+  @override
+  String get walkReviewMonthly => 'Monthly';
+
+  @override
+  String get walkReviewAutoWeekly => 'Write automatically each week';
+
+  @override
+  String get walkReviewAutoMonthly => 'Write automatically each month';
+
+  @override
+  String get walkReviewAutoHint =>
+      'Once a day when you open the diary, catching up a little';
+
+  @override
+  String get walkReviewAutoNotice =>
+      'When a period ends, all diary text from it plus steps, wake-ups and place names are sent at once to the AI connected in Ask. No coordinates or photos. It uses your chosen Ask model, so it costs a little.';
+
+  @override
+  String get walkReviewAutoTurnOn => 'Turn on';
+
+  @override
+  String get walkReviewEndedHeader => 'Past periods';
+
+  @override
+  String get walkReviewNotYet => 'No write-up yet';
+
+  @override
+  String get walkReviewLastWeek => 'Last week';
+
+  @override
+  String get walkReviewLastMonth => 'Last month';
+
+  @override
+  String walkReviewCardTitle(String period) {
+    return '$period in review';
+  }
+
+  @override
+  String get walkReviewCardDismiss => 'Dismiss';
+
+  @override
+  String get walkReviewStepsHeader => 'Steps';
+
+  @override
+  String get walkReviewWakeHeader => 'Wake-ups';
+
+  @override
+  String get walkReviewPlacesHeader => 'Frequent places';
+
+  @override
+  String get walkReviewTextHeader => 'Write-up';
+
+  @override
+  String walkReviewAverageSteps(String steps) {
+    return '$steps steps a day on average';
+  }
+
+  @override
+  String walkReviewGoalDays(int done, int total) {
+    return 'Goal met $done/$total days';
+  }
+
+  @override
+  String get walkReviewVsLastWeek => 'vs last week';
+
+  @override
+  String get walkReviewVsLastMonth => 'vs last month';
+
+  @override
+  String get walkReviewNoSteps => 'No step data';
+
+  @override
+  String walkReviewAverageWake(String time) {
+    return 'Woke up around $time';
+  }
+
+  @override
+  String walkReviewWakeDays(int days, int snoozes) {
+    return '$days alarm days · $snoozes snoozes';
+  }
+
+  @override
+  String get walkReviewNoPlaces => 'No named places';
+
+  @override
+  String walkReviewPlaceDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkReviewEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diary entries',
+      one: '1 diary entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkReviewConsent(String vendor) {
+    return 'All diary text from this period plus steps, wake-ups and place names are sent to $vendor to write this. No coordinates or photos.';
+  }
+
+  @override
+  String get walkReviewTooLittle =>
+      'A write-up appears once there\'s more (2 entries or 3 days of location)';
+
+  @override
+  String get walkReviewWrite => 'Write it';
+
+  @override
+  String get walkReviewRewrite => 'Rewrite';
+
+  @override
+  String get walkReviewSaveAsDiary => 'Save as diary';
+
+  @override
+  String walkReviewMadeWith(String model, String date) {
+    return 'Written by $model on $date';
+  }
+
+  @override
+  String walkReviewEntryChip(String date) {
+    return '$date entry';
+  }
+
+  @override
+  String get walkReviewEntryChipGone => 'Deleted entry';
+
+  @override
+  String get walkReviewEntryGone =>
+      'Some entries were deleted since — rewrite to update';
+
+  @override
   String get walkLifeAiNoKey =>
       'Connect an AI in Ask to get questions and a written draft';
 
