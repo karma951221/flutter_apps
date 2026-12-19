@@ -43,11 +43,13 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `presentation/walk/cubit/today_activity_cubit_test.dart` | `TodayActivityCubit` | loading → loaded · failure · 새로고침은 로딩 없이 |
 | `presentation/walk/cubit/period_activity_cubit_test.dart` | `PeriodActivityCubit` | 현재 기간 · 이전 · 현재에서 다음 불가 · 새로고침은 같은 offset · 늦은 응답 버림 · 실패해도 offset 유지 |
 | `presentation/walk/widget/activity_bar_chart_test.dart` | `ActivityBarChart` | 요일 7개 · 최댓값 막대가 가장 높음 · 미래 날은 막대 없음 · 탭하면 그날 걸음 · **새로고침 뒤 선택 값 갱신** · 목표선 · 높이 기준 `max(최댓값, 목표)` · **목표의 1.5배를 넘는 날은 잘리고 물결선, 눌러도 실제 걸음** · 달성일/미달일 색 · 오늘 테두리(**달성하면 `onPrimaryContainer`**) · 선택 줄의 목표 % · 막대 성장 · **마지막 막대와 라벨 겹침 없음(주간 · 월간) · 목표 높이의 마지막 막대 선택 · 좁은 월간의 두 자리 날짜도 한 줄 · 날짜 글자가 막대 가운데** |
-| `presentation/walk/page/walk_home_page_test.dart` | `WalkHomePage` | 오늘 걸음(km · kcal 없음) · **오늘 · 기록 한 스크롤(섹션 머리 둘 · 주간 | 월간 세그먼트 하나 · 안쪽 탭 없음, 2026-12-06), 권한이 없으면 기록 묶음 없음** · **360dp · 글자 1.3배 ko/en/ja 넘침 · 머리 글자 잘림 없음** · 현재 기간 다음 버튼 꺼짐 · 월간 탭 · 권한 요청 · 설정 열기 유무 · 설치 안내 · 오늘 실패 재시도 · **복귀 시 재확인 · 새로고침** · **복귀 중 허용되면 한 번만 읽기** · 값 읽는 동안 스켈레톤(오늘 · 기간, 높이 비슷) · 주간/월간 세그먼트 · **축하 날짜 1회**(처음 달성하면 저장 · 같은 날 재진입 무연출 · 미달이면 저장 안 함 · 목표 변경 · 실패 뒤 재시도 · 날이 바뀐 뒤 · 어제 값에서 오늘 값) · **숨은 탭이면 판정 · 저장 안 함, 보이게 되면 한 번**(달성 값 · 목표 낮춤) |
+| `presentation/walk/page/walk_home_page_test.dart` | `WalkHomePage` | 오늘 걸음(km · kcal 없음) · **오늘 · 기록 한 스크롤(섹션 머리 둘 · 주간 | 월간 세그먼트 하나 · 안쪽 탭 없음, 2026-12-06), 권한이 없으면 기록 묶음 없음** · **360dp · 글자 1.3배 ko/en/ja 넘침 · 머리 글자 잘림 없음** · 현재 기간 다음 버튼 꺼짐 · 월간 탭 · 권한 요청 · 설정 열기 유무 · 설치 안내 · 오늘 실패 재시도 · **복귀 시 재확인 · 새로고침** · **복귀 중 허용되면 한 번만 읽기** · 값 읽는 동안 스켈레톤(오늘 · 기간, 높이 비슷) · 주간/월간 세그먼트 · **축하 날짜 1회**(처음 달성하면 저장 · 같은 날 재진입 무연출 · 미달이면 저장 안 함 · 목표 변경 · 실패 뒤 재시도 · 날이 바뀐 뒤 · 어제 값에서 오늘 값) · **숨은 탭이면 판정 · 저장 안 함, 보이게 되면 한 번**(달성 값 · 목표 낮춤) · **오늘 카드 접기(2026-12-16)**: 맨 위는 펼친 카드만(머리 왼쪽 · 카드 폭 채움) · 기록이 짧아도 내리면 접힌 막대만(걸음 · "목표 N 걸음 · P%") · 기록 머리가 막대 아래에 붙음 · 막대 접근성(버튼 · 펼치기) · 막대를 누르면 맨 위로(애니메이션 켬/끔) · 접힌 채 주간 → 월간 · 애니메이션 줄이기면 교차 없음 / 켜면 교차 후 중간에 멈추면 끝으로 붙음 · 접힌 동안 달성하면 펼칠 때 한 번 축하 · 당겨서 새로고침 · 불러오는 동안 접지 않음 · 360dp · 글자 1.0/1.6배 ko/en/ja 펼침 · 접힘 넘침 없음 · 붙은 두 줄이 화면 위 절반 안 |
 | `domain/walk/entity/goal_progress_test.dart` | `GoalProgress` | 범위 밖 목표는 끝값 · 1,000 단위 반올림 · 0보 · 정확히 목표면 달성 · 초과 비율 · 축하 여부(기록 없음 / 어제 / 오늘 이미) |
 | `presentation/walk/cubit/step_goal_cubit_test.dart` | `StepGoalCubit` | 처음 값은 저장된 목표 · `select` 는 1,000 단위로 맞춰 반영 · 저장 · 다른 필드 유지 · 같은 값이면 무시 · **실제 SharedPreferences 에서 목표 변경 직후 축하일 저장해도 새 목표 유지** |
 | `presentation/walk/widget/step_goal_ring_test.dart` | `StepGoalRing` | 진입 시 0 → 비율, 바뀌면 직전 → 새 값 · 넘침은 1 에서 멈춤 · 애니메이션 끄기면 끝 값 · 트랙 · 진행 색 |
 | `presentation/walk/widget/today_goal_card_test.dart` | `TodayGoalCard` | 걸음 · 목표 문구 · 링 접근성 비율 · "오늘" 제목 없음 · 링 · 아래 줄이 카드 가운데 · 아래 줄은 늘 남은 걸음(km · kcal 없음) · 달성 배지와 초과 문구 |
+| `presentation/walk/widget/today_compact_bar_test.dart` | `TodayCompactBar` | 작은 링(비율 · 크기) · 걸음 · "목표 N 걸음 · P%" 한 줄 · 누르면 펼치기 콜백 · 글자 1.6배에서도 글자 한 줄씩(말줄임) · 높이가 걸음 수와 상관없음 |
+| `presentation/walk/widget/today_header_test.dart` | `TodayHeaderDelegate` | 교차 구간(xl × 2, 접을 거리가 짧으면 그만큼) · 애니메이션이면 0 → 1 연속 · 줄이기면 구간 가운데서 한 번에 · 접을 거리 0 이면 늘 펼침 · 구간 가운데서 멈추면 가까운 끝으로, 밖이면 그대로 |
 | `presentation/walk/widget/period_summary_test.dart` | `PeriodSummary` | 달성 n/m일(오늘 이후 제외, 지난 기간은 전부) · 합계 · 일평균 두 타일(거리 · 칼로리 없음) |
 | `convention/package_boundary_test.dart` | `pubspec.yaml` | `feature_*` · `supabase_flutter` 의존 없음 · `alarm` 은 `third_party/alarm` path 의존(FORK.md · LICENSE 있음) · 포크는 루트 workspace 멤버 아님 · walk 는 일기 위치에 workspace `location` 을 의존 |
 | `convention/alarm_assets_test.dart` | `assets/alarm/` | `BundledAlarmSounds.all` 파일이 모두 있음 · OGG 는 `OggS` 머리 · OGG 합계 500KB 미만 · 아침 차임이 첫째 · 옛 `chime.wav` · `rising.wav` 도 남아 있음 |
@@ -72,7 +74,7 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `domain/alarm/holiday/korean_holidays_test.dart` | `KoreanHolidays`(내장 표) | 출처는 내장 표 2026–2027 · 2026(정규 · 대체 · 선거일 · 주말과 겹친 공휴일 · 22일) · 2027(설 연휴와 대체 · 노동절 · 제헌절 대체 · 부처님 오신 날 5/13 · 24일) · 평일 · 기념일은 null · 시각이 있어도 날짜로 · 표 밖의 해는 null |
 | `domain/alarm/holiday/holiday_calendar_access_test.dart` | `HolidayCalendarAccess`(캘린더 권한) | ensure 로 새로 허용되면 바로 다시 읽음(force) · 이미 허용/거부면 안 읽음 · check 는 상태 그대로 · `requestAgain` 은 세션 기억과 상관없이 묻고 허용되면 다시 읽음 · `ensureIfReminding` 은 공휴일 미리 알림이 켜졌을 때만 묻기 |
 | `domain/alarm/permission/alarm_permissions_test.dart` | `AlarmPermissions` | 알림 → 정확한 알람 순서 · `canRing` 은 둘 다 허용일 때만 |
-| `domain/alarm/usecase/alarm_use_case_test.dart` | `DefaultAlarmUseCase` | **save**(새 id · 최대 id/9999 가득 · 1회성 `oneShotAt` · 14일 예약 · 수정 시 예전 회차(5분 안 · 스누즈 포함) 정리) · **toggle** · **delete** · **sync**(빠진 회차 걸기 · 남은 것 취소 · 멱등(스누즈 · 울림 있어도) · 1회성 만료 · **스누즈 중 1회성 유지** · **막 된 1회성 유지** · **꺼진 알람의 5분 안 예약 취소** · 울리는 회차 보존 · 스누즈 보존 창 경계 · 자정 넘은 스누즈 · 시간대 변경 재설정) · **지문**(시각 · 지문이 같으면 그대로 · 지문이 다르면 다시 걸기 · 옛 payload 는 한 번 다시 걸기 · 울리는 회차는 건드리지 않음) · **snooze/stop**(5분 뒤 · **꺼진/지운 알람은 멈춤** · **stop 도중 읽어도 꺼진 1회성**) · **스누즈 세부**(알람의 간격 · 센 횟수 + 1 · 한도를 다 쓰면 멈춤 · `canSnooze`(무제한 · 한도 전 · 한도 · 지움/꺼짐) · 보존 창은 알람의 간격 · sync 가 거는 회차는 0회) · **건너뛰기**(skipNext 는 다음 회차를 `skippedAt` 으로 · 보존 창 안 회차도 지움 · 두 번 불러도 하나 · 1회성/꺼짐/없는 id · unskip · skipOccurrence(반복 · 다음이 아닌 공휴일 회차 · 1회성은 끄기 · 지운 알람은 예약만) · 지난 `skippedAt` 정리 · **시각 · 요일을 바꿔 저장하면 남지 않는 건너뛰기를 지움(되돌려도 안 살아남) · 라벨만 바꾸면 둠**) · **미리 알림 diff**(30분 전 걸기 · 꺼짐 · 멱등 · 끄면 지움 · 시각 바꾸면 다시 걸기 · 정의에 없으면 지움 · 떠 있는 것 유지 · 떠 있어도 울릴 시각이 바뀌면 다시 걸거나 리드 안이면 지움 · 건너뛰거나 remindBefore 를 끄면 지움 · 공휴일 24시간 전 · 설정 끄면 지움 · 지났으면 지금 띄우고 다시 안 띄움 · 1회성 없음 · 실패해도 알람 예약은 끝남) · **nextRings**(알람별 최솟값 · 스누즈 포함 · 지난 것 · 꺼짐 · 예약 없음) · `timeZoneChanged` · 직렬 줄이 실패 뒤에도 풀림 · **쉬는 기간**(`setPause` 뒤 sync 가 기간 회차 · 미리 알림을 거두고 지난 기간은 지움) · **건너뛰기 기록**(반복은 회차가 지난 sync 에서 한 번 · **취소(unskip) · 시각 변경으로 지워진 건너뛰기는 기록하지 않음** · 1회성 skipOccurrence 는 바로 · 기록 실패해도 건너뛰기 · 정리는 됨) · **새 id 는 울림 기록에 남은 지운 알람 id 를 피함** · **홈 화면 위젯**(sync 끝에 켜진 알람의 걸린 예약을 이른 순 (시각, 라벨) · **두 알람이 섞인 가장 이른 20개(자른 뒤 정렬하면 실패)** · 바꾸는 동작도 갱신 · 실패 삼킴) · **restore**(설정 · 예약 · 미리 알림 그대로 · 꺼짐 · 건너뛰기 · 스누즈 회차와 횟수 · 지난 1회성은 꺼진 채 · id 가 쓰이면 새 id · 그 사이 쉬는 기간 · 예약 실패 `scheduled` false · 저장 실패 · 여럿) |
+| `domain/alarm/usecase/alarm_use_case_test.dart` | `DefaultAlarmUseCase` | **save**(새 id · 최대 id/9999 가득 · 1회성 `oneShotAt` · 14일 예약 · 수정 시 예전 회차(5분 안 · 스누즈 포함) 정리) · **toggle** · **delete** · **sync**(빠진 회차 걸기 · 남은 것 취소 · 멱등(스누즈 · 울림 있어도) · **(12-16) 울린 1회성은 지움(앱이 꺼진 채 울렸어도 다음 sync) · 반복은 안 지움 · 지우면 예약 · 미리 알림도 사라짐 · 꺼 둔 1회성은 안 지움 · 지우기 전 울림 기록을 라벨과 함께 보관 · 보관 실패해도 지움 · 쉬는 기간이라 안 울린 1회성은 끄기만** · **스누즈 중 1회성 유지** · **마지막 스누즈를 끄면 지움** · **막 된 1회성 유지** · **꺼진 알람의 5분 안 예약 취소** · 울리는 회차 보존 · 스누즈 보존 창 경계 · 자정 넘은 스누즈 · 시간대 변경 재설정) · **지문**(시각 · 지문이 같으면 그대로 · 지문이 다르면 다시 걸기 · 옛 payload 는 한 번 다시 걸기 · 울리는 회차는 건드리지 않음) · **snooze/stop**(5분 뒤 · **꺼진/지운 알람은 멈춤** · **stop 은 1회성을 지우고, 도중에 읽어도 지운 1회성은 안 보임**) · **스누즈 세부**(알람의 간격 · 센 횟수 + 1 · 한도를 다 쓰면 멈춤 · `canSnooze`(무제한 · 한도 전 · 한도 · 지움/꺼짐) · 보존 창은 알람의 간격 · sync 가 거는 회차는 0회) · **건너뛰기**(skipNext 는 다음 회차를 `skippedAt` 으로 · 보존 창 안 회차도 지움 · 두 번 불러도 하나 · 1회성/꺼짐/없는 id · unskip · skipOccurrence(반복 · 다음이 아닌 공휴일 회차 · 1회성은 끄기 · 지운 알람은 예약만) · 지난 `skippedAt` 정리 · **시각 · 요일을 바꿔 저장하면 남지 않는 건너뛰기를 지움(되돌려도 안 살아남) · 라벨만 바꾸면 둠**) · **미리 알림 diff**(30분 전 걸기 · 꺼짐 · 멱등 · 끄면 지움 · 시각 바꾸면 다시 걸기 · 정의에 없으면 지움 · 떠 있는 것 유지 · 떠 있어도 울릴 시각이 바뀌면 다시 걸거나 리드 안이면 지움 · 건너뛰거나 remindBefore 를 끄면 지움 · 공휴일 24시간 전 · 설정 끄면 지움 · 지났으면 지금 띄우고 다시 안 띄움 · 1회성 없음 · 실패해도 알람 예약은 끝남) · **nextRings**(알람별 최솟값 · 스누즈 포함 · 지난 것 · 꺼짐 · 예약 없음) · `timeZoneChanged` · 직렬 줄이 실패 뒤에도 풀림 · **쉬는 기간**(`setPause` 뒤 sync 가 기간 회차 · 미리 알림을 거두고 지난 기간은 지움) · **건너뛰기 기록**(반복은 회차가 지난 sync 에서 한 번 · **취소(unskip) · 시각 변경으로 지워진 건너뛰기는 기록하지 않음** · 1회성 skipOccurrence 는 바로 · 기록 실패해도 건너뛰기 · 정리는 됨) · **새 id 는 울림 기록에 남은 지운 알람 id 를 피함** · **홈 화면 위젯**(sync 끝에 켜진 알람의 걸린 예약을 이른 순 (시각, 라벨) · **두 알람이 섞인 가장 이른 20개(자른 뒤 정렬하면 실패)** · 바꾸는 동작도 갱신 · 실패 삼킴) · **restore**(설정 · 예약 · 미리 알림 그대로 · 꺼짐 · 건너뛰기 · 스누즈 회차와 횟수 · 지난 1회성은 꺼진 채 · id 가 쓰이면 새 id · 그 사이 쉬는 기간 · 예약 실패 `scheduled` false · 저장 실패 · 여럿) |
 | `domain/alarm/entity/alarm_pause_test.dart` | `AlarmPause` | `contains` 경계(시작 날 0시 · 끝 날 23:59 포함, 앞뒤 날 제외 · 시각 붙은 값도 날짜로) · `isOver`(끝 날이 오늘이면 아직) · 빠른 기간(오늘만 · 내일까지 · 이번 주말 — 평일 · 토 · 일 · 달 넘김) |
 | `domain/alarm/ring_log_test.dart` | `ringLogGroups` | 한 회차의 울림 · 스누즈 · 다시 울림 · 끔을 한 묶음 · 자동 멈춤 · 끔 없음 · 건너뜀 · 건너뛰었다가 울리면 울림 · 지운 알람 · 회차마다 나누고 최근 먼저 · 100일 뒤 같은 packageId 는 다른 회차 · **자정을 넘긴 스누즈 · 끔도 한 회차** |
 | `data/alarm/channel_ring_log_source_test.dart` | `ChannelRingLogSource`(`walk/ring_log`) | JSON 줄 → 기록 · since 이전 뺌 · 깨진 줄 · 모르는 종류 건너뜀 · append 인자 · 채널 없으면 빈 목록/무시 · 네이티브 오류는 던짐 |
@@ -101,14 +103,17 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `presentation/alarm/format/alarm_sound_format_test.dart` | `AlarmSoundFormat` | 시스템 기본 · 내장음은 에셋 경로로 이름(`default.wav` 는 "비프") · 모르는 에셋은 파일 이름 · 기기는 제목 · **(11-16) 새 소리 4개 이름 · 내 파일은 제목** |
 | `presentation/alarm/cubit/alarm_ringing_cubit_test.dart` | `AlarmRingingCubit` | 회차의 알람 찾기 · `canSnooze`(한도를 다 쓰면 false · 읽기 실패면 남김 · 처리 중에도 그대로) · snooze · stop |
 | `presentation/alarm/page/alarm_list_page_test.dart` | `AlarmListPage` | 빈 상태(카드 숨김) · 요약 카드(가장 이른 알람 · 동률 · 모두 꺼짐 · **켜졌는데 예약 없음 → 예약 없음 · 권한 안내, 배너가 위**) · 행(켜진 것만 남은 시간 · 꺼진 행 흐림) · 스위치 켜기/끄기 → 카드 · 행 갱신 · 실패 되돌림 + 스낵바 · 자정 tick · 행 탭 → 편집 → 스낵바 · 카드 누를 수 없음 · 분 경계 타이머(0초 · 가려지면 건너뜀) · 읽기 실패 → 다시 시도 · 권한 배너 → 알람 설정(`onOpenSettings`) · FAB · 길게 누르기 → 건너뛰기 시트 → 건너뜀 칩 · 건너뛴 알람은 취소 · 한 번/꺼진 반복은 길게 누르기 없음(남은 값은 취소 가능) · 시트 그냥 닫기 · 실패 스낵바 · 공휴일 칩 → 시트 · **알람 메뉴**(모든 행 길게 누름 · [복제] → 저장 전 편집 · 한 번 알람의 지난 시각은 0분 뒤 · **아직 오지 않은 한 번 알람은 같은 날짜 · 시각** · [삭제] 확인 · 취소 · 실패) · **쉬는 기간**(도구 탭 앱바 `AlarmPauseAction` → 시트 → 배너가 카드 위 · 시작 · 끝 문구 · 알람이 없어도 배너 · [그만 쉬기] · **기간이 회차를 덮으면 카드에 권한 안내 없음** · **기간 때문에 예약이 없는 행에 `쉬는 중`(한 번은 `한 번 · 쉬는 중`) · 쉬는 중에 기간 안의 한 번 알람을 저장하면 `쉬는 기간이라 울리지 않아요` 스낵바**) · 앱바 [울림 기록] (`openAlarmHistory` — 실제 앱에서는 도구 탭 ⋮) · **확인 없이 삭제 + 되돌리기**(연달아 지우면 개수 · 시간/X 로 닫히면 따로 · 실패 → 다시 시도 · 다음 삭제와 합침 · 예약 실패 · 지난 1회성) · 켜면 행이 올라가고 key 유지 · 편집 화면 삭제도 목록 스낵바에서 되돌리고 목록 삭제와 묶임 |
-| `presentation/alarm/page/alarm_edit_page_test.dart` | `AlarmEditPage` | **한 번**: 0분 뒤 · 저장 잠금 + 안내 · 더하기 · 초기화 · 시각 칩 → 휠 시트 고정 · 상대 모드는 분이 지나도 N 뒤 그대로 · 기존 알람은 그 시각으로 열고 저장 · 칩으로 고정한 시각으로 저장 · **연 초와 상관없이 다음 분 0초에 맞춰 갱신 · 그 뒤 매분** · **고정 모드 남은 시간이 줄고 1분 밑으로 내려가는 순간 잠금 · 안내** · **기준 시각이 늦어도 저장 때 다시 보고 오류 대신 잠금 · 안내** · **칩으로 고정하면 기준 시각을 새로 읽음** · **분 중간에 저장해도 칩에 보인 분(초 0)으로 저장** · **오늘이 아니면 칩에 날짜(`내일 (월) 오전 12:08에 울림`)** / **반복**: 휠 · 빠른 버튼 ↔ 요일 · 요일 없으면 잠금 + 안내(**요약 줄 자리 유지 — 제목 칸이 뛰지 않음**) · 저장 흐름 · 기존 알람 id · 라벨 유지 / 공통: 제목 · 알람음 · 무음 모드 체크 줄 순서(진동 토글 없음) · 체크 값 저장 · 실패 스낵바 · **권한 실패여도 닫히고 중복 저장 없음** · 저장 중 잠금 · 알람음 선택 반영 · **제목 입력 중 알람음 줄을 누르면 포커스를 풀고 돌아와도(뒤로 · 선택) 다시 잡지 않음** · 320dp(요일 한 줄 · ko/en/ja) / **울림 설정**: 체크 줄 아래 · 저장 위에 접힘 · 요약 · 펼쳐 고른 값으로 저장 · 한 번 알람도 있고 캘린더 권한은 안 물음 · **앱바 [복제]**(새 알람엔 메뉴 없음 · 복제 편집을 위에 열고 저장하면 두 화면이 닫힘 · 그냥 닫으면 돌아옴) · **확인 없이 삭제**(되돌릴 값으로 닫힘 · 저장 안 한 변경이 있어도 · 이미 없으면 null · 실패하면 안 닫힘 · 복제 위에서는 삭제 없음) |
+| `presentation/alarm/page/alarm_edit_page_test.dart` | `AlarmEditPage` | **한 번**: 0분 뒤 · 저장 잠금 + 안내 · 더하기 · 초기화 · 시각 칩 → 휠 시트 고정 · 상대 모드는 분이 지나도 N 뒤 그대로 · 기존 알람은 그 시각으로 열고 저장 · 칩으로 고정한 시각으로 저장 · **연 초와 상관없이 다음 분 0초에 맞춰 갱신 · 그 뒤 매분** · **고정 모드 남은 시간이 줄고 1분 밑으로 내려가는 순간 잠금 · 안내** · **기준 시각이 늦어도 저장 때 다시 보고 오류 대신 잠금 · 안내** · **칩으로 고정하면 기준 시각을 새로 읽음** · **분 중간에 저장해도 칩에 보인 분(초 0)으로 저장** · **오늘이 아니면 칩에 날짜(`내일 (월) 오전 12:08에 울림`)** / **반복**: 휠 · 빠른 버튼 ↔ 요일 · 요일 없으면 잠금 + 안내(**요약 줄 자리 유지 — 제목 칸이 뛰지 않음**) · 저장 흐름 · 기존 알람 id · 라벨 유지 / **(12-16) 앱바**: 저장은 앱바 글자 버튼(compact) · 몸통에 저장 · 삭제 버튼 없음 · 360×640 에서 맨 아래 행이 안 보여도 저장 · 삭제(⋮)가 닿음 · 삭제는 ⋮ 의 파괴적 항목(복제 아래) · 저장 중 진행 막대 · ⋮ 잠금 / 공통: 제목 · 소리 묶음 · 울림 설정 묶음 순서(스위치 · 슬라이더 · 펼치는 영역 · 세그먼트 없음) · **설정 행마다 바텀시트로 골라 그 값으로 저장** · 실패 스낵바 · **권한 실패여도 닫히고 중복 저장 없음** · 저장 중 잠금 · 알람음 선택 시트 반영 · **제목 입력 중 알람음 줄을 누르면 포커스를 풀고 돌아와도(뒤로 · 선택) 다시 잡지 않음** · 320dp(요일 한 줄 · ko/en/ja) / 한 번 알람도 울림 설정 행이 있고 캘린더 권한은 안 물음 · **앱바 [복제]**(새 알람엔 메뉴 없음 · 복제 편집을 위에 열고 저장하면 두 화면이 닫힘 · 그냥 닫으면 돌아옴) · **⋮ [삭제] 확인 없이**(되돌릴 값으로 닫힘 · 저장 안 한 변경이 있어도 · 이미 없으면 null · 실패하면 안 닫힘 · 복제 위에서는 삭제 없음) |
+
+| `presentation/alarm/page/alarm_list_page_test.dart` | `AlarmListPage` | 빈 상태(카드 숨김) · 요약 카드(가장 이른 알람 · 동률 · 모두 꺼짐 · **켜졌는데 예약 없음 → 예약 없음 · 권한 안내, 배너가 위**) · 행(켜진 것만 남은 시간 · 꺼진 행 흐림) · 스위치 켜기/끄기 → 카드 · 행 갱신 · 실패 되돌림 + 스낵바 · 자정 tick · 행 탭 → 편집 → 스낵바(＋ 를 가리지 않고 ＋ 가 위로 비킴) · 카드 누를 수 없음 · 분 경계 타이머(0초 · 가려지면 건너뜀) · 읽기 실패 → 다시 시도 · 권한 배너 → 알람 설정(`onOpenSettings`) · FAB(`AlarmNewButton`, 저장하면 스낵바는 맨 아래 · ＋ 는 그 위, 2026-12-17) · 길게 누르기 → 건너뛰기 시트 → 건너뜀 칩 · 건너뛴 알람은 취소 · 한 번/꺼진 반복은 길게 누르기 없음(남은 값은 취소 가능) · 시트 그냥 닫기 · 실패 스낵바 · 공휴일 칩 → 시트 · **알람 메뉴**(모든 행 길게 누름 · [복제] → 저장 전 편집 · 한 번 알람의 지난 시각은 0분 뒤 · **아직 오지 않은 한 번 알람은 같은 날짜 · 시각** · [삭제] 확인 · 취소 · 실패) · **쉬는 기간**(도구 탭 앱바 `AlarmPauseAction` → 시트 → 배너가 카드 위 · 시작 · 끝 문구 · 알람이 없어도 배너 · [그만 쉬기] · **기간이 회차를 덮으면 카드에 권한 안내 없음** · **기간 때문에 예약이 없는 행에 `쉬는 중`(한 번은 `한 번 · 쉬는 중`) · 쉬는 중에 기간 안의 한 번 알람을 저장하면 `쉬는 기간이라 울리지 않아요` 스낵바**) · 앱바 [울림 기록] (`openAlarmHistory` — 실제 앱에서는 도구 탭 ⋮) · **확인 없이 삭제 + 되돌리기**(연달아 지우면 개수 · 시간/X 로 닫히면 따로 · 실패 → 다시 시도 · 다음 삭제와 합침 · 예약 실패 · 지난 1회성) · 켜면 행이 올라가고 key 유지 · 편집 화면 삭제도 목록 스낵바에서 되돌리고 목록 삭제와 묶임 |
+| `presentation/alarm/page/alarm_edit_page_test.dart` | `AlarmEditPage` | **한 번**: 0분 뒤 · 저장 잠금 + 안내 · 더하기 · 초기화 · 시각 칩 → 휠 시트 고정 · 상대 모드는 분이 지나도 N 뒤 그대로 · 기존 알람은 그 시각으로 열고 저장 · 칩으로 고정한 시각으로 저장 · **연 초와 상관없이 다음 분 0초에 맞춰 갱신 · 그 뒤 매분** · **고정 모드 남은 시간이 줄고 1분 밑으로 내려가는 순간 잠금 · 안내** · **기준 시각이 늦어도 저장 때 다시 보고 오류 대신 잠금 · 안내** · **칩으로 고정하면 기준 시각을 새로 읽음** · **분 중간에 저장해도 칩에 보인 분(초 0)으로 저장** · **오늘이 아니면 칩에 날짜(`내일 (월) 오전 12:08에 울림`)** / **반복**: 휠 · 빠른 버튼 ↔ 요일 · 요일 없으면 잠금 + 안내(**요약 줄 자리 유지 — 제목 칸이 뛰지 않음**) · 저장 흐름 · 기존 알람 id · 라벨 유지 / 공통: 제목 · 알람음 · 무음 모드 체크 줄 순서(진동 토글 없음) · 체크 값 저장 · 실패 스낵바 · **권한 실패여도 닫히고 중복 저장 없음** · 저장 중 잠금 · 알람음 선택 반영 · **제목 입력 중 알람음 줄을 누르면 포커스를 풀고 돌아와도(뒤로 · 선택) 다시 잡지 않음** · 320dp(요일 한 줄 · ko/en/ja) / **울림 설정**: 체크 줄 아래에 접힘 · 요약 · 펼쳐 고른 값으로 저장 · 한 번 알람도 있고 캘린더 권한은 안 물음 · **앱바 저장 · ⋮ 삭제**(2026-12-17 — 360×640 에서 스크롤 없이 닿음 · 폼 아래 버튼 없음 · 저장 중 진행 막대 · 저장할 수 없으면 꺼짐 + 까닭은 고칠 자리 아래) · **앱바 [복제]**(새 알람엔 메뉴 없음 · 복제 편집을 위에 열고 저장하면 두 화면이 닫힘 · 그냥 닫으면 돌아옴) · **확인 없이 삭제**(되돌릴 값으로 닫힘 · 저장 안 한 변경이 있어도 · 이미 없으면 null · 실패하면 안 닫힘 · 복제 위에서는 삭제 없음) |
 | `presentation/alarm/cubit/alarm_history_cubit_test.dart` | `AlarmHistoryCubit` | 최근 30일을 회차로 묶음(앞날 회차는 뺌) · **회차가 지났지만 아직 sync 전인 `skippedAt` 도 건너뜀** · 실패 → 다시 읽기 |
 | `presentation/alarm/page/alarm_history_page_test.dart` | `AlarmHistoryPage` | 날짜 머리 · 회차 한 줄(울림 · 스누즈 · 끔) · 건너뜀 · 지운 알람 · 빈 상태 · 오류와 다시 시도 |
 | `presentation/alarm/widget/reorder_motion_test.dart` | `ReorderMotion` | 첫 프레임은 옛 자리 → 새 자리로 · 도중에 또 바뀌면 보이던 자리에서 · 애니메이션 줄이기면 바로 · 새 행은 그대로 · 탭 자리는 처음부터 새 자리 |
 | `presentation/alarm/widget/alarm_menu_sheet_test.dart` | `AlarmMenuSheet` | 켜진 반복은 [복제 · 다음 알람 건너뛰기 · 삭제] · 쉬는 중이면 기간 뒤 회차 · 한 번 · 꺼진 반복은 건너뛰기 없음 · 건너뛴 알람은 [건너뛰기 취소] · 각 동작 · 삭제는 오류 색 · 320dp(ko · en · ja) |
 | `presentation/alarm/widget/alarm_pause_sheet_test.dart` | `AlarmPauseSheet` | 빠른 기간 셋과 문구 · 고르면 그 기간 · [날짜 고르기] 달력 · 취소 · 그냥 닫으면 null |
 | `presentation/alarm/widget/alarm_pause_banner_test.dart` | `AlarmPauseBanner` | 쉬는 중이면 끝 날만 · 시작이 뒤면 시작 · 끝 · [그만 쉬기] |
-| `presentation/alarm/page/alarm_sound_page_test.dart` | `AlarmSoundPage` | 세 구역(시스템 · 앱 소리 3줄 · 기기 목록) · 복사해 둔 소리는 같은 제목 줄에 표시 · 목록 실패/빈 목록은 그 구역만 안내 · 탭 → 표시 이동 · 미리 듣기 → 선택하면 그 소리로 닫힘 · 복사 중 버튼 로딩 · 복사 실패 스낵바 · 뒤로 가면 null · 미리 듣기 멈춤 · **앱이 가려지면(홈 · 잠금) 미리 듣기 멈춤** · **(11-16) 앱 소리 5줄 · `내 파일` 구역과 "파일에서 고르기" 줄 · 내 파일 줄 선택 표시 · 실패 스낵바** |
+| `presentation/alarm/widget/alarm_sound_sheet_test.dart` | `AlarmSoundSheet` | **(12-16) 끌기형 바텀시트로 열림 · 바깥을 눌러 닫으면 null · 실패는 스낵바 대신 시트 위 오류 안내 띠, 다른 줄을 고르면 걷힘** · 세 구역(시스템 · 앱 소리 3줄 · 기기 목록) · 복사해 둔 소리는 같은 제목 줄에 표시 · 목록 실패/빈 목록은 그 구역만 안내 · 탭 → 표시 이동 · 미리 듣기 → 선택하면 그 소리로 닫힘 · 복사 중 버튼 로딩 · 복사 실패 스낵바 · 뒤로 가면 null · 미리 듣기 멈춤 · **앱이 가려지면(홈 · 잠금) 미리 듣기 멈춤** · **(11-16) 앱 소리 5줄 · `내 파일` 구역과 "파일에서 고르기" 줄 · 내 파일 줄 선택 표시 · 실패 스낵바** |
 | `presentation/alarm/page/alarm_ringing_page_test.dart` | `AlarmRingingPage` | 시각 · 라벨 · 뒤로가기 막힘 · 기본 제목 · 끄기 · N분 뒤(알람의 스누즈 간격) 후 닫힘 · **스누즈 한도를 다 쓰면 스누즈 버튼 없이 끄기만 전체 폭** · 리스너가 먼저 걷어도 아래 화면 유지 · 320dp 버튼 문구(ko/en/ja) |
 | `presentation/settings/cubit/*_test.dart` | 테마 · 권한 · 공휴일 cubit | 저장된 테마로 동기 시작 · 선택 즉시 반영/저장 · 네 권한 읽기 · 알림 다시 묻기/설정 · 정확한 알람 · 전체 화면 · Health Connect 요청/설정/스토어 · **공휴일**(`HolidaySettingsCubit`: 저장된 설정 · 출처 · 캘린더 권한 읽기 · 권한 실패여도 출처 · 시스템 설정에서 허용하고 돌아오면 다시 읽고 알람 맞추기(처음 확인은 안 읽음) · 끄면 저장 · 맞추기 · 안 물음 · 켜면 저장 → 권한 → 맞추기 → 출처 · 실패해도 설정은 바뀜 · 거부면 다시 묻고 영구 거부 · 허용이면 앱 설정 · **캐시 갱신(`refreshed`)이면 확인 없이 출처를 다시 읽음 · 닫으면 구독 해제**) |
 | `presentation/theme/walk_theme_test.dart` | `WalkTheme` · `WalkMotion` | 초록 시드 · 애니메이션 끄기 읽기 |
@@ -117,14 +122,14 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `presentation/alarm/widget/alarm_kind_sheet_test.dart` | `AlarmKindSheet` | 손잡이 · 제목 · 두 행 · 한 번/반복을 고르면 그 종류로 닫힘 · 그냥 닫으면 null · 320dp(ko/en/ja) |
 | `presentation/alarm/widget/alarm_skip_sheet_test.dart` | `AlarmSkipSheet` | 손잡이 · 알람 · [다음 알람 건너뛰기 · 다음 회차] → skip · 건너뛴 알람은 [건너뛰기 취소 · 건너뛴 회차] → unskip · 라벨 없으면 시각만 · 그냥 닫으면 null · 320dp(ko/en/ja) |
 | `presentation/alarm/widget/alarm_time_wheel_test.dart` | `AlarmTimeWheel` | 시 열 화면 읽기 라벨에 '정각' 없음(`12시` · `12 hours` · `12時`, QA: 분 43 인데 `12시 정각`) · 휠 전체 라벨은 고른 시각(`오전 12:43`)이고 바꾸면 따라감 · `onChanged` · `maximum` 뒤 시각은 고를 수 없음(일기 미래 시각 금지) |
-| `presentation/alarm/widget/ring_settings_section_test.dart` | `RingSettingsSection` | 접힌 상태는 제목 · 요약 한 줄(알람 값) · 펼치면 볼륨 · 점점 커지기 · 스누즈 간격 · 횟수 · 자동 멈춤 · 30분 전 알림 · 고르면 그 값(무제한 · 안 함은 null) · 볼륨 10 단위 · **볼륨 슬라이더는 이름표 `볼륨` · 값 `80%`(±10%) 한 번만 읽음** · 저장 중 잠금 · 320dp 펼쳐도 안 넘침(ko/en/ja) |
+| `presentation/alarm/widget/alarm_settings_section_test.dart` | `AlarmSettingsSection` | 두 묶음 머리(소리 · 울림 설정) · 행마다 지금 값 보조 글(알람음 · 볼륨 · 점점 커지기 · 무음 모드 · 스누즈 간격 · 횟수 · 자동 멈춤 · 30분 전 알림) · 펼치는 영역 · 스위치 · 슬라이더 · 세그먼트 없음 · 알람음 행은 `onPickSound` · 행을 누르면 바텀시트(지금 값 체크) · 켜고 끄는 행도 설명 + 켬 · 끔 시트 · 고르면 닫히고 그 값(무제한 · 안 함은 null) · 같은 값 · 그냥 닫으면 안 알림 · 저장 중 잠금 · 320dp 행 · 시트 안 넘침(ko/en/ja) |
 | `presentation/alarm/widget/weekday_dots_test.dart` | `WeekdayDots` | 월~일 7개 · 켜진 요일 primary, 나머지 outlineVariant · 흐리게면 onSurfaceVariant |
 | `presentation/alarm/widget/ringing_ripple_test.dart` | `RingingRipple` | 켜면 위상이 변함 · 애니메이션 제거면 정지 |
 | `presentation/settings/widget/step_goal_sheet_test.dart` | `StepGoalSheet` | 슬라이더 2,000~30,000 · 1,000 단위 · 저장하면 값 반환 |
 | `presentation/settings/page/{app,alarm,walk,diary}_settings_page_test.dart` · `settings/widget/lock_settings_section_test.dart` | 설정 화면 넷 · 잠금 섹션 | 앱 설정(잠금 · 테마 선택 · 기능별 바로가기 → 해당 설정, 일기 · 물어보기는 잠금 게이트) · 알람 설정(공휴일 그룹 · 권한 행 동작 · 확인 중 문구) · 걷기 설정(하루 목표 시트 저장/취소 · Health Connect 권한) · 일기 설정(용량 문구 · 보관 기간 · 열 때마다 다시 읽기 · 잠기면 열리지 않음) · 잠금(재잠금 시간 · 잠금 꺼짐이면 재잠금 행 닫힘 · 패턴 표시). 물어보기 설정 화면은 아래 `open_settings_test` 가 본다 |
 | `presentation/settings/open_settings_test.dart` | `openSettings` · `SettingsTarget` | 기능별 설정 화면 구성: 알람(공휴일 · 알람 권한, 걷기 항목 없음) · 걷기(걸음 목표 · Health Connect, 공휴일 없음) · 일기(풀리면 보관 기간 · 저장 공간, 잠기면 잠금 화면 먼저) · 물어보기(풀리면 키 행, 잠기면 잠금 화면 먼저) · 앱 설정(잠금 · 테마 · 기능별 바로가기 넷) · 앱 설정 › 알람 설정에서 뒤로 가면 앱 설정 · 앱 설정 › 일기 설정은 잠겨 있으면 잠금 화면을 거침 |
 | `presentation/shell/page/tools_tab_test.dart` · `shell/widget/feature_menu_test.dart` | `ToolsTab` · `FeatureMenu` | 도구: 처음 알람 · 걷기 · 길찾기 탭 전환 · 가로로 밀어도 안 넘어감 · 선택별 ⋮ · 걷기 화면 active 전달 / ⋮ 메뉴: 항목 순서(기능 항목 → "○○ 설정" → "앱 설정") · 잠기면 앱 설정만 |
-| `presentation/shell/page/main_shell_page_test.dart` | `MainShellPage` | **탭 구성**: 첫 탭 도구 › 알람 · 시작할 때 sync · 선택 탭 채움 아이콘 · 하단 탭은 도구 · 기록 · 물어보기 셋(통근 · 설정 탭 없음) · 탭 전환(도구는 알람 상단 탭부터) · 도구에서 고른 상단 탭은 다른 탭에 다녀와도 그대로 · 기록 › 일기 스낵바가 ＋ 를 가리지 않음 · **설정 진입**: 물어보기 [설정 열기] → 물어보기 설정 · 일기 ⋮ 는 잠긴 동안 앱 설정만 · 알람 권한 배너 → 알람 설정(돌아오면 권한 다시 읽기) · 알람 설정을 연 채 복귀하면 권한 행 다시 읽기 · 알람 설정의 공휴일 출처 · 캘린더 권한(시스템 설정에서 허용하고 돌아오면 다시 읽기) · **알람 동기화**: 시작 · 복귀 때 울림 기록 옮기기 · 복귀 sync · 울림 화면이 걷히면 sync 뒤 목록 · sync 뒤 목록 · sync 실패해도 목록(시작 때 빈 목록) · 네이티브 `resync` → 재설정 · 목록 · 응답(실패해도) · 사라지면 핸들러 해제 · 시작 · resync 때 공휴일 캐시 갱신 → 예약(갱신 실패해도 예약) · 네이티브 `reminderAction` → 건너뛰고 목록 · true(실패면 false, 알림 남김) · **홈 화면 위젯**: 눌러 열면 도구 › 알람 · 걷기를 보던 앱을 위젯으로 다시 열면 도구 › 알람 · 위젯이 아닌 복귀는 탭 그대로 · **축하**: 앱 설정 › 걷기 설정에서 목표를 낮춰 달성해도 기록 › 걷기를 열 때 한 번 · **기록 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 설정이 덮는 동안 0번, 돌아오면 한 번** · **헤드리스 기다리기**: 시작 · 복귀 sync 는 네이티브 `awaitIdle` 응답 뒤 · 응답이 없으면 10초 뒤 그냥 sync · 네이티브 `resync` 는 `awaitIdle` 을 묻지 않음 · **일기**: 시작 때 고아 청소 한 번(실패해도 화면) · 잠긴 채 시작, 풀었다 백그라운드에 오래 있으면 다시 잠김 · 일기가 잠겨 있어도 알람 울림 화면 |
+| `presentation/shell/page/main_shell_page_test.dart` | `MainShellPage` | **탭 구성**: 첫 탭 도구 › 알람 · 시작할 때 sync · 선택 탭 채움 아이콘 · 하단 탭은 도구 · 기록 · 물어보기 셋(통근 · 설정 탭 없음) · 탭 전환(도구는 알람 상단 탭부터) · 도구에서 고른 상단 탭은 다른 탭에 다녀와도 그대로 · 기록 › 일기 스낵바가 ＋ 를 가리지 않음 · 도구 › 알람 앱바에서 띄운 스낵바가 하단 탭 바로 위 · ＋ 가 비킴(2026-12-17) · **설정 진입**: 물어보기 [설정 열기] → 물어보기 설정 · 일기 ⋮ 는 잠긴 동안 앱 설정만 · 알람 권한 배너 → 알람 설정(돌아오면 권한 다시 읽기) · 알람 설정을 연 채 복귀하면 권한 행 다시 읽기 · 알람 설정의 공휴일 출처 · 캘린더 권한(시스템 설정에서 허용하고 돌아오면 다시 읽기) · **알람 동기화**: 시작 · 복귀 때 울림 기록 옮기기 · 복귀 sync · 울림 화면이 걷히면 sync 뒤 목록 · sync 뒤 목록 · sync 실패해도 목록(시작 때 빈 목록) · 네이티브 `resync` → 재설정 · 목록 · 응답(실패해도) · 사라지면 핸들러 해제 · 시작 · resync 때 공휴일 캐시 갱신 → 예약(갱신 실패해도 예약) · 네이티브 `reminderAction` → 건너뛰고 목록 · true(실패면 false, 알림 남김) · **홈 화면 위젯**: 눌러 열면 도구 › 알람 · 걷기를 보던 앱을 위젯으로 다시 열면 도구 › 알람 · 위젯이 아닌 복귀는 탭 그대로 · **축하**: 앱 설정 › 걷기 설정에서 목표를 낮춰 달성해도 기록 › 걷기를 열 때 한 번 · **기록 › 걷기 ⋮ › 걷기 설정에서 목표를 낮춰 달성하면 설정이 덮는 동안 0번, 돌아오면 한 번** · **헤드리스 기다리기**: 시작 · 복귀 sync 는 네이티브 `awaitIdle` 응답 뒤 · 응답이 없으면 10초 뒤 그냥 sync · 네이티브 `resync` 는 `awaitIdle` 을 묻지 않음 · **일기**: 시작 때 고아 청소 한 번(실패해도 화면) · 잠긴 채 시작, 풀었다 백그라운드에 오래 있으면 다시 잠김 · 일기가 잠겨 있어도 알람 울림 화면 |
 | `core/alarm_ring_listener_test.dart` | `AlarmRingListener` | 한 번만 띄움 · 밖에서 끄면 걷음 · 화면이 먼저 닫힘 · 스누즈 뒤 다시 띄움 · 가려진 화면만 걷음 · 내비게이터 전 값 · 첫 프레임 전 시작→끝이면 안 띄움 · 중복 start · dispose · **앱 복귀 안전망: 플랫폼이 안 울린다는 화면을 걷음 · 아직 울리면 둠 · 걷은 뒤 늦은 같은 울림 값으로 다시 띄우지 않음(끝 값 뒤 다시 울리면 띄움)** |
 | `core/app_test.dart` | `WalkApp` · `themeModeOf` | 테마 매핑 · 저장된 다크로 첫 프레임 · **앱 설정에서 다크를 고르면 바로 어두워짐** |
 | `core/background/background_task_test.dart` | `runBackgroundTask` · `resyncTask` · `reminderActionPackageId` | init → task → done(true) · init 실패면 task 건너뛰고 done(false) · task 실패면 done(false) · done 실패도 삼킴 · done 한 번 · 공휴일 갱신 → sync(갱신 실패해도 sync) · 진입점 인자 `["skip", id]` · **`awaitBackgroundIdle`: `awaitIdle` 을 부르고 응답까지 기다림 · 시간 한도(10초) 뒤 그냥 끝남 · 채널 없음/오류면 바로 끝남** |
@@ -168,28 +173,40 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `domain/diary/draft/draft_tags_test.dart` (10) | `DraftTags` | 끝 줄 태그 떼기 · 정규화 · 중복 · 쉼표 · 최대 5 · 태그 줄 없음 / 섞인 줄 / `# 제목` 은 무시 · 30자 초과 · 빈 태그 버림 · 태그 줄만 · 흘리는 중 끝 줄 가리기 |
 | `domain/diary/draft/draft_writer_test.dart` (26) | `DraftWriter` | 가능 여부 · 키 없음 · 동의 없음 · 스트림 조각 → 끝 · 초안 모델(Haiku · mini) · 출력 상한 600 · 생각 끔 · fastMode 끔 · 빈 글 · 거절 · 오류 매핑 · invalidKey 기록 · 사용량 `diaryDraft` · 사진 끔 / 켬(4장까지) / 읽기 실패 · `canSeePhotos` · 구독을 끊으면 요청도 끊김 · 해시태그 자동 달기: 끝 줄 태그를 `done.tags` 로 · 조각에 태그 줄 안 보임 · 태그 줄 없음 · `#`로 시작한 본문 줄은 늦게 흘림 · 태그만이면 실패 · 끄면 지시 · 떼기 · 자주 쓴 태그 조회 없음 · 자주 쓴 태그 10개까지 · 못 읽으면 없이 |
 | `domain/diary/draft/photo_meta_test.dart` (5) | `PhotoMeta` | 촬영 범위 · `takenFarFromNow`(3시간 경계) |
-| `data/diary/media/exif_photo_meta_reader_test.dart` (7) | `ExifPhotoMetaReader` | 테스트 안에서 만든 EXIF JPEG: 촬영 시각 · GPS 는 읽지 않음 · GPS 만 있으면 null · EXIF 없음 · 깨진 파일 · 없는 파일 · 0 시각 → null |
+| `data/diary/media/exif_photo_meta_reader_test.dart` (9) | `ExifPhotoMetaReader` | 테스트 안에서 만든 EXIF JPEG: 촬영 시각 · GPS 도 · 분 · 초(S · W 음수) · GPS 만 있어도 좌표 · EXIF 없음 · 깨진 파일 · 없는 파일 · 0 시각 → null · `gpsDegrees` 0 · 범위 밖 · 조각 수 틀림 → null (2026-12-17 부터 GPS 를 읽는다) |
 | `data/diary/prefs_diary_preferences_test.dart` 자동 초안 (7) | `PrefsDiaryPreferences` | 기본값(일기체 · 꺼짐) · 왕복 · 키 이름 · 모르는 값 · 다른 타입 · 해시태그 자동 달기 기본 켬 · 왕복 · 다른 타입이면 켬 |
 | `data/diary/prefs_diary_preferences_test.dart` AI 스토리 (3) | `PrefsDiaryPreferences` | 기본(켬 · 동의 없음) · 왕복 · 다른 타입 · 모르는 벤더 → 기본값 |
 | `domain/diary/classify/story_classify_prompt_test.dart` (16) | `StoryClassifyPrompt` | 목록에 있는 `story_id` → existing · 기본 스토리 · **없는 id → null** · 코드 블록 · 앞뒤 말 · 이유 없음 / 숫자 · 이유 공백 정리 · 80자 자르기 · 두 키가 함께면 id 우선 · `new_story` → create · 기존 이름과 같으면(대소문자 · 공백 · '일상') existing · 이름 30자(이모지 단위) · 빈 이름 · **JSON 아님 · 배열 · 키 없음 → null** · user 글(스토리 id · 이름 · 최근 기록 · 시각 · 장소 · 태그 · 본문, 길이 자르기) · system(두 JSON 모양 · 언어) |
 | `domain/diary/classify/story_classifier_test.dart` (19) | `StoryClassifier` | 가능 여부: 키 없음 · 키 저장소 실패 · 설정 꺼짐 → unavailable, 동의 없음 → needsConsent, 이 기능 동의 또는 물어보기 동의 → ready · 동의 / 끄기 저장 · 고르기: 초안 모델 · 도구 없음 · 생각 끔 · 출력 200 · 열린 스토리만(닫힌 것 빼고) 최근 기록과 함께 · 새 스토리 · 사용량 `storyClassify` · **실패면 fallback**: 없는 id · 잘못된 답(주지 않으면 `defaultFor`) · 키 없음 · 동의 없음 · 꺼짐 · 빈 본문(부르지 않음) · 네트워크 · invalidKey(상태 기록) · 예외 · 거절 · 완료 없음 · 시간 초과 |
+| `domain/diary/classify/story_bundle_rule_test.dart` (6) | `StoryBundleRule` | 같은 날 이웃 간격 4시간 이하로 잇기(정확히 4시간 잇고 넘으면 끊음) · 새 기록보다 늦은 기록도 · 다른 날 · 다른 스토리 · 휴지통 제외 · 가까운 것부터 8개 · `endOfDay` |
+| `domain/diary/classify/story_classify_prompt_test.dart` 묶기 (8) | `StoryClassifyPrompt` | 짧은 id → 실제 id · 겹친 id 하나로 · 모르는 id(실제 uuid 포함) · 빈 목록 · 목록 아님 · 후보 없음 · 빈 / 숫자 / '일상' 이름 · 깨진 JSON → null · `story_id` 우선 · user 글의 후보 줄(짧은 id · 시각 · 장소 · 앞부분, uuid 없음) · 후보 없으면 줄 없음 · system 에 셋째 모양 |
+| `domain/diary/classify/story_classifier_test.dart` 묶기 (3) | `StoryClassifier` | 같은 날 이어진 일상 기록만 짧은 id 로 싣고(4시간 넘게 떨어진 것 · 다른 스토리 빼고) 묶기 답 → `StoryPick.bundle`(실제 id) · 사용량 한 줄 · 모르는 id → fallback · 후보 없으면 목록 없음 |
+| `data/diary/drift_diary_repository_bundle_test.dart` (7) | `bundleEntries` · `unbundleEntries` | 열린 자동 스토리(시작 = 가장 이른 기록 · `lastPostedAt`) · 옮기기 전 스토리 기억 · 휴지통 · 없는 기록 빼고 둘 미만이면 아무것도 안 바꿈 · 되돌리면 원래 스토리로 · 빈 자동 스토리 삭제 · 그사이 들어온 기록 · 다른 곳으로 옮긴 기록은 그대로 · 지워진 스토리면 일상 · 휴지통 기록이 가리키면 스토리 남김 |
+| `data/diary/database/diary_database_migration_test.dart` (3) | 일기 DB 스키마 1 → 2 → 3 | 스토리 · 기록 남음 · `auto_created` 생김(예전 행은 자동 아님) · 2 → 3 에서 `spots` 표 · `address_detail` · `spot_id`(빈 값) 생김 · `user_version` 3 |
+| `domain/diary/spot/spot_rule_test.dart` (8) | `SpotRule` | 150m 경계 포함 · 가장 가까운 곳 · 다듬은 이름 맞추기(먼저 만든 곳) · 이동 평균 · 처음 자리에서 75m 넘지 않게 |
+| `data/diary/drift_diary_repository_spot_test.dart` (20) | `DriftDiaryRepository` 장소 묶음 | 150m 안 묶기 · 밖은 새 장소 · 이름만 맞추기 · 고칠 때 같은 위치면 유지 · 옮기기 · 따로 두기 · 이름 바꾸기(묶인 기록 모두) · 빈 이름 거절 · 요약(개수 · 처음 · 마지막) · 이름 없는 장소 채우기 · 영구 삭제 뒤 빈 장소 지움 · 업그레이드 묶기 두 번 불러도 같음 |
+| `domain/diary/usecase/diary_use_case_test.dart` 자동 스토리 닫기 (2) | `closeEndedAutoStories` | 그날 안에는 열림 · 다음 날 `maintain` 이 그날 끝으로 닫음(자동 표시 유지) · 사용자 스토리 · 다시 연 자동 스토리(`autoCreated` 지워짐)는 안 닫음 |
 | `domain/diary/ai_fill/diary_form_tools_test.dart` (14) | `DiaryFormTools` | 이름 · 스펙(body 필수) · 시스템 줄(`fill_event_form` 갈래 · 올렸다고 말하지 않기) · 빈 글 `invalid_body` · 3000자 자르기 · 태그 정규화 · 중복 · 5개 · 목록 아님 · 해시태그 자동 달기 끄면 없음 · 날짜만 정오 · 오늘 날짜만 null · 시각만 오늘 · 잘못된 날짜 · 시각 · 미래 거절 · 장소 · `run` json 에 글 없음 · `toString` 에 내용 없음 |
 
 ### 일기 — 화면
 
 | 파일 | 대상 | 확인 |
 |---|---|---|
+| `presentation/diary/widget/entry_place_sheet_test.dart` (3) | `EntryPlaceSheet` | 1km 안 장소 거리순 · 지금 장소 항상 포함 · 따로 두기 |
+| `presentation/diary/widget/place_input_test.dart` (2) | `PlaceInput` | 사진에서 잡은 장소면 "사진을 찍은 곳" 표시 |
 | `presentation/diary/cubit/diary_timeline_cubit_test.dart` (6) | `DiaryTimelineCubit` | 열린 스토리와 보관함을 나눠 둠 · 항상 모든 스토리의 기록을 최신순으로 · 저장 · 삭제 · 복원 즉시 반영 · 전체 필터 하나만 구독 · 기록 · 스토리 스트림 실패 |
-| `presentation/diary/cubit/entry_editor_cubit_test.dart` (31) | `EntryEditorCubit` | 기본 스토리 · 지금 위치 · 위치 실패면 직접 입력 · **같은 분이면 안 바뀐 것** · 과거면 위치 빼기 · 미래 무시 · 스토리 제안 · 되돌리기 · 늦게 온 위치 버림 · 칩 · 위치 빼기 · 11개째 `tooManyMedia` · **한 번에 하나씩 가져오기** · 31초 거절 · **가져오기가 던져도 표시가 풀림** · 순서 바꾸기 · 빈 기록 · 중복 탭 · 취소 정리 · 뺀 미디어는 저장 뒤에만 · 가져올 때 원본 촬영 시각을 미디어 id 로 · 빼면 함께 뺌 · `draftContext`(자동 위치 · 지금 · 언어) · AI 스토리: 새 기록 · 글 있음 · 직접 안 고름일 때만(시각으로 바뀐 스토리는 고른 것 아님 · 고치기 · 분류기 없음) · 고르는 동안 저장 무시 · 새 스토리 만들고(시작 = 기록 시각) 그리로 저장 · 빈 이름 무시 |
+| `presentation/diary/cubit/entry_editor_cubit_test.dart` (31) | `EntryEditorCubit` | 기본 스토리 · 지금 위치 · 위치 실패면 직접 입력 · **같은 분이면 안 바뀐 것** · 과거면 위치 빼기 · 미래 무시 · 스토리 제안 · 되돌리기 · 늦게 온 위치 버림 · 칩 · 위치 빼기 · 11개째 `tooManyMedia` · **한 번에 하나씩 가져오기** · 31초 거절 · **가져오기가 던져도 표시가 풀림** · 순서 바꾸기 · 빈 기록 · 중복 탭 · 취소 정리 · 뺀 미디어는 저장 뒤에만 · 가져올 때 원본 촬영 시각을 미디어 id 로 · 빼면 함께 뺌 · `draftContext`(자동 위치 · 지금 · 언어) · AI 스토리: 새 기록 · 글 있음 · 직접 안 고름일 때만(시각으로 바뀐 스토리는 고른 것 아님 · 고치기 · 분류기 없음) · 고르는 동안 저장 무시 · 새 스토리 만들고(시작 = 기록 시각) 그리로 저장 · 빈 이름 무시 · 같은 날 묶기: `saveBundled` 가 저장 뒤 자동 스토리로 옮김(되돌리면 일상 · 스토리 삭제) · 묶기 실패면 지금 스토리로 저장 · `save` 는 묶지 않음 |
 | `presentation/diary/cubit/diary_search_cubit_test.dart` (12) | `DiarySearchCubit` | 빈 입력은 조회 없음 · 입력 하나로 네 묶음 함께 조회 · 첫 결과가 다 모여야 표시(뒤 변경은 바로) · 299ms 조회 없음 / 300ms 한 번 · 마지막 입력만 · 공백 입력은 비움 · 늦은 응답 버림 · 한 묶음 실패면 실패 → 입력 바꾸면 다시 · **메모리 DB 에서 휴지통 · 복원하면 태그 · 장소 개수 · 결과 갱신** |
 | `presentation/diary/cubit/filtered_entries_cubit_test.dart` (4) | `FilteredEntriesCubit`(태그 · 장소) | 열린 채 추가 +1 · 휴지통 -1 · 복원 +1 · 마지막이 사라지면 빈 상태 · 스토리를 넘나듦 |
 | `presentation/diary/cubit/story_manage_cubit_test.dart` (18) | `StoryManageCubit` | 만들기(열림 · 닫힘 · 종료일 오류) · 지난 기간의 일상 기록만 제안 · 고른 것만 옮김 · 닫기(지금 · 고른 날 · 시작 전 거절) · 다시 열기 · 기본 스토리 닫기 거절 · 이름(기본 스토리 비우면 기본 이름) · 표지 · 후보는 살아 있는 기록 미디어 · 삭제 |
 | `presentation/diary/cubit/story_covers_cubit_test.dart` (3) | `StoryCoversCubit` | 이니셜 → 사진 · 고른 표지와 휴지통이면 자동 · 스토리마다 자기 기록 |
 | `presentation/diary/cubit/trash_cubit_test.dart` (12) | `TrashCubit` | 최신순 · 살아 있는 기록 안 보임 · 남은 일수(올림 · 0 아래 없음 · 안 함 null · 30일) · 복원 · 영구 삭제 · 비우기 · 실패 표시 |
-| `presentation/diary/format/diary_format_test.dart` (10) | `DiaryFormat` | 오늘 · 어제 · 올해 · 지난해 날짜 머리 · 1월 1일의 어제 · 규칙 위반 문구 · 같은 날 · 1분 안이면 지금 · 스토리 기간 |
+| `presentation/diary/format/diary_format_test.dart` (11) | `DiaryFormat` | 오늘 · 어제 · 올해 · 지난해 날짜 머리 · 1월 1일의 어제 · 규칙 위반 문구 · 같은 날 · 1분 안이면 지금 · 스토리 기간 · 자동 스토리 '자동 · ' 표시 |
 | `presentation/diary/media_picker_test.dart` (2) | `MediaPicker` | 앨범 · 카메라 고르기가 잠금 예외(`MediaPickGuard`) 안에서 · 남은 칸만큼 · 취소면 빈 목록 |
 | `presentation/diary/page/diary_tab_test.dart` (22) | `DiaryTab` | **잠긴 동안 타임라인 · ＋ 가 트리에 없음 · 가려진 탭은 다른 탭 팝업을 안 닫음** · 동그라미 줄 없음 · 모든 스토리 피드 · 빈 상태 ＋ 안내 · 읽는 중 `AppLoading` · ＋ 가 바로 작성 화면 · 사진 탭 → 그 기록만 · 자동 넘김 없이 뷰어 · 카드 머리 스토리 이름 → 스토리 페이지(닫힌 스토리도) · 카드 ⋮ 팝업이 다시 잠기면 닫힘 · 피드 영상 자동재생 안 함 · 앱바 ⋮ · 🔍 · 잠긴 동안 앱 설정만 · 오류 · 정리 한 번 · 잠긴 동안 정리 안 함 · 정리 실패해도 화면 |
-| `presentation/diary/page/entry_editor_page_test.dart` (64) | `EntryEditorPage` | 배치(글 → 사진 줄 → 태그 · 장소 · 시각 → 스토리 행, 도구줄은 맨 아래) · **키보드가 올라와도 도구줄이 그 위에** · 새 기록은 글 칸 자동 포커스 · 앨범 → 썸네일 → ✕ · 한도면 꺼짐 · 스토리 행 → 시트 · ＋ 새 스토리 · 지난 스토리 · 저장 스낵바(일상 "올렸어요" / 다른 스토리면 이름) · ✨ 한 번에 글 칸 스트리밍 · 되돌리기 · 그대로 저장 · 실패면 원래 메모 · 멈추기 · 다시 쓰기 두 갈래 · 재료 없으면 ✨ 꺼짐 · 사진 토글 확인 · 기억 · 못 보는 모델 · 키 없음 · 동의 · **생성 중 다시 잠기면 취소, 풀면 그때까지의 글** · 찍은 시각 칩 · 장소 빼기 · 시각 행 · 태그 · 위치 · 규칙 위반 · 닫기 전 확인 · 고치기 · 잠금 · 임시 사본 정리 · AI 스토리: 추천 시트(이름 · 이유) → 한 번에 그 스토리로 저장 · 새 스토리 이름 고쳐 만들고 저장 · 빈 이름이면 버튼 꺼짐 · 다른 스토리 고르기 · 시트 내리면 저장 안 함 · fallback · unavailable 은 시트 없이 저장 · 직접 고르면 묻지 않음 · 첫 동의 안 함(끄고 저장) / 켜기 · 해시태그 자동 달기(초안 태그가 칩으로 · 되돌리면 빠짐 · 끄면 없이 요청) · **AI로 채우기**: 바로 글 · 태그 · 장소 · 시각 채움 → 올리기 · 해시태그 자동 달기 끄면 태그 없음 · 실패면 적은 글 · 키 없으면 바 없음 · 칩에서 열어 올리면 true |
+| `presentation/diary/page/entry_editor_page_test.dart` (64) | `EntryEditorPage` | 배치(글 → 사진 줄 → 태그 · 장소 · 시각 → 스토리 행, 도구줄은 맨 아래) · **키보드가 올라와도 도구줄이 그 위에** · 새 기록은 글 칸 자동 포커스 · 앨범 → 썸네일 → ✕ · 한도면 꺼짐 · 스토리 행 → 시트 · ＋ 새 스토리 · 지난 스토리 · 저장 스낵바(일상 "올렸어요" / 다른 스토리면 이름) · ✨ 한 번에 글 칸 스트리밍 · 되돌리기 · 그대로 저장 · 실패면 원래 메모 · 멈추기 · 다시 쓰기 두 갈래 · 재료 없으면 ✨ 꺼짐 · 사진 토글 확인 · 기억 · 못 보는 모델 · 키 없음 · 동의 · **생성 중 다시 잠기면 취소, 풀면 그때까지의 글** · 찍은 시각 칩 · 장소 빼기 · 시각 행 · 태그 · 위치 · 규칙 위반 · 닫기 전 확인 · 고치기 · 잠금 · 임시 사본 정리 · AI 스토리: 추천 시트(이름 · 이유) → 한 번에 그 스토리로 저장 · 새 스토리 이름 고쳐 만들고 저장 · 빈 이름이면 버튼 꺼짐 · 다른 스토리 고르기 · 시트 내리면 저장 안 함 · fallback · unavailable 은 시트 없이 저장 · 직접 고르면 묻지 않음 · 첫 동의 안 함(끄고 저장) / 켜기 · 해시태그 자동 달기(초안 태그가 칩으로 · 되돌리면 빠짐 · 끄면 없이 요청) · **AI로 채우기**: 바로 글 · 태그 · 장소 · 시각 채움 → 올리기 · 해시태그 자동 달기 끄면 태그 없음 · 실패면 적은 글 · 키 없으면 바 없음 · 칩에서 열어 올리면 true · 같은 날 묶기: 시트 없이 저장 · 묶기 → 스낵바 "기록 3개를 … 묶었어요" → 되돌리기가 `unbundleEntries` |
+
+| `presentation/diary/page/entry_editor_page_test.dart` (64) | `EntryEditorPage` | 배치(글 → 사진 줄 → 태그 · 장소 · 시각 → 스토리 행, 도구줄은 맨 아래) · **키보드가 올라와도 도구줄이 그 위에** · 새 기록은 글 칸 자동 포커스 · 앨범 → 썸네일 → ✕ · 한도면 꺼짐 · 스토리 행 → 시트 · ＋ 새 스토리 · 지난 스토리 · 저장 스낵바(일상 "올렸어요" / 다른 스토리면 이름, 닫힌 뒤 아래 화면에 남음) · 스낵바는 도구줄 바로 위(2026-12-17) · ✨ 한 번에 글 칸 스트리밍 · 되돌리기 · 그대로 저장 · 실패면 원래 메모 · 멈추기 · 다시 쓰기 두 갈래 · 재료 없으면 ✨ 꺼짐 · 사진 토글 확인 · 기억 · 못 보는 모델 · 키 없음 · 동의 · **생성 중 다시 잠기면 취소, 풀면 그때까지의 글** · 찍은 시각 칩 · 장소 빼기 · 시각 행 · 태그 · 위치 · 규칙 위반 · 닫기 전 확인 · 고치기 · 잠금 · 임시 사본 정리 · AI 스토리: 추천 시트(이름 · 이유) → 한 번에 그 스토리로 저장 · 새 스토리 이름 고쳐 만들고 저장 · 빈 이름이면 버튼 꺼짐 · 다른 스토리 고르기 · 시트 내리면 저장 안 함 · fallback · unavailable 은 시트 없이 저장 · 직접 고르면 묻지 않음 · 첫 동의 안 함(끄고 저장) / 켜기 · 해시태그 자동 달기(초안 태그가 칩으로 · 되돌리면 빠짐 · 끄면 없이 요청) · **AI로 채우기**: 바로 글 · 태그 · 장소 · 시각 채움 → 올리기 · 해시태그 자동 달기 끄면 태그 없음 · 실패면 적은 글 · 키 없으면 바 없음 · 칩에서 열어 올리면 true |
 | `presentation/diary/page/entry_actions_test.dart` (8) | `entry_actions` | 휴지통(확인 → 되돌리기 스낵바 · 실패 · `confirm: false` 면 바로 · 취소) · 스토리 옮기기(스낵바 · 되돌리기 · 같은 스토리 · 실패) · 고치기 화면 |
 | `presentation/diary/page/story_page_test.dart` (15) | `StoryPage` | 머리 통계 · 처음부터 보기 → 뷰어 · 칸 탭 → 그 기록 · 기록 없는 스토리 · ⋮ 메뉴(일상 · 열린 · 닫힌) · 이름 · 닫기 · 다시 열기 · 삭제 확인 · 규칙 위반 스낵바 · 표지 시트(그 스토리 사진만) · **다시 잠기면 표지 시트 · 삭제 다이얼로그가 닫히고 지우지 않음** |
 | `presentation/diary/page/all_stories_page_test.dart` (4) | `AllStoriesPage` | 진행 중 · 지난 구역 카드 → 스토리 페이지 · 지난 스토리 없으면 구역 없음 · ＋ 만들기 · 지난 기간이면 일상 옮기기 제안 · 오늘 시작이면 제안 없음 |
@@ -345,7 +362,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 세션 · cubit | `domain/chat/usecase/chat_session_test`(사용량 기록 · 멈춤 (a)~(f)) · `presentation/chat/cubit/chat_cubit_test`(멈춤 · 질문 되돌림 · ready 면 확인 전 키 재확인 · `recheck: false` 면 안 함) |
 | 입력 · 말풍선 | `presentation/chat/widget/chat_input_test`([■ 멈춤] 전환 · 줄바꿈 키 · 5줄까지 커짐 · 버튼 아래 정렬 · [＋] 입력칸 바깥) · `chat_bubble_view_test`('멈춤' 표시 · 실패 말풍선 [설정 열기]) · `chat_failure_text_test`(크레딧 부족 · 모델 없음 문구 · 빈 문구 없음) |
 | 진행 표시 · 지연 줄이기 | `domain/chat/tool/tool_summary_test`(도구 입력 · 결과 요약 · 검색어 20자 · `toString` 에 값 없음) · `domain/chat/tool/life_tools_test`(검색어는 grapheme 20자 · 21자면 20자 + … · 공백뿐이면 null) · `data/chat/anthropic_chat_model_test`(진행 이벤트 · `display` 파라미터 · beta 헤더 · 목록 밖 모델이면 `thinking` 없음 · `claude-sonnet-50` 은 노트 없음 · 중단 문구 걸러내기 · 누적 노트 · top-level `cache_control`) · `domain/chat/usecase/chat_session_test`(진행 순서 · 안 알린 도구 호출도 `toolStarted` · started 만 오고 ready 가 없으면 입력과 함께 다시 · 도구 병렬 · 결과 호출 순서 · 라운드 경계 줄바꿈 · `phase(sending)` 이 try 안 · `markNoImages` 가 던져도 사진 없이 재전송 · `ChatEvent.text` 의 `toString` 은 길이만) · `presentation/chat/cubit/chat_cubit_test`(단계 · 경과 초 · 글 모으기 · 쓰기 단계는 하나(다시 쓰면 맨 뒤로) · 진행 노트도 `firstVisible`) · `presentation/chat/cubit/chat_progress_test` · `presentation/chat/widget/chat_progress_view_test` · `chat_progress_text_test` · `chat_jump_to_latest_test`(스크린 리더엔 화살표 없이 "새 답" 버튼) · `chat_bubble_view_test`(흐르는 중 커서 · 자리 표시엔 없음) · `presentation/chat/page/chat_tab_test`(진행 줄 자리 · [↓ 새 답] · 마지막 항목만 다시 그리기 · 펼친 요약은 새 답이 붙어도 제 말풍선에 · 글 뒤 도구 동안 커서 없음 · **읽던 자리**: 위로 올려 둔 채 글 · 진행 줄 · 요약으로 바뀌어도 앞 말풍선 y 그대로(±0.5, 프레임마다) · 맨 아래면 따라 내려감 · 다시 내리면 [↓ 새 답] 숨김) |
-| 화면 · 셸 | `presentation/chat/page/chat_tab_test`(⋮ 는 잠긴 동안 앱 설정만, 풀리면 물어보기 설정 · 앱 설정 · 위에 얹힌 물어보기 설정에서 키를 넣고 돌아오면 `didPopNext` 로 키를 다시 읽음 · 키 확인 중 로딩 · 키 없으면 설정 버튼 · 실패 말풍선 [설정 열기] · 보이지 않는 탭은 돌아와도 다시 읽지 않고 앱 시작에 키 확인도 안 함, 보이게 되면 함) · `presentation/shell/page/main_shell_page_test`(탭 구성 · 잠금 · 물어보기 [설정 열기]로 연 연결 행 glow · ⋮ 로 열면 glow 없음 · 알람 권한 배너 → 거부된 알림 권한 행 glow) |
+| 화면 · 셸 | `presentation/chat/page/chat_tab_test`(⋮ 는 잠긴 동안 앱 설정만, 풀리면 물어보기 설정 · 앱 설정 · 위에 얹힌 물어보기 설정에서 키를 넣고 돌아오면 `didPopNext` 로 키를 다시 읽음 · 키 확인 중 로딩 · 키 없으면 설정 버튼 · 실패 말풍선 [설정 열기] · 보이지 않는 탭은 돌아와도 다시 읽지 않고 앱 시작에 키 확인도 안 함, 보이게 되면 함 · 탭 앱바에서 띄운 스낵바도 입력 줄 바로 위 — 키보드가 열려도, 2026-12-17) · `presentation/shell/page/main_shell_page_test`(탭 구성 · 잠금 · 물어보기 [설정 열기]로 연 연결 행 glow · ⋮ 로 열면 glow 없음 · 알람 권한 배너 → 거부된 알림 권한 행 glow) |
 | 모델 규칙 · 선택 | `domain/chat/chat_model_rules_test`(채팅용 거르기 · 최신순 · 추천(GPT 는 접미 없는 이름 · `-sol`) · 이미지 · effort(5.x · 4.6 이상 · Opus 4.5, 날짜 붙은 id) · fallbacks(Fable 5.1 · Opus 5 / 5.5 · Sonnet 5.5) · 빠른 출력 표 주입) · `domain/chat/usecase/chat_model_choice_test`(추천을 따라감 · 고른 모델 · 사라진 모델 알림 · 하루 1회 갱신 · 확인 전 24시간 무시 · 빈 목록은 `fetchedAt` 안 찍음(refresh · adopt)) · `data/chat/prefs_chat_model_catalog_test`(벤더별 목록 · `chat.models.vendor` · `noImages` 가 갱신에 안 지워짐) · `data/chat/chat_model_registry_test`(벤더 → 어댑터 · 목록 받기) |
 | GPT 어댑터 | `data/chat/openai_chat_model_test`(`store: false` · 추론 항목 왕복 · 도구 호출 · 사진(뒤따르는 user 입력 / 배열) · 오류 `code` 매핑 · 취소 · 잘린 응답 정리 · 목록) · `data/chat/vendor_error_test`(오류 본문에서 `type` · `code` 만 읽기 · 크기 · 시간 상한 · abort — 종류 매핑은 두 어댑터 테스트) |
 | Claude 어댑터 추가 | `anthropic_chat_model_test`(목록 페이지 넘기기 · effort · fallbacks · beta 헤더는 받는 모델에만(옛 모델엔 헤더 없음) · 빠른 출력 상수 · 다른 모델 턴을 parts 로 다시 만들기 · 실제 모델 id) |
@@ -353,13 +370,13 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 앱바 대화 설정 · 시트 | `presentation/chat/widget/chat_settings_action_test`(툴팁 · 새 모델 점) · `chat_settings_sheet_test`(모델 행 · 점 · 번개 · 스위치 설명 · 답하는 중 꺼짐) · `model_picker_sheet_test`(NEW · 추천 · 빠른 출력 스위치와 요금 안내) · `presentation/chat/cubit/model_picker_cubit_test` · `chat_tab_test`(앱바엔 설정 버튼 하나 · 제목 아래 모델 이름 · 시트에서 모델 바꾸기 · 내 기록 스위치 켬/끔 · 저장 · 물어보기 설정 열기 · 답하는 중 꺼짐 · 목록 없음 · 사라진 모델 알림) · `chat_cubit_test`(보이지 않게 시작한 뒤 처음 받는 동안 checking → ready / noModels · `modelReplaced` 면 칩 알림을 지워 말풍선만) |
 | 벤더 고르기 · 동의 | `presentation/settings/widget/vendor_picker_sheet_test` · `chat_key_dialog_test`(벤더 바꾸기 · 확인 못 하고 바꾸면 `switchedUnverified` · GPT 힌트) · `chat_settings_section_test`(확인 못 한 바꾸기 스낵바) · `presentation/chat/widget/chat_consent_view_test`(벤더별 문구 · 이어가는 대화 한 줄) · `chat_cubit_test`(벤더별 전송 동의) |
 | 대화 기록 — 도메인 · 저장소 | `domain/chat/entity/conversation_test`(제목 만들기 30자 · 공백 접기 · 말줄임 · toString 에 글 없음) · `data/chat/database/chat_database_test`(스키마 v1 · TEXT 날짜 · 외래 키 켜짐) · `drift_chat_history_repository_test`(목록 순서 · 턴 수 · appendTurn 롤백 · 턴 지우기 · 삭제 cascade · `deleteOlderThan` · `watchExists`, `deleteAll` · `deleteOlderThan` 로 지워져도 false) |
-| 사용량 기록 | `data/chat/database/drift_chat_usage_log_test`(요청마다 한 행 · 임시는 숫자만 · 월별 합 · 모델별 · 13개월 정리 · `fast_mode`) · `domain/chat/chat_usage_log_test` |
+| 사용량 기록 | `data/chat/database/drift_chat_usage_log_test`(요청마다 한 행 · 임시는 숫자만 · 하루 묶음(로컬 날짜 · 자정 경계 · 벤더 · 모델 · 쓰임 · 빠른 출력) · 기간의 위키 숫자 · 13개월 정리 · `fast_mode`) · `domain/chat/chat_usage_log_test` |
 | 보관 기간 · 정리 | `data/chat/prefs_chat_history_settings_test` · `domain/chat/usecase/chat_history_pruner_test`(기간 지난 대화 삭제 · 열린 대화 건너뜀 · 사용량 13개월 · 줄 세우기 · 설정 읽기가 던져도 다음 호출은 돈다) |
 | 보안 창 | `data/chat/channel_secure_window_test`(`FLAG_SECURE` 채널 호출 · 채널 없으면 무시) |
 | 이어가기 · 접기 | `chat_session_test`(`resume` 글만 문맥 · 최근 20턴 · 멈춘 턴 `stoppedNote` · 사진 0부터 · 벤더/모델이 바뀌면 글로 접기(라운드 사이 빈 줄) · temporary) |
 | 저장 · 열기 cubit | `chat_cubit_test`(턴 끝 저장 · 멈춘 턴 저장 · 글 없는 멈춤/실패 저장 안 함 · 열기 · 열리는 동안 보낸 질문 무시 · 임시 대화 저장 0 · 턴 지우기 · 열린 대화가 밖에서 지워지면 새 대화 · 열거나 턴을 지워 다시 읽는 동안에도 `OpenConversation.id` 는 그 대화, 턴이 없으면 비움 · 인용을 읽는 사이 새 대화여도 끝난 답 저장 · 줄 선 저장 뒤 같은 대화를 다시 열면 그 턴까지) · `chat_history_cubit_test`(목록 · 이름 바꾸기 · 삭제 · 모두 지우기 · 목록 스트림 오류면 failed · 실패는 false) |
 | 대화 목록 · 임시 배너 | `presentation/chat/page/chat_history_page_test`(이름 바꾸기 취소 · 같은 이름이면 저장소 안 부름 · 실패 스낵바 셋 · 목록 오류 안내) · `presentation/chat/widget/temporary_chat_banner_test`(회사 이름) · `chat_tab_test`(⋮ [대화 목록] · [임시 대화로 시작] 위치 · 잠긴 동안 앱 설정만 · 임시 배너 · 보이는 동안 보안 창 켬/끔 · 임시 대화에서 지난 대화를 열면 끔 · 키 없음 · 동의 전엔 [대화 목록]도 없음 · 시트 · 턴 지우기 · [더보기] 선택 메뉴) |
-| 물어보기 설정 — 기록 · 사용량 | `presentation/settings/cubit/chat_history_settings_cubit_test` · `widget/chat_history_settings_section_test`(보관 기간 · 대화 모두 지우기 확인 · 보관 기간 저장 실패 스낵바 · 지운 뒤 수 읽기 실패는 0 · 실패 스낵바 없음) · `cubit/chat_usage_cubit_test`(달 이동 · 13개월 범위 · 지우기) · `page/chat_usage_page_test` · `open_settings_test`(대화 기록 행은 잠금이 풀려야 보임) |
+| 물어보기 설정 — 기록 · 사용량 | `presentation/settings/cubit/chat_history_settings_cubit_test` · `widget/chat_history_settings_section_test`(보관 기간 · 대화 모두 지우기 확인 · 보관 기간 저장 실패 스낵바 · 지운 뒤 수 읽기 실패는 0 · 실패 스낵바 없음) · `cubit/chat_usage_cubit_test` · `page/chat_usage_page_test`([AI 추정 비용 화면](#ai-추정-비용-화면-2026-12-17)) · `open_settings_test`(대화 기록 행은 잠금이 풀려야 보임) |
 | 위키 — 도메인 · 저장소 | `domain/chat/entity/wiki_note_test`(링크 파싱 · `stripWikiLinks` 이음 · 상한) · `data/chat/database/chat_database_migration_test`(v1 → v2 `PRAGMA` 열 · 색인 · 한 트랜잭션) · `drift_wiki_repository_test` · `domain/chat/wiki/wiki_index_test`(상한 · 처음 안 맞는 메모에서 멈춤 · 한 줄 개행 접기) · `wiki_context_policy_test` |
 | 위키 — 도구 · 세션 | `domain/chat/tool/wiki_tools_test`(ids 배열 · 숫자 문자열 · 없는 id · links · 일기 날짜 · 중복 id) · `chat_session_test`(위키 정책 · 임시 대화는 색인 · `read_wiki` 없음 · 정책 실패 시 위키 없이 · 사용량 숫자) · 두 어댑터의 array 스키마 |
 | 위키 정리 | `domain/chat/usecase/wiki_distiller_test`(후보 8개 · 파싱 · 링크 normalize · update → create · 잘못된 키 기록 · `modelUnavailable` 복구 · 벤더 불일치 → noKey · 취소 · `toString` 에 글 없음) |
@@ -377,6 +394,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 답 모양 — 마크다운 · SVG | `domain/chat/answer/answer_segments_test`(닫힌 ```svg · ~~~ · 정보 없음/xml · 닫히지 않음(흐르는 중) · `</svg>` 없음 · 다른 울타리 안 · 크기 상한) · `presentation/chat/widget/answer_markdown_test`(커서 붙이기 · 표 줄 뒤 새 문단 · 작업 폴더 경로만 · `..` 거부) · `chat_bubble_view_test`(답은 마크다운 · 질문은 평문 · `SelectionArea` · SVG 그림 · 작업 폴더 그림 읽기 · 누르면 열기 · 없는 그림 · 웹 그림은 안 불러옴 · [더보기]) · `bubble_actions_sheet_test`([글 복사] 맨 위) · `chat_tab_test`(멈춘 부분 답은 마크다운 문단) |
 | 답 모양 — 그림 만들기 | `domain/chat/tool/image_tools_test`(out/ 저장 · 그림 줄 · 사용량 · 변경 알림 · shape · 잘못된 prompt · 생성 · 저장 실패 · alt 정리 · 경로 인코딩) · `data/chat/openai_image_generator_test`(요청 모양 · PNG · 사용량 · 404 면 다음 모델 · 다른 실패는 그대로 · 네트워크 · 오류 코드 매핑) · `chat_session_test`(OpenAI · 스위치 켬에만 도구 · 기록 꺼도 실림 · Anthropic · 도구 없음 · 성공하면 답 글에 그림 줄 + `imageGenerate` 사용량 · 실패면 오류 결과만) · `chat_progress_text_test`(그림 그리는 중 · 만듦 · 못 만듦) |
 | 대화 자동 기억 | `domain/chat/memory/chat_memorizer_test`(새 턴 정리 · 자동 표시 · 출처 · 끔 · 키 · 동의 · 잠금 · 예전 대화 제외 · 새 턴만 + 앞 턴 둘 · 새 턴 없으면 안 돎 · 같은 제목은 더하기 · update · 돌던 중 다시 부르면 한 번 더 · 지운 제목 · 실패는 표시 없음 · 못 읽음 3번 · 정리 사이 잠김 · 다시 켜면 지금까지를 정리한 것으로) · `usecase/wiki_distiller_test`(초안 모델 · `autoMemory` 사용량 · `<earlier>` · 지운 주제 · 4개 · cancel 무관 · 키 없음) · `data/chat/database/drift_chat_memory_store_test`(backlog · 표시 · null 제외 · 순서 · 모두 표시 · 찾기 · 이스케이프 · 날짜) · `chat_database_migration_test`(v3 → v4) · `presentation/chat/cubit/chat_cubit_test`(새 대화 · leave · 열기 · 임시 · 저장 전 · 잠김) · `wiki/cubit/wiki_note_cubit_test`(지운 자동 메모 제목) · 설정 cubit · 섹션(스위치) |
+| 자동 기억 알림 · 일기 자동 기억 · 내 취향 | `domain/chat/memory/chat_memorizer_test`(결과 알림 · 지금 정리는 스위치 무시 · 고정 메모 안 건드림) · `diary_memorizer_test`(끔 · 잠금 · 하루 한 번 · 연결 · 14일 · 워터마크 · 글자 · 편수 상한 · 지운 제목 · 실패 · 못 읽음 3번 · 다시 켜면 지금부터) · `taste_profiler_test`(주 1회 · 고정 메모 만들기 · 고치기 · 재료 없음 · 실패 하루 뒤 · 끈 사이 · 글자 상한 · 링크 id) · `taste_signals_test`(태그 · 장소 · 알람 끈 시각 · 피드 좋아요 · 소스 실패) · `auto_memory_test` · `usecase/wiki_distiller_test`(memorizeDiary · profileTaste) · `data/diary/drift_diary_repository_changed_since_test` · `data/chat/prefs_memory_schedule_test` · `drift_wiki_repository_test`(고정 먼저 · kind) · `chat_database_migration_test`(v4 → v5) · `backup/area/wiki_backup_area_test`(kind 왕복 · 옛 백업) · `presentation/shell/page/main_shell_page_test`(시작 · 잠금 풀림 실행 · 모은 스낵바 · [보기] · 잠김/답하는 중 미룸) · `wiki/page/wiki_page_test`(지금 정리 · 고정 배지) · `wiki_note_cubit_test`(고정 메모 지우면 스위치 끔) · `chat_tab_test`(⋮ 에 정리 없음 · 대화 열기 요청) · 설정 섹션(스위치 둘) |
 | 지난 대화 찾기 · 기억과 기록 분리 | `domain/chat/tool/chat_search_tools_test`(낱말 · 날짜 · 결과 모양 · 글자 한도 · 오류 · 발췌) · `chat_session_test`(기록 꺼도 위키 · read_wiki 실행 · search_chats 켬/끔 · 기록 끈 질문에서 실행 · 임시 대화 제외 · 안내 줄) |
 | 답 모양 — 말투 | `domain/chat/chat_style_settings_test`(말투 문장 · 직접 입력 정리 · 상한) · `data/chat/prefs_chat_style_settings_test`(기본값 · 잘못된 값 · 저장 · 직접 입력 유지) · `chat_session_test`(말투 줄은 날짜 줄 바로 앞 · 직접 입력 · 기본이면 없음 · 같으면 system 같음 · 답 스타일 마크다운/svg 줄) · `chat_settings_sheet_test`(말투 행 · 고르기 · 직접 입력 저장/취소) · `presentation/settings/widget/chat_style_settings_section_test`('답' 묶음 · 그림 만들기 스위치) |
 | 작업 폴더 화면 | `presentation/chat/workspace/cubit/workspace_cubit_test` · `page/workspace_page_test`(구역 순서 · 사용량 줄 · 빈 상태 · 지우기 확인 · [물어보기에 첨부] · [공유] · 보기: 글 · 사진 · 그 밖은 공유) · `chat_tab_test`(⋮ [작업 폴더] · 작업 폴더에서 첨부 · 저장 → [보기]) |
@@ -389,6 +407,9 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 |---|---|---|
 | `domain/location/entity/map_period_test.dart` | `MapPeriod` | 하루 경계는 현지 자정 · 월 · 스토리 기간 · 앞뒤 기간 |
 | `domain/location/geo/geo_math_test.dart` | 거리 · 격자 키 | 하버사인 · 격자 키 소수 3자리 |
+| `presentation/map/widget/spot_pin_test.dart` (3) | `SpotPin` · 장소 핀 묶기 | 개수 배지 · 로그 눈금 진하기 · 같은 장소 기록은 핀 하나 |
+| `presentation/map/widget/spot_sheet_test.dart` (2) | `SpotSheet` | 이름 · 개수 · 기간 · 자세한 주소 · 기록 목록 · 이름 바꾸기 |
+| `presentation/map/widget/spot_ranking_sheet_test.dart` (3) | `SpotRankingSheet` | 개수 순 · 빈 안내 · 행을 누르면 그 장소를 돌려줌 |
 | `domain/location/usecase/track_analyzer_test.dart` | `TrackAnalyzer` | 머문 곳(반경 100m · 10분) · 30분 넘는 빈 구간 끊기 · `stillStart` 뒤 가까운 점은 한 번의 머문 곳 · 뒤 점이 멀면 다음 점 −1ms 에서 닫기 · 자정을 걸친 머문 곳은 하루 경계로 자름 · 촘촘 구간 구분 |
 | `domain/location/usecase/frequent_places_test.dart` | `FrequentPlaces` | 격자 묶기 · 방문 횟수 순 · 같으면 머문 시간 · 상위 10 |
 | `domain/location/usecase/track_simplifier_test.dart` | `TrackSimplifier` | 한 달 선 단순화 · 끝점 유지 |
@@ -465,7 +486,7 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `domain/backup/backup_manifest_test.dart` | manifest | 버전 · 영역 목록 · 만든 시각 UTC · 깨진 값 |
 | `data/backup/crypto/backup_cipher_test.dart` | `BackupCipher` | `LLBK` 헤더 · 틀린 비밀번호 · 덩어리 순서 바꾸기 · 잘라내기 · 반복 횟수 제한 · 덩어리마다 진행 비율 · 빈 파일 |
 | `data/backup/archive/backup_archive_test.dart` | `BackupArchive` | zip 묶기 · 풀기 · 해시 · 파일별 진행 비율 |
-| `data/backup/area/diary_backup_area_test.dart` | 일기 영역 | DB · 미디어 내보내기 · 바꿔 넣기 · 기본 스토리(DB 시계) · 영역 밖 경로 차단 · 일기 설정(문체 · 사진 · 해시태그 자동 달기) 왕복 |
+| `data/backup/area/diary_backup_area_test.dart` | 일기 영역 | DB · 미디어 내보내기 · 바꿔 넣기 · 기본 스토리(DB 시계) · 영역 밖 경로 차단 · 일기 설정(문체 · 사진 · 해시태그 자동 달기) 왕복 · 자동 스토리 표시 왕복 · `auto_created` 없는 스키마 1 백업은 자동 아님으로 |
 | `data/backup/area/chat_backup_area_test.dart` | 대화 영역 | 대화 · 턴 · 사용량 · 작업 폴더 · 위키 출처 연결 · 동의 제외 |
 | `data/backup/area/wiki_backup_area_test.dart` | 위키 영역 | 노트 · 색인 크기 |
 | `data/backup/area/alarm_backup_area_test.dart` | 알람 영역 | 목록 · 내 파일 알람음 경로 다시 맞추기 · 파일 없으면 기본음 · 울림 보관 |
@@ -484,7 +505,46 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `presentation/backup/backup_fakes.dart` · `backup_test_app.dart` | 지원 파일 | 가짜 서비스 · 파일 채널 · 테스트 앱 |
 | `android/app/.../BackupFileRulesTest.kt` | `BackupFileRules`(JUnit) | 영역 밖 · 경로 규칙 · 파일 채널 규칙 |
 
+### 사진 번역 (2026-12-18)
+
+[기록](history.md#2026-12-18--사진-번역) · [설계](../../../docs/superpowers/specs/2026-12-17-walk-photo-translate-design.md). 모델은 가짜(`ScriptedTranslateModel`), 사진 저장소는 가짜(`FakeTranslatePhotoStore`) — 실제 호출 · 사진 처리는 기기 시나리오.
+
+| 파일 | 확인 |
+|---|---|
+| `domain/translate/translation_parser_test.dart` | 끝 판정 표 16경우(정상 · 펜스 · 머리말 · 끊김 · 상한 · 거절 · same · none · 깨진 줄 · 한 줄 여러 객체 · CRLF · 섹션만) · 조각 크기 무관 · 필드 · 길이 자르기 |
+| `domain/translate/translate_prompt_test.dart` | 지시문이 `tool/translate_spike/system_prompt.md` 와 같음 · 한국어면 한글 발음 · 끄면 read 뺌 |
+| `domain/translate/translate_rect_test.dart` | 뒤집힌 변 · 최소 크기 · encode/decode |
+| `domain/translate/translator_test.dart` | 키 · 자체 동의 · 요청 모양(초안 모델 · 생각 끔 · 이미지 첨부 · 사용량 translate) · 데이터 절약 · 정확하게 · partial · failed · none · 첫 조각 시간 초과 · 취소 · 다시 · 받는 중 다시 · 사진 실패 · 끊긴 건 정리 |
+| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 |
+| `data/translate/drift_translation_repository_test.dart` | 만들기 · 메타 · 줄 · 끝 · watchAll 순서 · restart · 지우기 · 되돌리기 · 대화 잇기 |
+| `data/backup/area/translate_backup_area_test.dart` | 다른 기기 폴더로 복원(사진 경로 고침) · 바꿔 넣기 · 동의 제외 · 무결성 |
+| `data/shortcut/channel_app_shortcuts_test.dart` | `take` · 모르는 이름 · 오류 · 채널 없음 |
+| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · 버튼 · GPT 미검증 줄 · 기록 순서 · 언어 칩 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
+| `presentation/translate/page/translate_crop_page_test.dart` | 모서리 끌기 → 0~1 영역 |
+| `presentation/translate/page/translation_result_page_test.dart` | 섹션 · 항목 · 글 · 고르기 · 수량 · 보여주기 · 복사 · 부분/받는 중/글자 없음 · 이어서 묻기 · 대화 열기 |
+| `presentation/translate/page/translate_search_page_test.dart` | 검색 결과 · 없음 |
+| `presentation/chat/chat_open_requests_test.dart` · `chat/page/chat_tab_test.dart`(ChatSeed) | 시드 남기기 · 탭 전환 · 첨부 · 사진 칩 한 번 · 첫 답에 대화 id · 다른 대화 열면 버림 |
+| `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 상단 탭 넷 · 🔍 · ⋮ · 360dp 1.3배 ko/en/ja(하한 0.65) · 시드 · 바로가기로 번역 탭 |
+| `android/app/.../ShortcutRulesTest.kt` | 바로가기 인텐트 → 이름 · 최근 앱 인텐트 제외(JUnit) |
+
+### 스낵바 자리 · 폼 저장 버튼 (2026-12-17)
+
+[기록](history.md#2026-12-17--스낵바-자리--폼-저장-버튼). 겹침은 카드(`AppSnackBarCard` 안 `Material`)와 FAB · 하단 탭 · 입력 줄의 사각형으로 본다.
+
+| 파일 | 확인 |
+|---|---|
+| `packages/design_system/test/widget/app_snack_bar_test.dart` | FAB 이 있으면 스낵바는 하단 탭 바로 위, FAB 이 그 위로 비켰다가 닫히면 제자리 · 시스템 내비 여백 위 · `AppSnackBarArea`: 영역 안 · 같은 라우트 바깥 context · 그 위 시트에서 닫으며 띄운 것은 입력 줄 위, 가려진 탭(IndexedStack)의 영역 · 닫히는 다른 라우트의 영역으로는 보내지 않음 · 유형 색 · X · 동작 · persist 기존 검사 |
+| `presentation/alarm/page/alarm_edit_page_test.dart` | 360×640 에서 앱바 저장이 스크롤 없이 보이고 폼 아래 버튼 없음 · ⋮ 에 복제 · 삭제 · 저장 중 진행 막대 · 저장할 수 없으면 꺼짐 + 까닭 |
+| `presentation/alarm/page/alarm_list_page_test.dart` | 360×640 에서 ＋ 로 만든 알람 저장 → 스낵바는 ＋ 가 있던 맨 아래, ＋ 는 위로 · 행 편집 저장도 겹치지 않음 |
+| `presentation/shell/page/main_shell_page_test.dart` | 도구 › 알람 앱바 context 로 띄운 스낵바가 하단 탭 바로 위 · 셸의 ＋ 가 비킴 · 기록 › 일기 ＋ |
+| `presentation/chat/page/chat_tab_test.dart` | 탭 앱바 context 로 띄운 스낵바가 입력 줄 바로 위(키보드 열림 · 닫힘) |
+| `presentation/schedule/widget/todo_view_test.dart` | AI 정리 실패 안내가 입력창 바로 위 |
+| `presentation/diary/page/entry_editor_page_test.dart` | 초안 실패 스낵바가 도구줄 바로 위 · "올렸어요"는 닫힌 뒤 아래 화면에 남음 |
+
 ## 테스트가 없는 것
+
+사진 번역: 실제 Messages API 호출 · 사진 들여오기(`flutter_image_compress`) · `dart:ui` 자르기 · 시스템 카메라 · 안드로이드 바로가기는
+[사진 번역 기기 시나리오](#사진-번역-기기-시나리오--대기)로 본다.
 
 물어보기: 실제 Messages API 호출(네트워크 · 키 · 서버 fallback) · 실제 사진을 모델에 보내기 · `RingLog` 네이티브가 채우는 실제 기록은
 테스트하지 않고 아래 [물어보기 기기 시나리오](#물어보기-기기-시나리오--대기)로 본다.
@@ -553,6 +613,23 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | SC-10 | 잠금 화면 "민감한 내용 숨기기" | "일정 알림"만 보임 | 대기 |
 | SC-11 | 알림 · 정확한 알람 권한 끄기, 12/24시간제 바꾸기 | 띠 + 설정 열기, 알림 글의 시각 형식이 따라감 | 대기 |
 | SC-12 | 네 보기 · 작성 · 반복 · 범위 고르기 · 되돌리기를 라이트/다크 · 큰 글씨 · TalkBack 으로 | 잘림 없음, 밀기 · 길게 누르기가 다투지 않음, 빈 칸 만들기가 낭독됨 | 대기 |
+
+## 사진 번역 기기 시나리오 — 대기
+
+실제 키(Claude)와 실제 메뉴판 · 안내문으로 본다. 시간은 개발 빌드 로그로 잰다.
+
+| # | 시나리오 | 기대 | 결과 |
+|---|---|---|---|
+| TR-1 | 대만 번체 메뉴판을 찍어 사각형으로 반쯤 고르고 번역(Wi-Fi) | 첫 항목 2초 · 전체 6초 안팎, 항목 · 가격이 맞고 한글 발음 | 대기 |
+| TR-2 | 작게 · 기울여 · 반사 있게 찍기, 손글씨 메뉴 | 빠르게로 대부분 읽음, 놓치면 [더 정확하게 다시] 로 나아짐 | 대기 |
+| TR-3 | 로밍 · 느린 망 · 데이터 절약 켜기 · 비행기 모드 | 업로드 표시 · 느려도 받음 · 오프라인은 실패 + [다시], 사진은 남음 | 대기 |
+| TR-4 | 받는 중 화면 닫기 · 앱 내리기 · 앱 강제 종료 | 닫아도 끝까지 저장, 강제 종료 뒤 열면 부분 · 실패로 정리 | 대기 |
+| TR-5 | 일본어 메뉴 · 영어 안내문 · 한국어 글 · 글자 없는 사진 | 원문 언어 자동 · 이미 한국어면 안내 · 글자 없음 안내 | 대기 |
+| TR-6 | 항목 고르기 · 수량 · 보여주기 · 가로 돌리기 | 원문이 크게, 수량 표시 | 대기 |
+| TR-7 | 이어서 묻기 → "안 매운 것" → 사진 붙이기 → 다른 질문 · 결과에서 대화 열기 | 첨부 칩 · 답 · 사진 한 번만 · 대화로 오감 | 대기 |
+| TR-8 | 앱 아이콘 길게 눌러 "번역"(앱 꺼짐 · 다른 탭 · 위 화면) · 최근 앱에서 다시 열기 | 번역 탭 + 카메라, 최근 앱에선 카메라 안 뜸 | 대기 |
+| TR-9 | 백업 → 지우기 → 복원(다른 폰 포함) | 기록 · 사진 · 설정 돌아옴, 처음 번역 때 동의 다시 묻기 | 대기 |
+| TR-10 | 360dp · 큰 글씨 · 다크 · TalkBack 으로 탭 · 영역 · 결과 · 보여주기 | 잘림 없음, 버튼 이름 읽힘 | 대기 |
 
 ## 날씨 기기 시나리오 — 대기
 
@@ -638,6 +715,15 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | D29 | 실제 키(Claude · GPT)로 ✨ — 해시태그 자동 달기 켬(기본) · 자주 쓴 태그가 있는 상태 · 끈 뒤 다시 | 흘리는 동안 `#` 줄이 글 칸에 비치지 않음 · 끝나면 태그 칩 2~4개(자주 쓴 것 우선) · 되돌리기로 칩도 빠짐 · 끄면 칩 없음 | 대기 |
 | D30 | 사진 2장 · 3장 · 5장(영상 섞어) 기록을 모아보기 · 스토리 페이지에서 보기 | 2장 좌우 · 3장 왼쪽 큰 칸 + 오른쪽 위아래 · 5장은 3장 + 겹침 아이콘 · 작은 칸 ▶ 가 너무 크지 않은지 | 대기 |
 | D31 | 실제 키(Claude · GPT)로 새 기록 맨 위 바에 "어제 저녁 한강에서 친구랑 자전거 탔어" · 물어보기에서 "오늘 일기 써 줘 …" · 해시태그 자동 달기 끈 뒤 다시 | 글 · 태그 칩 · 어제 시각 · 장소 이름이 채워지고 저장은 하지 않음 · 칩 "일기 쓰기 열기 — 첫 줄" → 작성 화면(잠겨 있으면 잠금 먼저) → 올리면 "올림" · 끄면 태그 없음 · 오프라인이면 적은 글이 글 칸에 | 대기 |
+| D32 | 실제 키로 같은 날 경복궁(11시) · 토속촌(12시 반) · 서촌 카페(14시)에서 따로 올리기(스토리 안 고름) | 셋째(또는 둘째)를 올릴 때 시트 없이 저장 · 스낵바 "기록 N개를 '…' 스토리로 묶었어요" · 스토리 줄에 '자동 · 기간' · 넷째도 그날이면 그 스토리 추천 · 되돌리기면 모두 '일상'으로 · 사용량 "스토리 고르기" 한 줄씩 | 대기 |
+| D33 | 같은 날 상관없는 일상 메모 둘(아침 출근길 · 점심 메뉴) · 다음 날 일기 탭 열기 | 묶지 않음(일상) · 전날 자동 스토리는 닫혀 보관함으로, 오늘 작성 기본값이 되지 않음 | 대기 |
+| D34 | 위치 권한을 허용한 채 새 기록 / 권한을 허용하지 않은 채 새 기록 / 일기 설정 › 위치 자동 기록 끈 채 새 기록 | 허용: 장소가 자동으로 붙음(권한 창 없음) · 미허용: 권한 창 없이 직접 입력 · 끔: 찾지 않고 직접 입력 | 대기 |
+| D35 | 실제 폰에서 찍은 GPS 사진(다른 동네)을 앨범으로 첨부 | 장소가 그 사진의 자리로 바뀌고 "사진을 찍은 곳" 표시 · Android 13+ 사진 선택기가 GPS 를 지우면 지금 위치 그대로 — 어느 쪽인지 기록 | 대기 |
+| D36 | 카페 · 공원 · 주택가 몇 곳에서 새 기록 | 짧은 이름이 POI 또는 `동 · 길` · 장소 시트의 자세한 주소가 나라 이름 없는 주소 첫 줄 — 실제 `Placemark.name` · `street` 값 기록 | 대기 |
+| D37 | 같은 건물 안 · 길 건너(약 100m) · 한 정거장 떨어져(300m+) 기록 | 앞 둘은 한 장소로 묶이고 셋째는 새 장소 · 지도에 핀 하나 + 개수 | 대기 |
+| D38 | 지도 장소 핀 → 시트에서 이름 바꾸기 → 피드 · 장소 모아보기 / 피드 길게 누르기 › 장소 정리 › 다른 장소 · 따로 두기 | 묶인 모든 기록 이름이 바뀜 · 옮긴 기록은 그 장소 이름 · 따로 둔 기록은 고쳐 저장해도 다시 묶이지 않음 | 대기 |
+| D39 | 기록 1 · 5 · 30개 장소가 있는 기간의 지도 · '기록 많은 곳' 버튼 | 핀 크기 · 진하기가 개수대로(가장 많은 곳 최대) · 순위 행을 누르면 카메라가 그 장소로 | 대기 |
+| D40 | 스키마 2 의 앱에 좌표 있는 기록이 있는 상태로 업데이트 → 일기 탭 | 기존 기록이 장소로 묶임(한 번만) · 지도에 장소 핀 · 이전 백업 복원 뒤에도 다시 묶임 | 대기 |
 
 ## 지도 · 위치 기록 기기 시나리오 — 대기
 
@@ -829,6 +915,23 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM10 | 비행기 모드로 대화를 떠난 뒤 → 네트워크 켜고 다른 대화를 떠나기 | 실패한 대화가 다음 기회에 정리된다 | 대기 |
 | AM11 | 일기 잠금(즉시 잠김)을 켜고 대화 중 앱을 백그라운드로 | 떠날 때 풀려 있었으니 그 대화는 정리된다. 잠긴 동안 다른 대화를 떠나는 일은 없다 | 대기 |
 
+### 자동 기억 알림 · 일기 자동 기억 · 내 취향
+
+키 · 물어보기 동의가 있는 상태에서 본다. 자동 테스트: `test/domain/chat/memory/` · `test/presentation/shell/page/main_shell_page_test.dart` ·
+`test/presentation/chat/wiki/page/wiki_page_test.dart`.
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| TM1 | 대화에서 오래 쓸 사실을 말하고 [새 대화] | 잠시 뒤 "위키에 N개 기억했어요 [보기]" 스낵바 하나. [보기] 로 위키가 열린다 | 대기 |
+| TM2 | 답하는 중 · 일기 잠김 · 시트가 덮인 동안 정리가 끝나게 하기 | 그동안은 뜨지 않고, 풀린 뒤(복귀 · 잠금 해제) 한 번에 뜬다 | 대기 |
+| TM3 | 대화 ⋮ 열기 | [위키로 정리] 가 없다. 위키 화면 ⋮ [지금 정리] → 띠 → 결과 스낵바(없으면 "새로 기억할 내용이 없어요") | 대기 |
+| TM4 | 업데이트 뒤 처음 열기(최근 2주 일기 있음) | 하루 한 번 일기 자동 기억이 돌고 사용량에 "일기 자동 기억" 줄. 같은 날 다시 열어도 또 돌지 않는다 | 대기 |
+| TM5 | 일기 하나 고친 다음 날 열기 | 고친 일기만 보낸다. 그 내용은 기존 메모 갱신 또는 새 메모 | 대기 |
+| TM6 | 물어보기 설정 › 일기 자동 기억 끄기 → 일기 쓰기 → 다시 켜기 | 꺼 둔 동안의 일기는 보내지 않는다 | 대기 |
+| TM7 | 위키에 메모가 몇 개 쌓인 뒤 열기 | '내 취향' 고정 메모가 맨 위('고정' 표시). [음식] 등 묶음, 근거 링크로 메모 · 일기가 열린다. 주 1회만 갱신 | 대기 |
+| TM8 | '내 취향' 메모 지우기 | 다시 생기지 않고 설정의 '취향 프로필' 스위치가 꺼져 있다. 다시 켜면 다음 열기에 만든다 | 대기 |
+| TM9 | 백업(LLM 위키) → 복원 | '내 취향' 이 고정 메모로 돌아온다 | 대기 |
+
 ### 물어보기 AI 추천 질문
 
 키 · 물어보기 동의가 있는 상태에서 본다. 자동 테스트: `test/domain/chat/suggest/` · `test/data/chat/prefs_chat_suggestion_store_test.dart` ·
@@ -872,6 +975,20 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | P7 | '애니메이션 줄이기' 켜고 위 질문들 | 전환 · 깜빡임 없이 같은 정보 | 대기 |
 | P8 | V2 청구 비교(`omitted`/`updates` 각 3회 `out` 중앙값) · V5 안내 줄 비용 | 늘지 않으면 `progressNotesDefault = true`. 결과는 스펙 "측정 기록"에 | 대기 |
 | P9 | GPT 로 같은 세트 한 번 | 노트 없이도 P1 · P3 · P7 통과 | 대기 |
+
+### 물어보기 지난 대화로 돌아가기
+
+키 · 물어보기 동의가 있는 상태에서 본다. 자동 테스트: `test/presentation/chat/page/chat_tab_test.dart`(닫은 대화 되돌리기 · 앱바 대화 목록 · 이어가기 카드) ·
+`test/presentation/chat/cubit/chat_resume_cubit_test.dart` · `test/domain/chat/usecase/conversation_resume_test.dart` · `test/data/chat/database/drift_chat_history_repository_test.dart`(latest).
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| RS1 | 질문 하나 → 답이 끝난 뒤 시스템 뒤로가기 | 첫 화면(추천 질문) + '대화를 닫았어요 [다시 열기]'. [다시 열기]면 그 대화가 돌아온다 | 대기 |
+| RS2 | RS1 뒤 스낵바가 떠 있는 동안 추천 질문을 누른다 | 스낵바가 사라지고 새 대화로 간다. 지난 대화가 덮어쓰이지 않는다 | 대기 |
+| RS3 | 질문 하나 → [새 대화] | 스낵바 없이 첫 화면, 추천 질문 아래 · 입력칸 위에 '이어서 대화하기 · 방금' 카드. 누르면 그 대화 | 대기 |
+| RS4 | 질문 하나 → 앱 강제 종료 → 다시 켜기 | 첫 화면에 그 대화의 이어가기 카드. 1시간 뒤(또는 화면을 켠 채 1시간)엔 없다 | 대기 |
+| RS5 | 임시 대화로 시작 | 이어가기 카드가 없다 | 대기 |
+| RS6 | 앱바 대화 목록 아이콘(길게 눌러 툴팁 '대화 목록') | 대화 목록이 열리고, 고르면 그 대화. ⋮ 에는 대화 목록이 없다. 360dp · 큰 글자에서 제목 · [새 대화]가 겹치지 않는다 | 대기 |
 
 ### 대화 기록 (1단계)
 
@@ -1143,4 +1260,29 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | UI-8 | 물어보기 앱바 · 대화 설정 · 모델 · 대화 목록 · 작업 폴더 · 이름 바꾸기 | [새 대화] 글자 버튼, 벤더 아이콘, 모델 체크 primary, 행 길게 누르기 시트 · 안내 한 줄, 다이얼로그 저장이 채운 버튼 | 대기 |
 | UI-9 | 설정 탭 · 알람/걷기/일기/지도/물어보기/길찾기 설정 | 모든 묶음에 titleSmall 머리 · Divider 없음, 상태 글자 같은 모양, 파괴적 행 빨강, 키 입력 눈 버튼 | 대기 |
 | UI-10 | 백업 · 내보내기 · 복원 · 프로필 | 잠금 · 위치 경고 띠(warning), 비밀번호 칸 눈 버튼, 프로필 상단 저장 버튼 크기, 사진 시트 지우기 빨강 | 대기 |
+
+## AI 추정 비용 화면 (2026-12-17)
+
+[기획](../../../docs/superpowers/specs/2026-12-17-walk-ai-cost-dashboard.md)
+
+| 파일 | 대상 | 보는 것 |
+|---|---|---|
+| `domain/chat/usage_cost/model_price_table_test.dart` | `ModelPriceTable` | 좁은 패턴 먼저(opus-5-5 · opus-5) · 날짜 스냅샷 · Mythos = Fable · 표에 없는 모델 · 다른 벤더 · OpenAI null · 캐시 쓰기 = 입력 × 1.25 · Anthropic 네 가지 토큰 · OpenAI 캐시 읽기 빼기(생각 토큰 이중 계산 없음) · 빠른 출력 배수 · 그림 모델 null · 0 토큰 |
+| `domain/chat/usage_cost/chat_usage_period_test.dart` | `ChatUsagePeriod` | 주 월요일 시작(일요일 · 월요일 · 해 넘김) · 일 30 · 주 12 · 월 13 · 자정 시작 · 세 단위를 덮는 범위 · 달력 단위 이동 |
+| `domain/chat/usage_cost/chat_usage_feature_test.dart` | `ChatUsageFeature` | 쓰임 9개 → 기능 다섯(빠짐없이) |
+| `domain/chat/usage_cost/chat_cost_dashboard_test.dart` | `buildCostBuckets` | 막대 수 · 시작 · 끝 · 주 경계(일 · 월) · 달 경계(말일 · 1일) · 그래프 밖 행 버림 · 벤더(enum 순) · 기능 · 모델(금액 순) · 단가 모름 수 · OpenAI 입력 그대로 · Anthropic 입력 = 캐시 포함 · `UsageCost` |
+| `presentation/settings/format/usage_cost_format_test.dart` | `UsageCostFormat` | 1달러 이상 둘째 자리 · 미만 넷째 자리 · 0 · `<$0.0001` · 부호 |
+| `presentation/settings/cubit/chat_usage_cubit_test.dart` | `ChatUsageCubit` | 처음 월 · 이번 달 고름 · 한 번 읽는 범위 · 단위 바꿔도 다시 읽지 않음 · select → 그 기간 위키 · 범위 밖 무시 · 단위 바꾸면 이번 기간 · 실패 · 지우기 |
+| `presentation/settings/page/chat_usage_page_test.dart` | `ChatUsagePage` | 합계 · 지난 기간 · 차이 · 막대 13 · 벤더별 · 기능별 · 모델별 줄 · 일 · 주 전환(이름 · 막대 수 · 주 범위 글) · 막대 누르기 · 빈 기간 · 단가 모름 — 와 각주 · 추정치 안내와 기준일 · 그래프 요약 · 막대 스크린 리더 글 · 빈 기록 · 읽기 실패 · 360dp · 글자 1.6배 넘침 없음 · 지우기 확인 · 지우기 실패 스낵바 · 위키 절 |
+| `presentation/theme/chat_vendor_colors_test.dart` | `ChatVendorColors` | 걷기 테마 라이트 · 다크 확장 · 벤더별 다른 색 · 확장 없는 테마 기본값 |
+
+- 시간대: `drift_chat_usage_log_test` · `usage_cost` 를 `TZ=Asia/Seoul` · `America/New_York` · `Pacific/Kiritimati` 로도 돌려 통과(2026-12-17). SQLite `localtime` 과 Dart 가 같은 시간대를 쓴다.
+
+### 기기 시나리오 — 대기
+
+| # | 할 것 | 기대 |
+|---|---|---|
+| CO1 | Claude 키로 물어보기 몇 번 · 일기 ✨ 한 번 뒤 사용량 열기 | 이번 달 · 오늘 금액이 생기고, 기능별에 물어보기 · 일기 자동 생성 줄. 콘솔 금액과 크게 다르지 않다 |
+| CO2 | GPT 키로 물어보기 · 그림 만들기 | 금액 "—", 토큰 · 요청 수는 보이고 가격 모름 각주 |
+| CO3 | 360dp · 글자 크게 · 다크 모드 | 막대 · 범례 색이 구분되고 글자가 잘리지 않는다. TalkBack 이 그래프 요약과 막대 금액을 읽는다 |
 

@@ -50,6 +50,64 @@ void main() {
     });
   });
 
+  group('두 단계 주소(스펙 2026-12-17)', () {
+    const seoulForest = Placemark(
+      name: '서울숲',
+      street: '대한민국 서울특별시 성동구 성수동1가 685',
+      country: '대한민국',
+      administrativeArea: '서울특별시',
+      subLocality: '성수동1가',
+      thoroughfare: '뚝섬로',
+      subThoroughfare: '273',
+    );
+
+    test('POI 이름은 짧은 이름, 나라를 뗀 주소 첫 줄은 자세한 주소', () {
+      expect(
+        lookupFromPlacemark(seoulForest),
+        const PlaceLookup.named('서울숲', address: '서울특별시 성동구 성수동1가 685'),
+      );
+    });
+
+    test('name 이 건물 번호 · 다른 주소 필드와 같으면 POI 로 치지 않고 동 이름을 쓴다', () {
+      expect(composePoiName(seoulForest.copyWithName('685-20')), isNull);
+      expect(composePoiName(seoulForest.copyWithName('12번지')), isNull);
+      expect(composePoiName(seoulForest.copyWithName('성수동1가')), isNull);
+      expect(
+        lookupFromPlacemark(seoulForest.copyWithName('685-20')),
+        const PlaceLookup.named('성수동1가 뚝섬로', address: '서울특별시 성동구 성수동1가 685'),
+      );
+    });
+
+    test('주소 첫 줄이 없거나 번지뿐이면 행정구역 · 길 · 번지를 잇는다', () {
+      const placemark = Placemark(
+        street: '273',
+        administrativeArea: '서울특별시',
+        locality: '서울특별시',
+        subLocality: '성수동1가',
+        thoroughfare: '뚝섬로',
+        subThoroughfare: '273',
+      );
+      expect(composeAddress(placemark), '서울특별시 성수동1가 뚝섬로 273');
+    });
+
+    test('주소가 짧은 이름과 같으면 주소는 비운다', () {
+      expect(
+        lookupFromPlacemark(const Placemark(locality: '서울')),
+        const PlaceLookup.named('서울'),
+      );
+    });
+
+    test('이름 없이 주소만 있으면 이름 없음', () async {
+      final namer = GeocodingPlaceNamer(
+        placemarks: (_, _, _) async => [
+          const Placemark(street: '대한민국 어딘가 1', country: '대한민국'),
+        ],
+        locale: () => const Locale('ko'),
+      );
+      expect(await namer.nameFor(1, 2), const PlaceLookup.noName());
+    });
+  });
+
   group('GeocodingPlaceNamer', () {
     const locale = Locale('ko', 'KR');
 
@@ -116,4 +174,18 @@ void main() {
       expect(await namer.nameFor(1, 2), const PlaceLookup.offline());
     });
   });
+}
+
+extension on Placemark {
+  Placemark copyWithName(String name) => Placemark(
+    name: name,
+    street: street,
+    country: country,
+    administrativeArea: administrativeArea,
+    subAdministrativeArea: subAdministrativeArea,
+    locality: locality,
+    subLocality: subLocality,
+    thoroughfare: thoroughfare,
+    subThoroughfare: subThoroughfare,
+  );
 }

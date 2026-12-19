@@ -44,6 +44,15 @@ class NoopChatFilePicker implements ChatFilePicker {
   @override
   Future<List<PickedFile>> pick() async => const [];
 
+  /// 쓰지 않고 경로만 만든다.
+  @override
+  Future<PickedFile> stage(String folder, String name, List<int> bytes) async =>
+      PickedFile(
+        name: name,
+        path: '/staged/$folder/$name',
+        sizeBytes: bytes.length,
+      );
+
   @override
   Future<void> release(String path) async {}
 

@@ -25,6 +25,15 @@ enum ChatUsagePurpose {
 
   /// 작성 화면 안 "AI로 채우기"(2026-12-06, 기능 무관 — `AiFiller`).
   aiFill,
+
+  /// 일기 자동 기억 — 하루 한 번 새 일기를 위키에 반영하는 정리 요청(2026-12-16, `DiaryMemorizer`).
+  diaryMemory,
+
+  /// '내 취향' 프로필 — 일주일에 한 번 고쳐 쓰는 요청(2026-12-16, `TasteProfiler`).
+  tasteProfile,
+
+  /// 사진 번역(2026-12-18, `Translator`). 저장값이 순번이라 늘 맨 끝에 더한다.
+  translate,
 }
 
 /// 요청(도구 라운드) 하나의 토큰 사용량. 질문 · 답 글 · 대화 id 는 담지 않는다.

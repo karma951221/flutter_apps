@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/schedule/entity/todo_item.dart';
 import 'package:walk/domain/ai_fill/ai_filler.dart';
+import 'package:walk/presentation/schedule/widget/todo_input_bar.dart';
 import 'package:walk/presentation/schedule/widget/todo_view.dart';
 
 import '../../../support/diary_fixtures.dart' show MutableClock;
@@ -98,6 +100,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('AI 정리를 못 해 적은 그대로 넣었어요'), findsOneWidget);
     expect(repo.stored.values.single.title, '보고서');
+    // 안내는 입력창을 가리지 않고 그 바로 위에 앉는다.
+    final card = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(AppSnackBarCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final input = tester.getRect(find.byType(TodoInputBar));
+    expect(card.overlaps(input), isFalse, reason: '$card ∩ $input');
+    expect(input.top - card.bottom, lessThanOrEqualTo(AppSpacing.md));
   });
 
   testWidgets('AI 가 나누면 확인 시트 — 체크를 푼 항목은 빼고 넣는다', (tester) async {

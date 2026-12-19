@@ -43,6 +43,7 @@ import '../../data/backup/area/diary_backup_area.dart' as _i16;
 import '../../data/backup/area/location_backup_area.dart' as _i764;
 import '../../data/backup/area/schedule_backup_area.dart' as _i687;
 import '../../data/backup/area/settings_backup_area.dart' as _i830;
+import '../../data/backup/area/translate_backup_area.dart' as _i688;
 import '../../data/backup/area/wiki_backup_area.dart' as _i905;
 import '../../data/backup/channel_backup_files.dart' as _i515;
 import '../../data/backup/crypto/sniff_backup_file_probe.dart' as _i784;
@@ -65,6 +66,7 @@ import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
 import '../../data/chat/prefs_chat_style_settings.dart' as _i452;
 import '../../data/chat/prefs_chat_suggestion_store.dart' as _i510;
+import '../../data/chat/prefs_memory_schedule.dart' as _i262;
 import '../../data/chat/secure_chat_settings.dart' as _i1030;
 import '../../data/chat/workspace/file_workspace.dart' as _i373;
 import '../../data/commute/geocoding_address_search.dart' as _i667;
@@ -96,10 +98,15 @@ import '../../data/schedule/drift_schedule_repository.dart' as _i777;
 import '../../data/schedule/drift_todo_repository.dart' as _i820;
 import '../../data/schedule/prefs_schedule_preferences.dart' as _i868;
 import '../../data/settings/prefs_settings_repository.dart' as _i724;
+import '../../data/shortcut/channel_app_shortcuts.dart' as _i476;
 import '../../data/transit/odsay_transit_client.dart' as _i90;
 import '../../data/transit/prefs_recent_points.dart' as _i697;
 import '../../data/transit/prefs_transit_cache.dart' as _i233;
 import '../../data/transit/secure_transit_key_store.dart' as _i258;
+import '../../data/translate/database/translate_database.dart' as _i39;
+import '../../data/translate/drift_translation_repository.dart' as _i317;
+import '../../data/translate/file_translate_photo_store.dart' as _i503;
+import '../../data/translate/prefs_translate_settings.dart' as _i920;
 import '../../data/walk/health/health_gateway.dart' as _i332;
 import '../../data/walk/repository/health_connect_activity_repository.dart'
     as _i1016;
@@ -143,9 +150,15 @@ import '../../domain/chat/chat_style_settings.dart' as _i367;
 import '../../domain/chat/chat_trace.dart' as _i825;
 import '../../domain/chat/chat_usage_log.dart' as _i520;
 import '../../domain/chat/keyboard_insets.dart' as _i112;
+import '../../domain/chat/memory/auto_memory.dart' as _i737;
 import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
+import '../../domain/chat/memory/diary_memorizer.dart' as _i913;
+import '../../domain/chat/memory/memory_notices.dart' as _i525;
+import '../../domain/chat/memory/memory_schedule.dart' as _i1036;
+import '../../domain/chat/memory/taste_profiler.dart' as _i983;
+import '../../domain/chat/memory/taste_signals.dart' as _i923;
 import '../../domain/chat/repository/chat_history_repository.dart' as _i752;
 import '../../domain/chat/repository/chat_usage_repository.dart' as _i669;
 import '../../domain/chat/repository/wiki_repository.dart' as _i624;
@@ -214,6 +227,7 @@ import '../../domain/schedule/repository/todo_repository.dart' as _i980;
 import '../../domain/schedule/usecase/schedule_use_case.dart' as _i870;
 import '../../domain/schedule/usecase/todo_use_case.dart' as _i171;
 import '../../domain/settings/repository/settings_repository.dart' as _i91;
+import '../../domain/shortcut/app_shortcuts.dart' as _i337;
 import '../../domain/transit/repository/recent_points.dart' as _i496;
 import '../../domain/transit/repository/station_search.dart' as _i621;
 import '../../domain/transit/repository/transit_cache.dart' as _i857;
@@ -224,6 +238,10 @@ import '../../domain/transit/usecase/search_stations.dart' as _i341;
 import '../../domain/transit/usecase/transit_api_key.dart' as _i920;
 import '../../domain/transit/usecase/transit_point_suggestions.dart' as _i221;
 import '../../domain/transit/usecase/verify_transit_key.dart' as _i1051;
+import '../../domain/translate/translate_photo_store.dart' as _i565;
+import '../../domain/translate/translate_settings.dart' as _i227;
+import '../../domain/translate/translation_repository.dart' as _i730;
+import '../../domain/translate/translator.dart' as _i677;
 import '../../domain/walk/ai_action/walk_actions.dart' as _i84;
 import '../../domain/walk/repository/activity_repository.dart' as _i204;
 import '../../domain/walk/usecase/walk_use_case.dart' as _i5;
@@ -232,6 +250,7 @@ import '../../domain/weather/weather_cache.dart' as _i858;
 import '../../domain/weather/weather_locator.dart' as _i283;
 import '../../presentation/backup/cubit/backup_cubit.dart' as _i221;
 import '../../presentation/chat/attachment/chat_file_picker.dart' as _i211;
+import '../../presentation/chat/chat_open_requests.dart' as _i452;
 import '../../presentation/chat/workspace/workspace_share.dart' as _i835;
 import '../../presentation/diary/media_picker.dart' as _i287;
 import '../../presentation/lock/media_pick_guard.dart' as _i488;
@@ -303,6 +322,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.scheduleDatabase(),
       dispose: _i291.disposeScheduleDatabase,
     );
+    gh.lazySingleton<_i39.TranslateDatabase>(
+      () => registerModule.translateDatabase(),
+      dispose: _i291.disposeTranslateDatabase,
+    );
     gh.lazySingleton<_i715.RingScreen>(() => _i715.RingScreen());
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
@@ -310,10 +333,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i471.AiActionChanges>(() => _i471.AiActionChanges());
     gh.lazySingleton<_i354.AiScreenRequests>(() => _i354.AiScreenRequests());
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
+    gh.lazySingleton<_i525.MemoryNotices>(
+      () => _i525.MemoryNotices(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i465.TodoFormTools>(() => const _i465.TodoFormTools());
     gh.lazySingleton<_i306.OpenConversation>(() => _i306.OpenConversation());
     gh.lazySingleton<_i155.WorkspaceChanges>(() => _i155.WorkspaceChanges());
     gh.lazySingleton<_i697.AiDiaryAccess>(() => _i697.AiDiaryAccess());
+    gh.lazySingleton<_i452.ChatOpenRequests>(
+      () => _i452.ChatOpenRequests(),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i488.MediaPickGuard>(() => _i488.MediaPickGuard());
     gh.lazySingleton<_i98.MapOpenRequests>(
       () => _i98.MapOpenRequests(),
@@ -334,6 +365,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i194.ScreenLockSettings>(
       () => _i952.ChannelScreenLockSettings(),
     );
+    gh.lazySingleton<_i730.TranslationRepository>(
+      () => _i317.DriftTranslationRepository(gh<_i39.TranslateDatabase>()),
+    );
     gh.lazySingleton<_i752.ChatHistoryRepository>(
       () => _i991.DriftChatHistoryRepository(
         gh<_i933.ChatDatabase>(),
@@ -345,6 +379,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.diaryRoot,
       instanceName: 'diaryRoot',
       preResolve: true,
+    );
+    gh.lazySingleton<_i337.AppShortcuts>(
+      () => const _i476.ChannelAppShortcuts(),
     );
     gh.lazySingleton<_i287.MediaPicker>(
       () => _i287.MediaPicker(gh<_i488.MediaPickGuard>()),
@@ -446,6 +483,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i935.ImageGenerator>(
       () => _i857.OpenAiImageGenerator(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i227.TranslateSettings>(
+      () => _i920.PrefsTranslateSettings(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i920.TransitApiKey>(
       () => registerModule.transitApiKey(
         gh<_i910.TransitKeyStore>(),
@@ -505,6 +545,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i483.MapStylePreferences>(
       () => _i478.PrefsMapStylePreferences(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i688.TranslateBackupArea>(
+      () => registerModule.translateBackupArea(
+        gh<_i39.TranslateDatabase>(),
+        gh<_i460.SharedPreferences>(),
+        gh<_i497.Directory>(instanceName: 'appDocs'),
+      ),
+    );
     gh.lazySingleton<_i625.BackupPreferences>(
       () => _i134.PrefsBackupPreferences(gh<_i460.SharedPreferences>()),
     );
@@ -519,6 +566,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i519.Client>(),
         gh<_i546.CommuteApiKeys>(),
         gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i565.TranslatePhotoStore>(
+      () => _i503.FileTranslatePhotoStore(
+        gh<_i497.Directory>(instanceName: 'appDocs'),
       ),
     );
     gh.lazySingleton<_i961.HolidayCalendar>(
@@ -594,6 +646,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i130.RoutePreferenceRepository>(
       () => _i644.PrefsRoutePreferenceRepository(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i1036.MemorySchedule>(
+      () => _i262.PrefsMemorySchedule(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i714.EventReminderScheduler>(
       () => _i591.ChannelEventReminderScheduler(
@@ -683,6 +738,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i488.RouteFinder>(),
         gh<_i960.SubwayArrivalSource>(),
         gh<_i546.CommuteApiKeys>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i677.Translator>(
+      () => _i677.Translator(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i227.TranslateSettings>(),
+        gh<_i730.TranslationRepository>(),
+        gh<_i565.TranslatePhotoStore>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
       ),
     );
@@ -784,6 +852,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i14.FeedActions>(
       () => _i14.FeedActions(gh<_i540.FeedRepository>()),
     );
+    gh.lazySingleton<_i873.AlarmUseCase>(
+      () => _i873.DefaultAlarmUseCase(
+        gh<_i296.AlarmRepository>(),
+        gh<_i702.AlarmScheduler>(),
+        gh<_i494.Clock>(),
+        gh<_i297.ReminderScheduler>(),
+        gh<_i961.HolidayCalendar>(),
+        gh<_i91.SettingsRepository>(),
+        gh<_i353.RingLogSource>(),
+        gh<_i920.NextAlarmWidget>(),
+        gh<_i361.RingArchive>(),
+      ),
+    );
     gh.lazySingleton<_i58.MapStyleCubit>(
       () => _i58.MapStyleCubit(gh<_i483.MapStylePreferences>()),
       dispose: (i) => i.close(),
@@ -808,6 +889,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i713.AlarmBackupArea>(
+      () => registerModule.alarmBackupArea(
+        gh<_i460.SharedPreferences>(),
+        gh<_i869.RingArchiveDatabase>(),
+        gh<_i497.Directory>(instanceName: 'alarmSoundsRoot'),
+        gh<_i873.AlarmUseCase>(),
+        gh<_i933.AlarmPermissions>(),
+      ),
+    );
     gh.lazySingleton<_i283.WeatherLocator>(
       () => _i1033.WeatherLocationSource(
         gh<_i645.LocationAccess>(),
@@ -824,6 +914,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i626.RingArchiver>(
+      () => _i626.RingArchiver(
+        gh<_i353.RingLogSource>(),
+        gh<_i361.RingArchive>(),
+        gh<_i873.AlarmUseCase>(),
+      ),
+    );
     gh.factory<_i916.ScheduleCubit>(
       () => _i916.ScheduleCubit(
         gh<_i870.ScheduleUseCase>(),
@@ -837,16 +934,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
       ),
     );
-    gh.lazySingleton<_i873.AlarmUseCase>(
-      () => _i873.DefaultAlarmUseCase(
-        gh<_i296.AlarmRepository>(),
-        gh<_i702.AlarmScheduler>(),
+    gh.lazySingleton<_i923.TasteSignals>(
+      () => _i923.TasteSignals(
+        gh<_i122.DiaryRepository>(),
+        gh<_i361.RingArchive>(),
+        gh<_i540.FeedRepository>(),
         gh<_i494.Clock>(),
-        gh<_i297.ReminderScheduler>(),
-        gh<_i961.HolidayCalendar>(),
-        gh<_i91.SettingsRepository>(),
-        gh<_i353.RingLogSource>(),
-        gh<_i920.NextAlarmWidget>(),
       ),
     );
     gh.lazySingleton<_i935.ImageTools>(
@@ -891,6 +984,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i444.ScheduleDatabase>(),
         gh<_i460.SharedPreferences>(),
         gh<_i870.ScheduleUseCase>(),
+      ),
+    );
+    gh.lazySingleton<List<_i355.BackupAreaSource>>(
+      () => registerModule.backupAreas(
+        gh<_i16.DiaryBackupArea>(),
+        gh<_i809.ChatBackupArea>(),
+        gh<_i905.WikiBackupArea>(),
+        gh<_i713.AlarmBackupArea>(),
+        gh<_i830.SettingsBackupArea>(),
+        gh<_i764.LocationBackupArea>(),
+        gh<_i687.ScheduleBackupArea>(),
+        gh<_i688.TranslateBackupArea>(),
       ),
     );
     gh.factory<_i510.FindTransitRoutes>(
@@ -993,6 +1098,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i70.LifeTools>(
+      () => _i70.LifeTools(
+        gh<_i122.DiaryRepository>(),
+        gh<_i204.ActivityRepository>(),
+        gh<_i626.RingArchiver>(),
+        gh<_i361.RingArchive>(),
+        gh<_i858.ChatImageSource>(),
+        gh<_i361.LocationTools>(),
+        gh<_i553.AlarmTools>(),
+        gh<_i313.WeatherTools>(),
+      ),
+    );
     gh.lazySingleton<_i756.DiaryActions>(
       () => _i756.DiaryActions(
         gh<_i567.DiaryUseCase>(),
@@ -1028,15 +1145,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i713.AlarmBackupArea>(
-      () => registerModule.alarmBackupArea(
-        gh<_i460.SharedPreferences>(),
-        gh<_i869.RingArchiveDatabase>(),
-        gh<_i497.Directory>(instanceName: 'alarmSoundsRoot'),
-        gh<_i873.AlarmUseCase>(),
-        gh<_i933.AlarmPermissions>(),
-      ),
-    );
     gh.lazySingleton<_i870.WikiDistiller>(
       () => _i870.WikiDistiller(
         gh<_i1004.ChatModelRegistry>(),
@@ -1051,73 +1159,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
         catalog: gh<_i880.ChatModelCatalog>(),
-      ),
-    );
-    gh.lazySingleton<_i626.RingArchiver>(
-      () => _i626.RingArchiver(
-        gh<_i353.RingLogSource>(),
-        gh<_i361.RingArchive>(),
-        gh<_i873.AlarmUseCase>(),
-      ),
-    );
-    gh.factory<_i245.TransitCubit>(
-      () => _i245.TransitCubit(
-        gh<_i510.FindTransitRoutes>(),
-        gh<_i693.PlaceSource>(),
-        gh<_i496.RecentPoints>(),
-        gh<_i910.TransitKeyStore>(),
-      ),
-    );
-    gh.lazySingleton<_i286.AiActions>(
-      () => _i286.AiActions(
-        gh<_i723.EventActions>(),
-        gh<_i840.TodoActions>(),
-        gh<_i407.AlarmActions>(),
-        gh<_i756.DiaryActions>(),
-        gh<_i84.WalkActions>(),
-        gh<_i14.FeedActions>(),
-        gh<_i569.AppActions>(),
-      ),
-    );
-    gh.lazySingleton<_i1056.AiFillForms>(
-      () => _i1056.AiFillForms(
-        gh<_i1072.EventFormTools>(),
-        gh<_i465.TodoFormTools>(),
-        gh<_i198.AlarmFormTools>(),
-        gh<_i239.DiaryFormTools>(),
-      ),
-    );
-    gh.lazySingleton<List<_i355.BackupAreaSource>>(
-      () => registerModule.backupAreas(
-        gh<_i16.DiaryBackupArea>(),
-        gh<_i809.ChatBackupArea>(),
-        gh<_i905.WikiBackupArea>(),
-        gh<_i713.AlarmBackupArea>(),
-        gh<_i830.SettingsBackupArea>(),
-        gh<_i764.LocationBackupArea>(),
-        gh<_i687.ScheduleBackupArea>(),
-      ),
-    );
-    gh.lazySingleton<_i640.ChatMemorizer>(
-      () => _i640.ChatMemorizer(
-        gh<_i870.WikiDistiller>(),
-        gh<_i46.ChatMemoryStore>(),
-        gh<_i752.ChatHistoryRepository>(),
-        gh<_i624.WikiRepository>(),
-        gh<_i111.ChatSettings>(),
-        gh<_i69.ChatMemorySettings>(),
-      ),
-    );
-    gh.lazySingleton<_i70.LifeTools>(
-      () => _i70.LifeTools(
-        gh<_i122.DiaryRepository>(),
-        gh<_i204.ActivityRepository>(),
-        gh<_i626.RingArchiver>(),
-        gh<_i361.RingArchive>(),
-        gh<_i858.ChatImageSource>(),
-        gh<_i361.LocationTools>(),
-        gh<_i553.AlarmTools>(),
-        gh<_i313.WeatherTools>(),
       ),
     );
     gh.lazySingleton<_i502.ChatSession>(
@@ -1151,6 +1192,87 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1041.BackupFiles>(),
       ),
     );
+    gh.factory<_i245.TransitCubit>(
+      () => _i245.TransitCubit(
+        gh<_i510.FindTransitRoutes>(),
+        gh<_i693.PlaceSource>(),
+        gh<_i496.RecentPoints>(),
+        gh<_i910.TransitKeyStore>(),
+      ),
+    );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(
+        gh<_i723.EventActions>(),
+        gh<_i840.TodoActions>(),
+        gh<_i407.AlarmActions>(),
+        gh<_i756.DiaryActions>(),
+        gh<_i84.WalkActions>(),
+        gh<_i14.FeedActions>(),
+        gh<_i569.AppActions>(),
+      ),
+    );
+    gh.lazySingleton<_i1056.AiFillForms>(
+      () => _i1056.AiFillForms(
+        gh<_i1072.EventFormTools>(),
+        gh<_i465.TodoFormTools>(),
+        gh<_i198.AlarmFormTools>(),
+        gh<_i239.DiaryFormTools>(),
+      ),
+    );
+    gh.lazySingleton<_i983.TasteProfiler>(
+      () => _i983.TasteProfiler(
+        gh<_i870.WikiDistiller>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i1036.MemorySchedule>(),
+        gh<_i923.TasteSignals>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i640.ChatMemorizer>(
+      () => _i640.ChatMemorizer(
+        gh<_i870.WikiDistiller>(),
+        gh<_i46.ChatMemoryStore>(),
+        gh<_i752.ChatHistoryRepository>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i525.MemoryNotices>(),
+      ),
+    );
+    gh.factory<_i221.BackupCubit>(
+      () => _i221.BackupCubit(
+        gh<_i1000.BackupService>(),
+        gh<_i1041.BackupFiles>(),
+        gh<_i925.BackupFileProbe>(),
+        gh<_i625.BackupPreferences>(),
+        gh<_i494.Clock>(),
+        gh<_i488.MediaPickGuard>(),
+      ),
+    );
+    gh.lazySingleton<_i913.DiaryMemorizer>(
+      () => _i913.DiaryMemorizer(
+        gh<_i870.WikiDistiller>(),
+        gh<_i122.DiaryRepository>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i69.ChatMemorySettings>(),
+        gh<_i1036.MemorySchedule>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i737.AutoMemory>(
+      () => _i737.AutoMemory(
+        gh<_i640.ChatMemorizer>(),
+        gh<_i913.DiaryMemorizer>(),
+        gh<_i983.TasteProfiler>(),
+        gh<_i525.MemoryNotices>(),
+        gh<_i111.ChatSettings>(),
+      ),
+    );
     gh.lazySingleton<_i502.ChatSession>(
       () => aiModeModule.aiModeSession(
         gh<_i1004.ChatModelRegistry>(),
@@ -1170,16 +1292,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i286.AiActions>(),
       ),
       instanceName: 'aiModeSession',
-    );
-    gh.factory<_i221.BackupCubit>(
-      () => _i221.BackupCubit(
-        gh<_i1000.BackupService>(),
-        gh<_i1041.BackupFiles>(),
-        gh<_i925.BackupFileProbe>(),
-        gh<_i625.BackupPreferences>(),
-        gh<_i494.Clock>(),
-        gh<_i488.MediaPickGuard>(),
-      ),
     );
     return this;
   }

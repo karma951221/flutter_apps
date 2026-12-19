@@ -7,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../domain/diary/entity/diary_entry.dart';
+import '../../../domain/diary/entity/spot.dart';
 import '../../../domain/location/entity/day_track.dart';
 import '../../../domain/location/entity/map_style.dart';
 import '../../../domain/location/entity/timeline_item.dart';
@@ -49,6 +50,8 @@ class TrackMap extends StatefulWidget {
     this.topInset = 0,
     this.initialCamera,
     this.style = MapStyle.fallback,
+    this.diarySpots = const [],
+    this.onOpenSpot,
     super.key,
   });
 
@@ -75,6 +78,12 @@ class TrackMap extends StatefulWidget {
 
   /// 핀으로 찍을 일기(좌표 있는 것).
   final List<DiaryEntry> entries;
+
+  /// 이 기간의 일기 장소 묶음 — 묶인 기록은 장소마다 핀 하나(스펙 2026-12-17).
+  final List<SpotSummary> diarySpots;
+
+  /// 장소 핀을 눌렀을 때. null 이면 장소 핀도 미리보기를 띄운다.
+  final ValueChanged<String>? onOpenSpot;
   final Object fitKey;
   final ValueChanged<DiaryEntry> onOpenEntry;
   final bool faint;
@@ -543,6 +552,8 @@ class TrackMapState extends State<TrackMap> {
         ],
         EntryPinLayer(
           entries: widget.entries,
+          spots: widget.diarySpots,
+          onOpenSpot: widget.onOpenSpot,
           selected: _selectedPin,
           onSelect: (id) => setState(() {
             _selectedPin = id;

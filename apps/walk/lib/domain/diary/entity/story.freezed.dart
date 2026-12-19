@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Story {
 
- String get id; String get title; StoryStatus get status; DateTime get startedAt; DateTime? get endedAt; String? get coverMediaId; DateTime? get lastPostedAt; DateTime get createdAt;
+ String get id; String get title; StoryStatus get status; DateTime get startedAt; DateTime? get endedAt; String? get coverMediaId; DateTime? get lastPostedAt; DateTime get createdAt; bool get autoCreated;
 /// Create a copy of Story
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $StoryCopyWith<Story> get copyWith => _$StoryCopyWithImpl<Story>(this as Story, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Story&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.coverMediaId, coverMediaId) || other.coverMediaId == coverMediaId)&&(identical(other.lastPostedAt, lastPostedAt) || other.lastPostedAt == lastPostedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Story&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.coverMediaId, coverMediaId) || other.coverMediaId == coverMediaId)&&(identical(other.lastPostedAt, lastPostedAt) || other.lastPostedAt == lastPostedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.autoCreated, autoCreated) || other.autoCreated == autoCreated));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,status,startedAt,endedAt,coverMediaId,lastPostedAt,createdAt);
+int get hashCode => Object.hash(runtimeType,id,title,status,startedAt,endedAt,coverMediaId,lastPostedAt,createdAt,autoCreated);
 
 @override
 String toString() {
-  return 'Story(id: $id, title: $title, status: $status, startedAt: $startedAt, endedAt: $endedAt, coverMediaId: $coverMediaId, lastPostedAt: $lastPostedAt, createdAt: $createdAt)';
+  return 'Story(id: $id, title: $title, status: $status, startedAt: $startedAt, endedAt: $endedAt, coverMediaId: $coverMediaId, lastPostedAt: $lastPostedAt, createdAt: $createdAt, autoCreated: $autoCreated)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $StoryCopyWith<$Res>  {
   factory $StoryCopyWith(Story value, $Res Function(Story) _then) = _$StoryCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, StoryStatus status, DateTime startedAt, DateTime? endedAt, String? coverMediaId, DateTime? lastPostedAt, DateTime createdAt
+ String id, String title, StoryStatus status, DateTime startedAt, DateTime? endedAt, String? coverMediaId, DateTime? lastPostedAt, DateTime createdAt, bool autoCreated
 });
 
 
@@ -62,7 +62,7 @@ class _$StoryCopyWithImpl<$Res>
 
 /// Create a copy of Story
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? status = null,Object? startedAt = null,Object? endedAt = freezed,Object? coverMediaId = freezed,Object? lastPostedAt = freezed,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? status = null,Object? startedAt = null,Object? endedAt = freezed,Object? coverMediaId = freezed,Object? lastPostedAt = freezed,Object? createdAt = null,Object? autoCreated = null,}) {
   return _then(Story(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -72,7 +72,8 @@ as DateTime,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cas
 as DateTime?,coverMediaId: freezed == coverMediaId ? _self.coverMediaId : coverMediaId // ignore: cast_nullable_to_non_nullable
 as String?,lastPostedAt: freezed == lastPostedAt ? _self.lastPostedAt : lastPostedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,autoCreated: null == autoCreated ? _self.autoCreated : autoCreated // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

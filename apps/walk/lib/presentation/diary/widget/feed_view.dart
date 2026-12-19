@@ -11,7 +11,8 @@ import 'story_avatar.dart';
 import '../../common/row_actions_sheet.dart';
 
 /// 피드 카드 동작(머리의 고치기 아이콘 · 길게 누르기 시트). 화면이 `entry_actions` 로 잇는다.
-enum FeedEntryAction { edit, move, trash }
+/// [place] 는 좌표 있는 기록에만 보인다(장소 정리, 스펙 2026-12-17).
+enum FeedEntryAction { edit, move, place, trash }
 
 /// 피드(스펙 2026-11-15 §F5, 일반 피드식): 기록마다 카드. 머리는 날짜 · 시각 + 장소, 스토리 이름은
 /// '일상'이 아닐 때만 작은 글씨로(누르면 [onOpenStory]) · 고치기 아이콘. 카드를 길게 누르면
@@ -188,6 +189,13 @@ class _FeedCard extends StatelessWidget {
           label: l10n.walkDiaryEntryMove,
           icon: Icons.drive_file_move_outline,
         ),
+        if (entry.location?.hasCoordinates ?? false)
+          RowAction(
+            key: const Key('feed-action-place'),
+            value: FeedEntryAction.place,
+            label: l10n.walkDiaryEntryPlace,
+            icon: Icons.place_outlined,
+          ),
         RowAction(
           key: const Key('feed-action-trash'),
           value: FeedEntryAction.trash,

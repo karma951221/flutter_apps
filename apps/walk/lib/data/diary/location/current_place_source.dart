@@ -7,7 +7,7 @@ import '../../../domain/diary/location/place_lookup.dart';
 import '../../../domain/diary/location/place_source.dart';
 
 /// 지금 위치를 읽고 [PlaceNamer] 로 이름을 붙인다. 권한은 [LocationAccess] 가
-/// 세션당 한 번만 묻는다.
+/// 세션당 한 번만 묻는다(`ask: false` 면 묻지 않고 확인만).
 class CurrentPlaceSource implements PlaceSource {
   CurrentPlaceSource(
     this._access,
@@ -22,9 +22,10 @@ class CurrentPlaceSource implements PlaceSource {
   final Duration timeout;
 
   @override
-  Future<EntryLocation?> current() async {
+  Future<EntryLocation?> current({bool ask = true}) async {
     try {
-      if (await _access.ensure() != LocationAccessStatus.granted) return null;
+      final status = ask ? await _access.ensure() : await _access.check();
+      if (status != LocationAccessStatus.granted) return null;
       final position = await _gateway
           .getCurrentPosition(accuracy: LocationAccuracy.high, timeout: timeout)
           .timeout(timeout);
@@ -32,14 +33,18 @@ class CurrentPlaceSource implements PlaceSource {
         position.latitude,
         position.longitude,
       );
-      return EntryLocation(
-        placeName: switch (lookup) {
-          PlaceNamed(:final name) => name,
-          PlaceNoName() || PlaceOffline() => null,
-        },
-        lat: position.latitude,
-        lng: position.longitude,
-      );
+      return switch (lookup) {
+        PlaceNamed(:final name, :final address) => EntryLocation(
+          placeName: name,
+          addressDetail: address,
+          lat: position.latitude,
+          lng: position.longitude,
+        ),
+        PlaceNoName() || PlaceOffline() => EntryLocation(
+          lat: position.latitude,
+          lng: position.longitude,
+        ),
+      };
     } on Object {
       return null;
     }

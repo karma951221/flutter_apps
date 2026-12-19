@@ -18,7 +18,14 @@ class DriftChatHistoryRepository implements ChatHistoryRepository {
   final Clock _clock;
 
   @override
-  Stream<List<Conversation>> conversations() {
+  Stream<List<Conversation>> conversations() => _watchList();
+
+  @override
+  Stream<Conversation?> latest() =>
+      _watchList(limit: 1).map((list) => list.firstOrNull).distinct();
+
+  /// updatedAt · createdAt 최근 순 목록(턴 수 포함). [limit] 이 있으면 그만큼만.
+  Stream<List<Conversation>> _watchList({int? limit}) {
     final c = _db.conversations;
     final t = _db.chatTurns;
     final turnCount = t.seq.count();
@@ -36,6 +43,7 @@ class DriftChatHistoryRepository implements ChatHistoryRepository {
             OrderingTerm.desc(c.updatedAt),
             OrderingTerm.desc(c.createdAt),
           ]);
+    if (limit != null) query.limit(limit);
     return query.watch().map(
       (rows) => [
         for (final r in rows)

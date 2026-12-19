@@ -11,6 +11,8 @@ import 'package:l10n/l10n.dart';
 import '../../../core/background/background_task.dart';
 import '../../../core/di/ai_mode_module.dart';
 import '../../../core/ring_screen.dart';
+import '../../../domain/shortcut/app_shortcuts.dart';
+import '../../../domain/translate/translator.dart';
 import '../../../domain/alarm/holiday/holiday_calendar.dart';
 import '../../../domain/alarm/holiday/holiday_calendar_access.dart';
 import '../../../domain/alarm/permission/alarm_permissions.dart';
@@ -22,9 +24,11 @@ import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/ai_action/ai_screen.dart';
 import '../../../domain/ai_action/speech_input.dart';
 import '../../../domain/chat/chat_history_settings.dart';
-import '../../../domain/diary/ai_action/ai_diary_access.dart';
+import '../../../domain/chat/memory/auto_memory.dart';
+import '../../../domain/chat/memory/memory_notices.dart';
 import '../../../domain/chat/usecase/chat_history_pruner.dart';
 import '../../../domain/chat/usecase/chat_model_choice.dart';
+import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/repository/diary_preferences.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
@@ -43,8 +47,12 @@ import '../../ai_mode/cubit/ai_mode_cubit.dart';
 import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../ai_mode/widget/ai_mode_panel.dart';
 import '../../alarm/cubit/alarm_list_cubit.dart';
+import '../../alarm/page/alarm_list_page.dart';
 import '../../chat/chat_back_controller.dart';
+import '../../chat/chat_open_requests.dart';
 import '../../chat/page/chat_tab.dart';
+import '../../chat/wiki/memory_notice_presenter.dart';
+import '../../chat/wiki/open_wiki.dart';
 import '../../diary/page/diary_tab.dart';
 import '../../feed/page/feed_tab.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
@@ -59,6 +67,7 @@ import '../../settings/cubit/diary_settings_cubit.dart';
 import '../../settings/cubit/holiday_settings_cubit.dart';
 import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
+import '../../translate/translate_flow.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/cubit/theme_cubit.dart';
 import '../../settings/page/settings_tab.dart';
@@ -94,6 +103,10 @@ enum ShellTab { tools, log, feed, chat, settings }
 /// 게이트와 설정 화면(잠금 설정 뒤 `configChanged`)이 같은 것을 본다. 앱 생명주기(pause · resume)를 넘겨
 /// 백그라운드 경과로 다시 잠근다. 알람 울림 화면은 셸 바깥 라우트라 일기 잠금과 무관하다.
 /// 시작할 때 일기 고아 미디어 청소([DiaryUseCase.cleanOrphans])를 한 번, 기다리지 않고 부른다.
+///
+/// 자동 기억(2026-12-16): 시작 · 복귀 · 잠금이 풀릴 때 [AutoMemory.onAppActive](일기 자동 기억 ·
+/// 취향 프로필)를 기다리지 않고 부르고, 위키에 남긴 결과([MemoryNotices])는 알릴 수 있을 때
+/// "위키에 n개 기억했어요 [보기]" 스낵바 하나로 묶어 알린다([MemoryNoticePresenter]).
 class MainShellPage extends StatefulWidget {
   const MainShellPage({super.key});
 
@@ -145,6 +158,10 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
 
   /// 물어보기 탭이 뒤로가기를 먼저 받는다(대화 → 첫 화면).
   final _chatBack = ChatBackController();
+
+  /// 자동 기억 결과를 조용한 스낵바로 알린다. 테스트 셸에 [MemoryNotices] 가 없으면 null.
+  MemoryNoticePresenter? _memoryNotice;
+  StreamSubscription<DiaryLockState>? _lockChanges;
 
   /// 기본 탭에서 뒤로가기를 처음 누른 시각. [_exitWindow] 안에 다시 누르면 앱을 닫는다.
   DateTime? _exitArmedAt;
@@ -244,6 +261,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   ModalRoute<void>? _route;
   StreamSubscription<Story>? _mapRequests;
 
+  /// 셸 위 화면(번역 결과)이 물어보기 대화를 열어 달라고 했다.
+  StreamSubscription<void>? _chatTabRequests;
+
   /// 지도 cubit 들이 있는 아래 context — 스토리 뷰어의 요청(`MapOpenRequests`)이 cubit 을 만들며 읽는다.
   BuildContext? _providerContext;
 
@@ -274,8 +294,25 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _ringScreen.addListener(_onRingScreen);
     _diaryLock.start();
     _mapRequests = getIt<MapOpenRequests>().requests.listen(_openMapForStory);
+    if (getIt.isRegistered<ChatOpenRequests>()) {
+      _chatTabRequests = getIt<ChatOpenRequests>().tabRequests.listen(
+        (_) => _openChatTab(),
+      );
+    }
+    if (getIt.isRegistered<MemoryNotices>()) {
+      _memoryNotice = MemoryNoticePresenter(
+        getIt<MemoryNotices>(),
+        canShow: _canShowMemoryNotice,
+        show: _showMemoryNotice,
+      )..start();
+    }
+    _lockChanges = _diaryLock.stream.listen(_onLockChanged);
     // 앱 시작 청소는 화면을 막지 않는다. 실패해도 다음 시작에 다시 한다.
     unawaited(getIt<DiaryUseCase>().cleanOrphans().catchError((Object _) {}));
+    // 지난번에 받던 중 끊긴 번역을 정리한다(시작 한 번 — 복귀 때는 받는 중일 수 있다).
+    if (getIt.isRegistered<Translator>()) {
+      unawaited(getIt<Translator>().settleInterrupted());
+    }
     _alarms.load();
     // AI 모드가 알람을 바꾸면 목록을 다시 읽는다 — 알람 목록은 저장소 변화를 듣지 않는다.
     // 물어보기 탭과 AI 모드가 같이 낸다.
@@ -330,6 +367,16 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     unawaited(context.read<MapViewCubit>().show(MapPeriod.story(story)));
   }
 
+  /// 셸 위 화면들을 닫고 물어보기 탭으로 — 대화를 여는 일은 탭이 [ChatOpenRequests] 로 받는다.
+  void _openChatTab() {
+    if (!mounted) return;
+    final shellRoute = _route;
+    if (shellRoute != null) {
+      Navigator.of(context).popUntil((route) => route == shellRoute);
+    }
+    _select(ShellTab.chat);
+  }
+
   /// 백그라운드로 간다. 입력 포커스를 놓아 키보드를 닫는다 — 키보드가 열린 채 나갔다 오면
   /// 엔진이 받은 IME inset 이 키보드 높이로 남아(stale), 물어보기 입력 줄이 화면 중간에 뜨는
   /// 일이 있었다(실기기 QA). 돌아와서 다시 누르면 키보드가 열린다.
@@ -341,6 +388,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   void _onResume() {
     _diaryLock.onResumed();
     _refresh(syncSchedule: true);
+    _memoryNotice?.poke();
     _refreshMap();
     // 시스템 창(권한 · 위치 정확도)이 닫힌 inactive → resumed 는 복귀가 아니다 — 날씨는 다시 읽지 않는다.
     final backgrounded = _wentBackground;
@@ -388,6 +436,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     backgroundChannel.setMethodCallHandler(null);
     _ringScreen.removeListener(_onRingScreen);
     unawaited(_mapRequests?.cancel());
+    unawaited(_chatTabRequests?.cancel());
+    unawaited(_lockChanges?.cancel());
+    _memoryNotice?.dispose();
     appRouteObserver.unsubscribe(this);
     _lifecycle.dispose();
     _alarms.close();
@@ -413,6 +464,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   @override
   void didPopNext() {
     setState(() => _covered = false);
+    _memoryNotice?.poke();
     unawaited(_refresh(syncSchedule: false));
     // 지도 설정(모두 지우기 · 기록 켜기) · 스토리 뷰어에서 돌아왔다 — 지도가 보이면 다시 읽는다.
     _refreshMap();
@@ -429,6 +481,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   /// 그 회차의 상세를 연다 — 뒤의 일을 기다리지 않는다.
   Future<void> _refresh({required bool syncSchedule}) async {
     await _openFromHomeWidget();
+    await _openFromShortcut();
     unawaited(_openFromEventReminder());
     await awaitBackgroundIdle();
     await _reload(_alarmUseCase.sync);
@@ -439,6 +492,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     unawaited(getIt<RingArchiver>().archive().catchError((Object _) {}));
     // 보관 기간이 지난 대화 · 13개월 지난 사용량을 지운다. 화면을 막지 않는다.
     unawaited(getIt<ChatHistoryPruner>().prune());
+    // 일기 자동 기억(하루 한 번) · 취향 프로필(일주일 한 번) — 시작 · 복귀에만.
+    if (syncSchedule) _runAutoMemory();
     unawaited(_purgeScheduleTrash());
   }
 
@@ -526,6 +581,26 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     }
   }
 
+  /// 앱 바로가기로 열었으면(시작 · 복귀) — 번역이면 위 화면을 닫고 도구 › 번역으로 가서 카메라를 연다(D6).
+  Future<void> _openFromShortcut() async {
+    if (!getIt.isRegistered<AppShortcuts>()) return;
+    final shortcut = await getIt<AppShortcuts>().take();
+    if (shortcut == null || !mounted) return;
+    switch (shortcut) {
+      case AppShortcut.translate:
+        final shellRoute = _route;
+        if (shellRoute != null) {
+          Navigator.of(context).popUntil((route) => route == shellRoute);
+        }
+        setState(() {
+          _tab = ShellTab.tools;
+          _toolsSection = ToolsSection.translate;
+        });
+        // 키가 없으면 startTranslate 가 아무것도 하지 않고, 탭이 키 안내를 보인다.
+        unawaited(startTranslate(context, camera: true));
+    }
+  }
+
   /// 일정 알림을 눌러 열었으면 그 회차를 연다([_openHeldReminder]). 네이티브는 한 번만 준다
   /// ([EventReminderScheduler.takeOpen]) — 더 새로 누른 것이 들고 있던 것을 대신한다.
   Future<void> _openFromEventReminder() async {
@@ -580,6 +655,56 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     // 물어보기 탭은 자기 입력 줄이 있다 — AI 모드 줄을 겹쳐 두지 않는다.
     if (tab == ShellTab.chat) unawaited(_aiMode?.dismiss());
     setState(() => _tab = tab);
+    _memoryNotice?.poke();
+  }
+
+  /// 일기 자동 기억 · 취향 프로필을 돌린다(각자 하루 · 일주일 규칙을 본다). 잠긴 동안은 일기를
+  /// 보내지 않는다 — 풀리면 [_onLockChanged] 가 다시 부른다. 화면을 막지 않는다.
+  void _runAutoMemory() {
+    if (!getIt.isRegistered<AutoMemory>()) return;
+    unawaited(
+      getIt<AutoMemory>().onAppActive(
+        canRun: () => mounted && _diaryLock.state is LockUnlocked,
+      ),
+    );
+  }
+
+  void _onLockChanged(DiaryLockState state) {
+    if (state is! LockUnlocked) return;
+    _runAutoMemory();
+    _memoryNotice?.poke();
+  }
+
+  /// 앱이 앞에 있고 · 위에 얹힌 화면이 없고 · 잠겨 있지 않고 · 답하는 중이 아닐 때.
+  bool _canShowMemoryNotice() {
+    if (!mounted || _covered || _diaryLock.state is! LockUnlocked) return false;
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) return false;
+    return !(getIt.isRegistered<ChatSession>() && getIt<ChatSession>().busy);
+  }
+
+  /// "위키에 n개 기억했어요 [보기]" — 저절로 닫힌다.
+  void _showMemoryNotice(MemorizeOutcome outcome) {
+    final l10n = AppLocalizations.of(context);
+    AppSnackBar.show(
+      context,
+      message: l10n.walkChatMemorySaved(outcome.total),
+      actionLabel: l10n.walkChatMemoryView,
+      onAction: () => unawaited(_openWikiFromNotice()),
+      persist: false,
+    );
+  }
+
+  /// 스낵바 [보기] — 위키를 잠금 아래로 연다. 메모에서 [대화 보기]를 고르면 물어보기 탭에서 그 대화를 연다.
+  Future<void> _openWikiFromNotice() async {
+    final context = _providerContext;
+    if (context == null || !context.mounted) return;
+    final id = await openWikiPage(context);
+    if (id == null || !mounted) return;
+    _select(ShellTab.chat);
+    if (getIt.isRegistered<ChatOpenRequests>()) {
+      getIt<ChatOpenRequests>().open(id);
+    }
   }
 
   /// AI 모드에 보내는 "지금 화면" 한 줄. 모델이 "이거 · 여기" 를 풀 때 쓴다(모델용 — 현지화하지 않는다).
@@ -589,6 +714,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         ToolsSection.alarm => '알람',
         ToolsSection.schedule => '일정',
         ToolsSection.weather => '날씨',
+        ToolsSection.translate => '번역',
       }}',
     ShellTab.log =>
       '기록 › ${switch (_logSection) {
@@ -616,9 +742,6 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     final ai = _aiMode;
     if (ai == null || _tab == ShellTab.chat) return feature;
     final l10n = AppLocalizations.of(context);
-    // 도구 › 알람은 ＋ 를 알람 화면이 자기 Scaffold 에 둔다 — 같은 자리라 ✨ 를 그 위로 비킨다.
-    final alarmAdd =
-        _tab == ShellTab.tools && _toolsSection == ToolsSection.alarm;
     return BlocBuilder<AiModeCubit, AiModeState>(
       bloc: ai,
       buildWhen: (a, b) => a.open != b.open,
@@ -637,9 +760,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
           if (feature != null) ...[
             const SizedBox(height: AppSpacing.md),
             feature,
-          ] else if (alarmAdd)
-            // FloatingActionButton 기본 크기(56) + 사이.
-            const SizedBox(height: 56 + AppSpacing.md),
+          ],
         ],
       ),
     );
@@ -771,8 +892,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   );
                 },
               ),
-              // 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바가 뜨는 이 Scaffold 에 있어야 위로 비킨다.
+              // 알람 · 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
               floatingActionButton: _fab(switch (_tab) {
+                ShellTab.tools when _toolsSection == ToolsSection.alarm =>
+                  const AlarmNewButton(),
                 ShellTab.log when _logSection == LogSection.diary =>
                   const DiaryNewEntryButton(),
                 ShellTab.tools when _toolsSection == ToolsSection.schedule =>

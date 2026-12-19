@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'chat_vendor_colors.dart';
 import 'schedule_colors.dart';
 
 /// 걷기 앱 톤 — 청록빛 초록. 다른 앱과 공유하지 않으므로 design_system 이 아니라 여기 둔다.
@@ -23,6 +24,9 @@ abstract final class WalkTheme {
         scheme.brightness == Brightness.dark
             ? ScheduleColors.dark
             : ScheduleColors.light,
+        scheme.brightness == Brightness.dark
+            ? ChatVendorColors.dark
+            : ChatVendorColors.light,
       ],
       bottomSheetTheme: BottomSheetThemeData(
         showDragHandle: true,

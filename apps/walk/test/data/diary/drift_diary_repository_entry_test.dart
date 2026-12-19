@@ -105,7 +105,9 @@ void main() {
 
       expect(await h.db.select(h.db.places).get(), hasLength(1));
       expect(
-        okValue(await h.repository.entry(a.id)).location,
+        okValue(
+          await h.repository.entry(a.id),
+        ).location?.copyWith(spotId: null),
         const EntryLocation(placeName: '애월읍', lat: 33.46, lng: 126.31),
       );
       expect(b.location?.lat, 33.47);
@@ -117,7 +119,9 @@ void main() {
       );
 
       expect(
-        okValue(await h.repository.entry(entry.id)).location,
+        okValue(
+          await h.repository.entry(entry.id),
+        ).location?.copyWith(spotId: null),
         const EntryLocation(lat: 33.4, lng: 126.5),
       );
       expect(await h.db.select(h.db.places).get(), isEmpty);

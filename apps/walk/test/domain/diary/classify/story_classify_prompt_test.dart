@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/diary/classify/story_classify_prompt.dart';
 import 'package:walk/domain/diary/classify/story_pick.dart';
+import 'package:walk/domain/diary/entity/diary_entry.dart';
 import 'package:walk/domain/diary/entity/entry_location.dart';
 import 'package:walk/domain/diary/entity/story.dart';
 
@@ -26,6 +27,33 @@ final _candidates = [
 
 StoryPick? _parse(String text) =>
     StoryClassifyPrompt.parse(text, _candidates, dailyTitle: '일상');
+
+DiaryEntry _entry(String id, DateTime at, String body, {String? place}) =>
+    DiaryEntry(
+      id: id,
+      storyId: Story.dailyId,
+      body: body,
+      occurredAt: at,
+      createdAt: at,
+      updatedAt: at,
+      location: place == null ? null : EntryLocation(placeName: place),
+      media: const [],
+      tags: const [],
+    );
+
+/// 묶기 후보(시각순) — 짧은 이름 b1, b2, b3.
+final _bundle = [
+  _entry('uuid-a', DateTime(2026, 12, 16, 11), '경복궁 산책', place: '경복궁'),
+  _entry('uuid-b', DateTime(2026, 12, 16, 12, 30), '토속촌 삼계탕'),
+  _entry('uuid-c', DateTime(2026, 12, 16, 14), '  '),
+];
+
+StoryPick? _parseBundle(String text) => StoryClassifyPrompt.parse(
+  text,
+  _candidates,
+  dailyTitle: '일상',
+  bundle: _bundle,
+);
 
 void main() {
   group('parse — 기존 스토리', () {
@@ -135,7 +163,104 @@ void main() {
     });
   });
 
+  group('parse — 같은 날 기록과 묶기(스펙 2026-12-16)', () {
+    test('짧은 id 를 실제 id 로 바꿔 bundle, 겹친 id 는 하나로', () {
+      expect(
+        _parseBundle(
+          '{"bundle_story": " 서촌 나들이 ", "entry_ids": ["b1", "b2", "b1"], '
+          '"reason": "이어서 들른 곳"}',
+        ),
+        const StoryPick.bundle(
+          title: '서촌 나들이',
+          entryIds: ['uuid-a', 'uuid-b'],
+          reason: '이어서 들른 곳',
+        ),
+      );
+    });
+
+    test('목록에 없는 id 가 하나라도 있으면 null', () {
+      expect(
+        _parseBundle('{"bundle_story": "나들이", "entry_ids": ["b1", "b9"]}'),
+        isNull,
+      );
+      expect(
+        _parseBundle('{"bundle_story": "나들이", "entry_ids": ["uuid-a"]}'),
+        isNull,
+        reason: '짧은 이름이 아닌 실제 id 는 받지 않는다',
+      );
+    });
+
+    test('id 가 비었거나 목록이 아니거나 후보가 없으면 null', () {
+      expect(_parseBundle('{"bundle_story": "나들이", "entry_ids": []}'), isNull);
+      expect(
+        _parseBundle('{"bundle_story": "나들이", "entry_ids": "b1"}'),
+        isNull,
+      );
+      expect(_parseBundle('{"bundle_story": "나들이"}'), isNull);
+      expect(
+        _parse('{"bundle_story": "나들이", "entry_ids": ["b1"]}'),
+        isNull,
+        reason: '묶기 후보 없이 온 묶기',
+      );
+    });
+
+    test('이름이 비었거나 문자열이 아니거나 기본 스토리 이름이면 null', () {
+      expect(
+        _parseBundle('{"bundle_story": "  ", "entry_ids": ["b1"]}'),
+        isNull,
+      );
+      expect(_parseBundle('{"bundle_story": 3, "entry_ids": ["b1"]}'), isNull);
+      expect(
+        _parseBundle('{"bundle_story": "일상", "entry_ids": ["b1"]}'),
+        isNull,
+      );
+    });
+
+    test('story_id 가 함께 오면 story_id 를 본다', () {
+      expect(
+        _parseBundle(
+          '{"story_id": "daily", "bundle_story": "나들이", "entry_ids": ["b1"]}',
+        ),
+        const StoryPick.existing(storyId: Story.dailyId, reason: ''),
+      );
+    });
+
+    test('JSON 이 깨졌으면 null', () {
+      expect(
+        _parseBundle('{"bundle_story": "나들이", "entry_ids": ["b1"'),
+        isNull,
+      );
+    });
+  });
+
   group('user', () {
+    test('묶기 후보가 있으면 짧은 id · 시각 · 장소 · 앞부분을 싣는다', () {
+      final text = StoryClassifyPrompt.user(
+        entryDraft(body: '서촌 카페', occurredAt: DateTime(2026, 12, 16, 15)),
+        _candidates,
+        dailyTitle: '일상',
+        bundle: _bundle,
+      );
+
+      expect(text, contains('같은 날 일상 기록(시각순):'));
+      expect(
+        text,
+        contains('- id: b1 | 시각: 2026-12-16 11:00 | 장소: 경복궁 | 경복궁 산책'),
+      );
+      expect(text, contains('- id: b2 | 시각: 2026-12-16 12:30 | 토속촌 삼계탕'));
+      expect(text, contains('- id: b3 | 시각: 2026-12-16 14:00\n'));
+      expect(text, isNot(contains('uuid-a')));
+    });
+
+    test('묶기 후보가 없으면 그 목록을 싣지 않는다', () {
+      final text = StoryClassifyPrompt.user(
+        entryDraft(body: '서촌 카페'),
+        _candidates,
+        dailyTitle: '일상',
+      );
+      expect(text, isNot(contains('같은 날 일상 기록')));
+    });
+
     test('스토리 id · 이름 · 최근 기록과 새 일기의 시각 · 장소 · 태그 · 본문을 싣는다', () {
       final text = StoryClassifyPrompt.user(
         entryDraft(
@@ -186,6 +311,8 @@ void main() {
     final ko = StoryClassifyPrompt.system('ko');
     expect(ko, contains('"story_id"'));
     expect(ko, contains('"new_story"'));
+    expect(ko, contains('"bundle_story"'));
+    expect(ko, contains('"entry_ids"'));
     expect(ko, contains('한국어'));
     expect(StoryClassifyPrompt.system('en'), contains('English'));
   });

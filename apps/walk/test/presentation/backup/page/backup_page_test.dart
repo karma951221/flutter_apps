@@ -183,6 +183,7 @@ void main() {
           BackupAreaId.alarm,
           BackupAreaId.settings,
           BackupAreaId.schedule,
+          BackupAreaId.translate,
         },
         password: null,
         onProgress: any(named: 'onProgress'),

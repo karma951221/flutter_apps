@@ -318,6 +318,9 @@ class ChatSession {
   bool _busy = false;
   bool _temporary = false;
 
+  /// 질문 하나를 답하는 중. 셸이 자동 기억 알림을 답하는 동안 미룰 때 본다.
+  bool get busy => _busy;
+
   /// 메모리 문맥(vendorState 포함)을 만든 벤더 · 모델. 라운드가 끝날 때(completed)
   /// 그 요청의 target 으로 둔다. 글만의 문맥([reset] · [resume] · 접은 뒤)은 null —
   /// 어디로든 보낼 수 있다. 벤더가 다를 때만 접는다(모델만 다르면 어댑터 몫).

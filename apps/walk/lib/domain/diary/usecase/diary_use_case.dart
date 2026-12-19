@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
+import '../classify/story_bundle_rule.dart';
 import '../entity/diary_entry.dart';
 import '../entity/entry_draft.dart';
 import '../entity/entry_media.dart';
@@ -88,7 +89,26 @@ class DiaryUseCase {
   /// 기록은 휴지통으로 가고 파일은 남는다.
   Future<Result<void>> deleteStory(String id) => _repo.deleteStory(id);
 
-  /// 일기 탭 진입 시: 기한 지난 휴지통 영구 삭제(+파일) → 장소 이름 채우기(네트워크 실패면 다음에).
+  /// 그날이 지난 열린 자동 스토리(`Story.autoCreated`, 스펙 2026-12-16)를 시작한 날 끝(23:59:59.999)으로 닫는다.
+  /// 그날 안에는 열어 두어 같은 날 나중 기록이 AI 고르기로 들어올 수 있고, 다음 날부터는 작성 기본값 ·
+  /// AI 후보에서 빠진다. 던지지 않는다 — 실패하면 다음 호출에 다시 한다.
+  Future<void> closeEndedAutoStories() async {
+    try {
+      final now = _clock.now();
+      final stories = await _repo.watchStories().first;
+      for (final story in stories) {
+        if (!story.autoCreated || !story.isOpen) continue;
+        final end = StoryBundleRule.endOfDay(story.startedAt);
+        if (!now.isAfter(end)) continue;
+        if (story.close(end) case Ok(:final value)) {
+          await _repo.updateStory(value);
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// 일기 탭 진입 시: 지난 자동 스토리 닫기 → 기한 지난 휴지통 영구 삭제(+파일) → 장소 묶음 채우기(업그레이드 뒤
+  /// 한 번, [backfillSpots]) → 장소 이름 채우기(네트워크 실패면 다음에).
   ///
   /// 이름 찾기는 네트워크를 기다리므로(호출당 수 초) 화면은 이것을 기다리지 말고
   /// 띄워만 둔다. 오프라인이면 남은 기록은 다음 호출로 미루고, 이 좌표에 붙일 이름이 없으면
@@ -103,6 +123,7 @@ class DiaryUseCase {
   static const maxPlaceLookups = 20;
 
   Future<void> _maintain() async {
+    await closeEndedAutoStories();
     final period = _prefs.trashRetention.period;
     if (period != null) {
       // TrashRetention.expired 와 같은 경계: deletedAt + period <= now.
@@ -110,6 +131,8 @@ class DiaryUseCase {
         _repo.purgeTrashedBefore(_clock.now().subtract(period)),
       );
     }
+
+    await backfillSpots();
 
     var lookups = 0;
     for (final entry in await _repo.entriesMissingPlaceName()) {
@@ -122,10 +145,22 @@ class DiaryUseCase {
           return;
         case PlaceNoName():
           continue;
-        case PlaceNamed(:final name):
-          await _repo.fillPlaceName(entry.id, name);
+        case PlaceNamed(:final name, :final address):
+          await _repo.fillPlaceName(entry.id, name, address: address);
       }
     }
+  }
+
+  /// 업그레이드(스키마 3) 뒤 · 장소 묶음 없는 백업을 복원한 뒤 한 번: 좌표 있는 기록을 장소 묶음에 붙인다
+  /// (스펙 2026-12-17). 끝나면 [DiaryPreferences.spotsBackfilled] 를 켜 다시 돌지 않는다 — 사용자가 뗀 기록을
+  /// 다시 묶지 않기 위해서다. 저장소 쪽도 이미 묶인 기록은 건드리지 않아 중간에 끊겨도 다시 부르면 된다.
+  /// 던지지 않는다.
+  Future<void> backfillSpots() async {
+    try {
+      if (_prefs.spotsBackfilled) return;
+      await _repo.backfillSpots();
+      await _prefs.setSpotsBackfilled(true);
+    } catch (_) {}
   }
 
   /// 앱 시작 시: DB 가 아는 경로(휴지통 포함, 원본 · 썸네일) 밖의 파일을 지운다.

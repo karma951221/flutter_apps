@@ -5,6 +5,17 @@ abstract interface class ChatMemorySettings {
 
   Future<void> setAutoMemory(bool value);
 
+  /// 일기 자동 기억(2026-12-16). 하루 한 번 새 일기를 위키에 반영한다. 처음엔 켬.
+  bool get diaryMemory;
+
+  Future<void> setDiaryMemory(bool value);
+
+  /// '내 취향' 프로필(2026-12-16). 일주일에 한 번 고쳐 쓴다. 처음엔 켬 — 사용자가 그 메모를
+  /// 지우면 끈다.
+  bool get tasteProfile;
+
+  Future<void> setTasteProfile(bool value);
+
   /// 사용자가 지운 자동 메모의 제목([memoryTitleKey] 로 맞춘 것). 최근 것이 뒤.
   /// 자동 기억이 같은 제목을 다시 만들지 않는다.
   List<String> get forgottenTitles;

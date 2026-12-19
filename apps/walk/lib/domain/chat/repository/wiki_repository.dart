@@ -2,7 +2,8 @@ import '../entity/wiki_note.dart';
 
 /// 물어보기 위키 메모(D5). 대화 기록과 같은 chat DB 에 있다.
 abstract interface class WikiRepository {
-  /// updatedAt 최근 순(같으면 id 큰 순). 바뀔 때마다 다시 낸다.
+  /// 고정 메모([WikiNote.pinned] — '내 취향')가 맨 앞, 그 뒤 updatedAt 최근 순(같으면 id 큰 순).
+  /// 아래 목록 · 읽기도 모두 이 순서다. 바뀔 때마다 다시 낸다.
   Stream<List<WikiNote>> notes();
 
   /// 위키 화면 목록 한 쪽 — notes() 와 같은 순서로 앞에서 [limit] 개.

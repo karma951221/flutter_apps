@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChatHistorySettingsState {
 
- ChatRetention get retention; int get conversationCount; WikiIndexSize get wikiIndexSize; int get wikiCount; int get wikiIndexChars; bool get autoMemory;
+ ChatRetention get retention; int get conversationCount; WikiIndexSize get wikiIndexSize; int get wikiCount; int get wikiIndexChars; bool get autoMemory; bool get diaryMemory; bool get tasteProfile;
 /// Create a copy of ChatHistorySettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ChatHistorySettingsStateCopyWith<ChatHistorySettingsState> get copyWith => _$Ch
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatHistorySettingsState&&(identical(other.retention, retention) || other.retention == retention)&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.wikiIndexSize, wikiIndexSize) || other.wikiIndexSize == wikiIndexSize)&&(identical(other.wikiCount, wikiCount) || other.wikiCount == wikiCount)&&(identical(other.wikiIndexChars, wikiIndexChars) || other.wikiIndexChars == wikiIndexChars)&&(identical(other.autoMemory, autoMemory) || other.autoMemory == autoMemory));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatHistorySettingsState&&(identical(other.retention, retention) || other.retention == retention)&&(identical(other.conversationCount, conversationCount) || other.conversationCount == conversationCount)&&(identical(other.wikiIndexSize, wikiIndexSize) || other.wikiIndexSize == wikiIndexSize)&&(identical(other.wikiCount, wikiCount) || other.wikiCount == wikiCount)&&(identical(other.wikiIndexChars, wikiIndexChars) || other.wikiIndexChars == wikiIndexChars)&&(identical(other.autoMemory, autoMemory) || other.autoMemory == autoMemory)&&(identical(other.diaryMemory, diaryMemory) || other.diaryMemory == diaryMemory)&&(identical(other.tasteProfile, tasteProfile) || other.tasteProfile == tasteProfile));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,retention,conversationCount,wikiIndexSize,wikiCount,wikiIndexChars,autoMemory);
+int get hashCode => Object.hash(runtimeType,retention,conversationCount,wikiIndexSize,wikiCount,wikiIndexChars,autoMemory,diaryMemory,tasteProfile);
 
 @override
 String toString() {
-  return 'ChatHistorySettingsState(retention: $retention, conversationCount: $conversationCount, wikiIndexSize: $wikiIndexSize, wikiCount: $wikiCount, wikiIndexChars: $wikiIndexChars, autoMemory: $autoMemory)';
+  return 'ChatHistorySettingsState(retention: $retention, conversationCount: $conversationCount, wikiIndexSize: $wikiIndexSize, wikiCount: $wikiCount, wikiIndexChars: $wikiIndexChars, autoMemory: $autoMemory, diaryMemory: $diaryMemory, tasteProfile: $tasteProfile)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ChatHistorySettingsStateCopyWith<$Res>  {
   factory $ChatHistorySettingsStateCopyWith(ChatHistorySettingsState value, $Res Function(ChatHistorySettingsState) _then) = _$ChatHistorySettingsStateCopyWithImpl;
 @useResult
 $Res call({
- bool autoMemory, ChatRetention retention, int conversationCount, WikiIndexSize wikiIndexSize, int wikiCount, int wikiIndexChars
+ bool autoMemory, bool diaryMemory, bool tasteProfile, ChatRetention retention, int conversationCount, WikiIndexSize wikiIndexSize, int wikiCount, int wikiIndexChars
 });
 
 
@@ -62,9 +62,11 @@ class _$ChatHistorySettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of ChatHistorySettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? autoMemory = null,Object? retention = null,Object? conversationCount = null,Object? wikiIndexSize = null,Object? wikiCount = null,Object? wikiIndexChars = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? autoMemory = null,Object? diaryMemory = null,Object? tasteProfile = null,Object? retention = null,Object? conversationCount = null,Object? wikiIndexSize = null,Object? wikiCount = null,Object? wikiIndexChars = null,}) {
   return _then(ChatHistorySettingsState(
 autoMemory: null == autoMemory ? _self.autoMemory : autoMemory // ignore: cast_nullable_to_non_nullable
+as bool,diaryMemory: null == diaryMemory ? _self.diaryMemory : diaryMemory // ignore: cast_nullable_to_non_nullable
+as bool,tasteProfile: null == tasteProfile ? _self.tasteProfile : tasteProfile // ignore: cast_nullable_to_non_nullable
 as bool,retention: null == retention ? _self.retention : retention // ignore: cast_nullable_to_non_nullable
 as ChatRetention,conversationCount: null == conversationCount ? _self.conversationCount : conversationCount // ignore: cast_nullable_to_non_nullable
 as int,wikiIndexSize: null == wikiIndexSize ? _self.wikiIndexSize : wikiIndexSize // ignore: cast_nullable_to_non_nullable

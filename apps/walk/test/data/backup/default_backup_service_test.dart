@@ -20,6 +20,7 @@ import 'package:walk/data/backup/area/diary_backup_area.dart';
 import 'package:walk/data/backup/area/drift_rows.dart';
 import 'package:walk/data/backup/area/location_backup_area.dart';
 import 'package:walk/data/backup/area/schedule_backup_area.dart';
+import 'package:walk/data/backup/area/translate_backup_area.dart';
 import 'package:walk/data/backup/area/settings_backup_area.dart';
 import 'package:walk/data/backup/area/wiki_backup_area.dart';
 import 'package:walk/data/backup/crypto/backup_cipher.dart';
@@ -28,6 +29,7 @@ import 'package:walk/data/backup/prefs_backup_preferences.dart';
 import 'package:walk/data/chat/database/chat_database.dart';
 import 'package:walk/data/location/database/location_database.dart';
 import 'package:walk/data/schedule/database/schedule_database.dart';
+import 'package:walk/data/translate/database/translate_database.dart';
 import 'package:walk/data/schedule/prefs_schedule_preferences.dart';
 import 'package:walk/domain/alarm/entity/alarm.dart';
 import 'package:walk/domain/alarm/entity/alarm_sound.dart';
@@ -126,6 +128,7 @@ class _Device {
   final rings = RingArchiveDatabase(NativeDatabase.memory());
   final location = LocationDatabase(NativeDatabase.memory());
   final schedule = ScheduleDatabase(NativeDatabase.memory());
+  final translate = TranslateDatabase(NativeDatabase.memory());
   final alarms = _MockAlarmUseCase();
   final permissions = _MockAlarmPermissions();
   final chatSettings = _MockChatSettings();
@@ -150,6 +153,7 @@ class _Device {
     ),
     LocationBackupArea(location, recorder),
     ScheduleBackupArea(schedule, prefs, () async {}),
+    TranslateBackupArea(translate, prefs, docs),
   ];
 
   DefaultBackupService service({
@@ -174,6 +178,7 @@ class _Device {
     await rings.close();
     await location.close();
     await schedule.close();
+    await translate.close();
   }
 
   /// 일곱 영역 모두에 데이터를 넣는다.

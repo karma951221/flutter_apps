@@ -6,9 +6,11 @@ import '../entity/alarm_pause.dart';
 import '../../settings/repository/settings_repository.dart';
 import '../entity/alarm_reminder.dart';
 import '../entity/alarm_trigger.dart';
+import '../entity/archived_ring.dart';
 import '../entity/ring_log_entry.dart';
 import '../holiday/holiday_calendar.dart';
 import '../repository/alarm_repository.dart';
+import '../ring_log/ring_archive.dart';
 import '../ring_log/ring_log_source.dart';
 import '../scheduler/alarm_scheduler.dart';
 import '../scheduler/reminder_scheduler.dart';
@@ -47,7 +49,8 @@ abstract interface class AlarmUseCase {
 
   /// 지운 알람을 설정 · 켜짐 · 건너뛰기 · 스누즈 중이던 회차까지 그대로 되돌리고 다시 예약한다.
   /// 그 사이 같은 id 를 새 알람이 쓰면 새 id 로, 그 사이 울릴 시각이 지난 1회성은 꺼진 채
-  /// 돌아온다. 예약이 실패해도 알람은 남긴다(`scheduled` false — 다음 [sync] 가 다시 건다).
+  /// 돌아온다(울린 1회성처럼 지워지지 않는다). 예약이 실패해도 알람은 남긴다(`scheduled` false
+  /// — 다음 [sync] 가 다시 건다).
   /// 저장이 실패하면 던진다.
   Future<RestoredAlarm> restore(DeletedAlarm deleted);
 
@@ -55,7 +58,8 @@ abstract interface class AlarmUseCase {
   Future<Alarm?> toggle(int alarmId, {required bool enabled});
 
   /// 저장된 정의에 맞춰 패키지 예약을 채우고 지운다. 멱등이다.
-  /// 앱 시작 · 복귀 · 울림 처리 뒤에 부른다.
+  /// 앱 시작 · 복귀 · 울림 처리 뒤에 부른다. 울릴 시각이 지나 울림 · 스누즈가 끝난 1회성은
+  /// 지운다(쉬는 기간이라 울리지 않은 1회성은 끄기만 한다).
   Future<void> sync();
 
   /// 기기 시간대가 바뀌었다. 패키지 예약을 새 시간대의 벽시계로 옮겨 건 뒤 [sync] 한다.
@@ -110,6 +114,7 @@ class DefaultAlarmUseCase implements AlarmUseCase {
     this._settings,
     this._ringLog,
     this._widget,
+    this._archive,
   );
 
   final AlarmRepository _repository;
@@ -128,6 +133,10 @@ class DefaultAlarmUseCase implements AlarmUseCase {
   /// 홈 화면 "다음 알람" 위젯. [_sync] 끝에 실제 예약으로 갱신한다.
   final NextAlarmWidget _widget;
 
+  /// 울린 1회성을 지우기 전에 그 알람의 울림 기록을 라벨과 함께 옮겨 둔다 — 지운 뒤 옮기면
+  /// 기록 화면에 라벨 없이 보인다([_archiveRingsOf]).
+  final RingArchive _archive;
+
   /// 방금 울릴 때가 됐지만 아직 울림으로 잡히지 않은 회차를 지우지 않는 여유.
   /// (패키지 `checkAlarm` 의 30초 유예와 같은 이유 — 곧 울릴 알람을 지우는 쪽이 훨씬 나쁘다.)
   static const dueGrace = Duration(minutes: 1);
@@ -135,7 +144,7 @@ class DefaultAlarmUseCase implements AlarmUseCase {
   /// 시작 · 복귀 · 저장이 겹쳐 부를 수 있어 한 번에 하나씩 돈다. 읽기([list] · [find] ·
   /// [nextRings])도 같은 줄에 선다 — 바꾸는 도중에 읽으면 패키지 예약은 이미 바뀌었는데
   /// 저장소는 아직인 순간을 본다. (울림 화면에서 끄면 패키지가 울림 스트림을 먼저 비워
-  /// 화면이 걷히고, 목록이 `stop` 의 sync 가 1회성을 끄기 전에 다시 읽는다.)
+  /// 화면이 걷히고, 목록이 `stop` 의 sync 가 1회성을 지우기 전에 다시 읽는다.)
   Future<void> _tail = Future.value();
 
   Future<T> _serial<T>(Future<T> Function() body) {
@@ -225,15 +234,26 @@ class DefaultAlarmUseCase implements AlarmUseCase {
     final now = _clock.now();
     final alarms = await _repository.load();
     final taken = _byId(alarms, deleted.alarm.id) != null;
-    final alarm = taken
+    final pause = _activePause(now);
+    final renewed = taken
         ? deleted.alarm.copyWith(id: _newId(alarms, await _loggedAlarmIds()))
         : deleted.alarm;
+    final snoozed = [
+      for (final ring in deleted.snoozed)
+        if (renewed.enabled && ring.at.isAfter(now) && !(pause?.contains(ring.at) ?? false)) ring,
+    ];
+    // 그 사이 울릴 시각이 지났고 다시 걸 스누즈도 없는 1회성은 꺼서 되돌린다 — 켠 채 두면 sync 가
+    // 울린 1회성으로 보고 지운다.
+    final expired =
+        renewed.enabled &&
+        renewed.isOneShot &&
+        !(renewed.oneShotAt?.isAfter(now) ?? false) &&
+        snoozed.isEmpty;
+    final alarm = expired ? renewed.copyWith(enabled: false) : renewed;
     await _repository.save([...alarms, alarm]);
     try {
-      // sync 보다 먼저 — 스누즈 중이던 1회성은 걸린 회차가 있어야 sync 가 끄지 않는다.
-      final pause = _activePause(now);
-      for (final (:index, :at, :snoozeCount) in deleted.snoozed) {
-        if (!alarm.enabled || !at.isAfter(now) || (pause?.contains(at) ?? false)) continue;
+      // sync 보다 먼저 — 스누즈 중이던 1회성은 걸린 회차가 있어야 sync 가 지우지 않는다.
+      for (final (:index, :at, :snoozeCount) in snoozed) {
         await _scheduler.schedule(packageId(alarm.id, index), at, alarm, snoozeCount: snoozeCount);
       }
       await _sync();
@@ -433,7 +453,7 @@ class DefaultAlarmUseCase implements AlarmUseCase {
   Future<void> _sync() async {
     final now = _clock.now();
     final pause = await _currentPause(now);
-    // 1회성을 끌지는 남은 예약(스누즈)을 보고 정하므로 예약부터 읽는다.
+    // 1회성을 지울지는 남은 예약(스누즈)을 보고 정하므로 예약부터 읽는다.
     final scheduled = await _scheduler.scheduled();
     final ringing = await _scheduler.ringingIds();
     final alarms = await _expireOneShots(
@@ -441,6 +461,7 @@ class DefaultAlarmUseCase implements AlarmUseCase {
       now,
       scheduled,
       ringing,
+      pause,
     );
 
     final desired = {
@@ -555,14 +576,20 @@ class DefaultAlarmUseCase implements AlarmUseCase {
     }
   }
 
-  /// 시각이 지난 1회성은 끈다. 단, 그 알람의 회차가 아직 울리는 중이거나 지금 뒤에 걸려
-  /// 있으면(스누즈) 둔다 — 스누즈 중에 스위치가 꺼지고 요약 카드에서 사라지지 않게.
-  /// 울림이 끝나(끄기) 남은 예약이 없어진 뒤의 sync 에서 꺼진다.
+  /// 시각이 지난(울린) 켜진 1회성은 지운다 — 한 번 울리면 끝나는 알람이라 목록에 남기지 않는다.
+  /// 앱이 떠 있지 않을 때 울렸어도 다음 sync(시작 · 복귀 · 하루 sync)에서 지워진다. 예약 · 미리
+  /// 알림은 목록에서 빠진 알람이라 이어지는 sync 가 지운다.
+  ///
+  /// 단, 그 알람의 회차가 아직 울리는 중이거나 지금 뒤에 걸려 있으면(스누즈) 둔다 — 스누즈 중에
+  /// 목록 · 요약 카드에서 사라지지 않게. 울림이 끝나(끄기) 남은 예약이 없어진 뒤의 sync 에서 지운다.
+  /// 울릴 시각이 쉬는 기간([pause]) 안이라 울리지 않은 것은 지우지 않고 끄기만 한다.
+  /// 꺼진 1회성(사용자가 껐거나 미리 알림으로 이번만 끈 것)은 울리지 않았으므로 그대로 둔다.
   Future<List<Alarm>> _expireOneShots(
     List<Alarm> alarms,
     DateTime now,
     Map<int, ScheduledRing> scheduled,
     Set<int> ringing,
+    AlarmPause? pause,
   ) async {
     // 울릴 시각이 막 됐지만 아직 울림으로 잡히지 않은 회차도 남은 예약으로 본다 — 예약
     // 정리가 지우지 않고 두는 [dueGrace] 창과 같다. 여기서 끄면 울리는 동안 스위치가 꺼지고,
@@ -577,9 +604,34 @@ class DefaultAlarmUseCase implements AlarmUseCase {
         !(a.oneShotAt?.isAfter(now) ?? false) &&
         !pending.contains(a.id);
     if (!alarms.any(expired)) return alarms;
-    final updated = [for (final a in alarms) expired(a) ? a.copyWith(enabled: false) : a];
+    bool paused(Alarm a) => a.oneShotAt != null && (pause?.contains(a.oneShotAt!) ?? false);
+    await _archiveRingsOf([
+      for (final a in alarms)
+        if (expired(a) && !paused(a)) a,
+    ]);
+    final updated = [
+      for (final a in alarms)
+        if (!expired(a)) a else if (paused(a)) a.copyWith(enabled: false),
+    ];
     await _repository.save(updated);
     return updated;
+  }
+
+  /// 지울 [alarms] 의 울림 기록을 라벨 · 시각과 함께 보관함에 옮긴다(이미 옮긴 줄은 보관함이
+  /// 건너뛴다). 실패는 삼킨다 — 기록 때문에 지우기 · 예약이 실패하면 안 된다.
+  Future<void> _archiveRingsOf(List<Alarm> alarms) async {
+    if (alarms.isEmpty) return;
+    try {
+      final byId = {for (final a in alarms) a.id: a};
+      final entries = await _ringLog.read(since: DateTime(0));
+      await _archive.saveAll([
+        for (final e in entries)
+          if (byId[alarmIdOf(e.packageId)] case final alarm?)
+            ArchivedRing(entry: e, label: alarm.label, hour: alarm.hour, minute: alarm.minute),
+      ]);
+    } on Object {
+      // 기록은 보조 기능이다.
+    }
   }
 
   /// 지난(지금 이전) `skippedAt` 을 울림 기록에 건너뜀으로 남기고 지워 저장한다. 끝까지 남은

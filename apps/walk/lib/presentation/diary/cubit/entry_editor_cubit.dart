@@ -15,10 +15,13 @@ import '../../../domain/diary/entity/entry_location.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/diary/entity/media_limits.dart';
 import '../../../domain/diary/entity/story.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 import '../../../domain/diary/entity/tag_name.dart';
+import '../../../domain/diary/location/place_lookup.dart';
 import '../../../domain/diary/location/place_source.dart';
 import '../../../domain/diary/media/media_store.dart';
 import '../../../domain/diary/media/photo_meta_reader.dart';
+import '../../../domain/diary/repository/diary_preferences.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
 import '../../../domain/diary/usecase/diary_use_case.dart';
 import '../../../domain/diary/usecase/story_order.dart';
@@ -36,8 +39,10 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     this._clock, {
     PhotoMetaReader? photoMeta,
     StoryClassifier? classifier,
+    DiaryPreferences? prefs,
   }) : _photoMeta = photoMeta,
        _classifier = classifier,
+       _prefs = prefs,
        super(_blank(_clock.now()));
 
   final DiaryUseCase _useCase;
@@ -51,6 +56,12 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
 
   /// 저장할 때 스토리를 고르는 AI. null 이면 고르지 않는다(지금 스토리 그대로).
   final StoryClassifier? _classifier;
+
+  /// 위치 자동 기록 설정. null 이면 켠 것으로 본다.
+  final DiaryPreferences? _prefs;
+
+  /// 위치 자동 기록(스펙 2026-12-17, 기본 켬).
+  bool get _autoLocation => _prefs?.autoLocation ?? true;
 
   StreamSubscription<List<Story>>? _stories;
 
@@ -75,8 +86,17 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
   bool get hasChanges => _baseline != null && state.draft != _baseline;
 
   /// 기본 스토리(`StorySuggestion.defaultFor`), 시각은 지금, 그다음 지금 위치를 찾는다.
-  /// 위치를 찾는 동안 시각을 바꾸거나 위치를 빼면 늦게 온 위치를 버린다.
+  /// 위치를 찾는 동안 시각을 바꾸거나 위치를 빼거나 사진 위치가 붙으면 늦게 온 위치를 버린다.
+  ///
+  /// 위치 자동 기록(스펙 2026-12-17): 설정이 꺼져 있으면 찾지 않고 장소를 직접 입력한다. 켜져 있어도
+  /// 권한은 묻지 않는다(`current(ask: false)`) — 이미 허용된 때만 붙고, 아니면 직접 입력이다.
+  /// 찾는 동안에도 저장은 막지 않는다.
   Future<void> startNew() async {
+    // 어제 묶은 자동 스토리가 오늘 기본값이 되지 않게 먼저 닫는다. 실패해도 쓰기는 연다.
+    try {
+      await _useCase.closeEndedAutoStories();
+    } catch (_) {}
+    if (isClosed) return;
     final now = _clock.now();
     final stories = await _watchStories();
     if (isClosed) return;
@@ -88,16 +108,20 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
       tags: const [],
     );
     _baseline = draft;
+    if (!_autoLocation) {
+      emit(state.copyWith(draft: draft, createdAt: now, manualPlace: true));
+      return;
+    }
     emit(state.copyWith(draft: draft, createdAt: now, locating: true));
 
     EntryLocation? location;
     try {
-      location = await _places.current();
+      location = await _places.current(ask: false);
     } catch (_) {
       // 위치 실패는 오류가 아니다 — 위치 없이 쓴다.
     }
     if (isClosed) return;
-    if (state.manualPlace) {
+    if (state.manualPlace || state.photoPlace || state.saved) {
       emit(state.copyWith(locating: false));
       return;
     }
@@ -156,7 +180,8 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     }
     var draft = state.draft.copyWith(occurredAt: at);
     var manualPlace = state.manualPlace;
-    if (!state.isEditing) {
+    // 사진을 찍은 곳은 그 시각의 자리라 시각을 바꿔도 둔다.
+    if (!state.isEditing && !state.photoPlace) {
       manualPlace = true;
       if (draft.location?.hasCoordinates ?? false) {
         draft = draft.copyWith(location: null);
@@ -329,6 +354,7 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
       state.copyWith(
         fills: state.fills + 1,
         manualPlace: place.isEmpty ? state.manualPlace : true,
+        photoPlace: place.isEmpty && state.photoPlace,
         draft: state.draft.copyWith(
           body: fill.body,
           location: place.isEmpty
@@ -367,6 +393,7 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     final trimmed = name?.trim() ?? '';
     emit(
       state.copyWith(
+        photoPlace: false,
         draft: state.draft.copyWith(
           location: trimmed.isEmpty ? null : EntryLocation(placeName: trimmed),
         ),
@@ -378,9 +405,55 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
   void clearLocation() => emit(
     state.copyWith(
       manualPlace: true,
+      photoPlace: false,
       draft: state.draft.copyWith(location: null),
     ),
   );
+
+  /// 사진 위치를 쓸까(스펙 2026-12-17): 위치 자동 기록이 켜져 있고, 아직 사진 위치가 없고, 위치가
+  /// 비었거나 자동으로 잡힌 지금 위치일 때. 직접 입력한 장소 · 고치는 기록의 기존 위치는 덮지 않는다.
+  bool get _wantsPhotoPlace {
+    if (!_autoLocation || state.photoPlace) return false;
+    final location = state.draft.location;
+    if (location == null) return true;
+    return !state.isEditing && !state.manualPlace;
+  }
+
+  /// [meta] 의 촬영 위치를 기록 위치로 붙이고, 이름 · 자세한 주소를 찾아 채운다(네트워크 — 실패하면 좌표만
+  /// 두고 일기 탭 유지 작업이 나중에 채운다). 그 사이 위치가 바뀌었으면 늦게 온 이름을 버린다.
+  Future<void> _usePhotoPlace(PhotoMeta meta) async {
+    final lat = meta.lat;
+    final lng = meta.lng;
+    if (lat == null || lng == null) return;
+    final location = EntryLocation(lat: lat, lng: lng);
+    emit(
+      state.copyWith(
+        locating: false,
+        manualPlace: false,
+        photoPlace: true,
+        draft: state.draft.copyWith(location: location),
+      ),
+    );
+    PlaceLookup lookup;
+    try {
+      lookup = await _places.nameFor(lat, lng);
+    } catch (_) {
+      return;
+    }
+    if (isClosed || state.saved || state.draft.location != location) return;
+    if (lookup case PlaceNamed(:final name, :final address)) {
+      emit(
+        state.copyWith(
+          draft: state.draft.copyWith(
+            location: location.copyWith(
+              placeName: name,
+              addressDetail: address,
+            ),
+          ),
+        ),
+      );
+    }
+  }
 
   /// 고른 순서대로 **하나씩** 임시 사본을 만든다(영상 압축은 동시에 하나만 된다).
   /// 10개를 넘는 것은 가져오지 않고 tooManyMedia, 30초 넘는 영상 · 처리 실패는 건너뛰고
@@ -423,6 +496,9 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
                     : {...state.photoMetas, value.id: meta},
               ),
             );
+            if (meta != null && meta.hasCoordinates && _wantsPhotoPlace) {
+              unawaited(_usePhotoPlace(meta));
+            }
           case Err(:final failure):
             final diary = _diaryFailureOf(failure);
             if (diary == null) {
@@ -510,7 +586,14 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
   DateTime? get photoTakenAt => currentPhotoMetas.takenRange?.from;
 
   /// 저장 중 · 가져오는 중 · 저장한 뒤에는 무시한다.
-  Future<void> save() async {
+  Future<void> save() => _save();
+
+  /// AI 가 같은 날 기록과 묶자고 했다(스펙 2026-12-16) — 확인 없이 저장한 뒤 [pick] 의 기록과 새 기록을
+  /// 자동 스토리로 묶는다. 묶기가 실패하면 기록은 지금 스토리에 저장된 채로 끝난다(묶기만 빠진다).
+  /// 결과는 [EntryEditorState.bundle](화면이 되돌리기 스낵바를 띄운다).
+  Future<void> saveBundled(StoryPickBundle pick) => _save(bundle: pick);
+
+  Future<void> _save({StoryPickBundle? bundle}) async {
     if (state.saving || state.importing || state.saved || state.classifying) {
       return;
     }
@@ -518,11 +601,41 @@ class EntryEditorCubit extends Cubit<EntryEditorState> {
     final result = await _useCase.save(state.draft, editingId: state.editingId);
     if (isClosed) return;
     switch (result) {
-      case Ok():
-        emit(state.copyWith(saving: false, saved: true, newMedia: const []));
+      case Ok(:final value):
+        final made = bundle == null || state.isEditing
+            ? null
+            : await _bundle(bundle, value.id);
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            saving: false,
+            saved: true,
+            newMedia: const [],
+            bundle: made,
+            draft: made == null
+                ? state.draft
+                : state.draft.copyWith(storyId: made.story.id),
+          ),
+        );
       case Err(:final failure):
         emit(state.copyWith(saving: false));
         _reportFailure(failure);
+    }
+  }
+
+  /// 던지지 않는다 — 실패면 null.
+  Future<StoryBundle?> _bundle(StoryPickBundle pick, String entryId) async {
+    try {
+      final result = await _repo.bundleEntries(
+        title: pick.title,
+        entryIds: [...pick.entryIds, entryId],
+      );
+      return switch (result) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+    } catch (_) {
+      return null;
     }
   }
 

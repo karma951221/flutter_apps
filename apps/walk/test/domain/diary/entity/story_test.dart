@@ -89,4 +89,19 @@ void main() {
     expect(_story(id: Story.dailyId).isDefault, isTrue);
     expect(_story().isDefault, isFalse);
   });
+
+  test('자동 스토리: 닫아도 자동 표시는 남고, 다시 열면 사용자가 맡아 지운다', () {
+    final auto = _story().copyWith(autoCreated: true);
+    final closed = switch (auto.close(DateTime(2026, 10, 2))) {
+      Ok(:final value) => value,
+      Err() => fail('Ok 여야 한다'),
+    };
+    expect(closed.autoCreated, isTrue);
+    final reopened = switch (closed.reopen()) {
+      Ok(:final value) => value,
+      Err() => fail('Ok 여야 한다'),
+    };
+    expect(reopened.autoCreated, isFalse);
+    expect(_story().autoCreated, isFalse);
+  });
 }

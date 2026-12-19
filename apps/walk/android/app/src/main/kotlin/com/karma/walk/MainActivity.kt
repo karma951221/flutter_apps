@@ -46,6 +46,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (savedInstanceState == null) {
             noteWidgetLaunch(intent)
             noteEventReminderOpen(intent)
+            noteShortcut(intent)
         }
         super.onCreate(savedInstanceState)
         imeResync.install()
@@ -69,6 +70,12 @@ class MainActivity : FlutterFragmentActivity() {
         noteWidgetLaunch(intent)
         // 일정 알림을 눌렀다. Dart 는 같은 때 `takeOpen` 으로 읽는다.
         noteEventReminderOpen(intent)
+        // 앱 바로가기(번역). Dart 는 복귀에서 `take` 로 읽는다.
+        noteShortcut(intent)
+    }
+
+    private fun noteShortcut(intent: Intent?) {
+        ShortcutRules.targetOf(intent)?.let { ShortcutChannel.pending = it }
     }
 
     private fun noteWidgetLaunch(intent: Intent?) {
@@ -188,6 +195,7 @@ class MainActivity : FlutterFragmentActivity() {
         EventReminderChannel.attach(applicationContext, messenger)
         RingLogChannel.attach(applicationContext, messenger)
         WidgetChannel.attach(applicationContext, messenger)
+        ShortcutChannel.attach(messenger)
         // 지도: 상시 위치 기록 켜기 · 끄기 · 상태 · inbox 수거.
         LocationRecordChannel.attach(applicationContext, messenger)
         // 시작 · 복귀 sync 가 헤드리스 일(미리 알림 건너뛰기)이 끝나기를 기다린다(`awaitIdle`).

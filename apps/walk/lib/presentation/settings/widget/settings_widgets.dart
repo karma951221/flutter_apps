@@ -76,6 +76,7 @@ class SettingsChoiceSheet<T> extends StatelessWidget {
     required this.title,
     required this.current,
     required this.options,
+    this.description,
     super.key,
   });
 
@@ -83,23 +84,29 @@ class SettingsChoiceSheet<T> extends StatelessWidget {
   final T current;
   final List<(T, String)> options;
 
+  /// 제목 밑 한두 줄 설명.
+  final String? description;
+
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
     required T current,
     required List<(T, String)> options,
+    String? description,
   }) => showAppSheet<T>(
     context: context,
     builder: (_) => SettingsChoiceSheet<T>(
       title: title,
       current: current,
       options: options,
+      description: description,
     ),
   );
 
   @override
   Widget build(BuildContext context) => AppSheetScaffold(
     title: title,
+    description: description,
     children: [
       for (final (value, label) in options)
         AppSelectTile(

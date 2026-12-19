@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../domain/diary/entity/diary_entry.dart';
+import '../../../domain/diary/entity/spot.dart';
 import '../../../domain/location/entity/day_track.dart';
 import '../../../domain/location/entity/frequent_place.dart';
 import '../../../domain/location/entity/map_period.dart';
@@ -52,6 +53,10 @@ class MapViewData with _$MapViewData {
   @override
   final DateTime? openEnd;
 
+  /// 이 기간에 기록이 있는 일기 장소 묶음, 기록 수 순(기록 많은 곳 · 장소 핀, 스펙 2026-12-17).
+  @override
+  final List<SpotSummary> diarySpots;
+
   const MapViewData({
     required this.period,
     required this.track,
@@ -62,5 +67,6 @@ class MapViewData with _$MapViewData {
     this.stops = const [],
     this.live = false,
     this.openEnd,
+    this.diarySpots = const [],
   });
 }

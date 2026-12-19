@@ -113,6 +113,64 @@ void main() {
     );
   });
 
+  testWidgets('일기 자동 기억 · 취향 프로필 스위치 — 처음엔 켬, 따로 끄고 켠다, 보내짐 안내', (
+    tester,
+  ) async {
+    final memory = FakeChatMemorySettings();
+    getIt.registerSingleton<ChatMemorySettings>(memory);
+    await pump(tester);
+
+    bool on(Key key) => tester
+        .widget<Switch>(
+          find.descendant(of: find.byKey(key), matching: find.byType(Switch)),
+        )
+        .value;
+    const diaryRow = Key('chat-history-diary-memory');
+    const tasteRow = Key('chat-history-taste-profile');
+
+    expect(find.text('일기 자동 기억'), findsOneWidget);
+    expect(find.text('취향 프로필'), findsOneWidget);
+    expect(find.textContaining('최근 14일'), findsOneWidget);
+    expect(find.textContaining('자동으로 보내져요'), findsOneWidget);
+    expect(on(diaryRow), isTrue);
+    expect(on(tasteRow), isTrue);
+
+    await tester.tap(find.byKey(diaryRow));
+    await tester.pumpAndSettle();
+    expect(memory.diaryMemory, isFalse);
+    expect(memory.tasteProfile, isTrue);
+    expect(memory.autoMemory, isTrue);
+    expect(on(diaryRow), isFalse);
+
+    await tester.tap(find.byKey(tasteRow));
+    await tester.pumpAndSettle();
+    expect(memory.tasteProfile, isFalse);
+    expect(on(tasteRow), isFalse);
+
+    await tester.tap(find.byKey(tasteRow));
+    await tester.pumpAndSettle();
+    expect(memory.tasteProfile, isTrue);
+  });
+
+  testWidgets('지운 프로필로 꺼진 취향 프로필은 꺼진 채로 보인다', (tester) async {
+    getIt.registerSingleton<ChatMemorySettings>(
+      FakeChatMemorySettings(tasteProfile: false),
+    );
+    await pump(tester);
+
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(
+              of: find.byKey(const Key('chat-history-taste-profile')),
+              matching: find.byType(Switch),
+            ),
+          )
+          .value,
+      isFalse,
+    );
+  });
+
   testWidgets('보관 기간 행에 지금 값, 눌러 30일을 고르면 저장된다', (tester) async {
     await pump(tester);
 

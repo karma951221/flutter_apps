@@ -55,12 +55,13 @@ extension StoryPickPatterns on StoryPick {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( StoryPickExisting value)?  existing,TResult Function( StoryPickCreate value)?  create,TResult Function( StoryPickFallback value)?  fallback,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( StoryPickExisting value)?  existing,TResult Function( StoryPickCreate value)?  create,TResult Function( StoryPickBundle value)?  bundle,TResult Function( StoryPickFallback value)?  fallback,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case StoryPickExisting() when existing != null:
 return existing(_that);case StoryPickCreate() when create != null:
-return create(_that);case StoryPickFallback() when fallback != null:
+return create(_that);case StoryPickBundle() when bundle != null:
+return bundle(_that);case StoryPickFallback() when fallback != null:
 return fallback(_that);case _:
   return orElse();
 
@@ -79,12 +80,13 @@ return fallback(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( StoryPickExisting value)  existing,required TResult Function( StoryPickCreate value)  create,required TResult Function( StoryPickFallback value)  fallback,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( StoryPickExisting value)  existing,required TResult Function( StoryPickCreate value)  create,required TResult Function( StoryPickBundle value)  bundle,required TResult Function( StoryPickFallback value)  fallback,}){
 final _that = this;
 switch (_that) {
 case StoryPickExisting():
 return existing(_that);case StoryPickCreate():
-return create(_that);case StoryPickFallback():
+return create(_that);case StoryPickBundle():
+return bundle(_that);case StoryPickFallback():
 return fallback(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -99,12 +101,13 @@ return fallback(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( StoryPickExisting value)?  existing,TResult? Function( StoryPickCreate value)?  create,TResult? Function( StoryPickFallback value)?  fallback,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( StoryPickExisting value)?  existing,TResult? Function( StoryPickCreate value)?  create,TResult? Function( StoryPickBundle value)?  bundle,TResult? Function( StoryPickFallback value)?  fallback,}){
 final _that = this;
 switch (_that) {
 case StoryPickExisting() when existing != null:
 return existing(_that);case StoryPickCreate() when create != null:
-return create(_that);case StoryPickFallback() when fallback != null:
+return create(_that);case StoryPickBundle() when bundle != null:
+return bundle(_that);case StoryPickFallback() when fallback != null:
 return fallback(_that);case _:
   return null;
 
@@ -122,11 +125,12 @@ return fallback(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String storyId,  String reason)?  existing,TResult Function( String title,  String reason)?  create,TResult Function( String storyId)?  fallback,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String storyId,  String reason)?  existing,TResult Function( String title,  String reason)?  create,TResult Function( String title,  List<String> entryIds,  String reason)?  bundle,TResult Function( String storyId)?  fallback,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case StoryPickExisting() when existing != null:
 return existing(_that.storyId,_that.reason);case StoryPickCreate() when create != null:
-return create(_that.title,_that.reason);case StoryPickFallback() when fallback != null:
+return create(_that.title,_that.reason);case StoryPickBundle() when bundle != null:
+return bundle(_that.title,_that.entryIds,_that.reason);case StoryPickFallback() when fallback != null:
 return fallback(_that.storyId);case _:
   return orElse();
 
@@ -145,11 +149,12 @@ return fallback(_that.storyId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String storyId,  String reason)  existing,required TResult Function( String title,  String reason)  create,required TResult Function( String storyId)  fallback,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String storyId,  String reason)  existing,required TResult Function( String title,  String reason)  create,required TResult Function( String title,  List<String> entryIds,  String reason)  bundle,required TResult Function( String storyId)  fallback,}) {final _that = this;
 switch (_that) {
 case StoryPickExisting():
 return existing(_that.storyId,_that.reason);case StoryPickCreate():
-return create(_that.title,_that.reason);case StoryPickFallback():
+return create(_that.title,_that.reason);case StoryPickBundle():
+return bundle(_that.title,_that.entryIds,_that.reason);case StoryPickFallback():
 return fallback(_that.storyId);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +169,12 @@ return fallback(_that.storyId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String storyId,  String reason)?  existing,TResult? Function( String title,  String reason)?  create,TResult? Function( String storyId)?  fallback,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String storyId,  String reason)?  existing,TResult? Function( String title,  String reason)?  create,TResult? Function( String title,  List<String> entryIds,  String reason)?  bundle,TResult? Function( String storyId)?  fallback,}) {final _that = this;
 switch (_that) {
 case StoryPickExisting() when existing != null:
 return existing(_that.storyId,_that.reason);case StoryPickCreate() when create != null:
-return create(_that.title,_that.reason);case StoryPickFallback() when fallback != null:
+return create(_that.title,_that.reason);case StoryPickBundle() when bundle != null:
+return bundle(_that.title,_that.entryIds,_that.reason);case StoryPickFallback() when fallback != null:
 return fallback(_that.storyId);case _:
   return null;
 
@@ -306,6 +312,82 @@ class _$StoryPickCreateCopyWithImpl<$Res>
   return _then(StoryPickCreate(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class StoryPickBundle implements StoryPick {
+  const StoryPickBundle({required this.title, required final  List<String> entryIds, required this.reason}): _entryIds = entryIds;
+  
+
+ final  String title;
+ final  List<String> _entryIds;
+ List<String> get entryIds {
+  if (_entryIds is EqualUnmodifiableListView) return _entryIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_entryIds);
+}
+
+ final  String reason;
+
+/// Create a copy of StoryPick
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$StoryPickBundleCopyWith<StoryPickBundle> get copyWith => _$StoryPickBundleCopyWithImpl<StoryPickBundle>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StoryPickBundle&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._entryIds, _entryIds)&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,title,const DeepCollectionEquality().hash(_entryIds),reason);
+
+@override
+String toString() {
+  return 'StoryPick.bundle(title: $title, entryIds: $entryIds, reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $StoryPickBundleCopyWith<$Res> implements $StoryPickCopyWith<$Res> {
+  factory $StoryPickBundleCopyWith(StoryPickBundle value, $Res Function(StoryPickBundle) _then) = _$StoryPickBundleCopyWithImpl;
+@useResult
+$Res call({
+ String title, List<String> entryIds, String reason
+});
+
+
+
+
+}
+/// @nodoc
+class _$StoryPickBundleCopyWithImpl<$Res>
+    implements $StoryPickBundleCopyWith<$Res> {
+  _$StoryPickBundleCopyWithImpl(this._self, this._then);
+
+  final StoryPickBundle _self;
+  final $Res Function(StoryPickBundle) _then;
+
+/// Create a copy of StoryPick
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? title = null,Object? entryIds = null,Object? reason = null,}) {
+  return _then(StoryPickBundle(
+title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,entryIds: null == entryIds ? _self._entryIds : entryIds // ignore: cast_nullable_to_non_nullable
+as List<String>,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

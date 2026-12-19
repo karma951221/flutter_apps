@@ -1392,6 +1392,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkTodayCompactGoal(String goal, int percent) {
+    return '목표 $goal · $percent%';
+  }
+
+  @override
+  String get walkTodayExpand => '펼치기';
+
+  @override
   String get walkGoalLine => '목표';
 
   @override
@@ -1500,12 +1508,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkAlarmRingSettings => '울림 설정';
 
   @override
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
-    return '볼륨 $volume% · 스누즈 $snooze · 자동 멈춤 $autoStop';
-  }
+  String get walkAlarmSoundSettings => '소리';
 
   @override
-  String get walkAlarmAutoStopNone => '없음';
+  String get walkAlarmSettingOn => '켬';
+
+  @override
+  String get walkAlarmSettingOff => '끔';
 
   @override
   String get walkAlarmVolume => '볼륨';
@@ -2523,6 +2532,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkDiaryEditorUnnamedPlace => '이름 없는 위치';
 
   @override
+  String get walkDiaryEditorPhotoPlace => '사진을 찍은 곳';
+
+  @override
   String get walkDiaryEditorRemoveLocation => '위치 빼기';
 
   @override
@@ -2582,6 +2594,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkDiaryErrorMediaProcessing => '사진·영상을 불러오지 못했어요';
+
+  @override
+  String get walkDiaryErrorEmptySpotName => '장소 이름을 적어 주세요';
 
   @override
   String get walkDiaryErrorSave => '저장하지 못했어요. 다시 시도해 주세요';
@@ -2708,6 +2723,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkDiaryEntryMove => '스토리 옮기기';
+
+  @override
+  String get walkDiaryEntryPlace => '장소 정리';
+
+  @override
+  String get walkDiarySpotSheetDescription =>
+      '가까운 곳에서 쓴 기록은 한 장소로 묶여요. 다른 장소로 옮기거나 따로 둘 수 있어요.';
+
+  @override
+  String walkDiarySpotAddress(String address) {
+    return '자세한 주소: $address';
+  }
+
+  @override
+  String get walkDiarySpotDetach => '따로 두기';
+
+  @override
+  String get walkDiarySpotDetachDescription => '이 기록만 어느 장소에도 묶지 않아요';
+
+  @override
+  String walkDiarySpotDistance(int meters) {
+    return '${meters}m 떨어진 곳';
+  }
+
+  @override
+  String get walkDiarySpotUnnamed => '이름 없는 곳';
+
+  @override
+  String get walkDiarySpotMoved => '장소를 바꿨어요';
+
+  @override
+  String get walkDiarySpotMoveFailed => '장소를 바꾸지 못했어요';
+
+  @override
+  String get walkDiarySpotRename => '이름 바꾸기';
+
+  @override
+  String get walkDiarySpotRenameHint => '장소 이름';
+
+  @override
+  String get walkDiarySpotRenamed => '장소 이름을 바꿨어요. 이 장소의 기록에 모두 보여요';
+
+  @override
+  String get walkDiarySpotRenameFailed => '이름을 바꾸지 못했어요';
+
+  @override
+  String get walkDiarySpotNoneNearby => '가까운 장소가 없어요';
 
   @override
   String get walkDiaryEntryActionsHint => '길게 누르면 수정 · 스토리 옮기기 · 휴지통';
@@ -4010,10 +4072,128 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatHistoryRetentionFailed => '보관 기간을 바꾸지 못했어요';
 
   @override
+  String get walkChatClosedSnack => '대화를 닫았어요';
+
+  @override
+  String get walkChatReopen => '다시 열기';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return '이어서 대화하기 · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => '방금';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    return '$minutes분 전';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => '사용량을 불러오지 못했어요';
 
   @override
   String get walkChatUsageClearFailed => '사용량 기록을 지우지 못했어요';
+
+  @override
+  String get walkChatCostPeriodDay => '일';
+
+  @override
+  String get walkChatCostPeriodWeek => '주';
+
+  @override
+  String get walkChatCostPeriodMonth => '월';
+
+  @override
+  String get walkChatCostCurrentDay => '오늘';
+
+  @override
+  String get walkChatCostCurrentWeek => '이번 주';
+
+  @override
+  String get walkChatCostCurrentMonth => '이번 달';
+
+  @override
+  String get walkChatCostPreviousDay => '어제';
+
+  @override
+  String get walkChatCostPreviousWeek => '지난주';
+
+  @override
+  String get walkChatCostPreviousMonth => '지난달';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return '$label 추정 비용';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => '벤더별';
+
+  @override
+  String get walkChatCostByFeature => '기능별';
+
+  @override
+  String get walkChatCostFeatureChat => '물어보기';
+
+  @override
+  String get walkChatCostFeatureDiary => '일기 자동 생성';
+
+  @override
+  String get walkChatCostFeatureMemory => '자동 기억 · 위키';
+
+  @override
+  String get walkChatCostFeatureImage => '그림 만들기';
+
+  @override
+  String get walkChatCostFeatureOther => '기타';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return '요청 $requests · 입력 $input · 출력 $output';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return '추정치예요. 실제 청구 금액은 각 벤더 콘솔에서 확인하세요. 가격 기준일 $date. 임시 대화도 함께 세요.';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '가격을 모르는 모델의 요청 $count건은 금액에 넣지 않았어요(—로 표시).';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => '이 기간에는 사용 기록이 없어요';
+
+  @override
+  String get walkChatCostEmpty => '아직 사용 기록이 없어요';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return '추정 비용 막대그래프, 기간 $count개, 합계 $total, 가장 큰 기간 $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label, $amount';
+  }
 
   @override
   String get walkChatTemporaryStart => '임시 대화로 시작';
@@ -4642,6 +4822,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkMapFrequentTitle => '자주 간 곳';
 
   @override
+  String get walkMapSpotRanking => '기록 많은 곳';
+
+  @override
+  String walkMapSpotRankingDescription(String period) {
+    return '$period · 일기 기록 수 순';
+  }
+
+  @override
+  String get walkMapSpotRankingEmpty => '이 기간에 장소가 붙은 기록이 없어요';
+
+  @override
+  String walkMapSpotSummary(int count, String range) {
+    return '기록 $count개 · $range';
+  }
+
+  @override
+  String walkMapSpotPin(String name, int count) {
+    return '$name, 기록 $count개';
+  }
+
+  @override
+  String get walkMapSpotEntriesEmpty => '이 장소에 남은 기록이 없어요';
+
+  @override
   String get walkMapUnnamedPlace => '이름 없는 곳';
 
   @override
@@ -5133,6 +5337,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkDiaryDraftSettingsSection => '자동 초안';
+
+  @override
+  String get walkDiaryLocationSettingsSection => '위치';
+
+  @override
+  String get walkDiaryAutoLocation => '위치 자동 기록';
+
+  @override
+  String get walkDiaryAutoLocationDescription =>
+      '새 기록에 지금 위치를 붙여요(위치 권한을 허용했을 때만). 사진에 찍은 곳이 있으면 그곳을 먼저 써요. 위치는 기기에만 저장돼요.';
 
   @override
   String get walkDiaryDraftSettingsStyle => '기본 문체';
@@ -5849,6 +6063,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get walkDiaryStoryAiSettingDescription =>
       '올릴 때 어울리는 스토리를 추천하거나 새 스토리를 제안해요. 물어보기에 연결한 키를 써요.';
+
+  @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return '기록 $count개를 \'$title\' 스토리로 묶었어요';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => '자동';
 
   @override
   String get walkChatToolGenerateImage => '그림 그리는 중';
@@ -6848,6 +7070,273 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '다시 불러오기';
+
+  @override
+  String get walkChatUsageDiaryMemory => '일기 자동 기억';
+
+  @override
+  String get walkChatUsageTasteProfile => '취향 프로필';
+
+  @override
+  String get walkChatDiaryMemory => '일기 자동 기억';
+
+  @override
+  String get walkChatTasteProfile => '취향 프로필';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return '일기 자동 기억은 하루 한 번, 앱을 열 때(일기가 잠겨 있지 않을 때) 새로 쓰거나 고친 일기를 정리해 위키에 남겨요. 처음 켜면 최근 $days일 일기부터 봐요. 취향 프로필은 일주일에 한 번 위키 · 일기 태그와 장소 · 알람을 끈 시각 · 피드 좋아요로 \'내 취향\' 메모를 고쳐 써요(위키 맨 위에 고정, 지우면 꺼져요). 이때 일기 글과 위키가 물어보기에 연결한 AI의 저렴한 모델로 자동으로 보내져요.';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    return '위키에 $count개 기억했어요';
+  }
+
+  @override
+  String get walkChatMemoryView => '보기';
+
+  @override
+  String get walkChatWikiMemorizeNow => '지금 정리';
+
+  @override
+  String get walkChatWikiMemorizing => '최근 대화 · 일기에서 기억할 내용을 찾는 중…';
+
+  @override
+  String get walkChatWikiMemorizeNone => '새로 기억할 내용이 없어요';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable =>
+      '물어보기 설정에서 AI를 연결하고 보내기에 동의하면 정리할 수 있어요';
+
+  @override
+  String get walkChatWikiPinnedBadge => '고정';
+
+  @override
+  String get walkToolsTabTranslate => '번역';
+
+  @override
+  String get walkChatCostFeatureTranslate => '사진 번역';
+
+  @override
+  String get walkTranslateTakePhoto => '사진 찍기';
+
+  @override
+  String get walkTranslatePickPhoto => '앨범에서';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return '$language로 번역';
+  }
+
+  @override
+  String get walkTranslateEmpty => '메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요';
+
+  @override
+  String get walkTranslateRecent => '최근 번역';
+
+  @override
+  String get walkTranslateNoKey => '번역하려면 물어보기에 AI 키를 연결해 주세요';
+
+  @override
+  String get walkTranslateOpenChatSettings => '연결하러 가기';
+
+  @override
+  String get walkTranslateConsentTitle => '사진을 보낼까요?';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return '번역하려면 고른 부분의 사진이 $vendor로 보내져요. 사람 얼굴이나 카드 번호가 찍히지 않게 해 주세요.';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => '보내기';
+
+  @override
+  String get walkTranslateConsentDecline => '취소';
+
+  @override
+  String get walkTranslateCropTitle => '번역할 부분';
+
+  @override
+  String get walkTranslateCropHint => '모서리를 끌어 번역할 부분을 고르세요';
+
+  @override
+  String get walkTranslateCropAction => '번역';
+
+  @override
+  String get walkTranslateClose => '닫기';
+
+  @override
+  String get walkTranslateStartFailed => '사진을 불러오지 못했어요';
+
+  @override
+  String get walkTranslateResultTitle => '번역';
+
+  @override
+  String get walkTranslateWorking => '번역하는 중…';
+
+  @override
+  String get walkTranslateStop => '멈추기';
+
+  @override
+  String get walkTranslateRetry => '다시';
+
+  @override
+  String get walkTranslateRetryAccurate => '더 정확하게 다시';
+
+  @override
+  String get walkTranslateDelete => '지우기';
+
+  @override
+  String get walkTranslateDeleted => '번역을 지웠어요';
+
+  @override
+  String get walkTranslateUndo => '되돌리기';
+
+  @override
+  String get walkTranslatePartial => '일부만 번역했어요';
+
+  @override
+  String get walkTranslateFailed => '번역하지 못했어요. 연결을 확인하고 다시 해 보세요';
+
+  @override
+  String get walkTranslateNone => '번역할 글자를 찾지 못했어요';
+
+  @override
+  String walkTranslateSame(String language) {
+    return '이미 $language예요';
+  }
+
+  @override
+  String get walkTranslateKindMenu => '메뉴판';
+
+  @override
+  String get walkTranslateKindText => '안내문';
+
+  @override
+  String get walkTranslateKindMixed => '메뉴 · 안내';
+
+  @override
+  String walkTranslateShow(int count) {
+    return '보여주기 ($count)';
+  }
+
+  @override
+  String get walkTranslateShowTitle => '직원에게 보여주기';
+
+  @override
+  String get walkTranslateSelectHint =>
+      '항목을 누르면 골라서 직원에게 원문을 크게 보여줄 수 있어요. 길게 누르면 원문을 복사해요';
+
+  @override
+  String get walkTranslateCopied => '원문을 복사했어요';
+
+  @override
+  String get walkTranslateLess => '하나 빼기';
+
+  @override
+  String get walkTranslateMore => '하나 더';
+
+  @override
+  String get walkTranslateSettings => '번역 설정';
+
+  @override
+  String get walkTranslateSettingTarget => '번역할 언어';
+
+  @override
+  String get walkTranslateSettingAccurate => '정확하게';
+
+  @override
+  String get walkTranslateSettingAccurateHint => '느리고 비싸지만 손글씨 · 흐린 사진에 강해요';
+
+  @override
+  String get walkTranslateSettingReading => '읽는 법 보이기';
+
+  @override
+  String get walkTranslateSettingDataSaver => '데이터 절약';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      '사진을 작게 보내 빨라지지만 작은 글씨는 놓칠 수 있어요';
+
+  @override
+  String get walkTranslateGptUnverified => 'GPT 로 번역하는 것은 시험하지 않았어요';
+
+  @override
+  String get walkTranslateShowPhoto => '사진 크게 보기';
+
+  @override
+  String get walkTranslateFollowUp => '이어서 묻기';
+
+  @override
+  String get walkTranslateOpenConversation => '대화 열기';
+
+  @override
+  String get walkTranslateFollowUpFile => '번역 결과';
+
+  @override
+  String get walkTranslateAttachPhoto => '사진 붙이기';
+
+  @override
+  String get walkTranslateAskNotSpicy => '안 매운 것만 골라 줘';
+
+  @override
+  String get walkTranslateAskCilantro => '고수 들어간 게 있어?';
+
+  @override
+  String get walkTranslateAskCombo => '둘이 먹기 좋은 조합 추천해 줘';
+
+  @override
+  String get walkTranslateAskExplain => '더 자세히 설명해 줘';
+
+  @override
+  String get walkChatSeedPrompt => '붙인 내용에 대해 물어보세요';
+
+  @override
+  String get walkBackupAreaTranslate => '사진 번역';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '번역 $countString개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkTranslateSearch => '번역 찾기';
+
+  @override
+  String get walkTranslateSearchHint => '원문 · 번역 · 설명으로 찾기';
+
+  @override
+  String get walkTranslateSearchEmpty => '찾는 번역이 없어요';
+
+  @override
+  String get walkTranslateHistoryHint => '길게 누르면 지울 수 있어요';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return '번역 사진이 $size 쓰고 있어요';
+  }
+
+  @override
+  String get walkTranslateSettingHow => '번역하는 방법';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return '볼륨 $volume% · 스누즈 $snooze · 자동 멈춤 $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => '없음';
 
   @override
   String get walkChatToolAppAction => '앱 조작 중';

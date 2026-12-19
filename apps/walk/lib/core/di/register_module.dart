@@ -22,6 +22,7 @@ import '../../data/backup/area/chat_backup_area.dart';
 import '../../data/backup/area/diary_backup_area.dart';
 import '../../data/backup/area/location_backup_area.dart';
 import '../../data/backup/area/schedule_backup_area.dart';
+import '../../data/backup/area/translate_backup_area.dart';
 import '../../data/backup/area/settings_backup_area.dart';
 import '../../data/backup/area/wiki_backup_area.dart';
 import '../../data/backup/default_backup_service.dart';
@@ -34,6 +35,7 @@ import '../../data/feed/feed_config.dart';
 import '../../data/location/database/location_database.dart';
 import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
+import '../../data/translate/database/translate_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../domain/backup/backup_area_source.dart';
@@ -58,6 +60,7 @@ FutureOr<void> disposeChatDatabase(ChatDatabase db) => db.close();
 FutureOr<void> disposeLocationDatabase(LocationDatabase db) => db.close();
 
 FutureOr<void> disposeScheduleDatabase(ScheduleDatabase db) => db.close();
+FutureOr<void> disposeTranslateDatabase(TranslateDatabase db) => db.close();
 
 /// 직접 소유하지 않는 인스턴스 등록.
 @module
@@ -95,6 +98,10 @@ abstract class RegisterModule {
   @LazySingleton(dispose: disposeScheduleDatabase)
   ScheduleDatabase scheduleDatabase() =>
       ScheduleDatabase(openScheduleDatabase());
+
+  @LazySingleton(dispose: disposeTranslateDatabase)
+  TranslateDatabase translateDatabase() =>
+      TranslateDatabase(openTranslateDatabase());
 
   /// 일기 미디어가 사는 폴더. DI 준비 중에 경로를 받아 둔다.
   @preResolve
@@ -178,6 +185,13 @@ abstract class RegisterModule {
     ScheduleUseCase schedule,
   ) => ScheduleBackupArea(db, prefs, schedule.syncReminders);
 
+  @lazySingleton
+  TranslateBackupArea translateBackupArea(
+    TranslateDatabase db,
+    SharedPreferences prefs,
+    @Named('appDocs') Directory docs,
+  ) => TranslateBackupArea(db, prefs, docs);
+
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton
   List<BackupAreaSource> backupAreas(
@@ -188,7 +202,8 @@ abstract class RegisterModule {
     SettingsBackupArea settings,
     LocationBackupArea location,
     ScheduleBackupArea schedule,
-  ) => [diary, chat, wiki, alarm, settings, location, schedule];
+    TranslateBackupArea translate,
+  ) => [diary, chat, wiki, alarm, settings, location, schedule, translate];
 
   /// 여유 공간은 백업 채널이 앱 캐시 저장소(문서 폴더와 같은 데이터 파티션)에서 읽는다.
   @lazySingleton
