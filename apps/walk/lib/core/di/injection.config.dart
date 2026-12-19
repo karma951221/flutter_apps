@@ -80,6 +80,7 @@ import '../../data/diary/media/exif_photo_meta_reader.dart' as _i797;
 import '../../data/diary/media/file_media_store.dart' as _i928;
 import '../../data/diary/media/plugin_media_processor.dart' as _i17;
 import '../../data/diary/prefs_diary_preferences.dart' as _i383;
+import '../../data/diary/prefs_diary_view_preferences.dart' as _i478;
 import '../../data/feed/feed_config.dart' as _i690;
 import '../../data/feed/rest_feed_repository.dart' as _i320;
 import '../../data/location/background_location_access.dart' as _i159;
@@ -206,6 +207,7 @@ import '../../domain/diary/media/photo_meta_reader.dart' as _i733;
 import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
+import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
 import '../../domain/life_review/life_ai.dart' as _i396;
@@ -560,6 +562,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.SharedPreferences>(),
         gh<_i497.Directory>(instanceName: 'appDocs'),
       ),
+    );
+    gh.lazySingleton<_i660.DiaryViewPreferences>(
+      () => _i478.PrefsDiaryViewPreferences(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i625.BackupPreferences>(
       () => _i134.PrefsBackupPreferences(gh<_i460.SharedPreferences>()),

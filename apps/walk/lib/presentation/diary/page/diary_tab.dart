@@ -12,11 +12,10 @@ import '../../day_recap/day_recap_page.dart';
 import '../../period_review/review_card.dart';
 import '../../period_review/review_list_page.dart';
 import '../../ai_mode/cubit/ai_mode_state.dart';
-import '../../../domain/diary/entity/diary_entry.dart';
-import '../../../domain/diary/entity/entry_filter.dart';
-import '../../../domain/diary/entity/story.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
 import '../../../domain/diary/usecase/diary_use_case.dart';
+import '../../../domain/diary/view/diary_view_mode.dart';
+import '../../../domain/diary/view/diary_view_preferences.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../lock/widget/diary_lock_gate.dart';
@@ -24,16 +23,13 @@ import '../../settings/open_settings.dart';
 import '../../shell/widget/feature_menu.dart';
 import '../cubit/diary_timeline_cubit.dart';
 import '../cubit/diary_timeline_state.dart';
-import '../viewer/story_viewer_page.dart';
-import '../widget/feed_view.dart';
-import '../widget/story_avatar.dart';
+import '../view/diary_calendar_view.dart';
+import '../view/diary_folder_view.dart';
+import '../widget/diary_feed.dart';
+import '../widget/diary_view_switch.dart';
 import 'all_stories_page.dart';
 import 'diary_search_page.dart';
-import 'entry_actions.dart';
-import 'spot_actions.dart';
 import 'entry_editor_page.dart';
-import 'filtered_entries_page.dart';
-import 'story_page.dart';
 import 'trash_page.dart';
 
 /// 기록 탭 › 일기(스펙 2026-11-15 F4, 일반 피드): 모든 스토리 기록 피드. 스토리 동그라미 줄은
@@ -191,9 +187,26 @@ class DiaryMenu extends StatelessWidget {
   }
 }
 
-/// 피드. 카드의 사진은 그 기록만 전체 화면 뷰어로 연다.
-class _Timeline extends StatelessWidget {
+/// 피드 · 달력 · 폴더 보기. 고른 보기는 기억한다([DiaryViewPreferences]).
+/// 카드의 사진은 그 기록만 전체 화면 뷰어로 연다.
+class _Timeline extends StatefulWidget {
   const _Timeline();
+
+  @override
+  State<_Timeline> createState() => _TimelineState();
+}
+
+class _TimelineState extends State<_Timeline> {
+  DiaryViewPreferences? get _prefs => getIt.isRegistered<DiaryViewPreferences>()
+      ? getIt<DiaryViewPreferences>()
+      : null;
+
+  late DiaryViewMode _mode = _prefs?.mode ?? DiaryViewMode.feed;
+
+  void _setMode(DiaryViewMode mode) {
+    setState(() => _mode = mode);
+    unawaited(_prefs?.setMode(mode));
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -204,22 +217,32 @@ class _Timeline extends StatelessWidget {
           final stories = {
             for (final s in [...state.openStories, ...state.archived]) s.id: s,
           };
-          return FeedView(
-            entries: state.entries,
-            now: getIt<Clock>().now(),
-            stories: stories,
-            header: Column(
-              children: [
-                const ReviewCard(),
-                DayRecapCard(entries: state.entries),
-              ],
-            ),
-            onOpen: (entry) => _openEntry(context, stories, entry),
-            onOpenStory: (story) => unawaited(openStoryPage(context, story.id)),
-            onTag: (tag) =>
-                unawaited(openFilteredEntries(context, EntryFilter.tag(tag))),
-            onAction: (entry, action) =>
-                unawaited(_act(context, entry, action)),
+          return Column(
+            children: [
+              DiaryViewSwitch(mode: _mode, onChanged: _setMode),
+              Expanded(
+                child: switch (_mode) {
+                  DiaryViewMode.feed => DiaryFeed(
+                    entries: state.entries,
+                    stories: stories,
+                    header: Column(
+                      children: [
+                        const ReviewCard(),
+                        DayRecapCard(entries: state.entries),
+                      ],
+                    ),
+                  ),
+                  DiaryViewMode.calendar => DiaryCalendarView(
+                    entries: state.entries,
+                    stories: stories,
+                  ),
+                  DiaryViewMode.folders => DiaryFolderView(
+                    entries: state.entries,
+                    stories: stories,
+                  ),
+                },
+              ),
+            ],
           );
         },
       );
@@ -243,43 +266,5 @@ class _Timeline extends StatelessWidget {
       );
     }
     return null;
-  }
-
-  /// 그 기록만 전체 화면 뷰어로(손으로 넘기기). 머리 제목은 그 기록의 스토리 이름('일상' 포함).
-  void _openEntry(
-    BuildContext context,
-    Map<String, Story> stories,
-    DiaryEntry entry,
-  ) {
-    final story = stories[entry.storyId];
-    final title = story == null
-        ? ''
-        : storyDisplayTitle(AppLocalizations.of(context), story);
-    unawaited(
-      openStoryViewer(
-        context,
-        ViewerSource.entries([entry.id], title),
-        entryId: entry.id,
-        // 한 기록만 보는 뷰어 — 저절로 넘기지 않고 진행 막대도 두지 않는다(R-F3).
-        autoAdvance: false,
-      ),
-    );
-  }
-
-  Future<void> _act(
-    BuildContext context,
-    DiaryEntry entry,
-    FeedEntryAction action,
-  ) async {
-    switch (action) {
-      case FeedEntryAction.edit:
-        await editEntry(context, entry);
-      case FeedEntryAction.move:
-        await moveEntry(context, entry);
-      case FeedEntryAction.place:
-        await organizeEntryPlace(context, entry);
-      case FeedEntryAction.trash:
-        await trashEntry(context, entry);
-    }
   }
 }

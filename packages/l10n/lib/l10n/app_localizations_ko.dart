@@ -9,6 +9,60 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get walkDiaryViewFeed => '피드';
+
+  @override
+  String get walkDiaryViewCalendar => '달력';
+
+  @override
+  String get walkDiaryViewFolders => '폴더';
+
+  @override
+  String get walkDiaryCalendarPrev => '이전 달';
+
+  @override
+  String get walkDiaryCalendarNext => '다음 달';
+
+  @override
+  String get walkDiaryCalendarToday => '오늘';
+
+  @override
+  String walkDiaryCalendarCount(int count) {
+    return '기록 $count개';
+  }
+
+  @override
+  String get walkDiaryCalendarEmptyDay => '이 날 쓴 기록이 없어요';
+
+  @override
+  String get walkDiaryCalendarWriteDay => '이 날 기록 쓰기';
+
+  @override
+  String get walkDiaryFolderByMonth => '달';
+
+  @override
+  String get walkDiaryFolderByStory => '스토리';
+
+  @override
+  String get walkDiaryFolderByPlace => '장소';
+
+  @override
+  String get walkDiaryFolderByTag => '태그';
+
+  @override
+  String walkDiaryFolderYear(int year) {
+    return '$year년';
+  }
+
+  @override
+  String walkDiaryFolderSubtitle(int count, String date) {
+    return '기록 $count개 · 마지막 $date';
+  }
+
+  @override
+  String get walkDiaryFolderEmpty => '이 기준으로 묶을 기록이 없어요';
+
+  @override
   String get walkReviewTitle => '돌아보기';
 
   @override

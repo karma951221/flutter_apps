@@ -9,6 +9,72 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get walkDiaryViewFeed => 'Feed';
+
+  @override
+  String get walkDiaryViewCalendar => 'Calendar';
+
+  @override
+  String get walkDiaryViewFolders => 'Folders';
+
+  @override
+  String get walkDiaryCalendarPrev => 'Previous month';
+
+  @override
+  String get walkDiaryCalendarNext => 'Next month';
+
+  @override
+  String get walkDiaryCalendarToday => 'Today';
+
+  @override
+  String walkDiaryCalendarCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkDiaryCalendarEmptyDay => 'No entries on this day';
+
+  @override
+  String get walkDiaryCalendarWriteDay => 'Write for this day';
+
+  @override
+  String get walkDiaryFolderByMonth => 'Month';
+
+  @override
+  String get walkDiaryFolderByStory => 'Story';
+
+  @override
+  String get walkDiaryFolderByPlace => 'Place';
+
+  @override
+  String get walkDiaryFolderByTag => 'Tag';
+
+  @override
+  String walkDiaryFolderYear(int year) {
+    return '$year';
+  }
+
+  @override
+  String walkDiaryFolderSubtitle(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0 · last $date';
+  }
+
+  @override
+  String get walkDiaryFolderEmpty => 'Nothing to group this way';
+
+  @override
   String get walkReviewTitle => 'Look back';
 
   @override

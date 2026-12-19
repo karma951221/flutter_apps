@@ -100,6 +100,102 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// 일기 보기 전환: 피드
+  ///
+  /// In ko, this message translates to:
+  /// **'피드'**
+  String get walkDiaryViewFeed;
+
+  /// 일기 보기 전환: 달력
+  ///
+  /// In ko, this message translates to:
+  /// **'달력'**
+  String get walkDiaryViewCalendar;
+
+  /// 일기 보기 전환: 폴더
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더'**
+  String get walkDiaryViewFolders;
+
+  /// 일기 달력: 이전 달 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'이전 달'**
+  String get walkDiaryCalendarPrev;
+
+  /// 일기 달력: 다음 달 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 달'**
+  String get walkDiaryCalendarNext;
+
+  /// 일기 달력: 오늘로
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkDiaryCalendarToday;
+
+  /// 일기 달력: 그날 기록 수
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개'**
+  String walkDiaryCalendarCount(int count);
+
+  /// 일기 달력: 기록 없는 날
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날 쓴 기록이 없어요'**
+  String get walkDiaryCalendarEmptyDay;
+
+  /// 일기 달력: 고른 날 기록 쓰기
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날 기록 쓰기'**
+  String get walkDiaryCalendarWriteDay;
+
+  /// 일기 폴더: 달로 묶기
+  ///
+  /// In ko, this message translates to:
+  /// **'달'**
+  String get walkDiaryFolderByMonth;
+
+  /// 일기 폴더: 스토리로 묶기
+  ///
+  /// In ko, this message translates to:
+  /// **'스토리'**
+  String get walkDiaryFolderByStory;
+
+  /// 일기 폴더: 장소로 묶기
+  ///
+  /// In ko, this message translates to:
+  /// **'장소'**
+  String get walkDiaryFolderByPlace;
+
+  /// 일기 폴더: 태그로 묶기
+  ///
+  /// In ko, this message translates to:
+  /// **'태그'**
+  String get walkDiaryFolderByTag;
+
+  /// 일기 폴더: 해 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'{year}년'**
+  String walkDiaryFolderYear(int year);
+
+  /// 일기 폴더: 기록 수 · 마지막 날
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개 · 마지막 {date}'**
+  String walkDiaryFolderSubtitle(int count, String date);
+
+  /// 일기 폴더: 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기준으로 묶을 기록이 없어요'**
+  String get walkDiaryFolderEmpty;
+
   /// 돌아보기: 목록 제목 · 일기 ⋮ 항목
   ///
   /// In ko, this message translates to:

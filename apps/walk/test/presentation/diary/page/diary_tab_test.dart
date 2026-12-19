@@ -371,12 +371,14 @@ void main() {
       ];
       await pump(tester);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(Card),
-          matching: find.byType(MediaPager),
-        ),
+      final photo = find.descendant(
+        of: find.byType(Card),
+        matching: find.byType(MediaPager),
       );
+      // 맨 위 보기 전환 줄 아래로 밀려 800×600 테스트 화면에서는 조금 내려야 보인다.
+      await tester.ensureVisible(photo);
+      await tester.pumpAndSettle();
+      await tester.tap(photo);
       await settleViewer(tester);
 
       expect(viewer(tester).source, const ViewerSource.entries(['출근'], '일상'));

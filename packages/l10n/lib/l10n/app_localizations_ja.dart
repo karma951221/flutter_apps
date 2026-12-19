@@ -9,6 +9,60 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get walkDiaryViewFeed => 'フィード';
+
+  @override
+  String get walkDiaryViewCalendar => 'カレンダー';
+
+  @override
+  String get walkDiaryViewFolders => 'フォルダ';
+
+  @override
+  String get walkDiaryCalendarPrev => '前の月';
+
+  @override
+  String get walkDiaryCalendarNext => '次の月';
+
+  @override
+  String get walkDiaryCalendarToday => '今日';
+
+  @override
+  String walkDiaryCalendarCount(int count) {
+    return '記録 $count件';
+  }
+
+  @override
+  String get walkDiaryCalendarEmptyDay => 'この日の記録はありません';
+
+  @override
+  String get walkDiaryCalendarWriteDay => 'この日の記録を書く';
+
+  @override
+  String get walkDiaryFolderByMonth => '月';
+
+  @override
+  String get walkDiaryFolderByStory => 'ストーリー';
+
+  @override
+  String get walkDiaryFolderByPlace => '場所';
+
+  @override
+  String get walkDiaryFolderByTag => 'タグ';
+
+  @override
+  String walkDiaryFolderYear(int year) {
+    return '$year年';
+  }
+
+  @override
+  String walkDiaryFolderSubtitle(int count, String date) {
+    return '記録 $count件 · 最後 $date';
+  }
+
+  @override
+  String get walkDiaryFolderEmpty => 'この基準でまとめる記録はありません';
+
+  @override
   String get walkReviewTitle => 'ふり返り';
 
   @override
