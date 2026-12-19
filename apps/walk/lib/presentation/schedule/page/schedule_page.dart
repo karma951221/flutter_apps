@@ -29,8 +29,8 @@ import 'event_editor_page.dart';
 
 /// 도구 › 일정 — 보기 넷(월 · 주 · 일 · 목록)으로 일정과 할 일을 본다. 앱바는 도구 탭이 그린다.
 ///
-/// 할 일은 따로 보기가 없다(2026-12-19 합침) — 월 보기의 고른 날 · 일 보기 위 띠 · 목록 보기에 보이고,
-/// 머리의 [할 일 추가] 로 넣는다(월 · 주 · 일은 고른 날이 마감).
+/// 할 일은 따로 보기가 없다(2026-12-19 합침) — 월 칸 · 주 날짜 머리의 수, 월 보기의 고른 날 · 일 보기 위 띠 ·
+/// 목록 보기에 보이고, 머리의 [할 일 추가] 로 넣는다(월 · 주 · 일은 고른 날이 마감).
 ///
 /// [ScheduleCubit] 은 셸 위에 있어(앱이 떠 있는 동안 하나) 여기서는 읽기만 한다. [TodoCubit] 은 여기서 만든다.
 class SchedulePage extends StatefulWidget {
@@ -217,6 +217,10 @@ class _SchedulePageState extends State<SchedulePage> {
         noticeHeight: state.hiddenCategories > 0
             ? HiddenCategoriesLine.heightOf(context)
             : 0,
+        // 일 보기는 눈금 위 할 일 띠가 있어 수를 겹쳐 쓰지 않는다.
+        todoCounts: state.view == ScheduleView.week
+            ? todos.openCountsByDay
+            : const {},
       ),
     };
   }

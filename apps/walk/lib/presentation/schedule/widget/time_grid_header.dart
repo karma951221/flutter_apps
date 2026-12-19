@@ -8,7 +8,7 @@ import '../format/schedule_format.dart';
 import 'day_number.dart';
 import 'time_grid_metrics.dart';
 
-/// 시간 눈금 위의 날짜 한 칸 — 요일 · 날짜 · 공휴일 이름. 누르면 그 날을 고른다.
+/// 시간 눈금 위의 날짜 한 칸 — 요일 · 날짜 · 공휴일 이름 · 남은 할 일 수(☐ N). 누르면 그 날을 고른다.
 ///
 /// 빈 곳 길게 누르기는 낭독에서 쓸 수 없어, 새 일정은 이 칸의 동작으로도 만든다.
 class TimeGridHeaderCell extends StatelessWidget {
@@ -22,6 +22,7 @@ class TimeGridHeaderCell extends StatelessWidget {
     required this.onTap,
     required this.onCreate,
     required this.onCreateAllDay,
+    this.todos = 0,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class TimeGridHeaderCell extends StatelessWidget {
 
   /// 그날의 일정 수(낭독).
   final int count;
+
+  /// 그날 마감인 남은 할 일 수. 0 이면 줄을 그리지 않는다.
+  final int todos;
   final TimeGridMetrics metrics;
 
   /// 고를 날이 하나뿐(일 보기)이면 null.
@@ -53,10 +57,10 @@ class TimeGridHeaderCell extends StatelessWidget {
       excludeSemantics: true,
       button: onTap != null,
       selected: onTap == null ? null : selected,
-      label: l10n.walkScheduleDayCell(
-        name == null ? date : '$date $name',
-        count,
-      ),
+      label: [
+        l10n.walkScheduleDayCell(name == null ? date : '$date $name', count),
+        if (todos > 0) l10n.walkScheduleDayTodos(todos),
+      ].join(', '),
       onTap: onTap,
       customSemanticsActions: {
         CustomSemanticsAction(label: l10n.walkScheduleNewEvent): onCreate,
@@ -87,6 +91,7 @@ class TimeGridHeaderCell extends StatelessWidget {
                 ),
                 if (name != null)
                   _line(name, small.copyWith(color: scheme.error)),
+                if (todos > 0) _todoLine(small, scheme),
               ],
             ),
           ),
@@ -94,6 +99,29 @@ class TimeGridHeaderCell extends StatelessWidget {
       ),
     );
   }
+
+  Widget _todoLine(TextStyle small, ColorScheme scheme) => SizedBox(
+    key: const Key('time-grid-header-todos'),
+    height: metrics.cell.lineHeight,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.check_box_outline_blank,
+            size: metrics.cell.lineHeight,
+            color: scheme.primary,
+          ),
+          Text(
+            '$todos',
+            maxLines: 1,
+            style: small.copyWith(color: scheme.primary),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _line(String text, TextStyle style) => SizedBox(
     height: metrics.cell.lineHeight,

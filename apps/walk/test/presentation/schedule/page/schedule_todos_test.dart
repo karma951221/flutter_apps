@@ -15,6 +15,7 @@ import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/schedule/cubit/schedule_cubit.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
+import 'package:walk/presentation/schedule/widget/time_grid_header.dart';
 import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -248,6 +249,115 @@ void main() {
       expect(find.text('보고서'), findsOneWidget);
       expect(find.text('이 날은 일정이 없어요'), findsNothing);
     });
+  });
+
+  group('주 보기', () {
+    Finder header(DateTime day) =>
+        find.byWidgetPredicate((w) => w is TimeGridHeaderCell && w.day == day);
+    Finder todoLine(DateTime day) => find.descendant(
+      of: header(day),
+      matching: find.byKey(const Key('time-grid-header-todos')),
+    );
+
+    testWidgets('날짜 머리에 그날 남은 할 일 수 — 끝낸 것은 세지 않는다', (tester) async {
+      todos.stored['a'] = todoItem(
+        'a',
+        title: '발표 준비',
+        due: DateTime(2026, 12, 8),
+      );
+      todos.stored['b'] = todoItem(
+        'b',
+        title: '자료',
+        due: DateTime(2026, 12, 8),
+      );
+      todos.stored['c'] = todoItem(
+        'c',
+        title: '끝낸 일',
+        due: DateTime(2026, 12, 9),
+        doneAt: DateTime(2026, 12, 6),
+      );
+      await pump(tester, ScheduleView.week);
+
+      expect(
+        tester.widget<TimeGridHeaderCell>(header(DateTime(2026, 12, 8))).todos,
+        2,
+      );
+      expect(todoLine(DateTime(2026, 12, 8)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: todoLine(DateTime(2026, 12, 8)),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      expect(todoLine(DateTime(2026, 12, 9)), findsNothing);
+      expect(find.byKey(const Key('day-todo-strip')), findsNothing);
+      expect(
+        tester.getSemantics(header(DateTime(2026, 12, 8))).label,
+        contains('할 일 2개'),
+      );
+    });
+
+    testWidgets('체크하면 수가 바로 줄고, 그 주에 남은 할 일이 없으면 줄도 거둔다', (tester) async {
+      todos.stored['a'] = todoItem(
+        'a',
+        title: '우유',
+        due: DateTime(2026, 12, 8),
+      );
+      await pump(tester, ScheduleView.week);
+      final withTodos = tester.getSize(header(DateTime(2026, 12, 8))).height;
+
+      await todos.save(
+        todos.stored['a']!.copyWith(doneAt: DateTime(2026, 12, 6, 9)),
+      );
+      await tester.pumpAndSettle();
+      expect(todoLine(DateTime(2026, 12, 8)), findsNothing);
+      expect(
+        tester.getSize(header(DateTime(2026, 12, 8))).height,
+        lessThan(withTodos),
+      );
+    });
+
+    testWidgets('일 보기 머리에는 수를 쓰지 않는다(위 띠가 있다)', (tester) async {
+      todos.stored['a'] = todoItem('a', title: '우유', due: today);
+      await pump(tester, ScheduleView.day);
+      expect(todoLine(today), findsNothing);
+      expect(find.byKey(const Key('day-todo-strip')), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+      testWidgets('360dp · 1.3배 · 공휴일과 함께여도 넘치지 않는다($locale)', (tester) async {
+        getIt.unregister<HolidayCalendar>();
+        getIt.registerSingleton<HolidayCalendar>(
+          FakeHolidayCalendar({DateTime(2026, 12, 8): '아주 긴 공휴일 이름'}),
+        );
+        for (var d = 6; d <= 12; d++) {
+          for (var i = 0; i < 12; i++) {
+            todos.stored['$d-$i'] = todoItem(
+              '$d-$i',
+              due: DateTime(2026, 12, d),
+            );
+          }
+        }
+        prefs.lastView = ScheduleView.week;
+        cubit = ScheduleCubit(SpyScheduleUseCase(repo), prefs, clock);
+        await pumpScheduleApp(
+          tester,
+          MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: cubit),
+              BlocProvider.value(value: permissions),
+            ],
+            child: const SchedulePage(active: true),
+          ),
+          locale: locale,
+          size: const Size(360, 640),
+          textScale: 1.3,
+        );
+        expect(tester.takeException(), isNull);
+        expect(todoLine(DateTime(2026, 12, 12)), findsOneWidget);
+      });
+    }
   });
 
   group('일 보기', () {

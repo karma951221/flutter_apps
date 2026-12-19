@@ -67,8 +67,11 @@ class TimeGridMetrics {
       (dy / hourHeight * Duration.minutesPerHour + precisionErrorTolerance)
           .floor();
 
-  double headerHeight({required bool holiday}) =>
-      cell.lineHeight * (holiday ? 2 : 1) + cell.dateHeight + AppSpacing.sm;
+  /// 날짜 머리 — 요일 · 날짜, 공휴일 이름 줄([holiday]), 남은 할 일 수 줄([todos], 주 보기).
+  double headerHeight({required bool holiday, bool todos = false}) =>
+      cell.lineHeight * (1 + (holiday ? 1 : 0) + (todos ? 1 : 0)) +
+      cell.dateHeight +
+      AppSpacing.sm;
 
   /// 종일 막대 한 줄.
   double get barHeight => cell.lineHeight + AppSpacing.sm;

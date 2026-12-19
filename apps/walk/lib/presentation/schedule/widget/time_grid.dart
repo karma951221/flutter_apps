@@ -37,6 +37,7 @@ class TimeGrid extends StatefulWidget {
     required this.onCreateAllDay,
     required this.onDayChanged,
     this.noticeHeight = 0,
+    this.todoCounts = const {},
     super.key,
   });
 
@@ -64,6 +65,9 @@ class TimeGrid extends StatefulWidget {
 
   /// 이 위의 한 줄 안내(`HiddenCategoriesLine`)가 차지한 높이 — 머리 고정은 그것이 없는 것처럼 정한다.
   final double noticeHeight;
+
+  /// 날짜(자정) → 그날 마감인 남은 할 일 수. 날짜 머리에 작게 보인다(주 보기, 2026-12-19).
+  final Map<DateTime, int> todoCounts;
 
   @override
   State<TimeGrid> createState() => TimeGridState();
@@ -285,6 +289,7 @@ class _TimeGridPage extends StatelessWidget {
     final rows = AllDayStrip.rowsOf(bars);
     final headerHeight = metrics.headerHeight(
       holiday: holidays.any((h) => h != null),
+      todos: days.any((d) => (grid.todoCounts[d] ?? 0) > 0),
     );
     final stripHeight = metrics.stripHeight(rows);
     final firstUse = !_state.hasEvents;
@@ -376,6 +381,7 @@ class _TimeGridPage extends StatelessWidget {
               selected: day == _state.selectedDay,
               holiday: holidays[i],
               count: byDay[day]?.length ?? 0,
+              todos: grid.todoCounts[day] ?? 0,
               metrics: metrics,
               onTap: days.length > 1 ? () => grid.onSelectDay(day) : null,
               onCreate: () =>
