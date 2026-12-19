@@ -25,7 +25,7 @@ class ScheduleNewEventButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      // 셸의 IndexedStack 에 도구 › 알람의 ＋ 도 있다 — 기본 Hero 태그가 겹치지 않게 끈다.
+      // 셸의 ＋ 는 탭마다 바뀐다(알람 · 일기 · 일정) — 기본 Hero 태그가 겹치지 않게 끈다.
       heroTag: null,
       tooltip: AppLocalizations.of(context).walkScheduleNewEvent,
       onPressed: () => unawaited(

@@ -107,7 +107,7 @@ void main() {
     return f.path;
   }
 
-  test('촬영 시각만 읽고 GPS 는 읽지 않는다', () async {
+  test('촬영 시각과 GPS 좌표(남위 · 서경은 음수)를 읽는다', () async {
     final path = await file(
       'full.jpg',
       _exifJpeg(
@@ -123,7 +123,9 @@ void main() {
 
     final meta = await reader.read(path);
 
-    expect(meta, PhotoMeta(takenAt: DateTime(2026, 11, 15, 13, 5, 9)));
+    expect(meta?.takenAt, DateTime(2026, 11, 15, 13, 5, 9));
+    expect(meta?.lat, closeTo(-(37 + 32 / 60 + 24 / 3600), 1e-9));
+    expect(meta?.lng, closeTo(-(127 + 3 / 60), 1e-9));
   });
 
   test('시각만 있어도 읽는다', () async {
@@ -137,7 +139,7 @@ void main() {
     expect(meta, PhotoMeta(takenAt: DateTime(2026, 11, 15, 13, 5, 9)));
   });
 
-  test('GPS 만 있으면 null', () async {
+  test('GPS 만 있으면 좌표만 읽는다', () async {
     final path = await file(
       'gps.jpg',
       _exifJpeg(
@@ -150,7 +152,10 @@ void main() {
       ),
     );
 
-    expect(await reader.read(path), isNull);
+    final meta = await reader.read(path);
+    expect(meta?.takenAt, isNull);
+    expect(meta?.lat, closeTo(37.5, 1e-9));
+    expect(meta?.lng, closeTo(127.01, 1e-9));
   });
 
   test('EXIF 가 없으면 null', () async {
@@ -169,7 +174,7 @@ void main() {
     expect(await reader.read('${dir.path}/missing.jpg'), isNull);
   });
 
-  test('모양이 어긋난 시각 글이면 null', () async {
+  test('모양이 어긋난 시각 글이면 시각은 버리고 좌표만', () async {
     final path = await file(
       'bad-time.jpg',
       _exifJpeg(
@@ -183,6 +188,25 @@ void main() {
       ),
     );
 
-    expect(await reader.read(path), isNull);
+    final meta = await reader.read(path);
+    expect(meta?.takenAt, isNull);
+    expect(meta?.hasCoordinates, isTrue);
+  });
+
+  group('gpsDegrees', () {
+    test('도 · 분 · 초를 십진 도로, S · W 는 음수', () {
+      expect(ExifPhotoMetaReader.gpsDegrees([37, 30, 0], 'N', max: 90), 37.5);
+      expect(
+        ExifPhotoMetaReader.gpsDegrees([127, 0, 36], 'W', max: 180),
+        closeTo(-127.01, 1e-9),
+      );
+    });
+
+    test('개수가 다르거나 (0) · 범위 밖이면 null', () {
+      expect(ExifPhotoMetaReader.gpsDegrees([37, 30], 'N', max: 90), isNull);
+      expect(ExifPhotoMetaReader.gpsDegrees([0, 0, 0], 'N', max: 90), isNull);
+      expect(ExifPhotoMetaReader.gpsDegrees([91, 0, 0], 'N', max: 90), isNull);
+      expect(ExifPhotoMetaReader.gpsDegrees(null, 'N', max: 90), isNull);
+    });
   });
 }

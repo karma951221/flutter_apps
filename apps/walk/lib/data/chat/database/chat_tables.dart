@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/chat/chat_usage_log.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/entity/wiki_note_kind.dart';
 
 /// 인용한 일기 id 목록을 JSON 배열 글로 둔다.
 class StringListConverter extends TypeConverter<List<String>, String> {
@@ -97,4 +98,8 @@ class WikiNotes extends Table {
 
   /// 대화 자동 기억이 만든 메모(v4). null 은 false — 예전 백업에는 열이 없다.
   BoolColumn get autoMemory => boolean().nullable()();
+
+  /// 메모 종류(v5). null 은 보통 메모 — 예전 백업에는 열이 없다. '내 취향' 프로필([WikiNoteKind.tasteProfile])은
+  /// 하나만 두고 목록 맨 위에 고정한다.
+  TextColumn get kind => textEnum<WikiNoteKind>().nullable()();
 }

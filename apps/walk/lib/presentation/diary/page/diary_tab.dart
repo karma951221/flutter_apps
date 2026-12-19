@@ -26,6 +26,7 @@ import '../widget/story_avatar.dart';
 import 'all_stories_page.dart';
 import 'diary_search_page.dart';
 import 'entry_actions.dart';
+import 'spot_actions.dart';
 import 'entry_editor_page.dart';
 import 'filtered_entries_page.dart';
 import 'story_page.dart';
@@ -111,7 +112,7 @@ class DiaryNewEntryButton extends StatelessWidget {
     );
     if (!unlocked) return const SizedBox.shrink();
     return FloatingActionButton(
-      // 셸의 IndexedStack 에 도구 › 알람의 ＋ 도 있다 — 기본 Hero 태그가 겹치지 않게 끈다.
+      // 셸의 ＋ 는 탭마다 바뀐다(알람 · 일기 · 일정) — 기본 Hero 태그가 겹치지 않게 끈다.
       heroTag: null,
       tooltip: AppLocalizations.of(context).walkDiaryEditorNewTitle,
       // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 작성 화면.
@@ -253,6 +254,8 @@ class _Timeline extends StatelessWidget {
         await editEntry(context, entry);
       case FeedEntryAction.move:
         await moveEntry(context, entry);
+      case FeedEntryAction.place:
+        await organizeEntryPlace(context, entry);
       case FeedEntryAction.trash:
         await trashEntry(context, entry);
     }

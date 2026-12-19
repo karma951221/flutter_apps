@@ -94,64 +94,93 @@ void main() {
     expect(rows.last.reasoningTokens, isNull);
   });
 
-  test('month 는 그 달만 센다 — 앞뒤 달 경계', () async {
+  final oct = (DateTime(2026, 10), DateTime(2026, 11));
+
+  test('daily 는 [from, to) 만 센다 — 앞뒤 경계', () async {
     await log.record(
       _rec(key: 'before', at: DateTime(2026, 9, 30, 23, 59, 59)),
     );
     await log.record(_rec(key: 'first', at: DateTime(2026, 10, 1)));
     await log.record(_rec(key: 'last', at: DateTime(2026, 10, 31, 23, 59, 59)));
     await log.record(_rec(key: 'next', at: DateTime(2026, 11, 1)));
-    final m = await repo.month(2026, 10);
-    expect(m.year, 2026);
-    expect(m.month, 10);
-    expect(m.totals.questions, 2);
-    expect(m.totals.inputTokens, 20);
-    expect(m.totals.outputTokens, 10);
-    expect(m.totals.cacheReadTokens, 4);
+    final rows = await repo.daily(oct.$1, oct.$2);
+    expect(rows.map((r) => r.date).toSet(), {
+      DateTime(2026, 10, 1),
+      DateTime(2026, 10, 31),
+    });
+    expect(rows.fold(0, (a, r) => a + r.requests), 2);
   });
 
-  test('질문 수는 같은 questionKey 의 라운드를 하나로 센다', () async {
+  test('daily 는 로컬 날짜로 묶는다 — 자정 직전 · 직후는 다른 날', () async {
+    await log.record(_rec(key: 'a', at: DateTime(2026, 10, 14, 23, 59)));
+    await log.record(_rec(key: 'b', at: DateTime(2026, 10, 15, 0, 0, 1)));
+    await log.record(_rec(key: 'c', at: DateTime(2026, 10, 15, 23, 30)));
+    final rows = await repo.daily(oct.$1, oct.$2);
+    final byDay = {for (final r in rows) r.date: r.requests};
+    expect(byDay, {DateTime(2026, 10, 14): 1, DateTime(2026, 10, 15): 2});
+  });
+
+  test('daily 는 날짜 · 벤더 · 모델 · 쓰임 · 빠른 출력으로 묶어 토큰을 더한다', () async {
     for (var i = 1; i <= 3; i++) {
-      await log.record(_rec(key: 'a', round: i));
+      await log.record(_rec(key: 'a', round: i, input: 100, output: 7));
     }
-    await log.record(_rec(key: 'b'));
-    final m = await repo.month(2026, 10);
-    expect(m.totals.questions, 2);
-    expect(m.totals.inputTokens, 40);
-  });
-
-  test('rows 는 벤더 · 모델 · purpose 로 묶는다', () async {
-    await log.record(_rec(key: 'a', input: 100));
     await log.record(
       _rec(key: 'b', vendor: ChatVendor.openai, model: 'gpt', input: 300),
     );
     await log.record(
       _rec(key: 'w', purpose: ChatUsagePurpose.wikiDistill, input: 50),
     );
-    final m = await repo.month(2026, 10);
-    expect(m.rows, hasLength(3));
-    expect(m.rows.map((r) => r.inputTokens), [300, 100, 50]);
-    expect(m.rows[0].vendor, ChatVendor.openai);
-    expect(m.rows[0].model, 'gpt');
-    expect(m.rows[2].purpose, ChatUsagePurpose.wikiDistill);
-    expect(m.totals.questions, 2);
-    expect(m.totals.inputTokens, 450);
+    await log.record(
+      ChatUsageRecord(
+        at: DateTime(2026, 10, 15, 13),
+        questionKey: 'f',
+        vendor: ChatVendor.anthropic,
+        model: 'opus',
+        fastMode: true,
+        purpose: ChatUsagePurpose.chat,
+        round: 1,
+        temporary: false,
+        inputTokens: 1,
+        outputTokens: 1,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+      ),
+    );
+    final rows = await repo.daily(oct.$1, oct.$2);
+    expect(rows, hasLength(4));
+    final chat = rows.singleWhere(
+      (r) =>
+          r.model == 'opus' &&
+          r.purpose == ChatUsagePurpose.chat &&
+          !r.fastMode,
+    );
+    expect(chat.requests, 3);
+    expect(chat.inputTokens, 300);
+    expect(chat.outputTokens, 21);
+    expect(chat.cacheReadTokens, 6);
+    expect(chat.cacheWriteTokens, 3);
+    expect(chat.date, DateTime(2026, 10, 15));
+    final fast = rows.singleWhere((r) => r.fastMode);
+    expect(fast.requests, 1);
+    final gpt = rows.singleWhere((r) => r.vendor == ChatVendor.openai);
+    expect(gpt.model, 'gpt');
+    expect(gpt.inputTokens, 300);
+    expect(
+      rows
+          .singleWhere((r) => r.purpose == ChatUsagePurpose.wikiDistill)
+          .inputTokens,
+      50,
+    );
   });
 
-  test('임시 대화 행도 합계에 들어간다', () async {
+  test('임시 대화 행도 daily 에 들어간다', () async {
     await log.record(_rec(key: 't', temporary: true, input: 7));
-    final m = await repo.month(2026, 10);
-    expect(m.totals.inputTokens, 7);
-    expect(m.totals.questions, 1);
+    final rows = await repo.daily(oct.$1, oct.$2);
+    expect(rows.single.inputTokens, 7);
   });
 
-  test('빈 달은 0 과 빈 rows', () async {
-    final m = await repo.month(2026, 3);
-    expect(m.totals.questions, 0);
-    expect(m.totals.inputTokens, 0);
-    expect(m.totals.outputTokens, 0);
-    expect(m.totals.cacheReadTokens, 0);
-    expect(m.rows, isEmpty);
+  test('빈 범위는 빈 목록', () async {
+    expect(await repo.daily(DateTime(2026, 3), DateTime(2026, 4)), isEmpty);
   });
 
   test('deleteOlderThan 은 기준 전만 지우고 수를 돌려준다', () async {
@@ -190,7 +219,7 @@ void main() {
       await log.record(_rec(key: 'b', indexNotes: 20, indexChars: 800));
       // c: 0개, 1라운드에서 read_wiki 1번.
       await log.record(_rec(key: 'c', readWiki: 1));
-      final w = (await repo.month(2026, 10)).wiki;
+      final w = await repo.wikiStats(oct.$1, oct.$2);
       expect(w.questions, 3);
       expect(w.avgIndexNotes, 10);
       expect(w.avgIndexChars, 400);
@@ -220,7 +249,7 @@ void main() {
       await log.record(
         _rec(key: 'next', at: DateTime(2026, 11, 1), readWiki: 1),
       );
-      final w = (await repo.month(2026, 10)).wiki;
+      final w = await repo.wikiStats(oct.$1, oct.$2);
       expect(w.questions, 1);
       expect(w.avgIndexNotes, 4);
       expect(w.avgIndexChars, 100);
@@ -229,7 +258,7 @@ void main() {
 
     test('질문이 없으면 0', () async {
       await log.record(_rec(key: 'w', purpose: ChatUsagePurpose.wikiDistill));
-      final w = (await repo.month(2026, 10)).wiki;
+      final w = await repo.wikiStats(oct.$1, oct.$2);
       expect(w.questions, 0);
       expect(w.avgIndexNotes, 0);
       expect(w.avgIndexChars, 0);

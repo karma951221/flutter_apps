@@ -44,6 +44,8 @@ void main() {
     when(() => prefs.setDraftIncludePhotos(any())).thenAnswer((_) async {});
     when(() => prefs.storyAiOff).thenReturn(false);
     when(() => prefs.setStoryAiOff(any())).thenAnswer((_) async {});
+    when(() => prefs.autoLocation).thenReturn(true);
+    when(() => prefs.setAutoLocation(any())).thenAnswer((_) async {});
     when(repo.usage).thenAnswer((_) async => usage);
     cubit = DiarySettingsCubit(lock, prefs, repo);
   });
@@ -170,6 +172,18 @@ void main() {
 
     verify(() => prefs.setStoryAiOff(false)).called(1);
     expect(cubit.state.storyAi, isTrue);
+  });
+
+  test('위치 자동 기록: 처음은 켬, 읽고 저장한다', () async {
+    expect(cubit.state.autoLocation, isTrue);
+    when(() => prefs.autoLocation).thenReturn(false);
+
+    await cubit.load();
+    expect(cubit.state.autoLocation, isFalse);
+
+    await cubit.setAutoLocation(true);
+    verify(() => prefs.setAutoLocation(true)).called(1);
+    expect(cubit.state.autoLocation, isTrue);
   });
 
   test('setRetention 뒤에도 자동 초안 값은 그대로', () async {

@@ -1,5 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'wiki_note_kind.dart';
+
+export 'wiki_note_kind.dart';
+
 part 'wiki_note.freezed.dart';
 
 /// 위키 메모 하나(D5). id 는 모델에게 보이는 짧은 정수 — `[[12]]`.
@@ -30,6 +34,10 @@ class WikiNote with _$WikiNote {
   @override
   final bool autoMemory;
 
+  /// 메모 종류. [WikiNoteKind.tasteProfile] 은 '내 취향' — 하나뿐이고 목록 맨 위에 고정된다.
+  @override
+  final WikiNoteKind kind;
+
   const WikiNote({
     required this.id,
     required this.title,
@@ -39,7 +47,11 @@ class WikiNote with _$WikiNote {
     required this.createdAt,
     required this.updatedAt,
     this.autoMemory = false,
+    this.kind = WikiNoteKind.note,
   });
+
+  /// 목록 · 색인 맨 위에 고정되는 메모('내 취향').
+  bool get pinned => kind == WikiNoteKind.tasteProfile;
 
   @override
   String toString() =>
@@ -63,12 +75,17 @@ class WikiNoteDraft with _$WikiNoteDraft {
   @override
   final bool autoMemory;
 
+  /// [WikiRepository.create] 만 읽는다 — 종류는 만든 뒤 바뀌지 않는다.
+  @override
+  final WikiNoteKind kind;
+
   const WikiNoteDraft({
     required this.title,
     required this.summary,
     required this.body,
     this.sourceConversationId,
     this.autoMemory = false,
+    this.kind = WikiNoteKind.note,
   });
 
   @override

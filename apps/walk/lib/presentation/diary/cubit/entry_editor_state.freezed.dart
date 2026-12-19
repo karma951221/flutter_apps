@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntryEditorState {
 
- String? get editingId; EntryDraft get draft; DateTime get createdAt; List<Story> get openStories; List<Story> get stories; bool get locating; bool get manualPlace; bool get saving; bool get importing; List<EntryMedia> get newMedia; DiaryFailure? get error; bool get failed; bool get saved; Map<String, PhotoMeta> get photoMetas; bool get storyChosen; bool get classifying; int get fills;
+ String? get editingId; EntryDraft get draft; DateTime get createdAt; List<Story> get openStories; List<Story> get stories; bool get locating; bool get manualPlace; bool get photoPlace; bool get saving; bool get importing; List<EntryMedia> get newMedia; DiaryFailure? get error; bool get failed; bool get saved; Map<String, PhotoMeta> get photoMetas; bool get storyChosen; bool get classifying; int get fills; StoryBundle? get bundle;
 /// Create a copy of EntryEditorState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EntryEditorStateCopyWith<EntryEditorState> get copyWith => _$EntryEditorStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryEditorState&&(identical(other.editingId, editingId) || other.editingId == editingId)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.openStories, openStories)&&const DeepCollectionEquality().equals(other.stories, stories)&&(identical(other.locating, locating) || other.locating == locating)&&(identical(other.manualPlace, manualPlace) || other.manualPlace == manualPlace)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.importing, importing) || other.importing == importing)&&const DeepCollectionEquality().equals(other.newMedia, newMedia)&&(identical(other.error, error) || other.error == error)&&(identical(other.failed, failed) || other.failed == failed)&&(identical(other.saved, saved) || other.saved == saved)&&const DeepCollectionEquality().equals(other.photoMetas, photoMetas)&&(identical(other.storyChosen, storyChosen) || other.storyChosen == storyChosen)&&(identical(other.classifying, classifying) || other.classifying == classifying)&&(identical(other.fills, fills) || other.fills == fills));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryEditorState&&(identical(other.editingId, editingId) || other.editingId == editingId)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&const DeepCollectionEquality().equals(other.openStories, openStories)&&const DeepCollectionEquality().equals(other.stories, stories)&&(identical(other.locating, locating) || other.locating == locating)&&(identical(other.manualPlace, manualPlace) || other.manualPlace == manualPlace)&&(identical(other.photoPlace, photoPlace) || other.photoPlace == photoPlace)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.importing, importing) || other.importing == importing)&&const DeepCollectionEquality().equals(other.newMedia, newMedia)&&(identical(other.error, error) || other.error == error)&&(identical(other.failed, failed) || other.failed == failed)&&(identical(other.saved, saved) || other.saved == saved)&&const DeepCollectionEquality().equals(other.photoMetas, photoMetas)&&(identical(other.storyChosen, storyChosen) || other.storyChosen == storyChosen)&&(identical(other.classifying, classifying) || other.classifying == classifying)&&(identical(other.fills, fills) || other.fills == fills)&&(identical(other.bundle, bundle) || other.bundle == bundle));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,editingId,draft,createdAt,const DeepCollectionEquality().hash(openStories),const DeepCollectionEquality().hash(stories),locating,manualPlace,saving,importing,const DeepCollectionEquality().hash(newMedia),error,failed,saved,const DeepCollectionEquality().hash(photoMetas),storyChosen,classifying,fills);
+int get hashCode => Object.hashAll([runtimeType,editingId,draft,createdAt,const DeepCollectionEquality().hash(openStories),const DeepCollectionEquality().hash(stories),locating,manualPlace,photoPlace,saving,importing,const DeepCollectionEquality().hash(newMedia),error,failed,saved,const DeepCollectionEquality().hash(photoMetas),storyChosen,classifying,fills,bundle]);
 
 @override
 String toString() {
-  return 'EntryEditorState(editingId: $editingId, draft: $draft, createdAt: $createdAt, openStories: $openStories, stories: $stories, locating: $locating, manualPlace: $manualPlace, saving: $saving, importing: $importing, newMedia: $newMedia, error: $error, failed: $failed, saved: $saved, photoMetas: $photoMetas, storyChosen: $storyChosen, classifying: $classifying, fills: $fills)';
+  return 'EntryEditorState(editingId: $editingId, draft: $draft, createdAt: $createdAt, openStories: $openStories, stories: $stories, locating: $locating, manualPlace: $manualPlace, photoPlace: $photoPlace, saving: $saving, importing: $importing, newMedia: $newMedia, error: $error, failed: $failed, saved: $saved, photoMetas: $photoMetas, storyChosen: $storyChosen, classifying: $classifying, fills: $fills, bundle: $bundle)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EntryEditorStateCopyWith<$Res>  {
   factory $EntryEditorStateCopyWith(EntryEditorState value, $Res Function(EntryEditorState) _then) = _$EntryEditorStateCopyWithImpl;
 @useResult
 $Res call({
- String? editingId, EntryDraft draft, DateTime createdAt, List<Story> openStories, List<Story> stories, bool locating, bool manualPlace, bool saving, bool importing, List<EntryMedia> newMedia, DiaryFailure? error, bool failed, bool saved, Map<String, PhotoMeta> photoMetas, bool storyChosen, bool classifying, int fills
+ String? editingId, EntryDraft draft, DateTime createdAt, List<Story> openStories, List<Story> stories, bool locating, bool manualPlace, bool photoPlace, bool saving, bool importing, List<EntryMedia> newMedia, DiaryFailure? error, bool failed, bool saved, Map<String, PhotoMeta> photoMetas, bool storyChosen, bool classifying, int fills, StoryBundle? bundle
 });
 
 
@@ -62,7 +62,7 @@ class _$EntryEditorStateCopyWithImpl<$Res>
 
 /// Create a copy of EntryEditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? editingId = freezed,Object? draft = null,Object? createdAt = null,Object? openStories = null,Object? stories = null,Object? locating = null,Object? manualPlace = null,Object? saving = null,Object? importing = null,Object? newMedia = null,Object? error = freezed,Object? failed = null,Object? saved = null,Object? photoMetas = null,Object? storyChosen = null,Object? classifying = null,Object? fills = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? editingId = freezed,Object? draft = null,Object? createdAt = null,Object? openStories = null,Object? stories = null,Object? locating = null,Object? manualPlace = null,Object? photoPlace = null,Object? saving = null,Object? importing = null,Object? newMedia = null,Object? error = freezed,Object? failed = null,Object? saved = null,Object? photoMetas = null,Object? storyChosen = null,Object? classifying = null,Object? fills = null,Object? bundle = freezed,}) {
   return _then(EntryEditorState(
 editingId: freezed == editingId ? _self.editingId : editingId // ignore: cast_nullable_to_non_nullable
 as String?,draft: null == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
@@ -71,6 +71,7 @@ as DateTime,openStories: null == openStories ? _self.openStories : openStories /
 as List<Story>,stories: null == stories ? _self.stories : stories // ignore: cast_nullable_to_non_nullable
 as List<Story>,locating: null == locating ? _self.locating : locating // ignore: cast_nullable_to_non_nullable
 as bool,manualPlace: null == manualPlace ? _self.manualPlace : manualPlace // ignore: cast_nullable_to_non_nullable
+as bool,photoPlace: null == photoPlace ? _self.photoPlace : photoPlace // ignore: cast_nullable_to_non_nullable
 as bool,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_to_non_nullable
 as bool,importing: null == importing ? _self.importing : importing // ignore: cast_nullable_to_non_nullable
 as bool,newMedia: null == newMedia ? _self.newMedia : newMedia // ignore: cast_nullable_to_non_nullable
@@ -81,7 +82,8 @@ as bool,photoMetas: null == photoMetas ? _self.photoMetas : photoMetas // ignore
 as Map<String, PhotoMeta>,storyChosen: null == storyChosen ? _self.storyChosen : storyChosen // ignore: cast_nullable_to_non_nullable
 as bool,classifying: null == classifying ? _self.classifying : classifying // ignore: cast_nullable_to_non_nullable
 as bool,fills: null == fills ? _self.fills : fills // ignore: cast_nullable_to_non_nullable
-as int,
+as int,bundle: freezed == bundle ? _self.bundle : bundle // ignore: cast_nullable_to_non_nullable
+as StoryBundle?,
   ));
 }
 

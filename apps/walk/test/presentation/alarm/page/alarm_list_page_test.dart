@@ -140,6 +140,8 @@ void main() {
                 ),
               ],
             ),
+            // ＋ 는 셸 Scaffold 에 있다 — 같은 자리에 둔다.
+            floatingActionButton: const AlarmNewButton(),
             body: AlarmListPage(onOpenSettings: onOpenSettings ?? () {}),
           ),
         ),
@@ -358,14 +360,14 @@ void main() {
     final saved = verify(() => useCase.save(captureAny())).captured.single as Alarm;
     expect(saved.id, 1);
     expect(find.byType(AlarmEditPage), findsNothing);
-    // 일요일 23:48 → 월요일 07:00. 탭 Scaffold 안에 뜬다.
-    expect(
-      find.descendant(
-        of: find.byType(AlarmListPage),
-        matching: find.widgetWithText(SnackBar, '7시간 12분 뒤에 울려요'),
-      ),
-      findsOneWidget,
+    // 일요일 23:48 → 월요일 07:00. ＋ 를 가진 Scaffold 의 맨 아래에 뜨고 ＋ 는 그 위로 비킨다.
+    expect(find.widgetWithText(SnackBar, '7시간 12분 뒤에 울려요'), findsOneWidget);
+    final snack = tester.getRect(
+      find.descendant(of: find.byType(AppSnackBarCard), matching: find.byType(Material)).first,
     );
+    final fab = tester.getRect(find.byType(FloatingActionButton));
+    expect(fab.overlaps(snack), isFalse, reason: '$fab ∩ $snack');
+    expect(fab.bottom, lessThan(snack.top));
   });
 
   group('건너뛰기', () {
@@ -576,9 +578,13 @@ void main() {
       expect(find.text('알람을 되돌렸어요'), findsOneWidget);
     });
 
-    /// 행을 눌러 연 편집 화면에서 지운다.
+    /// 행을 눌러 연 편집 화면에서 지운다(앱바 ⋮ → 삭제).
     Future<void> deleteInEdit(WidgetTester tester, String time) async {
       await tester.tap(find.text(time));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: find.byType(AlarmEditPage), matching: find.byTooltip('더보기')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('삭제'));
       await tester.pumpAndSettle();
@@ -600,13 +606,7 @@ void main() {
 
       await deleteInEdit(tester, '오전 7:00');
       expect(find.text('오전 7:00'), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(AlarmListPage),
-          matching: find.widgetWithText(SnackBar, '알람을 삭제했어요'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.widgetWithText(SnackBar, '알람을 삭제했어요'), findsOneWidget);
 
       await tester.tap(find.text('되돌리기'));
       await tester.pumpAndSettle();
@@ -1165,6 +1165,35 @@ void main() {
 
     expect(find.text('반복 알람'), findsOneWidget);
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '평일')).selected, isTrue);
+  });
+
+  testWidgets('FAB 으로 만든 알람을 저장하면 남은 시간 스낵바가 맨 아래에 뜨고 FAB 은 비킨다', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    when(() => useCase.list()).thenAnswer((_) async => []);
+    registerFallbackValue(Alarm.draft());
+    when(
+      () => useCase.save(any()),
+    ).thenAnswer((i) async => (i.positionalArguments.single as Alarm).copyWith(id: 9));
+    await pump(tester);
+    final fabBefore = tester.getRect(find.byType(FloatingActionButton));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('반복'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlarmEditPage), findsNothing);
+    final snack = tester.getRect(
+      find.descendant(of: find.byType(AppSnackBarCard), matching: find.byType(Material)).first,
+    );
+    final fab = tester.getRect(find.byType(FloatingActionButton));
+    expect(fab.overlaps(snack), isFalse, reason: '$fab ∩ $snack');
+    expect(fab.top, lessThan(fabBefore.top));
+    // 스낵바는 FAB 이 있던 자리(화면 맨 아래)에 앉는다 — FAB 위 허공이 아니다.
+    expect(snack.bottom, greaterThan(fabBefore.top));
   });
 
   testWidgets('종류 시트를 그냥 닫으면 편집을 열지 않는다', (tester) async {

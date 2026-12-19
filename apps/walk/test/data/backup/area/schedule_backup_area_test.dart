@@ -149,11 +149,15 @@ void main() {
   });
 
   test(
-    'identity: last area, selected by default, schema is the db version',
+    'identity: after location, selected by default, schema is the db version',
     () {
       final subject = area(a, prefsA);
       expect(subject.id, BackupAreaId.schedule);
-      expect(BackupAreaId.values.last, BackupAreaId.schedule);
+      // 번역(2026-12-18)이 뒤에 붙었다.
+      expect(
+        BackupAreaId.values.indexOf(BackupAreaId.schedule),
+        BackupAreaId.values.indexOf(BackupAreaId.location) + 1,
+      );
       expect(BackupAreaId.schedule.defaultSelected, isTrue);
       expect(subject.schema, {'schedule': a.schemaVersion});
     },

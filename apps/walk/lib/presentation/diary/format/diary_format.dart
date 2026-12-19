@@ -4,6 +4,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../domain/diary/diary_failure.dart';
 import '../../../domain/diary/entity/media_limits.dart';
+import '../../../domain/diary/entity/spot.dart';
 import '../../../domain/diary/entity/story.dart';
 
 /// 일기 화면의 날짜 머리 · 기록 시각 · 스토리 기간 표기.
@@ -76,6 +77,18 @@ abstract final class DiaryFormat {
     );
   }
 
+  /// 스토리 목록 · 머리의 기간 줄 — 자동 스토리(`Story.autoCreated`)면 앞에 '자동 · '(위키 자동 기억 표시와 같은 모양).
+  static String storyPeriodLine(
+    AppLocalizations l10n,
+    Story story,
+    DateTime now,
+  ) {
+    final period = storyPeriod(l10n, story, now);
+    return story.autoCreated
+        ? '${l10n.walkDiaryStoryAutoBadge} · $period'
+        : period;
+  }
+
   /// 일기 규칙 위반 안내.
   static String failure(AppLocalizations l10n, DiaryFailure failure) =>
       switch (failure) {
@@ -93,5 +106,20 @@ abstract final class DiaryFormat {
         DiaryFailure.defaultStoryLocked =>
           l10n.walkDiaryErrorDefaultStoryLocked,
         DiaryFailure.endBeforeStart => l10n.walkDiaryErrorEndBeforeStart,
+        DiaryFailure.emptySpotName => l10n.walkDiaryErrorEmptySpotName,
       };
+
+  /// 두 시각의 날짜 범위 — 같은 날이면 [date] 하나, 아니면 `10월 7일 ~ 10월 9일`.
+  static String dateRange(
+    AppLocalizations l10n,
+    DateTime from,
+    DateTime to,
+    DateTime now,
+  ) => sameDay(from, to)
+      ? date(l10n, from, now)
+      : l10n.walkDiaryStoryPeriod(date(l10n, from, now), date(l10n, to, now));
+
+  /// 장소 묶음 이름. 아직 없으면 '이름 없는 곳'.
+  static String spotName(AppLocalizations l10n, Spot spot) =>
+      spot.name ?? l10n.walkDiarySpotUnnamed;
 }

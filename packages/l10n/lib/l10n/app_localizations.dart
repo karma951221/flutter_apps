@@ -2732,6 +2732,18 @@ abstract class AppLocalizations {
   /// **'오늘 {steps}, 목표 {goal}의 {percent}%'**
   String walkGoalRingSemantics(String steps, String goal, int percent);
 
+  /// 스크롤로 접힌 오늘 막대의 둘째 줄 — 목표 걸음과 달성 백분율. goal 은 walkStepsCount 로 포맷한 값
+  ///
+  /// In ko, this message translates to:
+  /// **'목표 {goal} · {percent}%'**
+  String walkTodayCompactGoal(String goal, int percent);
+
+  /// 접힌 오늘 막대를 눌렀을 때 하는 일(접근성 동작 이름) — 목표 링 카드를 다시 펼친다
+  ///
+  /// In ko, this message translates to:
+  /// **'펼치기'**
+  String get walkTodayExpand;
+
   /// 차트의 목표선 라벨
   ///
   /// In ko, this message translates to:
@@ -2924,23 +2936,29 @@ abstract class AppLocalizations {
   /// **'울리기'**
   String get walkReminderRing;
 
-  /// 알람 편집 화면 아래 접히는 울림 설정 영역 제목
+  /// 알람 편집 화면의 섹션 머리 — 스누즈 · 자동 멈춤 · 미리 알림 묶음
   ///
   /// In ko, this message translates to:
   /// **'울림 설정'**
   String get walkAlarmRingSettings;
 
-  /// 접힌 울림 설정 영역의 한 줄 요약. snooze 는 "5분", autoStop 은 "10분" 또는 "없음"
+  /// 알람 편집 화면의 섹션 머리 — 알람음 · 볼륨 · 점점 커지기 · 무음 모드 묶음
   ///
   /// In ko, this message translates to:
-  /// **'볼륨 {volume}% · 스누즈 {snooze} · 자동 멈춤 {autoStop}'**
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop);
+  /// **'소리'**
+  String get walkAlarmSoundSettings;
 
-  /// 울림 설정 요약에서 자동 멈춤을 쓰지 않을 때
+  /// 알람 편집 화면의 켜고 끄는 설정 값(행 보조 글 · 고르기 시트 보기)
   ///
   /// In ko, this message translates to:
-  /// **'없음'**
-  String get walkAlarmAutoStopNone;
+  /// **'켬'**
+  String get walkAlarmSettingOn;
+
+  /// 알람 편집 화면의 켜고 끄는 설정 값(행 보조 글 · 고르기 시트 보기)
+  ///
+  /// In ko, this message translates to:
+  /// **'끔'**
+  String get walkAlarmSettingOff;
 
   /// 울림 설정 — 볼륨 슬라이더 제목
   ///
@@ -4766,6 +4784,12 @@ abstract class AppLocalizations {
   /// **'이름 없는 위치'**
   String get walkDiaryEditorUnnamedPlace;
 
+  /// 작성 화면: 위치를 첫 사진의 촬영 위치로 잡았을 때 위치 행 보조 글
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 찍은 곳'**
+  String get walkDiaryEditorPhotoPlace;
+
   /// 일기 작성 화면 위치 행의 ✕ 버튼 툴팁
   ///
   /// In ko, this message translates to:
@@ -4879,6 +4903,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진·영상을 불러오지 못했어요'**
   String get walkDiaryErrorMediaProcessing;
+
+  /// 일기: 장소 묶음 이름이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름을 적어 주세요'**
+  String get walkDiaryErrorEmptySpotName;
 
   /// 일기 기록을 저장 · 읽기 중 규칙 밖의 오류가 났을 때
   ///
@@ -5101,6 +5131,90 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'스토리 옮기기'**
   String get walkDiaryEntryMove;
+
+  /// 일기 기록 동작: 장소 묶음 옮기기 · 따로 두기 시트 열기(시트 제목도 같다)
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 정리'**
+  String get walkDiaryEntryPlace;
+
+  /// 장소 정리 시트 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 곳에서 쓴 기록은 한 장소로 묶여요. 다른 장소로 옮기거나 따로 둘 수 있어요.'**
+  String get walkDiarySpotSheetDescription;
+
+  /// 장소 정리 시트 · 장소 시트: 기록의 자세한 주소
+  ///
+  /// In ko, this message translates to:
+  /// **'자세한 주소: {address}'**
+  String walkDiarySpotAddress(String address);
+
+  /// 장소 정리 시트: 장소 묶음에서 빼기
+  ///
+  /// In ko, this message translates to:
+  /// **'따로 두기'**
+  String get walkDiarySpotDetach;
+
+  /// 장소 정리 시트: 따로 두기 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기록만 어느 장소에도 묶지 않아요'**
+  String get walkDiarySpotDetachDescription;
+
+  /// 장소 정리 시트: 그 장소까지 거리
+  ///
+  /// In ko, this message translates to:
+  /// **'{meters}m 떨어진 곳'**
+  String walkDiarySpotDistance(int meters);
+
+  /// 이름이 아직 없는 장소 묶음
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 없는 곳'**
+  String get walkDiarySpotUnnamed;
+
+  /// 장소 정리 성공 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소를 바꿨어요'**
+  String get walkDiarySpotMoved;
+
+  /// 장소 정리 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소를 바꾸지 못했어요'**
+  String get walkDiarySpotMoveFailed;
+
+  /// 장소 시트: 장소 이름 바꾸기 버튼 · 다이얼로그 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get walkDiarySpotRename;
+
+  /// 장소 이름 바꾸기 입력 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름'**
+  String get walkDiarySpotRenameHint;
+
+  /// 장소 이름 바꾸기 성공 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'장소 이름을 바꿨어요. 이 장소의 기록에 모두 보여요'**
+  String get walkDiarySpotRenamed;
+
+  /// 장소 이름 바꾸기 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 바꾸지 못했어요'**
+  String get walkDiarySpotRenameFailed;
+
+  /// 장소 정리 시트: 옮길 장소 후보가 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 장소가 없어요'**
+  String get walkDiarySpotNoneNearby;
 
   /// 일기 피드 카드 길게 누르기의 스크린 리더 설명
   ///
@@ -7356,6 +7470,36 @@ abstract class AppLocalizations {
   /// **'보관 기간을 바꾸지 못했어요'**
   String get walkChatHistoryRetentionFailed;
 
+  /// 채팅 탭: 뒤로가기 · 새 대화로 저장된 대화를 닫았을 때 스낵바(다시 열기 동작과 함께)
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 닫았어요'**
+  String get walkChatClosedSnack;
+
+  /// 채팅 탭: 닫은 대화를 되돌리는 스낵바 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 열기'**
+  String get walkChatReopen;
+
+  /// 채팅 탭 첫 화면: 1시간 안에 나눈 대화를 이어가는 카드의 보조 줄. when 은 상대 시각(방금 · n분 전)
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 대화하기 · {when}'**
+  String walkChatResumeSubtitle(String when);
+
+  /// 채팅 탭 이어가기 카드의 상대 시각 — 1분 안
+  ///
+  /// In ko, this message translates to:
+  /// **'방금'**
+  String get walkChatResumeJustNow;
+
+  /// 채팅 탭 이어가기 카드의 상대 시각 — 1시간 안
+  ///
+  /// In ko, this message translates to:
+  /// **'{minutes}분 전'**
+  String walkChatResumeMinutesAgo(int minutes);
+
   /// 사용량 화면: 읽기 실패 안내
   ///
   /// In ko, this message translates to:
@@ -7367,6 +7511,167 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사용량 기록을 지우지 못했어요'**
   String get walkChatUsageClearFailed;
+
+  /// 비용 화면: 단위 고르기 — 일
+  ///
+  /// In ko, this message translates to:
+  /// **'일'**
+  String get walkChatCostPeriodDay;
+
+  /// 비용 화면: 단위 고르기 — 주
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get walkChatCostPeriodWeek;
+
+  /// 비용 화면: 단위 고르기 — 월
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get walkChatCostPeriodMonth;
+
+  /// 비용 화면: 이번 기간 이름(일)
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkChatCostCurrentDay;
+
+  /// 비용 화면: 이번 기간 이름(주)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 주'**
+  String get walkChatCostCurrentWeek;
+
+  /// 비용 화면: 이번 기간 이름(월)
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달'**
+  String get walkChatCostCurrentMonth;
+
+  /// 비용 화면: 지난 기간 이름(일)
+  ///
+  /// In ko, this message translates to:
+  /// **'어제'**
+  String get walkChatCostPreviousDay;
+
+  /// 비용 화면: 지난 기간 이름(주)
+  ///
+  /// In ko, this message translates to:
+  /// **'지난주'**
+  String get walkChatCostPreviousWeek;
+
+  /// 비용 화면: 지난 기간 이름(월)
+  ///
+  /// In ko, this message translates to:
+  /// **'지난달'**
+  String get walkChatCostPreviousMonth;
+
+  /// 비용 화면: 맨 위 합계 제목 — label 은 '이번 달' 같은 이번 기간 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'{label} 추정 비용'**
+  String walkChatCostHeadline(String label);
+
+  /// 비용 화면: 지난 기간 금액 — label 은 '지난달' 같은 이름, amount 는 '$0.12' 같은 금액 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{label} {amount}'**
+  String walkChatCostPrevious(String label, String amount);
+
+  /// 비용 화면: 주 기간 표시 — 시작 · 끝 날짜 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{start} – {end}'**
+  String walkChatCostRange(String start, String end);
+
+  /// 비용 화면: 벤더별 섹션 머리글
+  ///
+  /// In ko, this message translates to:
+  /// **'벤더별'**
+  String get walkChatCostByVendor;
+
+  /// 비용 화면: 기능별 섹션 머리글
+  ///
+  /// In ko, this message translates to:
+  /// **'기능별'**
+  String get walkChatCostByFeature;
+
+  /// 비용 화면: 기능 — 물어보기(대화 · 추천 질문)
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기'**
+  String get walkChatCostFeatureChat;
+
+  /// 비용 화면: 기능 — 일기 초안 · 스토리 고르기 · AI로 채우기
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 생성'**
+  String get walkChatCostFeatureDiary;
+
+  /// 비용 화면: 기능 — 위키 정리 · 대화 자동 기억
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 기억 · 위키'**
+  String get walkChatCostFeatureMemory;
+
+  /// 비용 화면: 기능 — 그림 만들기
+  ///
+  /// In ko, this message translates to:
+  /// **'그림 만들기'**
+  String get walkChatCostFeatureImage;
+
+  /// 비용 화면: 기능 — 그 밖
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get walkChatCostFeatureOther;
+
+  /// 비용 화면: 한 줄 부제 — 자리 구분한 숫자 글
+  ///
+  /// In ko, this message translates to:
+  /// **'요청 {requests} · 입력 {input} · 출력 {output}'**
+  String walkChatCostLine(String requests, String input, String output);
+
+  /// 비용 화면: 맨 아래 추정치 안내 — date 는 가격 기준일 글
+  ///
+  /// In ko, this message translates to:
+  /// **'추정치예요. 실제 청구 금액은 각 벤더 콘솔에서 확인하세요. 가격 기준일 {date}. 임시 대화도 함께 세요.'**
+  String walkChatCostEstimateNote(String date);
+
+  /// 비용 화면: 고른 기간에 단가를 모르는 요청이 있을 때 — count 는 자리 구분한 숫자 글
+  ///
+  /// In ko, this message translates to:
+  /// **'가격을 모르는 모델의 요청 {count}건은 금액에 넣지 않았어요(—로 표시).'**
+  String walkChatCostUnpricedNote(String count);
+
+  /// 비용 화면: 고른 기간이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에는 사용 기록이 없어요'**
+  String get walkChatCostEmptyBucket;
+
+  /// 비용 화면: 그래프 전체가 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 사용 기록이 없어요'**
+  String get walkChatCostEmpty;
+
+  /// 비용 화면: 그래프 전체 스크린 리더 요약
+  ///
+  /// In ko, this message translates to:
+  /// **'추정 비용 막대그래프, 기간 {count}개, 합계 {total}, 가장 큰 기간 {maxLabel} {maxAmount}'**
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  );
+
+  /// 비용 화면: 막대 하나 스크린 리더 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{label}, {amount}'**
+  String walkChatCostBarSemantics(String label, String amount);
 
   /// 물어보기 ⋮: 임시 대화로 시작
   ///
@@ -8520,6 +8825,42 @@ abstract class AppLocalizations {
   /// **'자주 간 곳'**
   String get walkMapFrequentTitle;
 
+  /// 지도: 장소별 일기 기록 수 순위(메뉴 · 시트 제목)
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 많은 곳'**
+  String get walkMapSpotRanking;
+
+  /// 지도: 기록 많은 곳 시트 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'{period} · 일기 기록 수 순'**
+  String walkMapSpotRankingDescription(String period);
+
+  /// 지도: 기록 많은 곳 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에 장소가 붙은 기록이 없어요'**
+  String get walkMapSpotRankingEmpty;
+
+  /// 지도: 장소 시트 · 순위 행의 기록 수와 기간
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개 · {range}'**
+  String walkMapSpotSummary(int count, String range);
+
+  /// 지도: 장소 핀 접근성 라벨
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}, 기록 {count}개'**
+  String walkMapSpotPin(String name, int count);
+
+  /// 지도: 장소 시트의 기록이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이 장소에 남은 기록이 없어요'**
+  String get walkMapSpotEntriesEmpty;
+
   /// 지도 — 이름을 얻지 못한 머문 곳
   ///
   /// In ko, this message translates to:
@@ -9329,6 +9670,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'자동 초안'**
   String get walkDiaryDraftSettingsSection;
+
+  /// 일기 설정: 위치 섹션 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'위치'**
+  String get walkDiaryLocationSettingsSection;
+
+  /// 일기 설정: 새 기록에 위치를 자동으로 붙이는 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 자동 기록'**
+  String get walkDiaryAutoLocation;
+
+  /// 일기 설정: 위치 자동 기록 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'새 기록에 지금 위치를 붙여요(위치 권한을 허용했을 때만). 사진에 찍은 곳이 있으면 그곳을 먼저 써요. 위치는 기기에만 저장돼요.'**
+  String get walkDiaryAutoLocationDescription;
 
   /// 일기 설정: 자동 초안 기본 문체 행
   ///
@@ -10505,6 +10864,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'올릴 때 어울리는 스토리를 추천하거나 새 스토리를 제안해요. 물어보기에 연결한 키를 써요.'**
   String get walkDiaryStoryAiSettingDescription;
+
+  /// 작성 화면: 올릴 때 AI 가 같은 날 기록과 한 나들이로 묶어 자동 스토리를 만든 뒤 알림(되돌리기 동작이 붙는다). count 는 새 기록 포함
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개를 \'{title}\' 스토리로 묶었어요'**
+  String walkDiaryStoryBundled(int count, String title);
+
+  /// 스토리 목록 · 머리: AI 가 같은 날 기록을 묶어 만든 스토리 표시(기간 앞)
+  ///
+  /// In ko, this message translates to:
+  /// **'자동'**
+  String get walkDiaryStoryAutoBadge;
 
   /// 채팅 탭 진행 줄: generate_image 도구 라벨
   ///
@@ -12203,6 +12574,480 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다시 불러오기'**
   String get walkFunFeedReload;
+
+  /// 사용량 화면: 일기 자동 기억 쓰임 줄 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억'**
+  String get walkChatUsageDiaryMemory;
+
+  /// 사용량 화면: 취향 프로필 쓰임 줄 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 프로필'**
+  String get walkChatUsageTasteProfile;
+
+  /// 물어보기 설정 › 위키: 일기 자동 기억 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억'**
+  String get walkChatDiaryMemory;
+
+  /// 물어보기 설정 › 위키: '내 취향' 프로필 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 프로필'**
+  String get walkChatTasteProfile;
+
+  /// 물어보기 설정 › 위키: 일기 자동 기억 · 취향 프로필 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'일기 자동 기억은 하루 한 번, 앱을 열 때(일기가 잠겨 있지 않을 때) 새로 쓰거나 고친 일기를 정리해 위키에 남겨요. 처음 켜면 최근 {days}일 일기부터 봐요. 취향 프로필은 일주일에 한 번 위키 · 일기 태그와 장소 · 알람을 끈 시각 · 피드 좋아요로 \'내 취향\' 메모를 고쳐 써요(위키 맨 위에 고정, 지우면 꺼져요). 이때 일기 글과 위키가 물어보기에 연결한 AI의 저렴한 모델로 자동으로 보내져요.'**
+  String walkChatMemoryAutoNote(int days);
+
+  /// 자동 기억(대화 · 일기 · 취향 프로필)이 위키에 쓴 뒤 조용한 스낵바 — 만들거나 고친 메모 수
+  ///
+  /// In ko, this message translates to:
+  /// **'위키에 {count}개 기억했어요'**
+  String walkChatMemorySaved(int count);
+
+  /// 자동 기억 스낵바: 위키를 여는 동작
+  ///
+  /// In ko, this message translates to:
+  /// **'보기'**
+  String get walkChatMemoryView;
+
+  /// 위키 화면 ⋮: 최근 대화 · 일기를 지금 위키에 정리
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 정리'**
+  String get walkChatWikiMemorizeNow;
+
+  /// 위키 화면: 지금 정리 진행 안내 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 대화 · 일기에서 기억할 내용을 찾는 중…'**
+  String get walkChatWikiMemorizing;
+
+  /// 위키 화면: 지금 정리 뒤 남긴 것이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 기억할 내용이 없어요'**
+  String get walkChatWikiMemorizeNone;
+
+  /// 위키 화면: 지금 정리 — 키 · 동의 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보기 설정에서 AI를 연결하고 보내기에 동의하면 정리할 수 있어요'**
+  String get walkChatWikiMemorizeUnavailable;
+
+  /// 위키 목록 · 메모: '내 취향' 프로필 메모 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'고정'**
+  String get walkChatWikiPinnedBadge;
+
+  /// 도구 탭 상단 탭 — 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkToolsTabTranslate;
+
+  /// 비용 화면: 기능 — 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 번역'**
+  String get walkChatCostFeatureTranslate;
+
+  /// 번역 탭: 카메라로 찍기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 찍기'**
+  String get walkTranslateTakePhoto;
+
+  /// 번역 탭: 앨범에서 고르기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범에서'**
+  String get walkTranslatePickPhoto;
+
+  /// 번역 탭: 대상 언어 칩. 누르면 언어 고르기
+  ///
+  /// In ko, this message translates to:
+  /// **'{language}로 번역'**
+  String walkTranslateTarget(String language);
+
+  /// 번역 탭: 기록이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요'**
+  String get walkTranslateEmpty;
+
+  /// 번역 탭: 기록 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 번역'**
+  String get walkTranslateRecent;
+
+  /// 번역 탭: 키 없음 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하려면 물어보기에 AI 키를 연결해 주세요'**
+  String get walkTranslateNoKey;
+
+  /// 번역 탭: 키 없음 → 물어보기 설정 열기
+  ///
+  /// In ko, this message translates to:
+  /// **'연결하러 가기'**
+  String get walkTranslateOpenChatSettings;
+
+  /// 번역 첫 사용 동의 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 보낼까요?'**
+  String get walkTranslateConsentTitle;
+
+  /// 번역 첫 사용 동의 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하려면 고른 부분의 사진이 {vendor}로 보내져요. 사람 얼굴이나 카드 번호가 찍히지 않게 해 주세요.'**
+  String walkTranslateConsentNotice(String vendor);
+
+  /// 번역 동의 수락
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get walkTranslateConsentAccept;
+
+  /// 번역 동의 거절
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get walkTranslateConsentDecline;
+
+  /// 사각형 조절 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 부분'**
+  String get walkTranslateCropTitle;
+
+  /// 사각형 조절 화면 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'모서리를 끌어 번역할 부분을 고르세요'**
+  String get walkTranslateCropHint;
+
+  /// 사각형 조절 화면: 번역 시작 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkTranslateCropAction;
+
+  /// 번역 화면 닫기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkTranslateClose;
+
+  /// 번역 시작 실패 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 불러오지 못했어요'**
+  String get walkTranslateStartFailed;
+
+  /// 결과 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'번역'**
+  String get walkTranslateResultTitle;
+
+  /// 결과 화면: 받는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하는 중…'**
+  String get walkTranslateWorking;
+
+  /// 결과 화면: 받기 멈추기
+  ///
+  /// In ko, this message translates to:
+  /// **'멈추기'**
+  String get walkTranslateStop;
+
+  /// 결과 화면: 다시 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'다시'**
+  String get walkTranslateRetry;
+
+  /// 결과 화면 ⋮: 상위 모델로 다시
+  ///
+  /// In ko, this message translates to:
+  /// **'더 정확하게 다시'**
+  String get walkTranslateRetryAccurate;
+
+  /// 결과 화면 ⋮: 지우기
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkTranslateDelete;
+
+  /// 지운 뒤 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'번역을 지웠어요'**
+  String get walkTranslateDeleted;
+
+  /// 지우기 되돌리기
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkTranslateUndo;
+
+  /// 결과 화면: 부분 완료 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'일부만 번역했어요'**
+  String get walkTranslatePartial;
+
+  /// 결과 화면: 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하지 못했어요. 연결을 확인하고 다시 해 보세요'**
+  String get walkTranslateFailed;
+
+  /// 결과 화면: 글자 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 글자를 찾지 못했어요'**
+  String get walkTranslateNone;
+
+  /// 결과 화면: 이미 대상 언어
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 {language}예요'**
+  String walkTranslateSame(String language);
+
+  /// 결과 머리: 종류 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴판'**
+  String get walkTranslateKindMenu;
+
+  /// 결과 머리: 종류 — 글
+  ///
+  /// In ko, this message translates to:
+  /// **'안내문'**
+  String get walkTranslateKindText;
+
+  /// 결과 머리: 종류 — 섞임
+  ///
+  /// In ko, this message translates to:
+  /// **'메뉴 · 안내'**
+  String get walkTranslateKindMixed;
+
+  /// 결과 화면: 고른 항목 직원에게 보여주기
+  ///
+  /// In ko, this message translates to:
+  /// **'보여주기 ({count})'**
+  String walkTranslateShow(int count);
+
+  /// 보여주기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'직원에게 보여주기'**
+  String get walkTranslateShowTitle;
+
+  /// 결과 화면 아래 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'항목을 누르면 골라서 직원에게 원문을 크게 보여줄 수 있어요. 길게 누르면 원문을 복사해요'**
+  String get walkTranslateSelectHint;
+
+  /// 원문 복사 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'원문을 복사했어요'**
+  String get walkTranslateCopied;
+
+  /// 수량 줄이기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'하나 빼기'**
+  String get walkTranslateLess;
+
+  /// 수량 늘리기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'하나 더'**
+  String get walkTranslateMore;
+
+  /// 번역 ⋮: 설정
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 설정'**
+  String get walkTranslateSettings;
+
+  /// 번역 설정: 대상 언어
+  ///
+  /// In ko, this message translates to:
+  /// **'번역할 언어'**
+  String get walkTranslateSettingTarget;
+
+  /// 번역 설정: 상위 모델
+  ///
+  /// In ko, this message translates to:
+  /// **'정확하게'**
+  String get walkTranslateSettingAccurate;
+
+  /// 번역 설정: 정확하게 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'느리고 비싸지만 손글씨 · 흐린 사진에 강해요'**
+  String get walkTranslateSettingAccurateHint;
+
+  /// 번역 설정: 읽는 법
+  ///
+  /// In ko, this message translates to:
+  /// **'읽는 법 보이기'**
+  String get walkTranslateSettingReading;
+
+  /// 번역 설정: 작게 보내기
+  ///
+  /// In ko, this message translates to:
+  /// **'데이터 절약'**
+  String get walkTranslateSettingDataSaver;
+
+  /// 번역 설정: 데이터 절약 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 작게 보내 빨라지지만 작은 글씨는 놓칠 수 있어요'**
+  String get walkTranslateSettingDataSaverHint;
+
+  /// 번역 설정: GPT 연결일 때 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'GPT 로 번역하는 것은 시험하지 않았어요'**
+  String get walkTranslateGptUnverified;
+
+  /// 결과 화면: 사진 크게
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 크게 보기'**
+  String get walkTranslateShowPhoto;
+
+  /// 결과 화면: 물어보기 대화로 이어 묻기
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 묻기'**
+  String get walkTranslateFollowUp;
+
+  /// 결과 화면: 이어 묻던 물어보기 대화 열기
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 열기'**
+  String get walkTranslateOpenConversation;
+
+  /// 이어서 묻기에 붙이는 텍스트 파일 이름(확장자 제외)
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 결과'**
+  String get walkTranslateFollowUpFile;
+
+  /// 이어서 묻기 첫 화면: 번역한 사진을 한 번 붙이는 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 붙이기'**
+  String get walkTranslateAttachPhoto;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'안 매운 것만 골라 줘'**
+  String get walkTranslateAskNotSpicy;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'고수 들어간 게 있어?'**
+  String get walkTranslateAskCilantro;
+
+  /// 이어서 묻기 빠른 질문 — 메뉴
+  ///
+  /// In ko, this message translates to:
+  /// **'둘이 먹기 좋은 조합 추천해 줘'**
+  String get walkTranslateAskCombo;
+
+  /// 이어서 묻기 빠른 질문 — 안내문
+  ///
+  /// In ko, this message translates to:
+  /// **'더 자세히 설명해 줘'**
+  String get walkTranslateAskExplain;
+
+  /// 물어보기: 다른 기능이 채워 연 새 대화의 첫 화면 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'붙인 내용에 대해 물어보세요'**
+  String get walkChatSeedPrompt;
+
+  /// 백업 영역 이름: 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 번역'**
+  String get walkBackupAreaTranslate;
+
+  /// 백업 영역 개수: 사진 번역
+  ///
+  /// In ko, this message translates to:
+  /// **'{count, plural, other{번역 {count}개}}'**
+  String walkBackupCountTranslations(int count);
+
+  /// 도구 › 번역 앱바: 찾기 tooltip
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 찾기'**
+  String get walkTranslateSearch;
+
+  /// 번역 찾기 입력 칸 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 · 번역 · 설명으로 찾기'**
+  String get walkTranslateSearchHint;
+
+  /// 번역 찾기: 결과 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 번역이 없어요'**
+  String get walkTranslateSearchEmpty;
+
+  /// 번역 기록 아래 보조 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'길게 누르면 지울 수 있어요'**
+  String get walkTranslateHistoryHint;
+
+  /// 번역 설정: 사진 용량
+  ///
+  /// In ko, this message translates to:
+  /// **'번역 사진이 {size} 쓰고 있어요'**
+  String walkTranslateStorage(String size);
+
+  /// 번역 설정: 정확하게 · 읽는 법 · 데이터 절약 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'번역하는 방법'**
+  String get walkTranslateSettingHow;
+
+  /// 접힌 울림 설정 영역의 한 줄 요약. snooze 는 "5분", autoStop 은 "10분" 또는 "없음"
+  ///
+  /// In ko, this message translates to:
+  /// **'볼륨 {volume}% · 스누즈 {snooze} · 자동 멈춤 {autoStop}'**
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop);
+
+  /// 울림 설정 요약에서 자동 멈춤을 쓰지 않을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get walkAlarmAutoStopNone;
 
   /// 진행 줄: AI 모드 앱 조작 도구 라벨
   ///

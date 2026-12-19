@@ -10,14 +10,17 @@ import '../../schedule/page/schedule_page.dart';
 import '../../schedule/page/schedule_search_page.dart';
 import '../../schedule/page/schedule_trash_page.dart';
 import '../../settings/open_settings.dart';
+import '../../translate/page/translate_page.dart';
+import '../../translate/page/translate_search_page.dart';
+import '../../translate/widget/translate_settings_sheet.dart';
 import '../../weather/page/weather_page.dart';
 import '../widget/feature_menu.dart';
 import '../widget/top_tabs.dart';
 
 /// 도구 탭의 상단 탭. 순서가 [TopTabs] 순서다.
-enum ToolsSection { alarm, schedule, weather }
+enum ToolsSection { alarm, schedule, weather, translate }
 
-/// 도구 탭 — 알람 · 일정 · 날씨를 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다. 앞으로 할 일에 쓰는 것이고,
+/// 도구 탭 — 알람 · 일정 · 날씨 · 번역을 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다. 앞으로 할 일에 쓰는 것이고,
 /// 지나온 하루(일기 · 지도 · 걷기)는 기록 탭(`LogTab`)에 있다.
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
@@ -94,6 +97,7 @@ class _ToolsTabState extends State<ToolsTab>
             l10n.walkToolsTabAlarm,
             l10n.walkToolsTabSchedule,
             l10n.walkToolsTabWeather,
+            l10n.walkToolsTabTranslate,
           ],
         ),
         actions: switch (widget.section) {
@@ -137,6 +141,22 @@ class _ToolsTabState extends State<ToolsTab>
           ],
           // 날씨는 설정할 것이 없다 — 항목이 없는 FeatureMenu 는 ⋮ 를 그리지 않는다.
           ToolsSection.weather => const [FeatureMenu()],
+          ToolsSection.translate => [
+            IconButton(
+              key: const Key('translate-search'),
+              icon: const Icon(Icons.search),
+              tooltip: l10n.walkTranslateSearch,
+              onPressed: () => unawaited(TranslateSearchPage.open(context)),
+            ),
+            FeatureMenu(
+              customSettings: FeatureMenuEntry(
+                key: const Key('menu-translate-settings'),
+                label: l10n.walkTranslateSettings,
+                icon: Icons.settings_outlined,
+                onTap: () => unawaited(showTranslateSettingsSheet(context)),
+              ),
+            ),
+          ],
         },
       ),
       // 밀기로는 넘기지 않는다 — 일정 달력 넘기기처럼 화면 안 가로 동작이 겹친다.
@@ -155,6 +175,11 @@ class _ToolsTabState extends State<ToolsTab>
           TabKeepAlive(
             child: WeatherPage(
               active: widget.active && widget.section == ToolsSection.weather,
+            ),
+          ),
+          TabKeepAlive(
+            child: TranslatePage(
+              active: widget.active && widget.section == ToolsSection.translate,
             ),
           ),
         ],

@@ -5,9 +5,11 @@ import 'package:walk/domain/alarm/entity/alarm_pause.dart';
 import 'package:walk/domain/alarm/entity/alarm_sound.dart';
 import 'package:walk/domain/alarm/entity/alarm_reminder.dart';
 import 'package:walk/domain/alarm/entity/alarm_trigger.dart';
+import 'package:walk/domain/alarm/entity/archived_ring.dart';
 import 'package:walk/domain/alarm/entity/ring_log_entry.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/alarm/repository/alarm_repository.dart';
+import 'package:walk/domain/alarm/ring_log/ring_archive.dart';
 import 'package:walk/domain/alarm/ring_log/ring_log_source.dart';
 import 'package:walk/domain/alarm/scheduler/alarm_scheduler.dart';
 import 'package:walk/domain/alarm/scheduler/reminder_scheduler.dart';
@@ -198,6 +200,26 @@ class _FakeWidget implements NextAlarmWidget {
   Future<bool> takeLaunch() async => false;
 }
 
+class _MemoryArchive implements RingArchive {
+  final List<ArchivedRing> rings = [];
+  bool failSave = false;
+
+  @override
+  Future<void> saveAll(List<ArchivedRing> rings) async {
+    if (failSave) throw StateError('보관 실패');
+    for (final r in rings) {
+      if (this.rings.any((e) => e.entry == r.entry)) continue;
+      this.rings.add(r);
+    }
+  }
+
+  @override
+  Future<List<ArchivedRing>> read({required DateTime from, required DateTime to}) async => [
+    for (final r in rings)
+      if (!r.entry.at.isBefore(from) && !r.entry.at.isAfter(to)) r,
+  ];
+}
+
 class _MutableClock extends Clock {
   _MutableClock(this.current);
   DateTime current;
@@ -216,6 +238,7 @@ void main() {
   late _MemorySettings settings;
   late _MemoryRingLog ringLog;
   late _FakeWidget widget;
+  late _MemoryArchive archive;
   late AlarmUseCase useCase;
 
   // 2026-09-28 월요일 정오.
@@ -231,6 +254,7 @@ void main() {
     settings = _MemorySettings();
     ringLog = _MemoryRingLog();
     widget = _FakeWidget();
+    archive = _MemoryArchive();
     useCase = DefaultAlarmUseCase(
       repository,
       scheduler,
@@ -240,6 +264,7 @@ void main() {
       settings,
       ringLog,
       widget,
+      archive,
     );
   });
 
@@ -504,6 +529,7 @@ void main() {
         settings,
         ringLog,
         widget,
+        archive,
       );
       final saved = await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
       final gone = await deleted(saved.id);
@@ -576,13 +602,79 @@ void main() {
       expect(scheduler.cancelCalls, isEmpty);
     });
 
-    test('시각이 지난 1회성은 꺼진다', () async {
-      repository.alarms = [Alarm(id: 1, hour: 7, minute: 0, oneShotAt: DateTime(2026, 9, 28, 7))];
+    test('시각이 지난(울린) 1회성은 지워진다 — 앱이 떠 있지 않을 때 울렸어도 다음 sync 에서', () async {
+      repository.alarms = [
+        Alarm(id: 1, hour: 7, minute: 0, oneShotAt: DateTime(2026, 9, 28, 7)),
+        const Alarm(id: 2, hour: 7, minute: 0, repeat: _everyDay),
+      ];
 
       await useCase.sync();
 
-      expect(repository.alarms.single.enabled, isFalse);
+      expect(repository.alarms.map((a) => a.id), [2]);
+      expect(await useCase.list(), hasLength(1));
+      expect(scheduler.entries.keys.map(alarmIdOf), everyElement(2));
+    });
+
+    test('지난 반복 회차는 알람을 지우지 않는다', () async {
+      final saved = await useCase.save(const Alarm(hour: 12, minute: 0, repeat: _everyDay));
+      clock.current = DateTime(2026, 9, 29, 13);
+
+      await useCase.sync();
+
+      expect(repository.alarms, [saved]);
+      expect(scheduler.entries, hasLength(14));
+    });
+
+    test('울린 1회성을 지우면 남아 있던 예약도 사라진다', () async {
+      final at = DateTime(2026, 9, 28, 12, 20);
+      final ringId = pid(1, at);
+      repository.alarms = [Alarm(id: 1, hour: 12, minute: 20, oneShotAt: at)];
+      await useCase.sync();
+      expect(scheduler.entries, {ringId: at});
+      // 울린 지 1분이 넘었지만 예약 목록에는 아직 남아 있다(울림 끝을 sync 가 못 본 경우).
+      clock.current = DateTime(2026, 9, 28, 12, 22);
+
+      await useCase.sync();
+
+      expect(repository.alarms, isEmpty);
       expect(scheduler.entries, isEmpty);
+      expect(await useCase.nextRings(), isEmpty);
+    });
+
+    test('꺼 둔 1회성은 시각이 지나도 지우지 않는다(울리지 않았다)', () async {
+      final off = Alarm(
+        id: 1,
+        hour: 7,
+        minute: 0,
+        oneShotAt: DateTime(2026, 9, 28, 7),
+        enabled: false,
+      );
+      repository.alarms = [off];
+
+      await useCase.sync();
+
+      expect(repository.alarms, [off]);
+    });
+
+    test('울린 1회성을 지우기 전에 그 울림 기록을 라벨과 함께 보관한다', () async {
+      final at = DateTime(2026, 9, 28, 7);
+      repository.alarms = [Alarm(id: 1, hour: 7, minute: 0, oneShotAt: at, label: '병원')];
+      ringLog.entries.add(RingLogEntry(at: at, packageId: pid(1, at), kind: RingLogKind.rang));
+
+      await useCase.sync();
+
+      expect(repository.alarms, isEmpty);
+      expect(archive.rings.single.label, '병원');
+      expect(archive.rings.single.hour, 7);
+    });
+
+    test('보관이 실패해도 울린 1회성은 지운다', () async {
+      repository.alarms = [Alarm(id: 1, hour: 7, minute: 0, oneShotAt: DateTime(2026, 9, 28, 7))];
+      ringLog.failRead = true;
+
+      await useCase.sync();
+
+      expect(repository.alarms, isEmpty);
     });
 
     test('스누즈 중인 1회성은 원래 시각이 지나도 켜진 채 둔다', () async {
@@ -598,7 +690,7 @@ void main() {
       expect(await useCase.nextRings(), {1: DateTime(2026, 9, 28, 12, 3)});
     });
 
-    test('스누즈가 울리고 끝나 예약이 모두 사라진 1회성은 꺼진다', () async {
+    test('스누즈가 울리고 끝나 예약이 모두 사라진(마지막으로 끈) 1회성은 지워진다', () async {
       final at = DateTime(2026, 9, 28, 11, 58);
       final snoozedId = pid(1, at);
       repository.alarms = [Alarm(id: 1, hour: 11, minute: 58, oneShotAt: at)];
@@ -608,7 +700,7 @@ void main() {
 
       await useCase.stop(snoozedId);
 
-      expect(repository.alarms.single.enabled, isFalse);
+      expect(repository.alarms, isEmpty);
       expect(scheduler.entries, isEmpty);
     });
 
@@ -721,7 +813,7 @@ void main() {
       expect(scheduler.ringing, isEmpty);
     });
 
-    test('stop 은 그 회차를 끄고, 1회성이면 알람도 꺼진다', () async {
+    test('stop 은 그 회차를 끄고, 1회성이면 알람을 지운다', () async {
       final saved = await useCase.save(const Alarm(hour: 13, minute: 0));
       final at = DateTime(2026, 9, 28, 13);
       final ringingId = pid(saved.id, at);
@@ -731,10 +823,10 @@ void main() {
       await useCase.stop(ringingId);
 
       expect(scheduler.entries, isEmpty);
-      expect(repository.alarms.single.enabled, isFalse);
+      expect(repository.alarms, isEmpty);
     });
 
-    test('stop 도중 목록을 다시 읽어도 꺼진 1회성을 본다', () async {
+    test('stop 도중 목록을 다시 읽어도 지운 1회성은 보이지 않는다', () async {
       final saved = await useCase.save(const Alarm(hour: 13, minute: 0));
       final at = DateTime(2026, 9, 28, 13);
       final ringingId = pid(saved.id, at);
@@ -749,7 +841,7 @@ void main() {
 
       await useCase.stop(ringingId);
 
-      expect((await listed).single.enabled, isFalse);
+      expect(await listed, isEmpty);
       expect(await next, isEmpty);
     });
 
@@ -1619,6 +1711,16 @@ void main() {
       expect(repository.alarms.single, saved);
     });
 
+    test('기간 때문에 울리지 않고 시각이 지난 1회성은 지우지 않고 끄기만 한다', () async {
+      final saved = await useCase.save(Alarm(hour: 7, minute: 0, oneShotAt: tuesday7));
+      await useCase.setPause(pause);
+      clock.current = DateTime(2026, 9, 29, 8);
+
+      await useCase.sync();
+
+      expect(repository.alarms, [saved.copyWith(enabled: false)]);
+    });
+
     test('곧 울릴 참인(스누즈 보존 창 안) 기간 회차도 지운다', () async {
       clock.current = DateTime(2026, 9, 29, 6, 58);
       await useCase.save(const Alarm(hour: 7, minute: 0, repeat: _everyDay));
@@ -1913,6 +2015,7 @@ void main() {
         settings,
         ringLog,
         widget,
+        archive,
       );
 
       await expectLater(useCase.save(Alarm.draft()), throwsStateError);

@@ -5,7 +5,9 @@ import '../entity/diary_usage.dart';
 import '../entity/entry_draft.dart';
 import '../entity/entry_filter.dart';
 import '../entity/named_count.dart';
+import '../entity/spot.dart';
 import '../entity/story.dart';
+import '../entity/story_bundle.dart';
 
 /// 일기 저장소. 규칙 위반은 `Failure.validation(field: DiaryFailure.x.name)`,
 /// 없는 id 는 `Failure.notFound()`, 저장 오류는 `Failure.unknown`.
@@ -22,7 +24,7 @@ abstract interface class DiaryRepository {
     DateTime? endedAt,
   });
 
-  /// 이름 · 상태 · endedAt · coverMediaId 를 저장한다.
+  /// 이름 · 상태 · endedAt · coverMediaId · autoCreated 를 저장한다.
   Future<Result<Story>> updateStory(Story story);
 
   /// 스토리 삭제: 기록 전부 deletedAt=now 후 스토리 행 삭제. FK 때문에 기록이
@@ -52,6 +54,18 @@ abstract interface class DiaryRepository {
   /// lastPostedAt = now. 닫힌 스토리도 받는다(R23) — 상태 · endedAt 은 그대로. 없는 스토리면 notFound.
   Future<Result<void>> moveEntries(List<String> ids, String storyId);
 
+  /// 같은 날 기록 자동 묶기(스펙 2026-12-16). 한 트랜잭션: 이름이 [title] 인 열린 자동 스토리
+  /// (`autoCreated`, 시작 = 묶는 기록 중 가장 이른 occurredAt, lastPostedAt = now)를 만들고
+  /// [entryIds](휴지통 제외)를 그리로 옮긴다. 옮길 기록이 둘 미만이면 아무것도 바꾸지 않고 notFound.
+  Future<Result<StoryBundle>> bundleEntries({
+    required String title,
+    required List<String> entryIds,
+  });
+
+  /// [bundleEntries] 되돌리기. 한 트랜잭션: 아직 그 자동 스토리에 있는 기록을 옮기기 전 스토리로
+  /// (그 스토리가 지워졌으면 '일상') 돌리고, 자동 스토리를 가리키는 기록(휴지통 포함)이 없으면 지운다.
+  Future<Result<void>> unbundleEntries(StoryBundle bundle);
+
   /// [from] ~ [to](양 끝 포함)에 든 [storyId] 의 기록(휴지통 제외), 최신순.
   /// 지난 기간 스토리를 만들 때 '일상' 기록을 제안하는 데 쓴다.
   Future<List<DiaryEntry>> entriesBetween(
@@ -80,6 +94,13 @@ abstract interface class DiaryRepository {
     String? place,
     String? storyId,
     int limit = 50,
+  });
+
+  /// updatedAt 이 [since] 보다 뒤인 기록(휴지통 제외, 모든 스토리 — 새로 쓴 것도 createdAt =
+  /// updatedAt 이라 든다), updatedAt 오름차순, 최대 [limit]개. 일기 자동 기억이 쓴다.
+  Future<List<DiaryEntry>> entriesChangedSince(
+    DateTime since, {
+    required int limit,
   });
 
   // 휴지통
@@ -117,7 +138,52 @@ abstract interface class DiaryRepository {
   /// [name] 을 trim 해 같은 이름의 `places` 행을 재사용(없으면 생성)하고 기록에 붙인다.
   /// updatedAt 은 그대로. 이미 장소가 있거나 [name] 이 비면 아무것도 하지 않는다.
   /// 없는 기록은 notFound.
-  Future<Result<void>> fillPlaceName(String entryId, String name);
+  ///
+  /// 기록이 이름 없는 장소 묶음에 들어 있으면 그 묶음 이름도 [name] 으로 채우고, 같은 묶음의 이름 없는
+  /// 기록에도 붙인다. 묶음에 이미 이름이 있으면 기록에는 묶음 이름을 붙인다. [address] 는 기록에
+  /// 자세한 주소가 없을 때만 채운다.
+  Future<Result<void>> fillPlaceName(
+    String entryId,
+    String name, {
+    String? address,
+  });
+
+  // 장소 묶음(스펙 2026-12-17)
+  //
+  // createEntry · updateEntry 가 좌표 있는 기록을 반경(`SpotRule.radiusM`) 안 가장 가까운 장소에 붙이고
+  // (없으면 만든다), 좌표 없이 이름만 있으면 다듬은 이름이 같은 장소에 붙인다. 묶인 기록의 보여 주는
+  // 장소 이름은 묶음 이름이다. 고칠 때 위치(좌표 · 이름)가 그대로면 묶음도 그대로 둔다 — 사용자가
+  // [assignSpot] 으로 옮기거나 뗀 것을 지키기 위해서다.
+
+  /// 모든 장소, 만든 순.
+  Future<List<Spot>> spots();
+
+  /// 그 장소. 이름을 바꾸면 다시 내보낸다. 없으면(지워짐) null.
+  Stream<Spot?> watchSpot(String spotId);
+
+  /// [from] ~ [to](양 끝 포함, null 이면 그쪽 끝 없음)에 휴지통 아닌 기록이 하나 이상인 장소와 그 기간의
+  /// 기록 수 · 처음 · 마지막 시각. 기록 수 내림차순 → 마지막 기록 최신순. 상위 [limit] 개(null 이면 전부).
+  Future<List<SpotSummary>> spotSummaries({
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  });
+
+  /// 그 장소의 기록(휴지통 제외), occurredAt 내림차순.
+  Stream<List<DiaryEntry>> watchSpotEntries(String spotId);
+
+  /// 이름을 바꾸고 묶인 기록(휴지통 포함)의 보여 주는 장소 이름도 바꾼다. trim 해 비면
+  /// `emptySpotName`, 없는 장소면 notFound. updatedAt 은 그대로.
+  Future<Result<Spot>> renameSpot(String spotId, String name);
+
+  /// 기록을 [spotId] 장소로 옮긴다(null 이면 묶음에서 뗀다 — 장소 이름 · 좌표는 그대로).
+  /// 옮기면 기록의 장소 이름은 그 장소 이름(있으면)이 된다. 기록이 하나도 남지 않은 장소는 지운다.
+  /// 휴지통 · 없는 기록, 없는 장소는 notFound. updatedAt 은 그대로.
+  Future<Result<void>> assignSpot(String entryId, String? spotId);
+
+  /// 좌표가 있고 장소 묶음이 없는 기록(휴지통 포함)을 오래된 것부터 묶는다(업그레이드 뒤 한 번).
+  /// 이미 묶인 기록은 건드리지 않으므로 다시 불러도 결과가 같다. 묶은 기록 수.
+  Future<int> backfillSpots();
 
   // 모아보기 · 추천 · 검색
 

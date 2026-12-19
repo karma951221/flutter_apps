@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntryLocation {
 
- String? get placeName; double? get lat; double? get lng;
+ String? get placeName; double? get lat; double? get lng; String? get addressDetail; String? get spotId;
 /// Create a copy of EntryLocation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EntryLocationCopyWith<EntryLocation> get copyWith => _$EntryLocationCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryLocation&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryLocation&&(identical(other.placeName, placeName) || other.placeName == placeName)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.addressDetail, addressDetail) || other.addressDetail == addressDetail)&&(identical(other.spotId, spotId) || other.spotId == spotId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,placeName,lat,lng);
+int get hashCode => Object.hash(runtimeType,placeName,lat,lng,addressDetail,spotId);
 
 @override
 String toString() {
-  return 'EntryLocation(placeName: $placeName, lat: $lat, lng: $lng)';
+  return 'EntryLocation(placeName: $placeName, lat: $lat, lng: $lng, addressDetail: $addressDetail, spotId: $spotId)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EntryLocationCopyWith<$Res>  {
   factory $EntryLocationCopyWith(EntryLocation value, $Res Function(EntryLocation) _then) = _$EntryLocationCopyWithImpl;
 @useResult
 $Res call({
- String? placeName, double? lat, double? lng
+ String? placeName, double? lat, double? lng, String? addressDetail, String? spotId
 });
 
 
@@ -62,12 +62,14 @@ class _$EntryLocationCopyWithImpl<$Res>
 
 /// Create a copy of EntryLocation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? placeName = freezed,Object? lat = freezed,Object? lng = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? placeName = freezed,Object? lat = freezed,Object? lng = freezed,Object? addressDetail = freezed,Object? spotId = freezed,}) {
   return _then(EntryLocation(
 placeName: freezed == placeName ? _self.placeName : placeName // ignore: cast_nullable_to_non_nullable
 as String?,lat: freezed == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double?,lng: freezed == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,addressDetail: freezed == addressDetail ? _self.addressDetail : addressDetail // ignore: cast_nullable_to_non_nullable
+as String?,spotId: freezed == spotId ? _self.spotId : spotId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

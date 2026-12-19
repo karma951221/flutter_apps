@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../ai_mode/ai_first.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/alarm/entity/alarm.dart';
 import '../../../domain/alarm/entity/repeat_preset.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
-import '../../ai_mode/ai_first.dart';
-import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../cubit/alarm_edit_result.dart';
 import '../cubit/alarm_list_cubit.dart';
 import '../cubit/alarm_list_state.dart';
@@ -31,8 +31,8 @@ import 'alarm_history_page.dart';
 ///
 /// 앱바는 도구 탭이 그린다 — 쉬기는 [AlarmPauseAction], 기록은 [openAlarmHistory].
 ///
-/// 스낵바("N시간 M분 뒤에 울려요")는 이 탭의 `Scaffold` 에 띄운다 — 탭 `Scaffold` 가
-/// 셸 `Scaffold` 안에 중첩돼 있어, 앱 전체 메신저로 띄우면 셸 쪽에 떠서 FAB 를 가린다.
+/// 새 알람 ＋([AlarmNewButton])는 일기 · 일정의 ＋ 처럼 셸 `Scaffold` 에 둔다 — 스낵바는 앱 전체
+/// 메신저로 셸 `Scaffold` 의 맨 아래(하단 탭 위)에 뜨고, 같은 `Scaffold` 의 ＋ 가 그 위로 비킨다.
 class AlarmListPage extends StatefulWidget {
   const AlarmListPage({required this.onOpenSettings, super.key});
 
@@ -102,17 +102,6 @@ class _AlarmListPageState extends State<AlarmListPage> {
       case AlarmEditDeleted(:final deleted):
         _offerUndo(context, deleted);
     }
-  }
-
-  /// 종류 시트에서 고른 종류의 새 알람 편집을 연다. 반복은 평일로 시작한다.
-  Future<void> _add(BuildContext context) async {
-    final kind = await AlarmKindSheet.show(context);
-    if (kind == null || !context.mounted) return;
-    final draft = switch (kind) {
-      AlarmKind.oneShot => Alarm.draft(),
-      AlarmKind.repeating => Alarm.draft().copyWith(repeat: RepeatPreset.weekdays.days),
-    };
-    await _open(context, draft);
   }
 
   Future<void> _toggle(BuildContext context, Alarm alarm, bool enabled) async {
@@ -232,118 +221,139 @@ class _AlarmListPageState extends State<AlarmListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ScaffoldMessenger(
-      child: Builder(
-        builder: (context) => Scaffold(
-          floatingActionButton: FloatingActionButton(
-            tooltip: l10n.walkAlarmAdd,
-            // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 종류 시트 → 편집 화면.
-            onPressed: () => unawaited(openAiFirst(context, AiModeEntry.alarm, () => _add(context))),
-            child: const Icon(Icons.add),
+    return BlocBuilder<AlarmListCubit, AlarmListState>(
+      builder: (context, state) => switch (state) {
+        AlarmListLoading() => const AppLoading(),
+        AlarmListFailure() => Center(
+          child: AppPlaceholder(
+            icon: Icons.error_outline,
+            message: l10n.walkAlarmLoadFailed,
+            actionLabel: l10n.commonRetry,
+            onAction: context.read<AlarmListCubit>().load,
           ),
-          body: BlocBuilder<AlarmListCubit, AlarmListState>(
-            builder: (context, state) => switch (state) {
-              AlarmListLoading() => const AppLoading(),
-              AlarmListFailure() => Center(
-                child: AppPlaceholder(
-                  icon: Icons.error_outline,
-                  message: l10n.walkAlarmLoadFailed,
-                  actionLabel: l10n.commonRetry,
-                  onAction: context.read<AlarmListCubit>().load,
+        ),
+        AlarmListLoaded(
+          :final alarms,
+          :final nextAt,
+          :final now,
+          :final canRing,
+          :final holidays,
+          :final pausedOut,
+          :final pause,
+        ) =>
+          ListView(
+            // FAB 가 마지막 행의 스위치를 가리지 않게.
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl * 2.5),
+            children: [
+              if (!canRing) AlarmPermissionBanner(onTap: widget.onOpenSettings),
+              if (pause != null)
+                AlarmPauseBanner(
+                  pause: pause,
+                  now: now,
+                  onStop: () =>
+                      _savePause(context, () => context.read<AlarmListCubit>().setPause(null)),
                 ),
-              ),
-              AlarmListLoaded(
-                :final alarms,
-                :final nextAt,
-                :final now,
-                :final canRing,
-                :final holidays,
-                :final pausedOut,
-                :final pause,
-              ) =>
-                ListView(
-                  // FAB 가 마지막 행의 스위치를 가리지 않게.
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xl * 2.5),
+              // 알람이 하나도 없으면 카드 대신 아래 빈 상태만.
+              if (alarms.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
+                  child: AlarmSummaryCard(
+                    alarms: alarms,
+                    nextAt: nextAt,
+                    now: now,
+                    paused: pause != null,
+                  ),
+                ),
+              if (alarms.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xl),
+                  child: AppPlaceholder(
+                    icon: Icons.alarm_add_outlined,
+                    message: l10n.walkAlarmEmpty,
+                    description: l10n.walkAlarmEmptyDescription,
+                  ),
+                )
+              else
+                // 순서가 바뀌면 행이 제자리로 움직인다(ReorderMotion 은 Column 직계 자식).
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!canRing) AlarmPermissionBanner(onTap: widget.onOpenSettings),
-                    if (pause != null)
-                      AlarmPauseBanner(
-                        pause: pause,
-                        now: now,
-                        onStop: () => _savePause(
-                          context,
-                          () => context.read<AlarmListCubit>().setPause(null),
+                    for (final alarm in alarms)
+                      ReorderMotion(
+                        key: ValueKey(alarm.id),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                            AppSpacing.md,
+                            0,
+                          ),
+                          child: AlarmTile(
+                            alarm: alarm,
+                            untilRing: nextAt[alarm.id]?.difference(now),
+                            onTap: () => _open(context, alarm),
+                            onToggle: (enabled) => _toggle(context, alarm, enabled),
+                            onLongPress: () => _menu(context, alarm),
+                            holidayName: holidays[alarm.id],
+                            pausedOut: pausedOut.contains(alarm.id),
+                            onHolidayTap: () => _menu(context, alarm),
+                          ),
                         ),
-                      ),
-                    // 알람이 하나도 없으면 카드 대신 아래 빈 상태만.
-                    if (alarms.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          AppSpacing.md,
-                          AppSpacing.sm,
-                        ),
-                        child: AlarmSummaryCard(
-                          alarms: alarms,
-                          nextAt: nextAt,
-                          now: now,
-                          paused: pause != null,
-                        ),
-                      ),
-                    if (alarms.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xl),
-                        child: AppPlaceholder(
-                          icon: Icons.alarm_add_outlined,
-                          message: l10n.walkAlarmEmpty,
-                          description: l10n.walkAlarmEmptyDescription,
-                        ),
-                      )
-                    else
-                      // 순서가 바뀌면 행이 제자리로 움직인다(ReorderMotion 은 Column 직계 자식).
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final alarm in alarms)
-                            ReorderMotion(
-                              key: ValueKey(alarm.id),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppSpacing.md,
-                                  AppSpacing.sm,
-                                  AppSpacing.md,
-                                  0,
-                                ),
-                                child: AlarmTile(
-                                  alarm: alarm,
-                                  untilRing: nextAt[alarm.id]?.difference(now),
-                                  onTap: () => _open(context, alarm),
-                                  onToggle: (enabled) => _toggle(context, alarm, enabled),
-                                  onLongPress: () => _menu(context, alarm),
-                                  holidayName: holidays[alarm.id],
-                                  pausedOut: pausedOut.contains(alarm.id),
-                                  onHolidayTap: () => _menu(context, alarm),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    // 행에 ⋮ 를 두지 않는다 — 길게 누르기 메뉴를 여기서 알린다.
-                    if (alarms.isNotEmpty)
-                      AppFootnote(
-                        l10n.walkAlarmLongPressHint,
-                        key: const Key('alarm-long-press-hint'),
-                        textAlign: TextAlign.center,
                       ),
                   ],
                 ),
-            },
+              // 행에 ⋮ 를 두지 않는다 — 길게 누르기 메뉴를 여기서 알린다.
+              if (alarms.isNotEmpty)
+                AppFootnote(
+                  l10n.walkAlarmLongPressHint,
+                  key: const Key('alarm-long-press-hint'),
+                  textAlign: TextAlign.center,
+                ),
+            ],
           ),
-        ),
-      ),
+      },
     );
   }
+}
+
+/// 새 알람 ＋ — 키가 있으면 AI 모드를 먼저 열고([openAiFirst]), [직접 쓰기] · 키 없음이면 종류 시트에서 고른 종류의
+/// 새 알람 편집을 연다. 반복은 평일로 시작한다.
+///
+/// 일기 · 일정의 ＋ 처럼 셸 `Scaffold` 에 둔다 — 스낵바가 뜨는 곳이라야 그 위로 비킨다.
+/// 목록은 셸이 편집 화면이 걷힐 때 다시 읽는다.
+class AlarmNewButton extends StatelessWidget {
+  const AlarmNewButton({super.key});
+
+  Future<void> _add(BuildContext context) async {
+    final kind = await AlarmKindSheet.show(context);
+    if (kind == null || !context.mounted) return;
+    final draft = switch (kind) {
+      AlarmKind.oneShot => Alarm.draft(),
+      AlarmKind.repeating => Alarm.draft().copyWith(repeat: RepeatPreset.weekdays.days),
+    };
+    final result = await Navigator.of(
+      context,
+    ).push<AlarmEditResult>(MaterialPageRoute(builder: (_) => AlarmEditPage(initial: draft)));
+    if (result is! AlarmEditSaved || !context.mounted) return;
+    showAlarmSavedSnackBar(context, result.result);
+  }
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton(
+    // 셸의 ＋ 는 탭마다 바뀐다 — 기본 Hero 태그가 겹치지 않게 끈다.
+    heroTag: null,
+    tooltip: AppLocalizations.of(context).walkAlarmAdd,
+    // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 종류 시트 → 편집 화면.
+    onPressed: () => unawaited(
+      openAiFirst(context, AiModeEntry.alarm, () => _add(context)),
+    ),
+    child: const Icon(Icons.add),
+  );
 }
 
 /// 앱바 [알람 쉬기] — 기간을 고르면 모든 알람을 그 기간 쉰다. [AlarmListCubit] 아래에 둔다.

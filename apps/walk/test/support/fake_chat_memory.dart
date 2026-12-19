@@ -1,12 +1,29 @@
 import 'package:walk/domain/chat/memory/chat_memory_settings.dart';
 import 'package:walk/domain/chat/memory/chat_memory_store.dart';
+import 'package:walk/domain/chat/memory/memory_schedule.dart';
 
 /// 메모리 자동 기억 설정.
 class FakeChatMemorySettings implements ChatMemorySettings {
-  FakeChatMemorySettings({this.autoMemory = true});
+  FakeChatMemorySettings({
+    this.autoMemory = true,
+    this.diaryMemory = true,
+    this.tasteProfile = true,
+  });
 
   @override
   bool autoMemory;
+
+  @override
+  bool diaryMemory;
+
+  @override
+  bool tasteProfile;
+
+  @override
+  Future<void> setDiaryMemory(bool value) async => diaryMemory = value;
+
+  @override
+  Future<void> setTasteProfile(bool value) async => tasteProfile = value;
 
   final List<String> forgotten = [];
 
@@ -68,4 +85,25 @@ class FakeChatMemoryStore implements ChatMemoryStore {
     searches.add((terms: terms, from: from, to: to));
     return hits.take(limit).toList();
   }
+}
+
+/// 메모리 정리 시각 · 위치.
+class FakeMemorySchedule implements MemorySchedule {
+  @override
+  DateTime? diaryTriedAt;
+
+  @override
+  DateTime? diaryWatermark;
+
+  @override
+  DateTime? tasteTriedAt;
+
+  @override
+  Future<void> setDiaryTriedAt(DateTime at) async => diaryTriedAt = at;
+
+  @override
+  Future<void> setDiaryWatermark(DateTime at) async => diaryWatermark = at;
+
+  @override
+  Future<void> setTasteTriedAt(DateTime? at) async => tasteTriedAt = at;
 }

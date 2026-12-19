@@ -1391,6 +1391,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkTodayCompactGoal(String goal, int percent) {
+    return '目標 $goal · $percent%';
+  }
+
+  @override
+  String get walkTodayExpand => '広げる';
+
+  @override
   String get walkGoalLine => '目標';
 
   @override
@@ -1499,12 +1507,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAlarmRingSettings => '鳴動設定';
 
   @override
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
-    return '音量 $volume% · スヌーズ $snooze · 自動停止 $autoStop';
-  }
+  String get walkAlarmSoundSettings => 'サウンド';
 
   @override
-  String get walkAlarmAutoStopNone => 'なし';
+  String get walkAlarmSettingOn => 'オン';
+
+  @override
+  String get walkAlarmSettingOff => 'オフ';
 
   @override
   String get walkAlarmVolume => '音量';
@@ -2519,6 +2528,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkDiaryEditorUnnamedPlace => '名前のない場所';
 
   @override
+  String get walkDiaryEditorPhotoPlace => '写真を撮った場所';
+
+  @override
   String get walkDiaryEditorRemoveLocation => '位置を外す';
 
   @override
@@ -2578,6 +2590,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryErrorMediaProcessing => '写真・動画を読み込めませんでした';
+
+  @override
+  String get walkDiaryErrorEmptySpotName => '場所の名前を入力してください';
 
   @override
   String get walkDiaryErrorSave => '保存できませんでした。もう一度お試しください';
@@ -2704,6 +2719,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryEntryMove => 'ストーリーを移動';
+
+  @override
+  String get walkDiaryEntryPlace => '場所を整理';
+
+  @override
+  String get walkDiarySpotSheetDescription =>
+      '近くで書いた記録はひとつの場所にまとまります。別の場所へ移したり、分けておけます。';
+
+  @override
+  String walkDiarySpotAddress(String address) {
+    return '詳しい住所: $address';
+  }
+
+  @override
+  String get walkDiarySpotDetach => '分けておく';
+
+  @override
+  String get walkDiarySpotDetachDescription => 'この記録はどの場所にもまとめません';
+
+  @override
+  String walkDiarySpotDistance(int meters) {
+    return '${meters}m 先';
+  }
+
+  @override
+  String get walkDiarySpotUnnamed => '名前のない場所';
+
+  @override
+  String get walkDiarySpotMoved => '場所を変えました';
+
+  @override
+  String get walkDiarySpotMoveFailed => '場所を変えられませんでした';
+
+  @override
+  String get walkDiarySpotRename => '名前を変更';
+
+  @override
+  String get walkDiarySpotRenameHint => '場所の名前';
+
+  @override
+  String get walkDiarySpotRenamed => '名前を変えました。この場所の記録すべてに表示されます';
+
+  @override
+  String get walkDiarySpotRenameFailed => '名前を変えられませんでした';
+
+  @override
+  String get walkDiarySpotNoneNearby => '近くに場所がありません';
 
   @override
   String get walkDiaryEntryActionsHint => '長押しで編集・ストーリー移動・ゴミ箱';
@@ -4006,10 +4068,128 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatHistoryRetentionFailed => '保存期間を変更できませんでした';
 
   @override
+  String get walkChatClosedSnack => '会話を閉じました';
+
+  @override
+  String get walkChatReopen => '開き直す';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return '会話を続ける · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => 'たった今';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    return '$minutes分前';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => '使用量を読み込めませんでした';
 
   @override
   String get walkChatUsageClearFailed => '使用量の記録を削除できませんでした';
+
+  @override
+  String get walkChatCostPeriodDay => '日';
+
+  @override
+  String get walkChatCostPeriodWeek => '週';
+
+  @override
+  String get walkChatCostPeriodMonth => '月';
+
+  @override
+  String get walkChatCostCurrentDay => '今日';
+
+  @override
+  String get walkChatCostCurrentWeek => '今週';
+
+  @override
+  String get walkChatCostCurrentMonth => '今月';
+
+  @override
+  String get walkChatCostPreviousDay => '昨日';
+
+  @override
+  String get walkChatCostPreviousWeek => '先週';
+
+  @override
+  String get walkChatCostPreviousMonth => '先月';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return '$labelの推定コスト';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => 'ベンダー別';
+
+  @override
+  String get walkChatCostByFeature => '機能別';
+
+  @override
+  String get walkChatCostFeatureChat => '質問';
+
+  @override
+  String get walkChatCostFeatureDiary => '日記の自動作成';
+
+  @override
+  String get walkChatCostFeatureMemory => '自動メモ · Wiki';
+
+  @override
+  String get walkChatCostFeatureImage => '画像生成';
+
+  @override
+  String get walkChatCostFeatureOther => 'その他';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return 'リクエスト $requests · 入力 $input · 出力 $output';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return '推定値です。実際の請求額は各ベンダーのコンソールで確認してください。価格基準日 $date。一時的な会話も含みます。';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '価格が不明なモデルへのリクエスト $count 件は金額に含めていません(—で表示)。';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => 'この期間の使用記録はありません';
+
+  @override
+  String get walkChatCostEmpty => 'まだ使用記録がありません';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return '推定コストの棒グラフ、期間 $count 件、合計 $total、最大 $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label、$amount';
+  }
 
   @override
   String get walkChatTemporaryStart => '一時的な会話を始める';
@@ -4634,6 +4814,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkMapFrequentTitle => 'よく行く場所';
 
   @override
+  String get walkMapSpotRanking => '記録の多い場所';
+
+  @override
+  String walkMapSpotRankingDescription(String period) {
+    return '$period · 記録数順';
+  }
+
+  @override
+  String get walkMapSpotRankingEmpty => 'この期間に場所付きの記録はありません';
+
+  @override
+  String walkMapSpotSummary(int count, String range) {
+    return '記録$count件 · $range';
+  }
+
+  @override
+  String walkMapSpotPin(String name, int count) {
+    return '$name、記録$count件';
+  }
+
+  @override
+  String get walkMapSpotEntriesEmpty => 'この場所に残っている記録はありません';
+
+  @override
   String get walkMapUnnamedPlace => '名前のない場所';
 
   @override
@@ -5125,6 +5329,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkDiaryDraftSettingsSection => '自動下書き';
+
+  @override
+  String get walkDiaryLocationSettingsSection => '位置';
+
+  @override
+  String get walkDiaryAutoLocation => '位置を自動で記録';
+
+  @override
+  String get walkDiaryAutoLocationDescription =>
+      '新しい記録に現在地を付けます(位置情報を許可しているときのみ)。写真に撮影場所があればそれを優先します。位置は端末にのみ保存されます。';
 
   @override
   String get walkDiaryDraftSettingsStyle => '基本の文体';
@@ -5840,6 +6054,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkDiaryStoryAiSettingDescription =>
       '投稿するときに合うストーリーをおすすめしたり、新しいストーリーを提案します。「質問」で接続したキーを使います。';
+
+  @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return '$count件の記録をストーリー「$title」にまとめました';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => '自動';
 
   @override
   String get walkChatToolGenerateImage => '画像を作成中';
@@ -6849,6 +7071,271 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => '再読み込み';
+
+  @override
+  String get walkChatUsageDiaryMemory => '日記の自動記憶';
+
+  @override
+  String get walkChatUsageTasteProfile => '好みプロフィール';
+
+  @override
+  String get walkChatDiaryMemory => '日記を自動で記憶';
+
+  @override
+  String get walkChatTasteProfile => '好みプロフィール';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return '日記の自動記憶は1日1回、アプリを開いたとき(日記がロックされていないとき)に新しく書いた・直した日記を整理してWikiに残します。初めてオンにすると直近$days日分から見ます。好みプロフィールは週に1回、Wiki・日記のタグと場所・アラームを止めた時刻・フィードのいいねから「내 취향」メモを書き直します(Wikiの一番上に固定、削除するとオフになります)。このとき日記の文章とWikiが「質問」に接続したAIの低価格モデルへ自動で送信されます。';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    return 'Wikiに$count件記憶しました';
+  }
+
+  @override
+  String get walkChatMemoryView => '見る';
+
+  @override
+  String get walkChatWikiMemorizeNow => '今すぐ整理';
+
+  @override
+  String get walkChatWikiMemorizing => '最近の会話・日記から記憶する内容を探しています…';
+
+  @override
+  String get walkChatWikiMemorizeNone => '新しく記憶する内容はありません';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable => '「質問」の設定でAIを接続し送信に同意すると整理できます';
+
+  @override
+  String get walkChatWikiPinnedBadge => '固定';
+
+  @override
+  String get walkToolsTabTranslate => '翻訳';
+
+  @override
+  String get walkChatCostFeatureTranslate => '写真翻訳';
+
+  @override
+  String get walkTranslateTakePhoto => '撮影';
+
+  @override
+  String get walkTranslatePickPhoto => 'アルバムから';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return '$languageに翻訳';
+  }
+
+  @override
+  String get walkTranslateEmpty => 'メニューや案内を撮ると、翻訳して説明します';
+
+  @override
+  String get walkTranslateRecent => '最近の翻訳';
+
+  @override
+  String get walkTranslateNoKey => '翻訳するには「質問」でAIキーを接続してください';
+
+  @override
+  String get walkTranslateOpenChatSettings => '接続する';
+
+  @override
+  String get walkTranslateConsentTitle => '写真を送信しますか？';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return '翻訳のため、選んだ範囲の写真が$vendorに送信されます。人の顔やカード番号が写らないようにしてください。';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => '送信';
+
+  @override
+  String get walkTranslateConsentDecline => 'キャンセル';
+
+  @override
+  String get walkTranslateCropTitle => '翻訳する範囲';
+
+  @override
+  String get walkTranslateCropHint => '角をドラッグして翻訳する範囲を選んでください';
+
+  @override
+  String get walkTranslateCropAction => '翻訳';
+
+  @override
+  String get walkTranslateClose => '閉じる';
+
+  @override
+  String get walkTranslateStartFailed => '写真を読み込めませんでした';
+
+  @override
+  String get walkTranslateResultTitle => '翻訳';
+
+  @override
+  String get walkTranslateWorking => '翻訳中…';
+
+  @override
+  String get walkTranslateStop => '停止';
+
+  @override
+  String get walkTranslateRetry => '再試行';
+
+  @override
+  String get walkTranslateRetryAccurate => 'より正確に再翻訳';
+
+  @override
+  String get walkTranslateDelete => '削除';
+
+  @override
+  String get walkTranslateDeleted => '翻訳を削除しました';
+
+  @override
+  String get walkTranslateUndo => '元に戻す';
+
+  @override
+  String get walkTranslatePartial => '一部だけ翻訳しました';
+
+  @override
+  String get walkTranslateFailed => '翻訳できませんでした。接続を確認してもう一度お試しください';
+
+  @override
+  String get walkTranslateNone => '翻訳する文字が見つかりませんでした';
+
+  @override
+  String walkTranslateSame(String language) {
+    return 'すでに$languageです';
+  }
+
+  @override
+  String get walkTranslateKindMenu => 'メニュー';
+
+  @override
+  String get walkTranslateKindText => '文章';
+
+  @override
+  String get walkTranslateKindMixed => 'メニュー・案内';
+
+  @override
+  String walkTranslateShow(int count) {
+    return '見せる（$count）';
+  }
+
+  @override
+  String get walkTranslateShowTitle => '店員に見せる';
+
+  @override
+  String get walkTranslateSelectHint => '項目をタップして選ぶと、原文を大きく店員に見せられます。長押しでコピー';
+
+  @override
+  String get walkTranslateCopied => '原文をコピーしました';
+
+  @override
+  String get walkTranslateLess => '1つ減らす';
+
+  @override
+  String get walkTranslateMore => '1つ増やす';
+
+  @override
+  String get walkTranslateSettings => '翻訳設定';
+
+  @override
+  String get walkTranslateSettingTarget => '翻訳先の言語';
+
+  @override
+  String get walkTranslateSettingAccurate => '高精度';
+
+  @override
+  String get walkTranslateSettingAccurateHint => '遅く料金も高めですが、手書きやぼやけた写真に強いです';
+
+  @override
+  String get walkTranslateSettingReading => '読み方を表示';
+
+  @override
+  String get walkTranslateSettingDataSaver => 'データ節約';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      '写真を小さく送るので速くなりますが、小さな文字を見落とすことがあります';
+
+  @override
+  String get walkTranslateGptUnverified => 'GPTでの翻訳はテストしていません';
+
+  @override
+  String get walkTranslateShowPhoto => '写真を拡大';
+
+  @override
+  String get walkTranslateFollowUp => '続けて質問';
+
+  @override
+  String get walkTranslateOpenConversation => '会話を開く';
+
+  @override
+  String get walkTranslateFollowUpFile => '翻訳結果';
+
+  @override
+  String get walkTranslateAttachPhoto => '写真を添付';
+
+  @override
+  String get walkTranslateAskNotSpicy => '辛くないものだけ選んで';
+
+  @override
+  String get walkTranslateAskCilantro => 'パクチーが入っているものは？';
+
+  @override
+  String get walkTranslateAskCombo => '2人で食べるのにいい組み合わせは？';
+
+  @override
+  String get walkTranslateAskExplain => 'もっと詳しく説明して';
+
+  @override
+  String get walkChatSeedPrompt => '添付した内容について質問してください';
+
+  @override
+  String get walkBackupAreaTranslate => '写真翻訳';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '翻訳 $countString件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkTranslateSearch => '翻訳を検索';
+
+  @override
+  String get walkTranslateSearchHint => '原文・翻訳・説明で検索';
+
+  @override
+  String get walkTranslateSearchEmpty => '該当する翻訳はありません';
+
+  @override
+  String get walkTranslateHistoryHint => '長押しで削除できます';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return '翻訳の写真が$size使用しています';
+  }
+
+  @override
+  String get walkTranslateSettingHow => '翻訳の方法';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return '音量 $volume% · スヌーズ $snooze · 自動停止 $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => 'なし';
 
   @override
   String get walkChatToolAppAction => 'アプリを操作中';

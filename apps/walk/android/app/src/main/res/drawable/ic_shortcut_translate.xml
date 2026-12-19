@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 번역 바로가기 아이콘 — 앱 아이콘과 같은 초록 바탕에 흰 번역 기호(Material "translate") -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_shortcut_translate_foreground" />
+</adaptive-icon>

@@ -54,6 +54,41 @@ class FakeWikiRepository implements WikiRepository {
     return n;
   }
 
+  int _next = 1000;
+
+  /// 새 메모는 맨 앞(최근)에 넣는다. id 는 1000 부터.
+  @override
+  Future<int> create(WikiNoteDraft draft) async {
+    final id = _next++;
+    stored.insert(
+      0,
+      WikiNote(
+        id: id,
+        title: draft.title,
+        summary: draft.summary,
+        body: draft.body,
+        sourceConversationId: draft.sourceConversationId,
+        createdAt: DateTime(2026, 12, 1),
+        updatedAt: DateTime(2026, 12, 1),
+        autoMemory: draft.autoMemory,
+        kind: draft.kind,
+      ),
+    );
+    return id;
+  }
+
+  /// 제목 · 요약 · 본문만 바꾼다(자동 · 종류 · 출처는 그대로). 없는 id 면 StateError.
+  @override
+  Future<void> update(int id, WikiNoteDraft draft) async {
+    final i = stored.indexWhere((n) => n.id == id);
+    if (i < 0) throw StateError('no note $id');
+    stored[i] = stored[i].copyWith(
+      title: draft.title,
+      summary: draft.summary,
+      body: draft.body,
+    );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

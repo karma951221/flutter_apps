@@ -188,5 +188,17 @@ void main() {
       );
       expect(DiaryFormat.storyPeriod(ko, old, now), '2025년 12월 30일 ~ 1월 2일');
     });
+
+    test('storyPeriodLine: 자동 스토리면 앞에 자동 표시(스펙 2026-12-16)', () {
+      expect(DiaryFormat.storyPeriodLine(ko, story(), now), '10월 7일 ~ 진행 중');
+      expect(
+        DiaryFormat.storyPeriodLine(
+          ko,
+          story().copyWith(autoCreated: true),
+          now,
+        ),
+        '자동 · 10월 7일 ~ 진행 중',
+      );
+    });
   });
 }

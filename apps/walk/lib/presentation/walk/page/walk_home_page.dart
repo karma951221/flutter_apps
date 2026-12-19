@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -19,7 +20,9 @@ import '../cubit/step_goal_cubit.dart';
 import '../cubit/today_activity_cubit.dart';
 import '../cubit/today_activity_state.dart';
 import '../widget/period_section.dart';
+import '../widget/today_compact_bar.dart';
 import '../widget/today_goal_card.dart';
+import '../widget/today_header.dart';
 import '../widget/walk_skeleton.dart';
 
 /// 걷기 탭. 시작할 때 접근을 확인하고(권한이 없으면 이번 세션에 한 번
@@ -45,7 +48,12 @@ class _WalkHomePageState extends State<WalkHomePage> {
   late final _week = PeriodActivityCubit(_useCase, PeriodKind.week);
   late final _month = PeriodActivityCubit(_useCase, PeriodKind.month);
   late final AppLifecycleListener _lifecycle;
+  final _scroll = ScrollController();
   PeriodKind _kind = PeriodKind.week;
+
+  /// 오늘 묶음을 펼친 높이 · 접힌 막대 높이. 실제로 배치해 잰 값이고, 재기 전에는 접지 않는다.
+  double? _expandedExtent;
+  double? _compactExtent;
 
   /// 아직 연출하지 않은 축하의 날짜(자정). 판정이 참이면 그날로 두고, 카드가 연출하면 비운다 —
   /// 카드가 다시 만들어져도(재시도 · 스크롤) 되풀이하지 않고, 날이 바뀌면 다시 켤 수 있다.
@@ -60,6 +68,7 @@ class _WalkHomePageState extends State<WalkHomePage> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _scroll.dispose();
     _access.close();
     _today.close();
     _week.close();
@@ -198,6 +207,10 @@ class _WalkHomePageState extends State<WalkHomePage> {
   /// 2026-10-21 에 두 탭으로 나눴다가, 하단 탭 › 상단 탭 › 오늘 · 기록 › 주간 · 월간으로 탭이 세 단
   /// 겹친다는 QA 로 다시 합쳤다(2026-12-06 사용자 결정). 두 묶음은 섹션 머리로 나누고, 주간 · 월간은
   /// 기록 머리 오른쪽의 작은 세그먼트로 바꾼다.
+  ///
+  /// 그래프를 볼 때는 오늘 카드가 자리만 차지한다는 QA(2026-12-16)로, 내리면 오늘 카드가 위에 붙은 채
+  /// 한 줄 막대로 접히고(누르면 다시 펼침) 기록 머리는 그 아래에 붙어 주간 · 월간을 언제든 바꾼다.
+  /// 탭은 다시 나누지 않는다.
   Widget _dashboard(AppLocalizations l10n) => BlocListener<StepGoalCubit, int>(
     // 목표를 낮춰 새로 달성해도 축하한다.
     listener: (context, goal) {
@@ -207,21 +220,31 @@ class _WalkHomePageState extends State<WalkHomePage> {
     },
     child: RefreshIndicator(
       onRefresh: _refresh,
-      child: ListView(
-        // 섹션 머리가 좌우 md 를 스스로 두므로 목록은 좌우 여백 없이, 본문만 md 로 감싼다.
-        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-        children: [
-          AppSectionHeader(l10n.walkToday),
-          _inset(_todayCard(l10n)),
-          AppSectionHeader(
-            l10n.walkTabHistory,
-            trailing: _PeriodKindSwitch(
-              kind: _kind,
-              onChanged: (kind) => setState(() => _kind = kind),
+      child: NotificationListener<ScrollEndNotification>(
+        onNotification: _snapToday,
+        child: CustomScrollView(
+          controller: _scroll,
+          // 내용이 짧아도 당겨서 새로고침할 수 있게.
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _todaySliver(l10n),
+            // 오늘 막대 아래에 붙는다 — 그래프를 보다가 주간 · 월간을 바꾸려고 다시 올라가지 않게.
+            PinnedHeaderSliver(
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: AppSectionHeader(
+                  l10n.walkTabHistory,
+                  trailing: _PeriodKindSwitch(
+                    kind: _kind,
+                    onChanged: (kind) => setState(() => _kind = kind),
+                  ),
+                ),
+              ),
             ),
-          ),
-          _inset(_periodSection(context)),
-        ],
+            SliverToBoxAdapter(child: _inset(_periodSection(context))),
+            _bottomFill(),
+          ],
+        ),
       ),
     ),
   );
@@ -231,28 +254,158 @@ class _WalkHomePageState extends State<WalkHomePage> {
     child: child,
   );
 
-  Widget _todayCard(AppLocalizations l10n) =>
+  /// 펼친 높이 − 접힌 높이. 다 재기 전이거나 카드가 없으면(불러오는 중 · 실패) 0 — 접지 않는다.
+  double get _collapseRange {
+    final expanded = _expandedExtent;
+    final compact = _compactExtent;
+    if (_today.state is! TodayActivityLoaded ||
+        expanded == null ||
+        compact == null) {
+      return 0;
+    }
+    return math.max(0, expanded - compact);
+  }
+
+  /// 오늘 묶음. 값이 있을 때만 접히는 머리로, 불러오는 중 · 실패는 그대로 스크롤되는 상자로 둔다.
+  Widget _todaySliver(AppLocalizations l10n) =>
       BlocBuilder<TodayActivityCubit, TodayActivityState>(
         bloc: _today,
         builder: (context, state) => switch (state) {
-          TodayActivityLoading() => const WalkSkeleton(
-            height: AppSpacing.xl * 9,
+          TodayActivityLoaded(:final activity) => _collapsibleToday(
+            l10n,
+            activity,
+            context.select((StepGoalCubit c) => c.state),
           ),
-          TodayActivityFailure() => AppPlaceholder(
-            icon: Icons.error_outline,
-            message: l10n.walkLoadFailed,
-            actionLabel: l10n.commonRetry,
-            onAction: _today.load,
+          TodayActivityLoading() => _staticToday(
+            l10n,
+            const WalkSkeleton(height: AppSpacing.xl * 9),
           ),
-          TodayActivityLoaded(:final activity) => TodayGoalCard(
-            activity: activity,
-            goal: context.select((StepGoalCubit c) => c.state),
-            celebrate: _celebrateFor == DateUtils.dateOnly(activity.date),
-            // 연출 중 build 에서 불리므로 setState 없이 비운다 — 다음 build 부터 false.
-            onCelebrated: () => _celebrateFor = null,
+          TodayActivityFailure() => _staticToday(
+            l10n,
+            AppPlaceholder(
+              icon: Icons.error_outline,
+              message: l10n.walkLoadFailed,
+              actionLabel: l10n.commonRetry,
+              onAction: _today.load,
+            ),
           ),
         },
       );
+
+  Widget _staticToday(AppLocalizations l10n, Widget body) => SliverToBoxAdapter(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      // 섹션 머리는 왼쪽, 카드는 목록 폭을 꽉 채운다(ListView 일 때처럼).
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [AppSectionHeader(l10n.walkToday), _inset(body)],
+    ),
+  );
+
+  Widget _collapsibleToday(
+    AppLocalizations l10n,
+    DailyActivity activity,
+    int goal,
+  ) {
+    // 재기 전에는 펼친 높이 = 접힌 높이로 두어 접지 않는다. 첫 프레임에 재서 다음 프레임부터 맞는다.
+    final expanded = _expandedExtent ?? AppSpacing.xl * 9;
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: TodayHeaderDelegate(
+        expandedExtent: expanded,
+        compactExtent: _compactExtent ?? expanded,
+        expanded: (context, settled) => Column(
+          mainAxisSize: MainAxisSize.min,
+          // 섹션 머리는 왼쪽, 카드는 목록 폭을 꽉 채운다(ListView 일 때처럼).
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSectionHeader(l10n.walkToday),
+            _inset(
+              TodayGoalCard(
+                activity: activity,
+                goal: goal,
+                // 접혀 링이 안 보이는 동안은 미뤘다가 펼치면 연출한다.
+                celebrate:
+                    settled &&
+                    _celebrateFor == DateUtils.dateOnly(activity.date),
+                // 연출 중 build 에서 불리므로 setState 없이 비운다 — 다음 build 부터 false.
+                onCelebrated: () => _celebrateFor = null,
+              ),
+            ),
+          ],
+        ),
+        compact: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            0,
+          ),
+          child: TodayCompactBar(
+            key: const Key('walk-today-compact'),
+            activity: activity,
+            goal: goal,
+            onExpand: _expandToday,
+          ),
+        ),
+        onExpandedExtent: (extent) {
+          if (mounted && extent != _expandedExtent) {
+            setState(() => _expandedExtent = extent);
+          }
+        },
+        onCompactExtent: (extent) {
+          if (mounted && extent != _compactExtent) {
+            setState(() => _compactExtent = extent);
+          }
+        },
+      ),
+    );
+  }
+
+  /// 기록이 짧아도 끝까지 내리면 오늘 카드가 다 접히도록 아래를 채운다 —
+  /// 접힌 막대 + 기록 머리 + 기록 + 채움 ≥ 화면 높이. 길면 예전처럼 아래 여백 md 만.
+  Widget _bottomFill() => BlocBuilder<TodayActivityCubit, TodayActivityState>(
+    bloc: _today,
+    builder: (context, _) => SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final fill =
+            constraints.viewportMainAxisExtent -
+            constraints.precedingScrollExtent +
+            _collapseRange;
+        return SliverToBoxAdapter(
+          child: SizedBox(height: math.max(AppSpacing.md, fill)),
+        );
+      },
+    ),
+  );
+
+  /// 교차 구간 가운데서 멈추면 가까운 끝으로 붙인다.
+  bool _snapToday(ScrollEndNotification notification) {
+    if (notification.depth != 0) return false;
+    final target = TodayHeaderDelegate.snapTarget(
+      notification.metrics.pixels,
+      _collapseRange,
+    );
+    if (target != null) scheduleMicrotask(() => _scrollTo(target));
+    return false;
+  }
+
+  /// 접힌 막대를 누르면 맨 위로 — 카드가 다시 펼쳐진다.
+  void _expandToday() => _scrollTo(0);
+
+  void _scrollTo(double offset) {
+    if (!mounted || !_scroll.hasClients) return;
+    if (!AppMotion.enabled(context)) {
+      _scroll.jumpTo(offset);
+      return;
+    }
+    unawaited(
+      _scroll.animateTo(
+        offset,
+        duration: AppMotion.medium,
+        curve: AppMotion.standard,
+      ),
+    );
+  }
 
   Widget _periodSection(BuildContext context) => AnimatedSwitcher(
     duration: !AppMotion.enabled(context) ? Duration.zero : AppMotion.long,

@@ -5,6 +5,10 @@ abstract interface class ChatHistoryRepository {
   /// updatedAt 최근 순. 바뀔 때마다 다시 낸다.
   Stream<List<Conversation>> conversations();
 
+  /// [conversations] 의 맨 앞 하나(없으면 null) — 한 행만 읽는다. 바뀔 때마다 다시 낸다.
+  /// 첫 화면의 이어가기 카드가 쓴다.
+  Stream<Conversation?> latest();
+
   /// 그 대화가 있는 동안 true, 지워지면 false 를 낸다(중복 값은 내지 않는다).
   Stream<bool> watchExists(String id);
 

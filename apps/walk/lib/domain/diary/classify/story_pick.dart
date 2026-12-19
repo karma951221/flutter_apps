@@ -17,6 +17,14 @@ sealed class StoryPick with _$StoryPick {
     required String reason,
   }) = StoryPickCreate;
 
+  /// 새 기록이 같은 날 '일상' 기록 [entryIds] 와 한 나들이 · 일이다 — 이름이 [title] 인 자동 스토리를
+  /// 만들어 함께 옮긴다(스펙 2026-12-16). [entryIds] 는 새 기록을 뺀 앞서 쓴 기록, 하나 이상.
+  const factory StoryPick.bundle({
+    required String title,
+    required List<String> entryIds,
+    required String reason,
+  }) = StoryPickBundle;
+
   /// AI 가 고르지 못했다(키 없음 · 꺼짐 · 실패 · 잘못된 답) — 지금 기본값 [storyId] 로 조용히 저장한다.
   const factory StoryPick.fallback(String storyId) = StoryPickFallback;
 }

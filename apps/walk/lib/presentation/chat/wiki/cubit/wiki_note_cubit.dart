@@ -98,11 +98,16 @@ class WikiNoteCubit extends Cubit<WikiNoteState> {
   }
 
   /// 저장소가 던지면 그대로 던진다 — 화면이 실패를 알린다. 성공하면 구독이 [WikiNoteState.deleted] 를 낸다.
-  /// 자동 기억이 만든 메모면 제목을 지운 제목으로 남긴다(실패해도 지우기는 한다).
+  /// 자동 기억이 만든 메모면 제목을 지운 제목으로 남긴다(실패해도 지우기는 한다). '내 취향' 프로필이면
+  /// 다시 만들지 않게 '취향 프로필' 스위치를 끈다 — 설정에서 다시 켠다.
   Future<void> delete() async {
     final note = state.note;
     await _wiki.delete(_id);
-    if (note != null && note.autoMemory) {
+    if (note != null && note.pinned) {
+      try {
+        await _memory?.setTasteProfile(false);
+      } on Object catch (_) {}
+    } else if (note != null && note.autoMemory) {
       try {
         await _memory?.forget(note.title);
       } on Object catch (_) {}
