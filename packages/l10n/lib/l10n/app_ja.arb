@@ -1024,7 +1024,7 @@
   "walkShellTabChat": "質問",
   "walkChatNoKey": "設定でキーを入れてください",
   "walkChatOpenSettings": "設定を開く",
-  "walkChatConsentNotice": "質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（{vendor}）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。",
+  "walkChatConsentNotice": "質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（{vendor}）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。",
   "walkChatConsentAccept": "同意して始める",
   "walkChatExampleYesterday": "昨日は何をした？",
   "walkChatExampleAte": "先週は何を食べた？",

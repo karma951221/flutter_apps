@@ -3298,7 +3298,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요.';
+    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
   }
 
   @override
