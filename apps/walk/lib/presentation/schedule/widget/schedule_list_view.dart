@@ -199,9 +199,10 @@ class ScheduleListView extends StatelessWidget {
         SliverReorderableList(
           itemCount: someday.length,
           itemBuilder: (_, i) => actions.tile(todos, someday[i], dragIndex: i),
-          onReorderItem: (from, to) {
+          // onReorder 는 뺀 뒤 기준이 아니라서 아래로 옮기면 한 칸 당긴다.
+          onReorder: (from, to) {
             final ids = [for (final t in someday) t.id];
-            ids.insert(to, ids.removeAt(from));
+            ids.insert(to > from ? to - 1 : to, ids.removeAt(from));
             unawaited(cubit.reorder(ids));
           },
         ),
