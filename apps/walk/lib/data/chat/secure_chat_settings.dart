@@ -36,8 +36,9 @@ class SecureChatSettings implements ChatSettings {
   /// 동의한 전송 범위의 버전(int). 없으면 1(위치 이전).
   static const consentScopeKey = 'chat.consentScope';
 
-  /// 지금 전송 범위 — 2 = 위치 기록(머문 곳 이름 · 시간) 포함.
-  static const consentScope = 2;
+  /// 지금 동의 범위 — 2 = 위치 기록(머문 곳 이름 · 시간) 포함, 3 = AI 가 일정 · 알람 · 할 일 · 일기 등을
+  /// 바로 만들고 바꾼다(AI 모드 · 물어보기 앱 조작, 2026-12-19).
+  static const consentScope = 3;
   static const modelKey = 'chat.model';
   static const fastModeKey = 'chat.fastMode';
   static const fastModeAckKey = 'chat.fastMode.ack';
@@ -222,7 +223,7 @@ class SecureChatSettings implements ChatSettings {
   Future<void> acknowledgeFastMode() => _prefs.setBool(fastModeAckKey, true);
 
   /// 저장된 범위 버전이 [consentScope] 보다 낮으면 동의가 없는 것으로 본다 — 보내는 기록에
-  /// 위치가 더해져 한 번 다시 받는다(2026-11-16).
+  /// 위치가 더해져(2026-11-16), AI 가 앱을 바로 바꾸게 되어(2026-12-19) 한 번씩 다시 받는다.
   @override
   ChatVendor? get consentedVendor {
     final vendor = draftConsentedVendor;
@@ -261,7 +262,7 @@ class SecureChatSettings implements ChatSettings {
   Future<void> setDraftConsented(ChatVendor vendor) async {
     final same = _prefs.get(consentedVendorKey) == vendor.name;
     await _prefs.setString(consentedVendorKey, vendor.name);
-    // 다른 벤더면 물어보기 동의(범위 2)는 그 벤더 것이 아니다 — 범위를 내린다.
+    // 다른 벤더면 물어보기 동의(지금 범위)는 그 벤더 것이 아니다 — 범위를 내린다.
     if (!same) await _prefs.setInt(consentScopeKey, 1);
     await _prefs.remove(legacyConsentedKey);
   }

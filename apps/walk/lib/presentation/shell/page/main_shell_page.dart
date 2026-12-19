@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../core/background/background_task.dart';
+import '../../../core/di/ai_mode_module.dart';
 import '../../../core/ring_screen.dart';
 import '../../../domain/shortcut/app_shortcuts.dart';
 import '../../../domain/translate/translator.dart';
@@ -18,9 +19,16 @@ import '../../../domain/alarm/permission/alarm_permissions.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
 import '../../../domain/alarm/usecase/ring_archiver.dart';
 import '../../../domain/alarm/widget/next_alarm_widget.dart';
+import '../../../domain/ai_action/ai_action.dart';
+import '../../../domain/ai_action/ai_action_changes.dart';
+import '../../../domain/ai_action/ai_screen.dart';
+import '../../../domain/ai_action/speech_input.dart';
+import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/memory/auto_memory.dart';
 import '../../../domain/chat/memory/memory_notices.dart';
 import '../../../domain/chat/usecase/chat_history_pruner.dart';
+import '../../../domain/chat/usecase/chat_model_choice.dart';
+import '../../../domain/diary/ai_action/ai_diary_access.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/repository/diary_preferences.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
@@ -35,6 +43,9 @@ import '../../../domain/schedule/reminder/event_reminder_scheduler.dart';
 import '../../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../../domain/settings/repository/settings_repository.dart';
 import '../../../domain/walk/usecase/walk_use_case.dart';
+import '../../ai_mode/cubit/ai_mode_cubit.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
+import '../../ai_mode/widget/ai_mode_panel.dart';
 import '../../alarm/cubit/alarm_list_cubit.dart';
 import '../../alarm/page/alarm_list_page.dart';
 import '../../chat/chat_back_controller.dart';
@@ -58,6 +69,7 @@ import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
 import '../../translate/translate_flow.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
+import '../../settings/cubit/theme_cubit.dart';
 import '../../settings/page/settings_tab.dart';
 import '../../profile/cubit/profile_cubit.dart';
 import '../../schedule/cubit/schedule_cubit.dart';
@@ -65,6 +77,7 @@ import '../../schedule/page/event_detail_page.dart';
 import '../../schedule/widget/schedule_new_event_button.dart';
 import '../../../domain/profile/profile_repository.dart';
 import '../../../domain/chat/chat_settings.dart';
+import '../../walk/cubit/step_goal_cubit.dart';
 import '../../weather/cubit/weather_cubit.dart';
 import '../widget/system_bar_bottom_padding.dart';
 import 'log_tab.dart';
@@ -163,6 +176,83 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   WeatherCubit? _weather;
   ShellTab _tab = ShellTab.tools;
 
+  StreamSubscription<AiActionArea>? _aiChanges;
+
+  /// AI 모드가 일기를 읽고 쓸 수 있는지 — 일기 잠금을 따라 채운다.
+  late final AiDiaryAccess? _aiDiaryAccess = getIt.isRegistered<AiDiaryAccess>()
+      ? getIt<AiDiaryAccess>()
+      : null;
+  StreamSubscription<DiaryLockState>? _aiDiaryLock;
+  StreamSubscription<AiScreen>? _aiScreens;
+
+  /// AI 모드의 `screen_open`. 탭 · 상단 탭은 바꾸고, 기능 설정은 설정 화면을 얹는다(AI 줄은 그대로 —
+  /// 돌아오면 이어서 시킨다).
+  void _openAiScreen(AiScreen screen) {
+    if (!mounted) return;
+    void tools(ToolsSection section) => setState(() {
+      _tab = ShellTab.tools;
+      _toolsSection = section;
+    });
+    void log(LogSection section) => setState(() {
+      _tab = ShellTab.log;
+      _logSection = section;
+    });
+    void settings(SettingsTarget target) => unawaited(
+      openSettings(_providerContext ?? context, target, highlight: true),
+    );
+    switch (screen) {
+      case AiScreen.alarm:
+        tools(ToolsSection.alarm);
+      case AiScreen.schedule:
+        tools(ToolsSection.schedule);
+      case AiScreen.weather:
+        tools(ToolsSection.weather);
+      case AiScreen.diary:
+        log(LogSection.diary);
+      case AiScreen.map:
+        log(LogSection.map);
+      case AiScreen.walk:
+        log(LogSection.walk);
+      case AiScreen.feed:
+        _select(ShellTab.feed);
+      case AiScreen.chat:
+        _select(ShellTab.chat);
+      case AiScreen.settings:
+        _select(ShellTab.settings);
+      case AiScreen.alarmSettings:
+        settings(SettingsTarget.alarm);
+      case AiScreen.scheduleSettings:
+        settings(SettingsTarget.schedule);
+      case AiScreen.diarySettings:
+        settings(SettingsTarget.diary);
+      case AiScreen.walkSettings:
+        settings(SettingsTarget.walk);
+      case AiScreen.mapSettings:
+        settings(SettingsTarget.map);
+      case AiScreen.chatSettings:
+        settings(SettingsTarget.chat);
+      case AiScreen.backup:
+        settings(SettingsTarget.backup);
+    }
+  }
+
+  /// AI 모드(화면 아래 입력 줄). AI 모드 세션이 등록되지 않은 셸(테스트)에서는 없다.
+  late final AiModeCubit? _aiMode =
+      getIt.isRegistered<ChatSession>(instanceName: aiModeSessionName)
+      ? AiModeCubit(
+          getIt<ChatSession>(instanceName: aiModeSessionName),
+          getIt<ChatSettings>(),
+          getIt<ChatModelChoice>(),
+          history: getIt.isRegistered<ChatHistorySettings>()
+              ? getIt<ChatHistorySettings>()
+              : null,
+          diaryAccess: _aiDiaryAccess,
+          sharedChanges: getIt.isRegistered<AiActionChanges>()
+              ? getIt<AiActionChanges>()
+              : null,
+        )
+      : null;
+
   /// 도구 탭에서 고른 상단 탭. 앱이 떠 있는 동안 기억하고, 새로 켜면 알람이다.
   ToolsSection _toolsSection = ToolsSection.alarm;
 
@@ -224,6 +314,36 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
       unawaited(getIt<Translator>().settleInterrupted());
     }
     _alarms.load();
+    // AI 모드가 알람을 바꾸면 목록을 다시 읽는다 — 알람 목록은 저장소 변화를 듣지 않는다.
+    // 물어보기 탭과 AI 모드가 같이 낸다.
+    _aiChanges =
+        (getIt.isRegistered<AiActionChanges>()
+                ? getIt<AiActionChanges>().changes
+                : _aiMode?.changes)
+            ?.listen((area) {
+              switch (area) {
+                case AiActionArea.alarm:
+                  _alarms.load();
+                // 걸음 목표는 앱 위(MaterialApp 위)의 cubit 이 들고 있다.
+                case AiActionArea.walk:
+                  if (mounted) context.read<StepGoalCubit>().reload();
+                // 테마도 앱 위 cubit 이다.
+                case AiActionArea.settings:
+                  if (mounted) context.read<ThemeCubit>().reload();
+                case AiActionArea.event ||
+                    AiActionArea.todo ||
+                    AiActionArea.diary ||
+                    AiActionArea.feed:
+                  break; // 저장소 변화를 화면이 스스로 듣는다.
+              }
+            });
+    _aiDiaryAccess?.unlocked = _diaryLock.state is LockUnlocked;
+    _aiDiaryLock = _diaryLock.stream.listen(
+      (lock) => _aiDiaryAccess?.unlocked = lock is LockUnlocked,
+    );
+    _aiScreens = getIt.isRegistered<AiScreenRequests>()
+        ? getIt<AiScreenRequests>().requests.listen(_openAiScreen)
+        : null;
     _refresh(syncSchedule: true);
   }
 
@@ -328,6 +448,10 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     _diarySettings.close();
     _profile.close();
     _connections.close();
+    unawaited(_aiChanges?.cancel());
+    unawaited(_aiDiaryLock?.cancel());
+    unawaited(_aiScreens?.cancel());
+    unawaited(_aiMode?.close());
     super.dispose();
   }
 
@@ -528,6 +652,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
   void _onRingScreen() => unawaited(_openHeldReminder());
 
   void _select(ShellTab tab) {
+    // 물어보기 탭은 자기 입력 줄이 있다 — AI 모드 줄을 겹쳐 두지 않는다.
+    if (tab == ShellTab.chat) unawaited(_aiMode?.dismiss());
     setState(() => _tab = tab);
     _memoryNotice?.poke();
   }
@@ -581,6 +707,65 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     }
   }
 
+  /// AI 모드에 보내는 "지금 화면" 한 줄. 모델이 "이거 · 여기" 를 풀 때 쓴다(모델용 — 현지화하지 않는다).
+  String _aiScreen() => switch (_tab) {
+    ShellTab.tools =>
+      '도구 › ${switch (_toolsSection) {
+        ToolsSection.alarm => '알람',
+        ToolsSection.schedule => '일정',
+        ToolsSection.weather => '날씨',
+        ToolsSection.translate => '번역',
+      }}',
+    ShellTab.log =>
+      '기록 › ${switch (_logSection) {
+        LogSection.diary => '일기',
+        LogSection.map => '지도',
+        LogSection.walk => '걷기',
+      }}',
+    ShellTab.feed => '피드',
+    ShellTab.chat => '물어보기',
+    ShellTab.settings => '설정',
+  };
+
+  /// AI 모드 키가 없을 때 [연결하기]. 돌아오면 다시 확인한다.
+  Future<void> _openAiSettings() async {
+    await openSettings(
+      _providerContext ?? context,
+      SettingsTarget.chat,
+      highlight: true,
+    );
+    await _aiMode?.recheck();
+  }
+
+  /// 셸 오른쪽 아래 버튼 묶음 — ✨(AI 모드) 위, 기능의 ＋ 아래. 물어보기 탭 · AI 모드가 열린 동안은 ✨ 없음.
+  Widget? _fab(Widget? feature) {
+    final ai = _aiMode;
+    if (ai == null || _tab == ShellTab.chat) return feature;
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<AiModeCubit, AiModeState>(
+      bloc: ai,
+      buildWhen: (a, b) => a.open != b.open,
+      builder: (context, state) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!state.open)
+            FloatingActionButton.small(
+              // 셸에 FAB 가 여럿 — 기본 Hero 태그가 겹치지 않게 끈다.
+              heroTag: null,
+              tooltip: l10n.walkAiModeOpen,
+              onPressed: () => unawaited(ai.open()),
+              child: const Icon(Icons.auto_awesome_outlined),
+            ),
+          if (feature != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            feature,
+          ],
+        ],
+      ),
+    );
+  }
+
   /// 셸(루트 라우트)의 뒤로가기. 루트라 그냥 두면 앱이 바로 닫힌다 — 차례로
   ///
   /// 1. 키보드가 열려 있으면(inset 이 있고 입력에 포커스) 포커스만 놓는다. 보통은 IME 가 먼저 받아
@@ -594,6 +779,11 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     if (keyboardOpen &&
         focus?.context?.findAncestorStateOfType<EditableTextState>() != null) {
       focus!.unfocus();
+      return;
+    }
+    if (_aiMode case final ai? when ai.state.open) {
+      _exitArmedAt = null;
+      unawaited(ai.dismiss());
       return;
     }
     if (_tab == ShellTab.chat && _chatBack.handleBack()) {
@@ -649,98 +839,129 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
           BlocProvider(create: (_) => _mapView = getIt<MapViewCubit>()),
           BlocProvider(create: (_) => _weather = getIt<WeatherCubit>()),
           BlocProvider(create: (_) => getIt<ScheduleCubit>()),
+          // 기능의 ＋ 가 AI 먼저 열 때 읽는다(`openAiFirst`).
+          if (_aiMode case final ai?) BlocProvider.value(value: ai),
         ],
-        child: Scaffold(
-          // 설정 화면은 셸 cubit 을 읽어 다시 건다 — 그 cubit 아래 context 가 필요하다.
-          body: Builder(
-            builder: (context) {
-              _providerContext = context;
-              return IndexedStack(
-                index: _tab.index,
-                children: [
-                  ToolsTab(
-                    active: _tab == ShellTab.tools && !_covered,
-                    section: _toolsSection,
-                    onSectionChanged: (section) =>
-                        setState(() => _toolsSection = section),
-                    onOpenAlarmSettings: () => unawaited(
-                      openSettings(
-                        context,
-                        SettingsTarget.alarm,
-                        highlight: true,
+        child: Stack(
+          children: [
+            Scaffold(
+              // 설정 화면은 셸 cubit 을 읽어 다시 건다 — 그 cubit 아래 context 가 필요하다.
+              body: Builder(
+                builder: (context) {
+                  _providerContext = context;
+                  return IndexedStack(
+                    index: _tab.index,
+                    children: [
+                      ToolsTab(
+                        active: _tab == ShellTab.tools && !_covered,
+                        section: _toolsSection,
+                        onSectionChanged: (section) =>
+                            setState(() => _toolsSection = section),
+                        onOpenAlarmSettings: () => unawaited(
+                          openSettings(
+                            context,
+                            SettingsTarget.alarm,
+                            highlight: true,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  LogTab(
-                    selected: _tab == ShellTab.log,
-                    covered: _covered,
-                    section: _logSection,
-                    onSectionChanged: (section) =>
-                        setState(() => _logSection = section),
-                  ),
-                  // 숨은 동안 · 위에 화면이 얹힌 동안은 읽지 않고 '본 글' 도 남기지 않는다.
-                  FeedTab(active: _tab == ShellTab.feed && !_covered),
-                  ChatTab(
-                    active: _tab == ShellTab.chat,
-                    back: _chatBack,
-                    onOpenSettings: () => unawaited(
-                      openSettings(
-                        context,
-                        SettingsTarget.chat,
-                        highlight: true,
+                      LogTab(
+                        selected: _tab == ShellTab.log,
+                        covered: _covered,
+                        section: _logSection,
+                        onSectionChanged: (section) =>
+                            setState(() => _logSection = section),
                       ),
+                      // 숨은 동안 · 위에 화면이 얹힌 동안은 읽지 않고 '본 글' 도 남기지 않는다.
+                      FeedTab(active: _tab == ShellTab.feed && !_covered),
+                      ChatTab(
+                        active: _tab == ShellTab.chat,
+                        back: _chatBack,
+                        onOpenSettings: () => unawaited(
+                          openSettings(
+                            context,
+                            SettingsTarget.chat,
+                            highlight: true,
+                          ),
+                        ),
+                      ),
+                      SettingsTab(
+                        active: _tab == ShellTab.settings && !_covered,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              // 알람 · 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
+              floatingActionButton: _fab(switch (_tab) {
+                ShellTab.tools when _toolsSection == ToolsSection.alarm =>
+                  const AlarmNewButton(),
+                ShellTab.log when _logSection == LogSection.diary =>
+                  const DiaryNewEntryButton(),
+                ShellTab.tools when _toolsSection == ToolsSection.schedule =>
+                  const ScheduleNewEventButton(),
+                _ => null,
+              }),
+              // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
+              bottomNavigationBar: SystemBarBottomPadding(
+                child: NavigationBar(
+                  selectedIndex: _tab.index,
+                  onDestinationSelected: (index) =>
+                      _select(ShellTab.values[index]),
+                  destinations: [
+                    NavigationDestination(
+                      icon: const Icon(Icons.handyman_outlined),
+                      selectedIcon: const Icon(Icons.handyman),
+                      label: l10n.walkShellTabTools,
                     ),
-                  ),
-                  SettingsTab(active: _tab == ShellTab.settings && !_covered),
-                ],
-              );
-            },
-          ),
-          // 알람 · 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
-          // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
-          floatingActionButton: switch (_tab) {
-            ShellTab.tools when _toolsSection == ToolsSection.alarm =>
-              const AlarmNewButton(),
-            ShellTab.log when _logSection == LogSection.diary =>
-              const DiaryNewEntryButton(),
-            ShellTab.tools when _toolsSection == ToolsSection.schedule =>
-              const ScheduleNewEventButton(),
-            _ => null,
-          },
-          // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
-          bottomNavigationBar: SystemBarBottomPadding(
-            child: NavigationBar(
-              selectedIndex: _tab.index,
-              onDestinationSelected: (index) => _select(ShellTab.values[index]),
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.handyman_outlined),
-                  selectedIcon: const Icon(Icons.handyman),
-                  label: l10n.walkShellTabTools,
+                    NavigationDestination(
+                      icon: const Icon(Icons.auto_stories_outlined),
+                      selectedIcon: const Icon(Icons.auto_stories),
+                      label: l10n.walkShellTabLog,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.dynamic_feed_outlined),
+                      selectedIcon: const Icon(Icons.dynamic_feed),
+                      label: l10n.walkShellTabFeed,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.chat_bubble_outline),
+                      selectedIcon: const Icon(Icons.chat_bubble),
+                      label: l10n.walkShellTabChat,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.settings_outlined),
+                      selectedIcon: const Icon(Icons.settings),
+                      label: l10n.walkShellTabSettings,
+                    ),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: const Icon(Icons.auto_stories_outlined),
-                  selectedIcon: const Icon(Icons.auto_stories),
-                  label: l10n.walkShellTabLog,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.dynamic_feed_outlined),
-                  selectedIcon: const Icon(Icons.dynamic_feed),
-                  label: l10n.walkShellTabFeed,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.chat_bubble_outline),
-                  selectedIcon: const Icon(Icons.chat_bubble),
-                  label: l10n.walkShellTabChat,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: l10n.walkShellTabSettings,
-                ),
-              ],
+              ),
             ),
-          ),
+            // AI 모드 입력 줄 — 셸 전체(탭바 포함) 위, 키보드 바로 위에 붙는다. 모달이 아니라 뒤 화면은 그대로다.
+            if (_aiMode case final ai?)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+                child: BlocProvider.value(
+                  value: ai,
+                  child: BlocBuilder<AiModeCubit, AiModeState>(
+                    buildWhen: (a, b) => a.open != b.open,
+                    builder: (context, state) => state.open
+                        ? AiModePanel(
+                            screen: _aiScreen,
+                            speech: getIt.isRegistered<SpeechInput>()
+                                ? getIt<SpeechInput>()
+                                : null,
+                            onOpenSettings: () => unawaited(_openAiSettings()),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

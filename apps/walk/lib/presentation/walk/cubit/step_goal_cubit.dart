@@ -9,6 +9,12 @@ class StepGoalCubit extends Cubit<int> {
 
   final SettingsRepository _repository;
 
+  /// 다른 곳(AI 모드)이 저장소의 목표를 바꿨다 — 다시 읽는다.
+  void reload() {
+    final stored = _repository.load().stepGoal;
+    if (stored != state) emit(stored);
+  }
+
   Future<void> select(int goal) async {
     final next = StepGoal.clamp(goal);
     if (next == state) return;

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../ai_mode/ai_first.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/alarm/entity/alarm.dart';
 import '../../../domain/alarm/entity/repeat_preset.dart';
 import '../../../domain/alarm/usecase/alarm_use_case.dart';
@@ -319,7 +321,8 @@ class _AlarmListPageState extends State<AlarmListPage> {
   }
 }
 
-/// 새 알람 ＋ — 종류 시트에서 고른 종류의 새 알람 편집을 연다. 반복은 평일로 시작한다.
+/// 새 알람 ＋ — 키가 있으면 AI 모드를 먼저 열고([openAiFirst]), [직접 쓰기] · 키 없음이면 종류 시트에서 고른 종류의
+/// 새 알람 편집을 연다. 반복은 평일로 시작한다.
 ///
 /// 일기 · 일정의 ＋ 처럼 셸 `Scaffold` 에 둔다 — 스낵바가 뜨는 곳이라야 그 위로 비킨다.
 /// 목록은 셸이 편집 화면이 걷힐 때 다시 읽는다.
@@ -345,7 +348,10 @@ class AlarmNewButton extends StatelessWidget {
     // 셸의 ＋ 는 탭마다 바뀐다 — 기본 Hero 태그가 겹치지 않게 끈다.
     heroTag: null,
     tooltip: AppLocalizations.of(context).walkAlarmAdd,
-    onPressed: () => unawaited(_add(context)),
+    // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 종류 시트 → 편집 화면.
+    onPressed: () => unawaited(
+      openAiFirst(context, AiModeEntry.alarm, () => _add(context)),
+    ),
     child: const Icon(Icons.add),
   );
 }

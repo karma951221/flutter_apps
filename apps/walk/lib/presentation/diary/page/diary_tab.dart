@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../ai_mode/ai_first.dart';
+import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
 import '../../../domain/diary/entity/entry_filter.dart';
 import '../../../domain/diary/entity/story.dart';
@@ -113,7 +115,10 @@ class DiaryNewEntryButton extends StatelessWidget {
       // 셸의 ＋ 는 탭마다 바뀐다(알람 · 일기 · 일정) — 기본 Hero 태그가 겹치지 않게 끈다.
       heroTag: null,
       tooltip: AppLocalizations.of(context).walkDiaryEditorNewTitle,
-      onPressed: () => unawaited(_post(context)),
+      // 키가 있으면 AI 먼저 — [직접 쓰기] · 키 없음이면 작성 화면.
+      onPressed: () => unawaited(
+        openAiFirst(context, AiModeEntry.diary, () => _post(context)),
+      ),
       child: const Icon(Icons.add),
     );
   }

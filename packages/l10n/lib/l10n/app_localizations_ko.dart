@@ -3360,7 +3360,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요.';
+    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
   }
 
   @override
@@ -7329,4 +7329,173 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkTranslateSettingHow => '번역하는 방법';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return '볼륨 $volume% · 스누즈 $snooze · 자동 멈춤 $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => '없음';
+
+  @override
+  String get walkChatToolAppAction => '앱 조작 중';
+
+  @override
+  String get walkAiModeOpen => 'AI 모드 켜기';
+
+  @override
+  String get walkAiModeTitle => 'AI 모드';
+
+  @override
+  String get walkAiModeClose => 'AI 모드 닫기';
+
+  @override
+  String get walkAiModeExpand => '대화 펼치기';
+
+  @override
+  String get walkAiModeCollapse => '대화 접기';
+
+  @override
+  String get walkAiModeHint => 'AI 에게 시킬 일';
+
+  @override
+  String get walkAiModeFollowUpHint => '이어서 시키기';
+
+  @override
+  String get walkAiModeSend => '보내기';
+
+  @override
+  String get walkAiModeStop => '멈추기';
+
+  @override
+  String get walkAiModeWorking => '하는 중…';
+
+  @override
+  String get walkAiModeExamples => '예: 금요일 회의 3시로 옮겨 줘 · 우유 사기 할 일 넣어 줘';
+
+  @override
+  String get walkAiModeNoKey => 'AI 모드를 쓰려면 Claude · GPT 키를 연결하세요';
+
+  @override
+  String get walkAiModeConnect => '연결하기';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => '켜기';
+
+  @override
+  String get walkAiModeUndo => '되돌리기';
+
+  @override
+  String get walkAiModeUndone => '되돌림';
+
+  @override
+  String get walkAiModeUndoFailed => '그사이 바뀌어 되돌리지 못했어요';
+
+  @override
+  String get walkAiModeCancel => '취소';
+
+  @override
+  String get walkAiModeApply => '적용';
+
+  @override
+  String get walkAiModeDelete => '지우기';
+
+  @override
+  String get walkAiModeDeclined => '취소함';
+
+  @override
+  String get walkAiModeFailed => '하지 못했어요';
+
+  @override
+  String get walkAiModeSeries => '반복 일정의 여러 회차가 바뀌어요';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return '그 밖 $count개';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': '일정 추가',
+      'event_updated': '일정 고침',
+      'event_moved': '일정 옮김',
+      'event_deleted': '일정 지움',
+      'todo_created': '할 일 추가',
+      'todo_updated': '할 일 고침',
+      'todo_completed': '할 일 끝냄',
+      'todo_reopened': '할 일 되살림',
+      'todo_deleted': '할 일 지움',
+      'alarm_created': '알람 추가',
+      'alarm_updated': '알람 고침',
+      'alarm_turnedOn': '알람 켬',
+      'alarm_turnedOff': '알람 끔',
+      'alarm_skipped': '다음 알람 건너뜀',
+      'alarm_deleted': '알람 지움',
+      'diary_created': '일기 올림',
+      'diary_deleted': '일기 휴지통으로',
+      'walk_updated': '걸음 목표 바꿈',
+      'feed_turnedOn': '북마크함',
+      'feed_turnedOff': '북마크 뺌',
+      'settings_updated': '화면 테마 바꿈',
+      'alarm_paused': '알람 쉬기',
+      'alarm_resumed': '알람 쉬기 끝',
+      'diary_updated': '일기 고침',
+      'other': '바꿈',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': '일정 지우기',
+      'event_updated': '반복 일정 고치기',
+      'event_moved': '반복 일정 옮기기',
+      'todo_deleted': '할 일 $count개 지우기',
+      'alarm_deleted': '알람 지우기',
+      'diary_deleted': '일기 휴지통으로 보내기',
+      'diary_updated': '일기 고치기',
+      'other': '확인',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$title 외 $count개';
+  }
+
+  @override
+  String get walkAiModeDirect => '직접 쓰기';
+
+  @override
+  String walkAiModeEntryExample(String entry) {
+    String _temp0 = intl.Intl.selectLogic(entry, {
+      'event': '예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가',
+      'alarm': '예: 평일 7시 기상 · 30분 뒤 깨워 줘',
+      'diary': '예: 오늘 한강에서 걸었는데 노을이 예뻤어',
+      'other': '시킬 일을 적어 주세요',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkAiModeSpeak => '말로 하기';
+
+  @override
+  String get walkAiModeStopListening => '듣기 멈추기';
+
+  @override
+  String get walkAiModeListening => '듣는 중… 말을 멈추면 칸에 적혀요';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      '음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요';
 }

@@ -3357,7 +3357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。';
+    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。';
   }
 
   @override
@@ -7315,4 +7315,173 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkTranslateSettingHow => '翻訳の方法';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return '音量 $volume% · スヌーズ $snooze · 自動停止 $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => 'なし';
+
+  @override
+  String get walkChatToolAppAction => 'アプリを操作中';
+
+  @override
+  String get walkAiModeOpen => 'AIモードをオン';
+
+  @override
+  String get walkAiModeTitle => 'AIモード';
+
+  @override
+  String get walkAiModeClose => 'AIモードを閉じる';
+
+  @override
+  String get walkAiModeExpand => '会話を広げる';
+
+  @override
+  String get walkAiModeCollapse => '会話をたたむ';
+
+  @override
+  String get walkAiModeHint => 'AIに頼むこと';
+
+  @override
+  String get walkAiModeFollowUpHint => '続けて頼む';
+
+  @override
+  String get walkAiModeSend => '送信';
+
+  @override
+  String get walkAiModeStop => '停止';
+
+  @override
+  String get walkAiModeWorking => '作業中…';
+
+  @override
+  String get walkAiModeExamples => '例: 金曜の会議を15時に移して・「牛乳を買う」をToDoに追加';
+
+  @override
+  String get walkAiModeNoKey => 'AIモードを使うにはClaude・GPTのキーを接続してください';
+
+  @override
+  String get walkAiModeConnect => '接続';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AIが予定・ToDoを読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => 'オンにする';
+
+  @override
+  String get walkAiModeUndo => '元に戻す';
+
+  @override
+  String get walkAiModeUndone => '元に戻しました';
+
+  @override
+  String get walkAiModeUndoFailed => 'その後変更されたため元に戻せませんでした';
+
+  @override
+  String get walkAiModeCancel => 'キャンセル';
+
+  @override
+  String get walkAiModeApply => '適用';
+
+  @override
+  String get walkAiModeDelete => '削除';
+
+  @override
+  String get walkAiModeDeclined => 'キャンセルしました';
+
+  @override
+  String get walkAiModeFailed => 'できませんでした';
+
+  @override
+  String get walkAiModeSeries => '繰り返し予定の複数の回が変わります';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': '予定を追加',
+      'event_updated': '予定を変更',
+      'event_moved': '予定を移動',
+      'event_deleted': '予定を削除',
+      'todo_created': 'ToDoを追加',
+      'todo_updated': 'ToDoを変更',
+      'todo_completed': 'ToDoを完了',
+      'todo_reopened': 'ToDoを戻す',
+      'todo_deleted': 'ToDoを削除',
+      'alarm_created': 'アラームを追加',
+      'alarm_updated': 'アラームを変更',
+      'alarm_turnedOn': 'アラームをオン',
+      'alarm_turnedOff': 'アラームをオフ',
+      'alarm_skipped': '次のアラームをスキップ',
+      'alarm_deleted': 'アラームを削除',
+      'diary_created': '日記を投稿',
+      'diary_deleted': '日記をゴミ箱へ',
+      'walk_updated': '歩数目標を変更',
+      'feed_turnedOn': 'ブックマーク',
+      'feed_turnedOff': 'ブックマーク解除',
+      'settings_updated': '画面テーマを変更',
+      'alarm_paused': 'アラームを休止',
+      'alarm_resumed': 'アラーム休止を終了',
+      'diary_updated': '日記を修正',
+      'other': '変更',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': '予定を削除',
+      'event_updated': '繰り返し予定を変更',
+      'event_moved': '繰り返し予定を移動',
+      'todo_deleted': 'ToDoを$count件削除',
+      'alarm_deleted': 'アラームを削除',
+      'diary_deleted': '日記をゴミ箱へ移動',
+      'diary_updated': '日記を修正',
+      'other': '確認',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$titleほか$count件';
+  }
+
+  @override
+  String get walkAiModeDirect => '自分で書く';
+
+  @override
+  String walkAiModeEntryExample(String entry) {
+    String _temp0 = intl.Intl.selectLogic(entry, {
+      'event': '例: 明日15時に歯医者・毎週金曜19時にヨガ',
+      'alarm': '例: 平日7時に起床・30分後に起こして',
+      'diary': '例: 今日は川沿いを歩いた、夕焼けがきれいだった',
+      'other': 'してほしいことを入力',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkAiModeSpeak => '話して入力';
+
+  @override
+  String get walkAiModeStopListening => '聞き取りを止める';
+
+  @override
+  String get walkAiModeListening => '聞き取り中… 話し終えると欄に入ります';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      '音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください';
 }

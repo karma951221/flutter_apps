@@ -3631,7 +3631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms and wake-up records needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question.';
+    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms and wake-up records needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question. When you ask, the AI adds or changes your schedule, to-dos, alarms, diary and more right away — each change shows as a card you can undo, and nothing is deleted until you confirm.';
   }
 
   @override
@@ -7928,4 +7928,175 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkTranslateSettingHow => 'How to translate';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return 'Volume $volume% · Snooze $snooze · Auto-stop $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => 'off';
+
+  @override
+  String get walkChatToolAppAction => 'Working in the app';
+
+  @override
+  String get walkAiModeOpen => 'Turn on AI mode';
+
+  @override
+  String get walkAiModeTitle => 'AI mode';
+
+  @override
+  String get walkAiModeClose => 'Close AI mode';
+
+  @override
+  String get walkAiModeExpand => 'Show conversation';
+
+  @override
+  String get walkAiModeCollapse => 'Hide conversation';
+
+  @override
+  String get walkAiModeHint => 'Tell AI what to do';
+
+  @override
+  String get walkAiModeFollowUpHint => 'Ask for more';
+
+  @override
+  String get walkAiModeSend => 'Send';
+
+  @override
+  String get walkAiModeStop => 'Stop';
+
+  @override
+  String get walkAiModeWorking => 'Working…';
+
+  @override
+  String get walkAiModeExamples =>
+      'e.g. Move Friday\'s meeting to 3pm · Add \"buy milk\" to my to-dos';
+
+  @override
+  String get walkAiModeNoKey => 'Connect a Claude or GPT key to use AI mode';
+
+  @override
+  String get walkAiModeConnect => 'Connect';
+
+  @override
+  String walkAiModeConsent(String vendor) {
+    return 'AI reads your schedule and to-dos and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
+  }
+
+  @override
+  String get walkAiModeConsentAccept => 'Turn on';
+
+  @override
+  String get walkAiModeUndo => 'Undo';
+
+  @override
+  String get walkAiModeUndone => 'Undone';
+
+  @override
+  String get walkAiModeUndoFailed => 'Changed since — couldn\'t undo';
+
+  @override
+  String get walkAiModeCancel => 'Cancel';
+
+  @override
+  String get walkAiModeApply => 'Apply';
+
+  @override
+  String get walkAiModeDelete => 'Delete';
+
+  @override
+  String get walkAiModeDeclined => 'Cancelled';
+
+  @override
+  String get walkAiModeFailed => 'Couldn\'t do it';
+
+  @override
+  String get walkAiModeSeries => 'This changes several repeats';
+
+  @override
+  String walkAiModeMoreTitles(int count) {
+    return '$count more';
+  }
+
+  @override
+  String walkAiModeAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_created': 'Event added',
+      'event_updated': 'Event changed',
+      'event_moved': 'Event moved',
+      'event_deleted': 'Event deleted',
+      'todo_created': 'To-do added',
+      'todo_updated': 'To-do changed',
+      'todo_completed': 'To-do done',
+      'todo_reopened': 'To-do reopened',
+      'todo_deleted': 'To-do deleted',
+      'alarm_created': 'Alarm added',
+      'alarm_updated': 'Alarm changed',
+      'alarm_turnedOn': 'Alarm on',
+      'alarm_turnedOff': 'Alarm off',
+      'alarm_skipped': 'Next alarm skipped',
+      'alarm_deleted': 'Alarm deleted',
+      'diary_created': 'Diary posted',
+      'diary_deleted': 'Diary moved to trash',
+      'walk_updated': 'Step goal changed',
+      'feed_turnedOn': 'Bookmarked',
+      'feed_turnedOff': 'Bookmark removed',
+      'settings_updated': 'Theme changed',
+      'alarm_paused': 'Alarms paused',
+      'alarm_resumed': 'Alarm pause ended',
+      'diary_updated': 'Diary edited',
+      'other': 'Changed',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeConfirmTitle(String action, int count) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'event_deleted': 'Delete event',
+      'event_updated': 'Change repeating event',
+      'event_moved': 'Move repeating event',
+      'todo_deleted': 'Delete $count to-dos',
+      'alarm_deleted': 'Delete alarm',
+      'diary_deleted': 'Move diary to trash',
+      'diary_updated': 'Edit diary',
+      'other': 'Confirm',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String walkAiModeTitleMore(String title, int count) {
+    return '$title and $count more';
+  }
+
+  @override
+  String get walkAiModeDirect => 'Write myself';
+
+  @override
+  String walkAiModeEntryExample(String entry) {
+    String _temp0 = intl.Intl.selectLogic(entry, {
+      'event': 'e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm',
+      'alarm': 'e.g. Weekdays at 7 · Wake me in 30 minutes',
+      'diary': 'e.g. Walked by the river today, the sunset was lovely',
+      'other': 'Tell me what to do',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get walkAiModeSpeak => 'Speak';
+
+  @override
+  String get walkAiModeStopListening => 'Stop listening';
+
+  @override
+  String get walkAiModeListening =>
+      'Listening… it\'s written in the box when you pause';
+
+  @override
+  String get walkAiModeSpeechUnavailable =>
+      'Speech recognition isn\'t available — check the microphone permission and your phone\'s speech app';
 }

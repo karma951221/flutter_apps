@@ -49,6 +49,9 @@ enum ChatToolKind {
   /// `fill_<기능>_form` — "AI로 채우기" 폼(`AiFillForm`, 일정 등).
   fillForm,
 
+  /// AI 모드의 앱 조작 도구(`AiAction`, 일정 · 할 일 등).
+  appAction,
+
   /// 벤더 서버의 웹 검색(web_search). 세션이 실행하지 않고 결과 개수도 없다.
   webSearch,
   other,
@@ -74,6 +77,7 @@ ChatToolKind chatToolKindOf(String name) => switch (name) {
   'generate_image' => ChatToolKind.generateImage,
   'web_search' => ChatToolKind.webSearch,
   _ when isFillFormName(name) => ChatToolKind.fillForm,
+  _ when isAiActionName(name) => ChatToolKind.appAction,
   _ => ChatToolKind.other,
 };
 
@@ -82,6 +86,23 @@ bool isFillFormName(String name) =>
     name.length > 'fill__form'.length &&
     name.startsWith('fill_') &&
     name.endsWith('_form');
+
+/// AI 모드 앱 조작 도구 이름 꼴(`<기능>_<동사>`)인가. 등록 목록을 보지 않고 기능 접두사로만 가린다 —
+/// 기능을 붙이면 [aiActionPrefixes] 에 한 줄.
+bool isAiActionName(String name) =>
+    aiActionPrefixes.any((p) => name.length > p.length && name.startsWith(p));
+
+/// AI 모드 도구 이름의 기능 접두사.
+const aiActionPrefixes = [
+  'event_',
+  'todo_',
+  'alarm_',
+  'diary_',
+  'walk_',
+  'feed_',
+  'screen_',
+  'settings_',
+];
 
 /// 도구 입력에서 라벨용으로 꺼낸 것만. 잘못된 날짜는 null.
 /// toString 은 kind · 날짜 유무만 — 검색어(query) · 파일 이름(name)은 찍지 않는다.
