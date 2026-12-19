@@ -7589,4 +7589,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       'Speech recognition isn\'t available — check the microphone permission and your phone\'s speech app';
+
+  @override
+  String get walkChatUsagePersonaLearn => 'Persona learning';
+
+  @override
+  String get walkChatFeedbackLike => 'Good answer';
+
+  @override
+  String get walkChatFeedbackDislike => 'Bad answer';
+
+  @override
+  String get walkChatDislikeTitle => 'What could be better?';
+
+  @override
+  String get walkChatDislikeSend => 'Send';
+
+  @override
+  String get walkChatDislikeNoteHint => 'Anything else? (optional)';
+
+  @override
+  String get walkChatDislikeTooLong => 'Too long';
+
+  @override
+  String get walkChatDislikeTooShort => 'Too short';
+
+  @override
+  String get walkChatDislikeWrong => 'Wrong';
+
+  @override
+  String get walkChatDislikeNotMyTaste => 'Not my taste';
+
+  @override
+  String get walkChatDislikeGeneric => 'Too generic';
+
+  @override
+  String get walkChatDislikeTone => 'Didn\'t like the tone';
+
+  @override
+  String get walkChatDislikeMisread => 'Misread my records';
+
+  @override
+  String get walkPersonaTitle => 'What AI knows about me';
+
+  @override
+  String get walkPersonaLearn => 'Learn from conversations';
+
+  @override
+  String get walkPersonaLearnNote =>
+      'Learned from your conversations and the 👍 👎 you leave on answers. Only things confirmed at least twice are sent with your questions. Anything not confirmed again for 60 days slowly fades.';
+
+  @override
+  String get walkPersonaEmpty =>
+      'Chat or leave 👍 👎 on answers and it builds up here.';
+
+  @override
+  String get walkPersonaSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get walkPersonaDeleted => 'Deleted. It won\'t be learned again.';
+
+  @override
+  String get walkPersonaUndo => 'Undo';
+
+  @override
+  String get walkPersonaDeleteAll => 'Delete all';
+
+  @override
+  String get walkPersonaDeleteAllTitle => 'Delete everything learned?';
+
+  @override
+  String get walkPersonaDeleteAllBody =>
+      'Conversations and ratings are kept, and it can learn again.';
+
+  @override
+  String get walkPersonaPending => 'Checking';
+
+  @override
+  String get walkPersonaCategoryStyle => 'How to answer';
+
+  @override
+  String get walkPersonaCategoryTaste => 'Tastes';
+
+  @override
+  String get walkPersonaCategoryDecision => 'How I decide';
+
+  @override
+  String get walkPersonaCategoryAvoid => 'Avoid';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count signals',
+      one: '1 signal',
+    );
+    return '$_temp0 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count traits used in answers',
+      one: '1 trait used in answers',
+      zero: 'Nothing used in answers yet',
+    );
+    return '$_temp0';
+  }
 }

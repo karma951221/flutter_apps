@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/chat/chat_usage_log.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
+import '../../../domain/chat/persona/persona_trait.dart';
 
 /// 인용한 일기 id 목록을 JSON 배열 글로 둔다.
 class StringListConverter extends TypeConverter<List<String>, String> {
@@ -29,6 +31,10 @@ class Conversations extends Table {
   /// 있던 대화(또는 그런 백업에서 돌아온 대화) — 자동 기억이 돌아보지 않는다.
   IntColumn get memorizedSeq => integer().nullable()();
 
+  /// 성향 배우기("AI가 아는 나")가 돌아본 마지막 턴 seq(v5). 새 대화는 0, v5 로 올릴 때 있던 대화도
+  /// 0(지난 대화에서 배운다). null 은 v5 전 백업에서 돌아온 대화 — 돌아보지 않는다.
+  IntColumn get personaSeq => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -48,6 +54,19 @@ class ChatTurns extends Table {
 
   /// 첨부 ref(이름 · 종류 · 작업 폴더 경로) JSON 배열. 본문은 두지 않는다.
   TextColumn get attachments => text().withDefault(const Constant('[]'))();
+
+  /// 답 평가(v5) — `up` / `down` / null. 아래 넷도 모두 null 허용(예전 백업에는 열이 없다).
+  TextColumn get rating => textEnum<AnswerRating>().nullable()();
+
+  /// 싫어요 이유 enum 이름 JSON 배열.
+  TextColumn get dislikeReasons => text().nullable()();
+
+  /// 싫어요 한 줄 글.
+  TextColumn get feedbackNote => text().nullable()();
+  DateTimeColumn get ratedAt => dateTime().nullable()();
+
+  /// 성향 배우기가 마지막으로 배운 평가 값. rating 과 다르면 다시 배운다.
+  TextColumn get learnedRating => textEnum<AnswerRating>().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {conversationId, seq};
@@ -97,4 +116,16 @@ class WikiNotes extends Table {
 
   /// 대화 자동 기억이 만든 메모(v4). null 은 false — 예전 백업에는 열이 없다.
   BoolColumn get autoMemory => boolean().nullable()();
+}
+
+/// "AI가 아는 나" 항목(v5). id 는 학습 요청에 보이는 짧은 정수.
+@DataClassName('PersonaTraitRow')
+class PersonaTraits extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get category => textEnum<PersonaCategory>()();
+  TextColumn get body => text()();
+  IntColumn get strength => integer()();
+  IntColumn get evidenceCount => integer().withDefault(const Constant(1))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get lastSeenAt => dateTime()();
 }

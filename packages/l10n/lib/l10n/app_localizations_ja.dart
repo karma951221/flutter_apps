@@ -6997,4 +6997,99 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください';
+
+  @override
+  String get walkChatUsagePersonaLearn => '性格の学習';
+
+  @override
+  String get walkChatFeedbackLike => 'いいね';
+
+  @override
+  String get walkChatFeedbackDislike => 'よくない';
+
+  @override
+  String get walkChatDislikeTitle => 'どこが物足りなかったですか？';
+
+  @override
+  String get walkChatDislikeSend => '送信';
+
+  @override
+  String get walkChatDislikeNoteHint => 'ひとこと（任意）';
+
+  @override
+  String get walkChatDislikeTooLong => '長すぎる';
+
+  @override
+  String get walkChatDislikeTooShort => '短すぎる';
+
+  @override
+  String get walkChatDislikeWrong => '間違っている';
+
+  @override
+  String get walkChatDislikeNotMyTaste => '好みじゃない';
+
+  @override
+  String get walkChatDislikeGeneric => 'ありきたり';
+
+  @override
+  String get walkChatDislikeTone => '口調が微妙';
+
+  @override
+  String get walkChatDislikeMisread => '記録を読み違えた';
+
+  @override
+  String get walkPersonaTitle => 'AIが知っている私';
+
+  @override
+  String get walkPersonaLearn => '会話から学ぶ';
+
+  @override
+  String get walkPersonaLearnNote =>
+      '会話と回答に残した 👍 👎 から学んだことです。2回以上確かめられたものだけを質問と一緒に送ります。60日間確かめられないと少しずつ弱まります。';
+
+  @override
+  String get walkPersonaEmpty => '会話したり回答に 👍 👎 を残すと、ここにたまります。';
+
+  @override
+  String get walkPersonaSaveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get walkPersonaDeleted => '削除しました。もう学びません。';
+
+  @override
+  String get walkPersonaUndo => '元に戻す';
+
+  @override
+  String get walkPersonaDeleteAll => 'すべて削除';
+
+  @override
+  String get walkPersonaDeleteAllTitle => '学んだことをすべて削除しますか？';
+
+  @override
+  String get walkPersonaDeleteAllBody => '会話と評価は残り、また学ぶことができます。';
+
+  @override
+  String get walkPersonaPending => '確認中';
+
+  @override
+  String get walkPersonaCategoryStyle => '答え方';
+
+  @override
+  String get walkPersonaCategoryTaste => '好み';
+
+  @override
+  String get walkPersonaCategoryDecision => '判断の基準';
+
+  @override
+  String get walkPersonaCategoryAvoid => '避けること';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    return '根拠 $count回 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    return '回答に使う性格 $count件';
+  }
 }

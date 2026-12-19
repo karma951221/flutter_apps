@@ -8,6 +8,8 @@ import '../../domain/chat/chat_settings.dart';
 import '../../domain/chat/chat_style_settings.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/chat/chat_usage_log.dart';
+import '../../domain/chat/persona/persona_repository.dart';
+import '../../domain/chat/persona/persona_settings.dart';
 import '../../domain/chat/tool/life_tools.dart';
 import '../../domain/chat/tool/wiki_tools.dart';
 import '../../domain/chat/tool/workspace_tools.dart';
@@ -21,6 +23,7 @@ const aiModeSessionName = 'aiModeSession';
 
 /// AI 모드가 쓰는 두 번째 [ChatSession]. 물어보기 탭과 같은 키 · 모델 · 사용량 기록 · 앱 조작 도구([AiActions])를
 /// 쓰지만 대화는 저장하지 않는다(임시 대화 — 위키 · 지난 대화 찾기 없음). 답은 짧게(`aiMode`).
+/// "AI가 아는 나" 성향은 싣는다(설계 2026-12-19 §5).
 @module
 abstract class AiModeModule {
   @lazySingleton
@@ -41,6 +44,8 @@ abstract class AiModeModule {
     ChatStyleSettings style,
     AiFillForms forms,
     AiActions actions,
+    PersonaRepository persona,
+    PersonaSettings personaSettings,
   ) => ChatSession(
     registry,
     tools,
@@ -57,6 +62,8 @@ abstract class AiModeModule {
     style: style,
     forms: forms,
     actions: actions,
+    persona: persona,
+    personaSettings: personaSettings,
     aiMode: true,
   )..reset(temporary: true);
 }

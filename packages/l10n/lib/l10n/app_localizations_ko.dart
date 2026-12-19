@@ -7009,4 +7009,99 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요';
+
+  @override
+  String get walkChatUsagePersonaLearn => '성향 배우기';
+
+  @override
+  String get walkChatFeedbackLike => '좋아요';
+
+  @override
+  String get walkChatFeedbackDislike => '싫어요';
+
+  @override
+  String get walkChatDislikeTitle => '어떤 점이 아쉬웠어요?';
+
+  @override
+  String get walkChatDislikeSend => '보내기';
+
+  @override
+  String get walkChatDislikeNoteHint => '한 줄 더 (선택)';
+
+  @override
+  String get walkChatDislikeTooLong => '너무 길어';
+
+  @override
+  String get walkChatDislikeTooShort => '너무 짧아';
+
+  @override
+  String get walkChatDislikeWrong => '틀렸어';
+
+  @override
+  String get walkChatDislikeNotMyTaste => '내 취향 아니야';
+
+  @override
+  String get walkChatDislikeGeneric => '뻔해';
+
+  @override
+  String get walkChatDislikeTone => '말투가 별로';
+
+  @override
+  String get walkChatDislikeMisread => '기록을 잘못 봤어';
+
+  @override
+  String get walkPersonaTitle => 'AI가 아는 나';
+
+  @override
+  String get walkPersonaLearn => '대화에서 배우기';
+
+  @override
+  String get walkPersonaLearnNote =>
+      '대화와 답에 남긴 👍 👎 로 배운 것이에요. 두 번 이상 확인된 것만 질문할 때 함께 보내요. 60일 동안 다시 확인되지 않으면 조금씩 약해져요.';
+
+  @override
+  String get walkPersonaEmpty => '대화하거나 답에 👍 👎 를 남기면 여기에 쌓여요.';
+
+  @override
+  String get walkPersonaSaveFailed => '저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get walkPersonaDeleted => '지웠어요. 다시 배우지 않아요.';
+
+  @override
+  String get walkPersonaUndo => '되돌리기';
+
+  @override
+  String get walkPersonaDeleteAll => '모두 지우기';
+
+  @override
+  String get walkPersonaDeleteAllTitle => '배운 것을 모두 지울까요?';
+
+  @override
+  String get walkPersonaDeleteAllBody => '대화와 평가는 남고, 앞으로 다시 배울 수 있어요.';
+
+  @override
+  String get walkPersonaPending => '확인 중';
+
+  @override
+  String get walkPersonaCategoryStyle => '답 방식';
+
+  @override
+  String get walkPersonaCategoryTaste => '취향';
+
+  @override
+  String get walkPersonaCategoryDecision => '판단 기준';
+
+  @override
+  String get walkPersonaCategoryAvoid => '피하기';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    return '근거 $count번 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    return '답에 쓰는 성향 $count개';
+  }
 }

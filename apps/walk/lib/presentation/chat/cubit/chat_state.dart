@@ -5,6 +5,7 @@ import '../../../domain/chat/attachment/attachment_rules.dart';
 import '../../../domain/chat/attachment/chat_attachment.dart';
 import '../../../domain/chat/chat_error_detail.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
 import '../../../domain/chat/tool/write_plan.dart';
 import '../../../domain/chat/usecase/chat_session.dart';
 import '../../../domain/diary/entity/diary_entry.dart';
@@ -248,6 +249,11 @@ class ChatState with _$ChatState {
   @override
   final ChatFormFill? formRequest;
 
+  /// 지금 대화의 답 평가 — 저장된 턴 seq → 평가(설계 2026-12-19). 말풍선에 넣지 않는다 —
+  /// 저장 대조 · 턴 지우기의 말풍선 비교(`_same`)가 흔들리지 않게.
+  @override
+  final Map<int, AnswerFeedback> feedback;
+
   const ChatState({
     required this.access,
     this.bubbles = const [],
@@ -268,6 +274,7 @@ class ChatState with _$ChatState {
     this.pendingApproval,
     this.savedFile,
     this.formRequest,
+    this.feedback = const {},
   });
 
   /// 질문 · 답 글(말풍선 · 되돌린 질문)은 남기지 않는다.
@@ -283,5 +290,6 @@ class ChatState with _$ChatState {
       'attachmentNotice: ${attachmentNotice?.reason.name}, '
       'attachBlock: ${attachBlock?.name}, preparing: $preparing, '
       'useRecords: $useRecords, pendingApproval: $pendingApproval, '
+      'feedback: ${feedback.length}, '
       'savedFile: $savedFile, formRequest: $formRequest)';
 }

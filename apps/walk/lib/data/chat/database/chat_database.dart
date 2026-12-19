@@ -2,11 +2,15 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/chat/chat_usage_log.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
+import '../../../domain/chat/persona/persona_trait.dart';
 import 'chat_tables.dart';
 
 part 'chat_database.g.dart';
 
-@DriftDatabase(tables: [Conversations, ChatTurns, ChatUsageRows, WikiNotes])
+@DriftDatabase(
+  tables: [Conversations, ChatTurns, ChatUsageRows, WikiNotes, PersonaTraits],
+)
 class ChatDatabase extends _$ChatDatabase {
   ChatDatabase(super.e);
 
@@ -14,6 +18,8 @@ class ChatDatabase extends _$ChatDatabase {
   /// 3(첨부): chat_turns.attachments(첨부 ref JSON)를 더한다.
   /// 4(자동 기억): conversations.memorized_seq · wiki_notes.auto_memory 를 더한다(둘 다 null 허용 —
   /// 예전 대화는 null 로 남아 자동 기억이 돌아보지 않는다).
+  /// 5("AI가 아는 나"): conversations.persona_seq · chat_turns 의 평가 열 다섯 · persona_traits 를 더한다.
+  /// 있던 대화의 persona_seq 는 0 — 지난 대화에서도 배운다.
   /// drift_schemas/chat/ 에 버전마다 덤프를 두고, 그 덤프에서 만든
   /// test/data/chat/database/generated/ 의 도우미로 migration 테스트를 한다.
   ///
@@ -33,7 +39,7 @@ class ChatDatabase extends _$ChatDatabase {
   /// migration 테스트는 도우미로 옛 DB 를 만들고 PRAGMA 로 스키마를 비교한다.
   /// (임시 패키지에서는 SchemaVerifier.migrateAndValidate 로도 한 번 확인한다.)
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   DriftDatabaseOptions get options =>
@@ -58,6 +64,18 @@ class ChatDatabase extends _$ChatDatabase {
           await m.addColumn(conversations, conversations.memorizedSeq);
           // from < 2 면 위에서 지금 모양(이 열 포함)으로 만들었다.
           if (from >= 2) await m.addColumn(wikiNotes, wikiNotes.autoMemory);
+        });
+      }
+      if (from < 5) {
+        await transaction(() async {
+          await m.addColumn(conversations, conversations.personaSeq);
+          await m.addColumn(chatTurns, chatTurns.rating);
+          await m.addColumn(chatTurns, chatTurns.dislikeReasons);
+          await m.addColumn(chatTurns, chatTurns.feedbackNote);
+          await m.addColumn(chatTurns, chatTurns.ratedAt);
+          await m.addColumn(chatTurns, chatTurns.learnedRating);
+          await m.createTable(personaTraits);
+          await customStatement('UPDATE conversations SET persona_seq = 0');
         });
       }
     },

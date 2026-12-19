@@ -18,6 +18,9 @@ import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/memory/chat_memorizer.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
+import '../../../domain/chat/persona/answer_feedback_repository.dart';
+import '../../../domain/chat/persona/persona_learner.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/keyboard_insets.dart';
 import '../../../domain/chat/secure_window.dart';
@@ -40,9 +43,11 @@ import '../../shell/widget/feature_menu.dart';
 import '../cubit/chat_cubit.dart';
 import '../cubit/chat_progress.dart';
 import '../cubit/chat_state.dart';
+import '../widget/answer_feedback_bar.dart';
 import '../widget/bubble_actions_sheet.dart';
 import '../widget/chat_bubble_view.dart';
 import '../widget/chat_consent_view.dart';
+import '../widget/dislike_reason_sheet.dart';
 import '../widget/chat_examples.dart';
 import '../widget/chat_input.dart';
 import '../../ai_fill/ai_fill_chip.dart';
@@ -117,6 +122,12 @@ class _ChatTabState extends State<ChatTab>
     // 테스트 셸에는 없을 수 있다 — 없으면 자동 기억을 돌리지 않는다.
     memorizer: getIt.isRegistered<ChatMemorizer>()
         ? getIt<ChatMemorizer>()
+        : null,
+    feedback: getIt.isRegistered<AnswerFeedbackRepository>()
+        ? getIt<AnswerFeedbackRepository>()
+        : null,
+    learner: getIt.isRegistered<PersonaLearner>()
+        ? getIt<PersonaLearner>()
         : null,
     canMemorize: () => _lock?.state is LockUnlocked,
     actionChanges: getIt.isRegistered<AiActionChanges>()
@@ -1340,7 +1351,7 @@ class _BubbleItem extends StatelessWidget {
       null => true,
       final p => p.current is StepWriting,
     };
-    return ChatBubbleView(
+    final view = ChatBubbleView(
       bubble: bubble,
       pending: pending,
       streaming: pending && bubble.text.isNotEmpty && writing,
@@ -1361,6 +1372,53 @@ class _BubbleItem extends StatelessWidget {
       onConfirmAction: context.read<ChatCubit>().confirmAction,
       // 답하는 중엔 턴을 지우지 않는다.
       onLongPress: busy ? null : () => unawaited(_actions(context, bubble)),
+    );
+    final seq = bubble.seq;
+    // 평가는 저장된 턴의 다 끝난 답에만(설계 2026-12-19 §3.1).
+    if (bubble.role != ChatRole.assistant ||
+        seq == null ||
+        pending ||
+        bubble.failure != null ||
+        bubble.text.trim().isEmpty) {
+      return view;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        view,
+        _BubbleFeedback(index: index, seq: seq),
+      ],
+    );
+  }
+}
+
+/// 답 말풍선 아래 👍 👎. 그 턴의 평가만 골라 본다 — 다른 평가가 바뀌어도 다시 그리지 않는다.
+class _BubbleFeedback extends StatelessWidget {
+  const _BubbleFeedback({required this.index, required this.seq});
+
+  final int index;
+  final int seq;
+
+  Future<void> _rate(BuildContext context, AnswerRating rating) async {
+    final cubit = context.read<ChatCubit>();
+    final askReasons = await cubit.rate(index, rating);
+    if (!askReasons || !context.mounted) return;
+    final picked = await showDislikeReasonSheet(context);
+    if (picked == null) return;
+    await cubit.setDislikeReasons(index, picked.reasons, picked.note);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (temporary, rating) = context
+        .select<ChatCubit, (bool, AnswerRating?)>(
+          (c) => (c.state.temporary, c.state.feedback[seq]?.rating),
+        );
+    if (temporary) return const SizedBox.shrink();
+    return AnswerFeedbackBar(
+      rating: rating,
+      onRate: (r) => unawaited(_rate(context, r)),
     );
   }
 }

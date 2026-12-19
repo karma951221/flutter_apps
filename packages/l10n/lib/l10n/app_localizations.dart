@@ -12401,6 +12401,186 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요'**
   String get walkAiModeSpeechUnavailable;
+
+  /// 사용량 화면: AI가 아는 나 배우기 꼬리표
+  ///
+  /// In ko, this message translates to:
+  /// **'성향 배우기'**
+  String get walkChatUsagePersonaLearn;
+
+  /// 답 말풍선: 좋아요 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아요'**
+  String get walkChatFeedbackLike;
+
+  /// 답 말풍선: 싫어요 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'싫어요'**
+  String get walkChatFeedbackDislike;
+
+  /// 싫어요 이유 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'어떤 점이 아쉬웠어요?'**
+  String get walkChatDislikeTitle;
+
+  /// 싫어요 이유 시트 보내기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get walkChatDislikeSend;
+
+  /// 싫어요 이유 시트: 한 줄 글 입력 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄 더 (선택)'**
+  String get walkChatDislikeNoteHint;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'너무 길어'**
+  String get walkChatDislikeTooLong;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'너무 짧아'**
+  String get walkChatDislikeTooShort;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'틀렸어'**
+  String get walkChatDislikeWrong;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'내 취향 아니야'**
+  String get walkChatDislikeNotMyTaste;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'뻔해'**
+  String get walkChatDislikeGeneric;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'말투가 별로'**
+  String get walkChatDislikeTone;
+
+  /// 싫어요 이유 칩
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 잘못 봤어'**
+  String get walkChatDislikeMisread;
+
+  /// AI가 아는 나 화면 제목 · 설정 섹션 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 아는 나'**
+  String get walkPersonaTitle;
+
+  /// AI가 아는 나: 배우기 스위치
+  ///
+  /// In ko, this message translates to:
+  /// **'대화에서 배우기'**
+  String get walkPersonaLearn;
+
+  /// AI가 아는 나: 스위치 아래 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'대화와 답에 남긴 👍 👎 로 배운 것이에요. 두 번 이상 확인된 것만 질문할 때 함께 보내요. 60일 동안 다시 확인되지 않으면 조금씩 약해져요.'**
+  String get walkPersonaLearnNote;
+
+  /// AI가 아는 나: 빈 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'대화하거나 답에 👍 👎 를 남기면 여기에 쌓여요.'**
+  String get walkPersonaEmpty;
+
+  /// AI가 아는 나: 저장 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하지 못했어요. 다시 시도해 주세요.'**
+  String get walkPersonaSaveFailed;
+
+  /// AI가 아는 나: 항목 지움 스낵바
+  ///
+  /// In ko, this message translates to:
+  /// **'지웠어요. 다시 배우지 않아요.'**
+  String get walkPersonaDeleted;
+
+  /// AI가 아는 나: 지움 되돌리기
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get walkPersonaUndo;
+
+  /// AI가 아는 나: 모두 지우기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 지우기'**
+  String get walkPersonaDeleteAll;
+
+  /// AI가 아는 나: 모두 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'배운 것을 모두 지울까요?'**
+  String get walkPersonaDeleteAllTitle;
+
+  /// AI가 아는 나: 모두 지우기 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'대화와 평가는 남고, 앞으로 다시 배울 수 있어요.'**
+  String get walkPersonaDeleteAllBody;
+
+  /// AI가 아는 나: 아직 답에 안 실리는 항목 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 중'**
+  String get walkPersonaPending;
+
+  /// AI가 아는 나: 분류 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'답 방식'**
+  String get walkPersonaCategoryStyle;
+
+  /// AI가 아는 나: 분류 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'취향'**
+  String get walkPersonaCategoryTaste;
+
+  /// AI가 아는 나: 분류 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'판단 기준'**
+  String get walkPersonaCategoryDecision;
+
+  /// AI가 아는 나: 분류 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'피하기'**
+  String get walkPersonaCategoryAvoid;
+
+  /// AI가 아는 나: 항목 보조 줄 — 근거 수 · 마지막 확인 날
+  ///
+  /// In ko, this message translates to:
+  /// **'근거 {count}번 · {date}'**
+  String walkPersonaTraitLine(int count, String date);
+
+  /// 설정: AI가 아는 나 행 보조 줄 — 답에 싣는 항목 수
+  ///
+  /// In ko, this message translates to:
+  /// **'답에 쓰는 성향 {count}개'**
+  String walkPersonaSummary(int count);
 }
 
 class _AppLocalizationsDelegate

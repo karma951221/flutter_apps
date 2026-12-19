@@ -18,6 +18,9 @@ import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/entity/conversation.dart';
 import '../../../domain/chat/memory/chat_memorizer.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
+import '../../../domain/chat/persona/answer_feedback_repository.dart';
+import '../../../domain/chat/persona/persona_learner.dart';
 import '../../../domain/chat/repository/chat_history_repository.dart';
 import '../../../domain/chat/tool/tool_summary.dart';
 import '../../../domain/chat/tool/write_plan.dart';
@@ -73,12 +76,16 @@ class ChatCubit extends Cubit<ChatState> {
     this._pickerCache, {
     ChatHistorySettings? historySettings,
     ChatMemorizer? memorizer,
+    AnswerFeedbackRepository? feedback,
+    PersonaLearner? learner,
     bool Function()? canMemorize,
     AiActionChanges? actionChanges,
     void Function(VoidCallback) schedulePostFrame = _addPostFrame,
     Duration tick = const Duration(seconds: 1),
   }) : _historySettings = historySettings,
        _memorizer = memorizer,
+       _feedback = feedback,
+       _learner = learner,
        _canMemorize = canMemorize,
        _actionChanges = actionChanges,
        _schedulePostFrame = schedulePostFrame,
@@ -135,6 +142,12 @@ class ChatCubit extends Cubit<ChatState> {
   /// 대화 자동 기억. 저장된 대화를 떠날 때(새 대화 · 다른 대화 열기 · [leave] · 닫기) 돌린다.
   /// null(테스트)이면 돌리지 않는다.
   final ChatMemorizer? _memorizer;
+
+  /// 답 평가 저장소. null(테스트)이면 👍 👎 를 저장하지 않는다.
+  final AnswerFeedbackRepository? _feedback;
+
+  /// 성향 배우기("AI가 아는 나"). 자동 기억 다음에 돌린다. null 이면 돌리지 않는다.
+  final PersonaLearner? _learner;
 
   /// 지금 자동 기억을 돌려도 되는가(잠기지 않았나). 떠나는 순간에 한 번 본다 — 앱이 백그라운드로
   /// 가며 곧 잠기더라도 떠날 때 보던 대화는 정리한다. null 이면 늘 된다.
@@ -1341,6 +1354,7 @@ class ChatCubit extends Cubit<ChatState> {
         loading: loading,
         pendingApproval: null,
         formRequest: null,
+        feedback: keepScreen ? state.feedback : const {},
       ),
     );
     _setConversation(null);
@@ -1389,10 +1403,16 @@ class ChatCubit extends Cubit<ChatState> {
           ),
         );
     }
+    var feedback = const <int, AnswerFeedback>{};
+    try {
+      feedback = await _feedback?.forConversation(id) ?? const {};
+    } on Object {
+      // 평가를 못 읽어도 대화는 연다.
+    }
     if (isClosed || !identical(thread, _thread)) return;
     thread.id = id;
     _session.resume([for (final t in turns) t.text], temporary: false);
-    emit(state.copyWith(bubbles: bubbles, loading: false));
+    emit(state.copyWith(bubbles: bubbles, loading: false, feedback: feedback));
     _setConversation(id);
   }
 
@@ -1680,14 +1700,94 @@ class ChatCubit extends Cubit<ChatState> {
   /// 지금 대화를 떠난다(탭 이동 · 앱 백그라운드 · 새 대화 · 다른 대화 · 닫기) — 저장된 대화였으면
   /// 줄 선 저장이 끝난 뒤 자동 기억을 돌린다. 임시 대화 · 아직 저장된 턴이 없으면 아무것도 안 한다.
   /// 정리할 턴이 있는지는 자동 기억이 본다(같은 대화는 새 턴이 있을 때만).
+  /// 성향 배우기도 같은 때 자동 기억 다음에 돈다(설계 2026-12-19 §4.1) — 자동 기억 스위치와는 따로다.
   void leave() {
     final memorizer = _memorizer;
-    if (memorizer == null || _thread.temporary || _thread.id == null) return;
+    final learner = _learner;
+    if (memorizer == null && learner == null) return;
+    if (_thread.temporary || _thread.id == null) return;
     final allowed = _canMemorize?.call() ?? true;
     if (!allowed) return;
-    Future<void> run() => memorizer.run();
+    final canRun = _canMemorize;
+    Future<void> run() async {
+      await memorizer?.run();
+      await learner?.run(canRun: canRun);
+    }
+
     unawaited(_saveTail.then((_) => run(), onError: (Object _) => run()));
   }
+
+  /// [assistantIndex] 답에 [rating] 을 준다. 같은 평가를 다시 누르면 지운다. 저장된 턴만(임시 대화 ·
+  /// 저장 전 · 실패 말풍선은 무시). 싫어요가 되었으면 true — 화면이 이유 시트를 띄운다.
+  Future<bool> rate(int assistantIndex, AnswerRating rating) async {
+    final target = _feedbackTarget(assistantIndex);
+    if (target == null) return false;
+    final (id, seq) = target;
+    final before = state.feedback[seq];
+    final next = before?.rating == rating
+        ? null
+        : AnswerFeedback(rating: rating, ratedAt: _clock.now());
+    await _writeFeedback(id, seq, before, next);
+    return next?.rating == AnswerRating.down;
+  }
+
+  /// 싫어요 이유를 단다. 그 답이 지금 싫어요일 때만.
+  Future<void> setDislikeReasons(
+    int assistantIndex,
+    List<AnswerDislikeReason> reasons,
+    String? note,
+  ) async {
+    final target = _feedbackTarget(assistantIndex);
+    if (target == null) return;
+    final (id, seq) = target;
+    final before = state.feedback[seq];
+    if (before == null || before.rating != AnswerRating.down) return;
+    final next = before.copyWith(
+      reasons: reasons,
+      note: normalizeFeedbackNote(note),
+      ratedAt: _clock.now(),
+    );
+    await _writeFeedback(id, seq, before, next, relearn: true);
+  }
+
+  /// 평가할 수 있는 답이면 (대화 id, seq).
+  (String, int)? _feedbackTarget(int assistantIndex) {
+    if (_feedback == null || _thread.temporary) return null;
+    final id = state.conversationId;
+    final bubble = _bubbleAt(assistantIndex);
+    if (id == null ||
+        bubble == null ||
+        bubble.role != ChatRole.assistant ||
+        bubble.failure != null) {
+      return null;
+    }
+    final seq = bubble.seq;
+    return seq == null ? null : (id, seq);
+  }
+
+  /// 화면에 먼저 보이고 저장한다. 저장이 실패하면 되돌린다.
+  Future<void> _writeFeedback(
+    String id,
+    int seq,
+    AnswerFeedback? before,
+    AnswerFeedback? next, {
+    bool relearn = false,
+  }) async {
+    final thread = _thread;
+    emit(state.copyWith(feedback: _withFeedback(seq, next)));
+    try {
+      await _feedback!.setFeedback(id, seq, next, relearn: relearn);
+    } on Object {
+      if (isClosed || !identical(thread, _thread)) return;
+      emit(state.copyWith(feedback: _withFeedback(seq, before)));
+    }
+  }
+
+  Map<int, AnswerFeedback> _withFeedback(int seq, AnswerFeedback? value) => {
+    for (final e in state.feedback.entries)
+      if (e.key != seq) e.key: e.value,
+    seq: ?value,
+  };
 
   @override
   Future<void> close() async {

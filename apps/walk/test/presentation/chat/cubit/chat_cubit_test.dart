@@ -13,6 +13,8 @@ import 'package:walk/domain/chat/chat_trace.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
 import 'package:walk/domain/chat/memory/chat_memorizer.dart';
+import 'package:walk/domain/chat/persona/answer_feedback.dart';
+import 'package:walk/domain/chat/persona/persona_learner.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/tool/tool_summary.dart';
@@ -30,12 +32,15 @@ import '../../../support/fake_chat_history.dart';
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_model_catalog.dart';
 import '../../../support/fake_chat_settings.dart';
+import '../../../support/fake_persona.dart';
 import '../../../support/recording_chat_trace.dart';
 import '../../../support/unused_chat_attachments.dart';
 
 class _MockSession extends Mock implements ChatSession {}
 
 class _MockMemorizer extends Mock implements ChatMemorizer {}
+
+class _MockLearner extends Mock implements PersonaLearner {}
 
 class _MockDiary extends Mock implements DiaryRepository {}
 
@@ -264,6 +269,127 @@ void main() {
       await pumpEventQueue();
 
       verifyRuns(0);
+    });
+  });
+
+  group('답 평가(👍👎)', () {
+    late FakeAnswerFeedbackRepository feedback;
+    late _MockLearner learner;
+    late ChatCubit c;
+
+    setUp(() async {
+      feedback = FakeAnswerFeedbackRepository();
+      learner = _MockLearner();
+      when(
+        () => learner.run(canRun: any(named: 'canRun')),
+      ).thenAnswer((_) async {});
+      c = ChatCubit(
+        session,
+        settings,
+        diary,
+        const NoopChatTrace(),
+        choice,
+        history,
+        open,
+        const Clock(),
+        const UnusedWorkspace(),
+        const UnusedAttachmentLoader(),
+        FakePickedFileCache(),
+        feedback: feedback,
+        learner: learner,
+      );
+      await c.refresh();
+    });
+    tearDown(() => c.close());
+
+    Future<void> saveTurn() {
+      when(() => session.ask('질문')).thenAnswer(
+        (_) => Stream.fromIterable(const [
+          ChatEvent.text('답'),
+          ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+      return c.send('질문');
+    }
+
+    test('저장된 답에 좋아요를 주고 같은 걸 다시 누르면 지운다', () async {
+      await saveTurn();
+
+      expect(await c.rate(1, AnswerRating.up), isFalse);
+      expect(c.state.feedback[1]?.rating, AnswerRating.up);
+      expect(feedback.writes.single.$1, 'c1');
+
+      await c.rate(1, AnswerRating.up);
+      expect(c.state.feedback, isEmpty);
+      expect(feedback.byConversation['c1'], isEmpty);
+    });
+
+    test('싫어요면 true 를 돌려주고, 이유를 달면 다시 배우게 표시한다', () async {
+      await saveTurn();
+
+      expect(await c.rate(1, AnswerRating.down), isTrue);
+      await c.setDislikeReasons(1, const [
+        AnswerDislikeReason.tooLong,
+      ], '  짧게  ');
+
+      final saved = c.state.feedback[1]!;
+      expect(saved.rating, AnswerRating.down);
+      expect(saved.reasons, [AnswerDislikeReason.tooLong]);
+      expect(saved.note, '짧게');
+      expect(feedback.writes.last.$4, isTrue);
+    });
+
+    test('좋아요인 답엔 이유를 달지 않는다', () async {
+      await saveTurn();
+      await c.rate(1, AnswerRating.up);
+
+      await c.setDislikeReasons(1, const [AnswerDislikeReason.wrong], null);
+
+      expect(c.state.feedback[1]?.reasons, isEmpty);
+      expect(feedback.writes, hasLength(1));
+    });
+
+    test('저장이 실패하면 화면을 되돌린다', () async {
+      await saveTurn();
+      feedback.fail = true;
+
+      await c.rate(1, AnswerRating.up);
+
+      expect(c.state.feedback, isEmpty);
+    });
+
+    test('질문 말풍선 · 임시 대화는 평가하지 않는다', () async {
+      await saveTurn();
+      expect(await c.rate(0, AnswerRating.down), isFalse);
+
+      c.newConversation();
+      c.startTemporary();
+      await saveTurn();
+      await c.rate(1, AnswerRating.up);
+
+      expect(feedback.writes, isEmpty);
+    });
+
+    test('대화를 열면 평가를 읽고, 새 대화면 비운다', () async {
+      feedback.byConversation['c1'] = {
+        1: AnswerFeedback(rating: AnswerRating.up, ratedAt: diaryT0),
+      };
+      when(() => history.turns('c1')).thenAnswer((_) async => [_record(1)]);
+
+      await c.open('c1');
+      expect(c.state.feedback[1]?.rating, AnswerRating.up);
+
+      c.newConversation();
+      expect(c.state.feedback, isEmpty);
+    });
+
+    test('저장된 대화를 떠나면 성향 배우기를 돌린다', () async {
+      await saveTurn();
+
+      c.leave();
+      await pumpEventQueue();
+
+      verify(() => learner.run(canRun: any(named: 'canRun'))).called(1);
     });
   });
 

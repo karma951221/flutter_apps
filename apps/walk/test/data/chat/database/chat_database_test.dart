@@ -53,7 +53,7 @@ void main() {
     expect(db.chatUsageRows.actualTableName, 'chat_usage');
   });
 
-  test('schemaVersion 은 4', () {
-    expect(db.schemaVersion, 4);
+  test('schemaVersion 은 5', () {
+    expect(db.schemaVersion, 5);
   });
 }
