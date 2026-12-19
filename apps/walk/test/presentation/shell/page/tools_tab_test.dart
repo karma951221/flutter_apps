@@ -47,6 +47,7 @@ import 'package:walk/presentation/weather/cubit/weather_state.dart';
 import 'package:walk/presentation/weather/page/weather_page.dart';
 import 'package:walk/presentation/walk/page/walk_home_page.dart';
 
+import '../../../support/todo_fakes.dart';
 import '../../../support/schedule_fakes.dart';
 import '../../../support/stub_tile_provider.dart';
 import '../../settings/settings_harness.dart';
@@ -166,6 +167,8 @@ void main() {
     await alarms.load();
     getIt.registerSingleton<HolidayCalendar>(_NoHolidays());
     schedule = ScheduleCubit(h.schedule, h.schedulePrefs, getIt<Clock>());
+    // 일정 화면이 할 일을 함께 본다(2026-12-19).
+    registerFakeTodos(getIt<Clock>());
     getIt
       ..registerFactory(() => CategoriesCubit(h.schedule, SeqIds()))
       ..registerFactory(() => ScheduleTrashCubit(h.schedule, getIt<Clock>()));

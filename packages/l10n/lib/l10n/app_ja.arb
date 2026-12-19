@@ -2031,6 +2031,8 @@
   "walkScheduleSavedHidden": "非表示のカテゴリに保存しました。予定画面には表示されません",
   "walkScheduleCategoryDeleteHidden": "そのカテゴリは現在非表示のため、予定画面には表示されません。通知は届きます。",
   "walkScheduleViewTodo": "やること",
+  "walkTodoAddTitle": "やることを追加",
+  "walkScheduleDayTodos": "{count, plural, other{やること{count}件}}",
   "walkTodoGroupOverdue": "期限切れ",
   "walkTodoGroupToday": "今日",
   "walkTodoGroupUpcoming": "これから",

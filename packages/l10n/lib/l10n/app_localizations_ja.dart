@@ -6843,6 +6843,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkScheduleViewTodo => 'やること';
 
   @override
+  String get walkTodoAddTitle => 'やることを追加';
+
+  @override
+  String walkScheduleDayTodos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'やること$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkTodoGroupOverdue => '期限切れ';
 
   @override

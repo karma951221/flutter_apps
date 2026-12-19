@@ -2,11 +2,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/schedule/entity/todo_item.dart';
+import '../../../domain/schedule/entity/wall_clock.dart';
 import '../../../domain/schedule/usecase/todo_use_case.dart';
 
 part 'todo_state.freezed.dart';
 
-/// 할 일 보기의 상태.
+/// 일정 화면의 할 일 상태 — 월 · 일 · 목록 보기가 함께 본다.
 @freezed
 class TodoState with _$TodoState {
   /// 모든 할 일(순서값 순).
@@ -43,6 +44,38 @@ class TodoState with _$TodoState {
   });
 
   Map<TodoGroup, List<TodoItem>> get groups => groupTodos(items, today);
+
+  /// 달력에서 고른 [day] 에 보일 할 일 — 오늘이면 지난 마감(남은 것)을 앞에, 그다음 그날 마감인 남은 것,
+  /// 끝으로 그날 마감인 끝낸 것.
+  List<TodoItem> ofDay(DateTime day) {
+    final n = dayNumber(day);
+    final g = groups;
+    final ofDay = [
+      for (final t in [...g[TodoGroup.today]!, ...g[TodoGroup.upcoming]!])
+        if (dayNumber(t.due!) == n) t,
+    ];
+    final done = [
+      for (final t in g[TodoGroup.done]!)
+        if (t.due case final due? when dayNumber(due) == n) t,
+    ];
+    return [
+      if (n == dayNumber(today)) ...g[TodoGroup.overdue]!,
+      ...ofDay,
+      ...done,
+    ];
+  }
+
+  /// 날짜(자정) → 그날 마감인 남은 할 일 수(지난 마감 포함). 월 달력 칸이 쓴다.
+  Map<DateTime, int> get openCountsByDay {
+    final counts = <DateTime, int>{};
+    for (final t in items) {
+      if (t case TodoItem(done: false, :final due?)) {
+        final day = dayOf(due);
+        counts[day] = (counts[day] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
 }
 
 /// 입력창에서 보낸 글의 결과. 화면이 이것을 보고 시트 · 다이얼로그 · 스낵바를 띄운다.

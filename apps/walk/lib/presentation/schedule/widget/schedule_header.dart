@@ -6,9 +6,9 @@ import '../../../domain/schedule/repository/schedule_preferences.dart';
 import '../cubit/schedule_state.dart';
 import '../format/schedule_format.dart';
 
-/// 일정 화면의 머리 — ‹ 달 › · [오늘], 그 아래 보기 전환(월 · 주 · 일 · 목록).
+/// 일정 화면의 머리 — ‹ 달 › · [오늘] · [할 일 추가], 그 아래 보기 전환(월 · 주 · 일 · 목록).
 ///
-/// 목록은 넘길 기간이 없어 ‹ › 가 없다. 할 일은 날짜를 보지 않아 [오늘] 도 없다.
+/// 목록은 넘길 기간이 없어 ‹ › 가 없다. 할 일은 따로 보기가 없고 보기마다 함께 보인다(2026-12-19).
 class ScheduleHeader extends StatelessWidget {
   const ScheduleHeader({
     required this.state,
@@ -16,6 +16,7 @@ class ScheduleHeader extends StatelessWidget {
     required this.onNext,
     required this.onToday,
     required this.onViewChanged,
+    required this.onAddTodo,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class ScheduleHeader extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onToday;
   final ValueChanged<ScheduleView> onViewChanged;
+  final VoidCallback onAddTodo;
 
   @override
   Widget build(BuildContext context) {
@@ -33,19 +35,22 @@ class ScheduleHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child:
-                  state.view == ScheduleView.list ||
-                      state.view == ScheduleView.todo
+              child: state.view == ScheduleView.list
                   // ‹ › 가 없어도 머리 높이가 같게.
                   ? const SizedBox(height: kMinInteractiveDimension)
                   : _period(context, l10n),
             ),
-            if (state.view != ScheduleView.todo)
-              AppButton.text(
-                label: l10n.walkScheduleToday,
-                compact: true,
-                onPressed: onToday,
-              ),
+            AppButton.text(
+              label: l10n.walkScheduleToday,
+              compact: true,
+              onPressed: onToday,
+            ),
+            IconButton(
+              key: const Key('schedule-add-todo'),
+              icon: const Icon(Icons.add_task),
+              tooltip: l10n.walkTodoAddTitle,
+              onPressed: onAddTodo,
+            ),
           ],
         ),
         Padding(
@@ -109,6 +114,5 @@ class ScheduleHeader extends StatelessWidget {
         ScheduleView.week => l10n.walkScheduleViewWeek,
         ScheduleView.day => l10n.walkScheduleViewDay,
         ScheduleView.list => l10n.walkScheduleViewList,
-        ScheduleView.todo => l10n.walkScheduleViewTodo,
       };
 }

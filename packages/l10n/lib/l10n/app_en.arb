@@ -2031,6 +2031,8 @@
   "walkScheduleSavedHidden": "Saved to a hidden category. It won't appear in your schedule",
   "walkScheduleCategoryDeleteHidden": "That category is hidden right now, so they won't appear in your schedule. Reminders still arrive.",
   "walkScheduleViewTodo": "To-do",
+  "walkTodoAddTitle": "Add to-do",
+  "walkScheduleDayTodos": "{count, plural, =1{1 to-do} other{{count} to-dos}}",
   "walkTodoGroupOverdue": "Overdue",
   "walkTodoGroupToday": "Today",
   "walkTodoGroupUpcoming": "Upcoming",

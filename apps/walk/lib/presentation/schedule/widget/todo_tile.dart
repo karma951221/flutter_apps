@@ -9,7 +9,7 @@ import 'todo_due_label.dart';
 /// 할 일 한 줄 — 앞 체크박스 · 제목(끝낸 것은 취소선) · 메모 한 줄 · 오른쪽 마감.
 ///
 /// 누르면 [onOpen](편집 시트), 왼쪽으로 밀면 [onDelete]. [dragIndex] 가 있으면 끌기 손잡이를 단다
-/// (오늘 · 날짜 없음 묶음).
+/// (오늘 · 날짜 없음 묶음). [showDue] 가 false 면 마감을 쓰지 않는다(그날 묶음 안이라 날짜가 겹칠 때).
 class TodoTile extends StatelessWidget {
   const TodoTile({
     required this.item,
@@ -18,6 +18,7 @@ class TodoTile extends StatelessWidget {
     required this.onOpen,
     required this.onDelete,
     this.dragIndex,
+    this.showDue = true,
     super.key,
   });
 
@@ -27,13 +28,14 @@ class TodoTile extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onDelete;
   final int? dragIndex;
+  final bool showDue;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final due = item.due;
+    final due = showDue ? item.due : null;
     final overdue =
         !item.done && due != null && dayNumber(due) < dayNumber(today);
     final dragIndex = this.dragIndex;
