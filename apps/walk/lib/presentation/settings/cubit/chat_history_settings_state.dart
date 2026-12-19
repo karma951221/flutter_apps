@@ -29,8 +29,18 @@ class ChatHistorySettingsState with _$ChatHistorySettingsState {
   @override
   final bool autoMemory;
 
+  /// 일기 자동 기억 스위치(2026-12-16).
+  @override
+  final bool diaryMemory;
+
+  /// '내 취향' 프로필 스위치(2026-12-16).
+  @override
+  final bool tasteProfile;
+
   const ChatHistorySettingsState({
     this.autoMemory = true,
+    this.diaryMemory = true,
+    this.tasteProfile = true,
     this.retention = ChatRetention.fallback,
     this.conversationCount = 0,
     this.wikiIndexSize = WikiIndexSize.fallback,

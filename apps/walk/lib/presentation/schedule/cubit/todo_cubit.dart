@@ -13,7 +13,7 @@ import '../../../domain/chat/tool/todo_form_tools.dart';
 import '../../../domain/schedule/usecase/todo_use_case.dart';
 import 'todo_state.dart';
 
-/// 일정 › 할 일 보기(스펙 2026-12-06). 화면이 만들고 [shown] 으로 읽는다. 다른 곳이 쓰면
+/// 일정 화면의 할 일(스펙 2026-12-06 · 달력에 합침 2026-12-19). 일정 화면이 만들고 [shown] 으로 읽는다. 다른 곳이 쓰면
 /// ([TodoUseCase.changes]) 스스로 다시 읽는다.
 @injectable
 class TodoCubit extends Cubit<TodoState> {
@@ -55,7 +55,9 @@ class TodoCubit extends Cubit<TodoState> {
   /// 공통 "AI로 채우기"([AiFiller] + [TodoFormTools])를 쓸 수 있으면 나눈 항목([TodoSubmitOutcome.drafts],
   /// 아직 쓰지 않음), 동의가 필요하면 [TodoSubmitOutcome.needsConsent], 아니면 적은 그대로 넣는다 — 입력 줄은
   /// 키가 없어도 할 일을 넣는 곳이라 `AiFillBar` 처럼 숨지 않는다.
-  Future<TodoSubmitOutcome?> submit(String text) async {
+  ///
+  /// [due] 는 달력에서 고른 날 — 그대로 넣는 항목과 AI 가 마감을 정하지 않은 항목의 마감이 된다.
+  Future<TodoSubmitOutcome?> submit(String text, {DateTime? due}) async {
     if (state.submitting || text.trim().isEmpty) return null;
     emit(state.copyWith(submitting: true));
     try {
@@ -63,14 +65,18 @@ class TodoCubit extends Cubit<TodoState> {
         case AiFillConsentNeeded(:final vendor):
           return TodoSubmitOutcome.needsConsent(vendor);
         case AiFillUnavailable():
-          return await _addText(text, const TodoSubmitOutcome.added());
+          return await _addText(text, due, const TodoSubmitOutcome.added());
         case AiFillReady():
           switch (await _filler.fill(_form, text)) {
             case AiFillDone(:final draft):
-              return TodoSubmitOutcome.drafts(draft.items);
+              return TodoSubmitOutcome.drafts([
+                for (final d in draft.items)
+                  d.due == null && due != null ? d.copyWith(due: due) : d,
+              ]);
             case AiFillFailed():
               return await _addText(
                 text,
+                due,
                 const TodoSubmitOutcome.fallbackAdded(),
               );
           }
@@ -80,9 +86,13 @@ class TodoCubit extends Cubit<TodoState> {
     }
   }
 
-  Future<TodoSubmitOutcome> _addText(String text, TodoSubmitOutcome ok) async {
+  Future<TodoSubmitOutcome> _addText(
+    String text,
+    DateTime? due,
+    TodoSubmitOutcome ok,
+  ) async {
     try {
-      await _useCase.addText(text);
+      await _useCase.addText(text, due: due);
       return ok;
     } on Object catch (e, s) {
       log('todo add failed', name: 'schedule', error: e, stackTrace: s);

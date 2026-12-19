@@ -255,6 +255,90 @@ void main() {
     });
   });
 
+  group('classify — 같은 날 기록과 묶기(스펙 2026-12-16)', () {
+    Future<List<String>> seedDay() async {
+      h.clock.value = DateTime(2026, 10, 10, 15);
+      final ids = <String>[];
+      for (final (at, body) in [
+        (DateTime(2026, 10, 10, 6), '새벽 조깅'), // 11시와 4시간 넘게 떨어져 빠진다
+        (DateTime(2026, 10, 10, 11), '경복궁'),
+        (DateTime(2026, 10, 10, 12, 30), '삼계탕'),
+      ]) {
+        ids.add(
+          okValue(
+            await h.repository.createEntry(
+              entryDraft(body: body, occurredAt: at),
+            ),
+          ).id,
+        );
+      }
+      // 다른 스토리의 같은 날 기록은 후보가 아니다.
+      okValue(
+        await h.repository.createEntry(
+          entryDraft(
+            storyId: jeju.id,
+            body: '제주 메모',
+            occurredAt: DateTime(2026, 10, 10, 12),
+          ),
+        ),
+      );
+      return ids;
+    }
+
+    Future<StoryPick> classifyAt(ChatModel model, DateTime at) =>
+        classifierOf(model).classify(
+          entryDraft(body: '서촌 카페', occurredAt: at),
+          stories,
+          dailyTitle: '일상',
+          locale: 'ko',
+        );
+
+    test('이어진 같은 날 일상 기록을 짧은 id 로 싣고, 묶기 답은 실제 id 로', () async {
+      final ids = await seedDay();
+      final model = _FakeModel(
+        _answer(
+          '{"bundle_story": "서촌 나들이", "entry_ids": ["b1", "b2"], '
+          '"reason": "이어서 들른 곳"}',
+        ),
+      );
+
+      final pick = await classifyAt(model, DateTime(2026, 10, 10, 14));
+
+      expect(
+        pick,
+        StoryPick.bundle(
+          title: '서촌 나들이',
+          entryIds: [ids[1], ids[2]],
+          reason: '이어서 들른 곳',
+        ),
+      );
+      final user = (model.requests.single.messages.single as UserMessage).text;
+      expect(user, contains('- id: b1 | 시각: 2026-10-10 11:00 | 경복궁'));
+      expect(user, contains('- id: b2 | 시각: 2026-10-10 12:30 | 삼계탕'));
+      expect(user, isNot(contains('2026-10-10 06:00')));
+      expect(user, isNot(contains('- id: b3')));
+      expect(usage.records.single.purpose, ChatUsagePurpose.storyClassify);
+    });
+
+    test('후보에 없는 id 로 묶자고 하면 fallback', () async {
+      await seedDay();
+      final pick = await classifyAt(
+        _FakeModel(
+          _answer('{"bundle_story": "나들이", "entry_ids": ["b1", "b7"]}'),
+        ),
+        DateTime(2026, 10, 10, 14),
+      );
+      expect(pick, StoryPick.fallback(StorySuggestion.defaultFor(stories)));
+    });
+
+    test('같은 날 이어진 일상 기록이 없으면 그 목록을 싣지 않는다', () async {
+      final model = _FakeModel(_answer('{"story_id": "daily"}'));
+      await classifyAt(model, DateTime(2026, 10, 10, 8));
+      final user = (model.requests.single.messages.single as UserMessage).text;
+      expect(user, isNot(contains('같은 날 일상 기록')));
+    });
+  });
+
   group('classify — 실패하면 기본값', () {
     test('없는 id 가 오면 fallback(주어진 기본값)', () async {
       final pick = await classify(

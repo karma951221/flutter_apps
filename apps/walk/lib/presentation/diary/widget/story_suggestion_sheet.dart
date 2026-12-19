@@ -86,7 +86,8 @@ class _StorySuggestionSheetState extends State<StorySuggestionSheet> {
     final reason = switch (pick) {
       StoryPickExisting(:final reason) ||
       StoryPickCreate(:final reason) => reason,
-      StoryPickFallback() => '',
+      // 묶기는 시트 없이 바로 적용한다(작성 화면) — 여기 오지 않는다.
+      StoryPickBundle() || StoryPickFallback() => '',
     };
     final story = switch (pick) {
       StoryPickExisting(:final storyId) =>

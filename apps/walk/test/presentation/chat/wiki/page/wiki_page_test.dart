@@ -1,6 +1,13 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:core/core.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:walk/domain/chat/entity/wiki_note.dart';
+import 'package:walk/domain/chat/memory/auto_memory.dart';
+import 'package:walk/domain/chat/memory/memory_notices.dart';
 import 'package:intl/intl.dart';
 import 'package:walk/domain/chat/chat_history_settings.dart';
 import 'package:walk/domain/lock/lock_config.dart';
@@ -12,6 +19,8 @@ import 'package:walk/presentation/lock/widget/lock_secret_input.dart';
 
 import '../../../../support/fake_wiki_repository.dart';
 import '../wiki_harness.dart';
+
+class _MockAutoMemory extends Mock implements AutoMemory {}
 
 void main() {
   late WikiHarness h;
@@ -324,5 +333,98 @@ void main() {
     expect(h.wiki.watchNotesCalls, contains(('', 61)));
     await tester.scrollUntilVisible(find.text('모두 확인했습니다'), 300);
     expect(find.text('모두 확인했습니다'), findsOneWidget);
+  });
+
+  group('지금 정리 · 고정 메모(2026-12-16)', () {
+    late _MockAutoMemory auto;
+    late Completer<MemorizeNowResult> pending;
+
+    Future<void> setUpAuto() async {
+      await h.setUp(notes: [wikiNote(1, title: '수면 패턴')]);
+      auto = _MockAutoMemory();
+      pending = Completer();
+      when(
+        () => auto.memorizeNow(canRun: any(named: 'canRun')),
+      ).thenAnswer((_) => pending.future);
+      getIt.registerSingleton<AutoMemory>(auto);
+    }
+
+    Future<void> tapMemorizeNow(WidgetTester tester) async {
+      await tester.tap(appBarMenu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('wiki-memorize-now')));
+      await tester.pump();
+    }
+
+    testWidgets('⋮ [지금 정리] — 도는 동안 안내 띠, 끝나면 남긴 수 스낵바', (tester) async {
+      await setUpAuto();
+      await h.pump(tester, openWikiPage);
+
+      await tapMemorizeNow(tester);
+      expect(find.byKey(const Key('wiki-memorizing')), findsOneWidget);
+      final canRun =
+          verify(
+                () => auto.memorizeNow(canRun: captureAny(named: 'canRun')),
+              ).captured.single
+              as bool Function();
+      expect(canRun(), isTrue);
+
+      pending.complete(
+        const MemorizeNowResult.done(MemorizeOutcome(created: 1, updated: 1)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('wiki-memorizing')), findsNothing);
+      expect(find.text('위키에 2개 기억했어요'), findsOneWidget);
+    });
+
+    testWidgets('새로 기억할 것이 없거나 · AI 연결이 없으면 그 안내', (tester) async {
+      await setUpAuto();
+      await h.pump(tester, openWikiPage);
+
+      await tapMemorizeNow(tester);
+      pending.complete(const MemorizeNowResult.done(MemorizeOutcome.none));
+      await tester.pumpAndSettle();
+      expect(find.text('새로 기억할 내용이 없어요'), findsOneWidget);
+
+      when(
+        () => auto.memorizeNow(canRun: any(named: 'canRun')),
+      ).thenAnswer((_) async => const MemorizeNowResult.unavailable());
+      await tapMemorizeNow(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('물어보기 설정에서 AI를 연결하고 보내기에 동의하면 정리할 수 있어요'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('내 취향 메모는 맨 위에 고정 표시로', (tester) async {
+      await h.setUp(
+        notes: [
+          WikiNote(
+            id: 9,
+            title: '내 취향',
+            summary: '라떼와 러닝',
+            body: '',
+            createdAt: DateTime(2026, 10, 1),
+            updatedAt: DateTime(2026, 10, 1),
+            autoMemory: true,
+            kind: WikiNoteKind.tasteProfile,
+          ),
+          wikiNote(1, title: '수면 패턴'),
+        ],
+      );
+      await h.pump(tester, openWikiPage);
+
+      final date = DateFormat.yMMMd('ko').format(DateTime(2026, 10, 1));
+      expect(
+        find.descendant(of: row(9), matching: find.text('라떼와 러닝\n고정 · $date 수정')),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(row(9)).dy,
+        lessThan(tester.getTopLeft(row(1)).dy),
+      );
+    });
   });
 }

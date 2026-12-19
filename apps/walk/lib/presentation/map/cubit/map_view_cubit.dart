@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../domain/diary/entity/spot.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
 import '../../../domain/location/entity/day_track.dart';
 import '../../../domain/location/entity/location_point.dart';
@@ -95,6 +96,7 @@ class MapViewCubit extends Cubit<MapViewState> {
       bounds.to.toUtc(),
     );
     final entries = await _diary.locatedEntriesBetween(bounds.from, bounds.to);
+    final diarySpots = await _diarySpots(bounds.from, bounds.to);
     final status = await _recorderStatus(points);
     final openEnd = status == null ? null : stayOpenEnd(points, status, now);
 
@@ -169,8 +171,19 @@ class MapViewCubit extends Cubit<MapViewState> {
         stops: stops,
         live: live,
         openEnd: openEnd,
+        diarySpots: diarySpots,
       ),
     );
+  }
+
+  /// 이 기간의 일기 장소 묶음. 못 읽으면 빈 목록 — 핀은 기록마다 그린다.
+  Future<List<SpotSummary>> _diarySpots(DateTime from, DateTime to) async {
+    try {
+      return await _diary.spotSummaries(from: from, to: to);
+    } catch (e, s) {
+      debugPrint('map diary spots failed: $e\n$s');
+      return const [];
+    }
   }
 
   /// 기록 상태. 점이 없거나 못 읽으면 null — 머문 곳을 지금까지 잇지 않는다.

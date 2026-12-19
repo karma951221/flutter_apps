@@ -28,7 +28,6 @@ import 'package:walk/domain/chat/chat_settings.dart';
 import 'package:walk/domain/chat/chat_trace.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
-import 'package:walk/domain/chat/entity/wiki_note.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/repository/wiki_repository.dart';
 import 'package:walk/domain/chat/keyboard_insets.dart';
@@ -46,6 +45,7 @@ import 'package:walk/domain/lock/lock_config.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_history_page.dart';
 import 'package:walk/presentation/chat/chat_back_controller.dart';
+import 'package:walk/presentation/chat/chat_open_requests.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
 import 'package:walk/presentation/chat/cubit/chat_cubit.dart';
 import 'package:walk/presentation/chat/widget/chat_bubble_view.dart';
@@ -148,6 +148,7 @@ void main() {
     when(
       () => history.watchExists(any()),
     ).thenAnswer((_) => const Stream.empty());
+    when(() => history.latest()).thenAnswer((_) => Stream.value(null));
     when(
       () => history.appendTurn(
         conversationId: any(named: 'conversationId'),
@@ -805,6 +806,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  const historyAction = Key('chat-history-action');
+
+  /// 앱바의 [대화 목록] 아이콘을 누른다.
+  Future<void> openHistory(WidgetTester tester) async {
+    await tester.tap(find.byKey(historyAction));
+    await tester.pumpAndSettle();
+  }
+
   const banner = Key('chat-temporary-banner');
 
   /// 말풍선 안쪽 여백을 길게 누른다(글 위는 글 고르기가 받는다).
@@ -814,15 +823,299 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  group('닫은 대화 되돌리기', () {
+    const closedSnack = '대화를 닫았어요';
+    const reopen = '다시 열기';
+
+    setUp(() {
+      when(() => history.turns('c1')).thenAnswer(
+        (_) async => [
+          ChatTurnRecord(
+            conversationId: 'c1',
+            seq: 1,
+            question: '어제 뭐 했어?',
+            answer: '산책을 했어요',
+            citedEntryIds: const [],
+            stopped: false,
+            vendor: ChatVendor.anthropic,
+            model: 'claude-test',
+            askedAt: diaryT0,
+          ),
+        ],
+      );
+    });
+
+    /// 질문 하나를 보내 답을 받는다 — 대화가 저장돼 c1 이 열린다.
+    Future<ChatBackController> savedConversation(WidgetTester tester) async {
+      answer('산책을 했어요');
+      final back = ChatBackController();
+      await pump(tester, back: back);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pumpAndSettle();
+      return back;
+    }
+
+    testWidgets('뒤로가기로 닫으면 스낵바가 뜨고 [다시 열기]로 그 대화가 돌아온다', (tester) async {
+      final back = await savedConversation(tester);
+
+      expect(back.handleBack(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('산책을 했어요'), findsNothing);
+      expect(find.text(closedSnack), findsOneWidget);
+
+      await tester.tap(find.text(reopen));
+      await tester.pumpAndSettle();
+
+      verify(() => history.turns('c1')).called(1);
+      expect(find.text('산책을 했어요'), findsOneWidget);
+      expect(find.text(closedSnack), findsNothing);
+    });
+
+    testWidgets('[새 대화]는 스낵바 없이 닫고(입력칸을 가리지 않는다) 이어가기 카드로 돌아간다', (
+      tester,
+    ) async {
+      await savedConversation(tester);
+      when(() => history.latest()).thenAnswer(
+        (_) => Stream.value(
+          Conversation(
+            id: 'c1',
+            title: '어제 뭐 했어?',
+            titleEdited: false,
+            createdAt: diaryT0,
+            updatedAt: diaryT0,
+            turnCount: 1,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('chat-new-conversation')));
+      await tester.pumpAndSettle();
+      expect(find.text(closedSnack), findsNothing);
+      expect(find.text('이어서 대화하기 · 방금'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('chat-resume-card')));
+      await tester.pumpAndSettle();
+      expect(find.text('산책을 했어요'), findsOneWidget);
+    });
+
+    testWidgets('닫은 뒤 새 질문을 보내면 스낵바를 걷는다 — 새 대화를 덮지 않는다', (tester) async {
+      final back = await savedConversation(tester);
+      back.handleBack();
+      await tester.pumpAndSettle();
+      expect(find.text(closedSnack), findsOneWidget);
+
+      answer('밥을 먹었어요');
+      await tester.tap(find.text('지난주에 뭐 먹었지?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(closedSnack), findsNothing);
+      expect(find.text('밥을 먹었어요'), findsOneWidget);
+      verifyNever(() => history.turns('c1'));
+    });
+
+    testWidgets('답하는 중 뒤로가기는 셸에 넘긴다 — 스낵바도 없다', (tester) async {
+      final events = StreamController<ChatEvent>();
+      addTearDown(events.close);
+      when(() => session.ask(any())).thenAnswer((_) => events.stream);
+      final back = ChatBackController();
+      await pump(tester, back: back);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pump();
+
+      expect(back.handleBack(), isFalse);
+      await tester.pump();
+      expect(find.text(closedSnack), findsNothing);
+
+      events.add(const ChatEvent.finished(citedEntryIds: []));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('앱바 대화 목록', () {
+    testWidgets('앱바에 대화 목록 아이콘(툴팁) — 누르면 목록이 열린다', (tester) async {
+      when(
+        () => history.conversations(),
+      ).thenAnswer((_) => Stream.value(const []));
+      await pump(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byKey(historyAction),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('대화 목록'), findsOneWidget);
+
+      await openHistory(tester);
+      expect(find.byType(ChatHistoryPage), findsOneWidget);
+    });
+
+    testWidgets('360dp · 글자 1.3배에서 [새 대화] · 대화 목록 · 대화 설정 · ⋮ 가 제목과 겹치지 않는다', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      answer('산책을 했어요');
+      await pump(tester);
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pumpAndSettle();
+
+      final actions = [
+        find.byKey(const Key('chat-new-conversation')),
+        find.byKey(historyAction),
+        find.byKey(const Key('chat-settings-action')),
+        menu(),
+      ];
+      final rects = [for (final f in actions) tester.getRect(f)];
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].left, greaterThanOrEqualTo(rects[i - 1].right - 0.5));
+      }
+      expect(rects.last.right, lessThanOrEqualTo(360));
+      final title = tester.getRect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('물어보기')),
+      );
+      expect(title.right, lessThanOrEqualTo(rects.first.left + 0.5));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('잠긴 동안엔 없다', (tester) async {
+      whenListen(
+        lock,
+        lockStates.stream,
+        initialState: const DiaryLockState.locked(method: LockMethod.pin),
+      );
+      await pump(tester);
+
+      expect(find.byKey(historyAction), findsNothing);
+    });
+  });
+
+  group('이어가기 카드', () {
+    const card = Key('chat-resume-card');
+
+    Conversation updatedAgo(Duration ago) => Conversation(
+      id: 'c9',
+      title: '지난 주말?',
+      titleEdited: false,
+      createdAt: diaryT0.subtract(ago),
+      updatedAt: diaryT0.subtract(ago),
+      turnCount: 1,
+    );
+
+    setUp(() {
+      when(() => history.turns('c9')).thenAnswer(
+        (_) async => [
+          ChatTurnRecord(
+            conversationId: 'c9',
+            seq: 1,
+            question: '지난 주말?',
+            answer: '한강을 걸었어요',
+            citedEntryIds: const [],
+            stopped: false,
+            vendor: ChatVendor.anthropic,
+            model: 'claude-test',
+            askedAt: diaryT0,
+          ),
+        ],
+      );
+    });
+
+    testWidgets('1시간 안의 대화면 추천 질문 아래에 카드 한 장 — 누르면 그 대화가 열린다', (tester) async {
+      when(
+        () => history.latest(),
+      ).thenAnswer((_) => Stream.value(updatedAgo(const Duration(minutes: 5))));
+      await pump(tester);
+
+      expect(find.byKey(card), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(card), matching: find.text('지난 주말?')),
+        findsOneWidget,
+      );
+      expect(find.text('이어서 대화하기 · 5분 전'), findsOneWidget);
+      // 추천 질문은 그대로 — 카드는 그 아래(입력칸 위).
+      expect(find.text('어제 뭐 했어?'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(card)).dy,
+        greaterThan(tester.getBottomLeft(find.text('어제 뭐 했어?')).dy),
+      );
+
+      await tester.tap(find.byKey(card));
+      await tester.pumpAndSettle();
+
+      expect(find.text('한강을 걸었어요'), findsOneWidget);
+      expect(find.byKey(card), findsNothing);
+    });
+
+    testWidgets('1분 안이면 "방금"', (tester) async {
+      when(() => history.latest()).thenAnswer(
+        (_) => Stream.value(updatedAgo(const Duration(seconds: 20))),
+      );
+      await pump(tester);
+
+      expect(find.text('이어서 대화하기 · 방금'), findsOneWidget);
+    });
+
+    testWidgets('1시간이 지난 대화면 카드가 없다', (tester) async {
+      when(
+        () => history.latest(),
+      ).thenAnswer((_) => Stream.value(updatedAgo(const Duration(hours: 1))));
+      await pump(tester);
+
+      expect(find.byKey(card), findsNothing);
+      expect(find.text('어제 뭐 했어?'), findsOneWidget);
+    });
+
+    testWidgets('임시 대화에선 카드가 없다', (tester) async {
+      when(
+        () => history.latest(),
+      ).thenAnswer((_) => Stream.value(updatedAgo(const Duration(minutes: 5))));
+      await pump(tester);
+      expect(find.byKey(card), findsOneWidget);
+
+      await tapMenu(tester, 'chat-menu-temporary');
+
+      expect(find.byKey(card), findsNothing);
+    });
+
+    testWidgets('새 질문을 보내면 카드가 사라진다', (tester) async {
+      when(
+        () => history.latest(),
+      ).thenAnswer((_) => Stream.value(updatedAgo(const Duration(minutes: 5))));
+      answer('산책을 했어요');
+      await pump(tester);
+      expect(find.byKey(card), findsOneWidget);
+
+      await tester.tap(find.text('어제 뭐 했어?'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(card), findsNothing);
+      expect(find.text('산책을 했어요'), findsOneWidget);
+    });
+
+    testWidgets('키가 없으면 카드가 없다', (tester) async {
+      settings.key = null;
+      when(
+        () => history.latest(),
+      ).thenAnswer((_) => Stream.value(updatedAgo(const Duration(minutes: 5))));
+      await pump(tester);
+
+      expect(find.byKey(card), findsNothing);
+    });
+  });
+
   group('⋮ 항목', () {
-    testWidgets('⋮ 순서는 대화 목록 · 위키 · 작업 폴더 · 임시 대화로 시작 · 물어보기 설정', (
+    testWidgets('⋮ 순서는 위키 · 작업 폴더 · 임시 대화로 시작 · 물어보기 설정 — 대화 목록은 앱바로', (
       tester,
     ) async {
       await pump(tester);
       await openMenu(tester);
 
       final keys = [
-        'chat-menu-history',
         'chat-menu-wiki',
         'chat-menu-workspace',
         'chat-menu-temporary',
@@ -832,10 +1125,10 @@ void main() {
         for (final k in keys) tester.getTopLeft(find.byKey(Key(k))).dy,
       ];
       expect(tops, [...tops]..sort());
-      expect(tops.toSet(), hasLength(5));
+      expect(tops.toSet(), hasLength(4));
       expect(find.byKey(const Key('menu-settings-app')), findsNothing);
+      expect(find.byKey(const Key('chat-menu-history')), findsNothing);
       expect(find.text('작업 폴더'), findsOneWidget);
-      expect(find.text('대화 목록'), findsOneWidget);
       expect(find.text('위키'), findsOneWidget);
       expect(find.text('임시 대화로 시작'), findsOneWidget);
     });
@@ -860,9 +1153,9 @@ void main() {
     testWidgets('키가 없으면 대화 목록 · 임시 대화로 시작이 없다', (tester) async {
       settings.key = null;
       await pump(tester);
+      expect(find.byKey(historyAction), findsNothing);
       await openMenu(tester);
 
-      expect(find.byKey(const Key('chat-menu-history')), findsNothing);
       expect(find.byKey(const Key('chat-menu-temporary')), findsNothing);
       expect(find.byKey(const Key('chat-menu-wiki')), findsNothing);
       expect(find.byKey(const Key('menu-settings-chat')), findsOneWidget);
@@ -871,9 +1164,9 @@ void main() {
     testWidgets('동의 전이면 대화 목록 · 임시 대화로 시작이 없다', (tester) async {
       settings.consentedVendor = null;
       await pump(tester);
+      expect(find.byKey(historyAction), findsNothing);
       await openMenu(tester);
 
-      expect(find.byKey(const Key('chat-menu-history')), findsNothing);
       expect(find.byKey(const Key('chat-menu-temporary')), findsNothing);
     });
   });
@@ -911,7 +1204,7 @@ void main() {
 
     testWidgets('대화 목록에서 행을 고르면 그 대화가 열린다', (tester) async {
       await pump(tester);
-      await tapMenu(tester, 'chat-menu-history');
+      await openHistory(tester);
       expect(find.byType(ChatHistoryPage), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('chat-history-c9')));
@@ -924,7 +1217,7 @@ void main() {
 
     testWidgets('목록 화면이 떠 있는 중 잠기면 목록이 트리에서 빠진다', (tester) async {
       await pump(tester);
-      await tapMenu(tester, 'chat-menu-history');
+      await openHistory(tester);
       expect(find.byType(ChatHistoryPage), findsOneWidget);
 
       lockStates.add(const DiaryLockState.locked(method: LockMethod.pin));
@@ -968,7 +1261,7 @@ void main() {
     );
     when(() => history.turns('c9')).thenAnswer((_) => turns.future);
     await pump(tester);
-    await tapMenu(tester, 'chat-menu-history');
+    await openHistory(tester);
     await tester.tap(find.byKey(const Key('chat-history-c9')));
     await tester.pumpAndSettle();
 
@@ -1061,7 +1354,7 @@ void main() {
       await tapMenu(tester, 'chat-menu-temporary');
       expect(secure.calls, [true]);
 
-      await tapMenu(tester, 'chat-menu-history');
+      await openHistory(tester);
       await tester.tap(find.byKey(const Key('chat-history-c9')));
       await tester.pumpAndSettle();
 
@@ -1279,124 +1572,60 @@ void main() {
     });
   });
 
-  group('위키로 정리', () {
-    const distill = Key('chat-menu-distill');
-    const candidate = WikiCandidate.create(
-      title: '기상 시간',
-      summary: '평일 7시',
-      body: '평일엔 7시에 일어난다',
-    );
-
-    setUp(() {
-      when(() => history.turns(any())).thenAnswer((_) async => const []);
-      when(
-        () => distiller.distill(
-          conversationId: any(named: 'conversationId'),
-          target: any(named: 'target'),
-        ),
-      ).thenAnswer(
-        (_) async => const WikiDistillResult.candidates([candidate]),
-      );
-    });
-
+  group('위키 정리는 위키 화면으로(2026-12-16)', () {
     /// 질문 하나를 보내 답을 받는다 — 대화가 저장돼 c1 이 열린다.
     Future<void> saved(WidgetTester tester) async {
+      when(() => history.turns(any())).thenAnswer((_) async => const []);
       answer('산책을 했어요');
       await pump(tester);
       await tester.tap(find.text('어제 뭐 했어?'));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('저장된 대화가 열려 있으면 ⋮ 에 [위키로 정리]가 [위키]와 [임시 대화로 시작] 사이에', (
-      tester,
-    ) async {
+    testWidgets('저장된 대화가 열려 있어도 ⋮ 에 [위키로 정리]가 없다', (tester) async {
       await saved(tester);
       await openMenu(tester);
 
-      final keys = [
-        'chat-menu-history',
-        'chat-menu-wiki',
-        'chat-menu-distill',
-        'chat-menu-temporary',
-      ];
-      final tops = [
-        for (final k in keys) tester.getTopLeft(find.byKey(Key(k))).dy,
-      ];
-      expect(tops, [...tops]..sort());
-      expect(tops.toSet(), hasLength(4));
-      expect(find.text('위키로 정리'), findsOneWidget);
-      // 누르기 전에는 위키가 생기지 않는다 — 답이 끝나도 정리 요청 · 저장이 없다.
+      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
+      expect(find.byKey(const Key('chat-menu-temporary')), findsOneWidget);
+      expect(find.byKey(const Key('chat-menu-distill')), findsNothing);
+      expect(find.text('위키로 정리'), findsNothing);
       verifyNever(
         () => distiller.distill(
           conversationId: any(named: 'conversationId'),
           target: any(named: 'target'),
         ),
       );
-      expect(wiki.created, isEmpty);
-      expect(wiki.updated, isEmpty);
     });
 
-    testWidgets('빈 대화면 없다', (tester) async {
+    testWidgets('셸이 ChatOpenRequests 로 보낸 대화를 연다', (tester) async {
+      final requests = ChatOpenRequests();
+      getIt.registerSingleton<ChatOpenRequests>(requests);
+      when(
+        () => history.watchExists('c9'),
+      ).thenAnswer((_) => Stream.value(true));
+      when(() => history.turns('c9')).thenAnswer(
+        (_) async => [
+          ChatTurnRecord(
+            conversationId: 'c9',
+            seq: 1,
+            question: '지난 주말?',
+            answer: '한강을 걸었어요',
+            citedEntryIds: const [],
+            stopped: false,
+            vendor: ChatVendor.anthropic,
+            model: 'claude-test',
+            askedAt: diaryT0,
+          ),
+        ],
+      );
       await pump(tester);
-      await openMenu(tester);
-      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
 
-    testWidgets('임시 대화면 없다', (tester) async {
-      answer('산책을 했어요');
-      await pump(tester);
-      await tapMenu(tester, 'chat-menu-temporary');
-      await tester.tap(find.text('어제 뭐 했어?'));
+      requests.open('c9');
       await tester.pumpAndSettle();
 
-      await openMenu(tester);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('답하는 중이면 없다', (tester) async {
-      await saved(tester);
-      final pending = StreamController<ChatEvent>();
-      addTearDown(pending.close);
-      when(() => session.ask(any())).thenAnswer((_) => pending.stream);
-      await tester.enterText(find.byType(TextField), '또?');
-      await tester.tap(find.byTooltip('보내기'));
-      await tester.pump();
-      expect(find.byTooltip('답 멈추기'), findsOneWidget);
-
-      await tester.tap(menu());
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byKey(const Key('chat-menu-wiki')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('키가 없으면 없다', (tester) async {
-      await saved(tester);
-      settings.key = null;
-      final navigator = await pushCover(tester);
-      navigator.pop();
-      await tester.pumpAndSettle();
-
-      await openMenu(tester);
-      expect(find.byKey(const Key('menu-settings-chat')), findsOneWidget);
-      expect(find.byKey(distill), findsNothing);
-    });
-
-    testWidgets('누르면 후보 시트', (tester) async {
-      await saved(tester);
-      await tapMenu(tester, 'chat-menu-distill');
-
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.byKey(const Key('wiki-candidate-0')), findsOneWidget);
-      expect(find.text('기상 시간'), findsOneWidget);
-      verify(
-        () => distiller.distill(
-          conversationId: 'c1',
-          target: (vendor: ChatVendor.anthropic, model: 'claude-test'),
-        ),
-      ).called(1);
-      expect(wiki.created, isEmpty);
+      expect(find.text('지난 주말?'), findsOneWidget);
+      expect(find.text('한강을 걸었어요'), findsOneWidget);
     });
   });
 
@@ -2306,6 +2535,35 @@ void main() {
       );
     }
 
+    testWidgets('스낵바는 입력 줄을 가리지 않고 그 바로 위에 앉는다(키보드가 열려도)', (tester) async {
+      await pumpInShell(tester);
+      Rect card() => tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppSnackBarCard),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+
+      // 탭 앱바(대화 영역 바깥) context 로 띄워도 대화 영역 아래 끝으로 온다.
+      AppSnackBar.show(
+        tester.element(find.byType(AppBar)),
+        message: '고른 모델이 없어져 추천 모델로 바꿨어요',
+        type: AppSnackBarType.warning,
+      );
+      await tester.pumpAndSettle();
+      var input = tester.getRect(find.byType(ChatInput));
+      expect(card().overlaps(input), isFalse, reason: '${card()} ∩ $input');
+      expect(input.top - card().bottom, lessThanOrEqualTo(AppSpacing.md));
+
+      await openKeyboard(tester);
+      await tester.pumpAndSettle();
+      input = tester.getRect(find.byType(ChatInput));
+      expect(card().overlaps(input), isFalse, reason: '${card()} ∩ $input');
+      expect(input.top - card().bottom, lessThanOrEqualTo(AppSpacing.md));
+    });
+
     testWidgets('키보드를 연 채 보내고 닫는 때를 바꿔 50번 — 늘 원래 높이로 돌아온다', (tester) async {
       var events = StreamController<ChatEvent>();
       when(() => session.ask(any())).thenAnswer((_) => events.stream);
@@ -2564,6 +2822,112 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(EventEditorPage), findsOneWidget);
       unawaited(events.close());
+    });
+  });
+
+  group('다른 기능이 채워 연 대화(ChatSeed)', () {
+    late _RecordingLoader loader;
+    late ChatOpenRequests requests;
+
+    setUp(() {
+      loader = _RecordingLoader();
+      requests = ChatOpenRequests();
+      getIt
+        ..unregister<Workspace>()
+        ..registerSingleton<Workspace>(MemoryWorkspace())
+        ..registerSingleton<WorkspaceChanges>(WorkspaceChanges())
+        ..unregister<AttachmentLoader>()
+        ..registerSingleton<AttachmentLoader>(loader)
+        ..registerSingleton<ChatOpenRequests>(requests);
+    });
+
+    const digest = PickedFile(
+      name: '번역 결과.txt',
+      path: '/cache/translate-t1/번역 결과.txt',
+      sizeBytes: 3,
+    );
+
+    testWidgets('파일을 입력칸에 담고, 사진 칩은 한 번, 첫 답을 저장하면 대화 id 를 알린다', (
+      tester,
+    ) async {
+      final linked = <String>[];
+      var offered = 0;
+      await pump(tester);
+      requests.seed(
+        ChatSeed(
+          files: const [digest],
+          questions: const ['안 매운 것만 골라 줘'],
+          offerLabel: '사진 붙이기',
+          offer: () async {
+            offered++;
+            return const PickedFile(
+              name: 'photo.jpg',
+              path: '/cache/translate-t1/photo.jpg',
+              sizeBytes: 3,
+            );
+          },
+          onConversation: linked.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('번역 결과.txt'), findsOneWidget);
+      expect(find.text('붙인 내용에 대해 물어보세요'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('chat-seed-offer')));
+      await tester.pumpAndSettle();
+      expect(offered, 1);
+      expect(find.text('photo.jpg'), findsOneWidget);
+      expect(find.byKey(const Key('chat-seed-offer')), findsNothing);
+
+      when(
+        () => session.ask(any(), attachments: any(named: 'attachments')),
+      ).thenAnswer(
+        (_) => Stream.fromIterable([
+          const ChatEvent.text('맵지 않은 건 滷蛋이에요'),
+          const ChatEvent.finished(citedEntryIds: []),
+        ]),
+      );
+      await tester.tap(find.text('안 매운 것만 골라 줘'));
+      await tester.pumpAndSettle();
+      expect(find.text('맵지 않은 건 滷蛋이에요'), findsOneWidget);
+      // 번역 결과 · 사진이 그 질문에 함께 실렸다.
+      final sent =
+          verify(
+                () => session.ask(
+                  '안 매운 것만 골라 줘',
+                  attachments: captureAny(named: 'attachments'),
+                ),
+              ).captured.single
+              as List<ChatAttachment>;
+      expect(sent.map((a) => a.name), ['번역 결과.txt', 'photo.jpg']);
+      expect(linked, ['c1']);
+    });
+
+    testWidgets('탭이 만들어지기 전에 온 시드도 받는다', (tester) async {
+      requests.seed(const ChatSeed(files: [digest]));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('번역 결과.txt'), findsOneWidget);
+    });
+
+    testWidgets('저장된 대화를 열면 시드는 사라진다', (tester) async {
+      final linked = <String>[];
+      when(
+        () => history.turns('c9'),
+      ).thenAnswer((_) async => const <ChatTurnRecord>[]);
+      await pump(tester);
+      requests.seed(
+        ChatSeed(
+          files: const [digest],
+          questions: const ['질문'],
+          onConversation: linked.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+      requests.open('c9');
+      await tester.pumpAndSettle();
+      expect(find.text('붙인 내용에 대해 물어보세요'), findsNothing);
+      expect(linked, isEmpty);
     });
   });
 }

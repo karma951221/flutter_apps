@@ -12,6 +12,7 @@ import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/diary/ai_fill/diary_form_tools.dart';
 import '../../../domain/diary/classify/story_classifier.dart';
 import '../../../domain/diary/classify/story_pick.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 import '../../../domain/diary/draft/draft_tags.dart';
 import '../../../domain/diary/draft/draft_writer.dart';
 import '../../../domain/diary/entity/entry_media.dart';
@@ -116,6 +117,9 @@ class _EntryEditorScopeState extends State<EntryEditorScope> {
         : null,
     classifier: getIt.isRegistered<StoryClassifier>()
         ? getIt<StoryClassifier>()
+        : null,
+    prefs: getIt.isRegistered<DiaryPreferences>()
+        ? getIt<DiaryPreferences>()
         : null,
   );
 
@@ -359,6 +363,7 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   ///
   /// 새 기록이고 스토리를 직접 고르지 않았으면 먼저 AI 가 스토리를 고른다(스펙 2026-11-19):
   /// 키가 없거나 · 꺼졌거나 · 실패하면 지금 스토리로 바로 저장하고, 고르면 시트로 보여 준다.
+  /// 같은 날 기록과 묶자고 하면 시트 없이 저장하며 묶는다(스펙 2026-12-16).
   /// 시트를 내리면 저장하지 않고 작성 화면에 머문다.
   void _save() {
     _tags.currentState?.commitPending();
@@ -402,6 +407,11 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     if (pick == null || !mounted) return;
     if (pick is StoryPickFallback) {
       await cubit.save();
+      return;
+    }
+    // 같은 날 기록과 한 나들이 — 확인 없이 묶고, 저장 스낵바의 되돌리기로 푼다(스펙 2026-12-16).
+    if (pick is StoryPickBundle) {
+      await cubit.saveBundled(pick);
       return;
     }
     final choice = await StorySuggestionSheet.show(
@@ -525,6 +535,22 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     return false;
   }
 
+  /// 묶었다는 안내 + 되돌리기. 화면이 닫힌 뒤에도 눌리므로 저장소를 직접 부른다.
+  void _showBundled(AppLocalizations l10n, StoryBundle bundle) {
+    final repo = getIt<DiaryRepository>();
+    // 이 화면은 바로 닫힌다 — 라우트 밖(Navigator) context 로 띄워 아래 화면에 남긴다.
+    AppSnackBar.show(
+      Navigator.of(context).context,
+      message: l10n.walkDiaryStoryBundled(
+        bundle.count,
+        storyDisplayTitle(l10n, bundle.story),
+      ),
+      actionLabel: l10n.walkDiaryUndo,
+      onAction: () => unawaited(repo.unbundleEntries(bundle)),
+      persist: false,
+    );
+  }
+
   void _onState(BuildContext context, EntryEditorState state) {
     // 고치기: 기록을 읽어 오면 본문 입력칸을 채운다.
     if (state.isEditing && _bodyFilledFor != state.editingId) {
@@ -538,9 +564,13 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     }
     final l10n = AppLocalizations.of(context);
     if (state.saved) {
-      if (!state.isEditing) {
+      final bundle = state.bundle;
+      if (bundle != null) {
+        _showBundled(l10n, bundle);
+      } else if (!state.isEditing) {
+        // 이 화면은 바로 닫힌다 — 라우트 밖(Navigator) context 로 띄워 아래 화면에 남긴다.
         AppSnackBar.show(
-          context,
+          Navigator.of(context).context,
           message: state.draft.storyId == Story.dailyId
               ? l10n.walkDiaryComposerPosted
               : l10n.walkDiaryComposerPostedTo(_storyTitle(l10n, state)),
@@ -637,84 +667,88 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
               : null,
         ),
         // 도구줄은 목록 밖 화면 맨 아래 — Scaffold 가 키보드만큼 body 를 줄이니 키보드 바로 위에 붙는다(R-F2).
+        // 스낵바는 목록 아래 끝 — 도구줄 바로 위에 뜬다([AppSnackBarArea]).
         body: Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                children: [
-                  // 새 기록만 — 짧게 말하면 AI 가 글 · 태그 · 시각 · 장소를 채운다(올리기는 사람이).
-                  // 준비가 안 됐으면 그리지 않는다. ✨(메모로 초안)는 그대로 둔다.
-                  if (!state.isEditing && getIt.isRegistered<AiFiller>())
-                    AiFillBar<DiaryFillDraft>(
-                      form: getIt<DiaryFormTools>(),
-                      hintText: l10n.walkDiaryAiFillHint,
-                      onFilled: _cubit.applyFill,
-                      onFallback: _cubit.applyFillFallback,
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: TextField(
-                      controller: _body,
-                      readOnly: writing,
-                      autofocus: widget.autofocusBody,
-                      minLines: 4,
-                      maxLines: null,
-                      keyboardType: TextInputType.multiline,
-                      decoration: InputDecoration(
-                        hintText: l10n.walkDiaryEditorBodyHint,
+              child: AppSnackBarArea(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    // 새 기록만 — 짧게 말하면 AI 가 글 · 태그 · 시각 · 장소를 채운다(올리기는 사람이).
+                    // 준비가 안 됐으면 그리지 않는다. ✨(메모로 초안)는 그대로 둔다.
+                    if (!state.isEditing && getIt.isRegistered<AiFiller>())
+                      AiFillBar<DiaryFillDraft>(
+                        form: getIt<DiaryFormTools>(),
+                        hintText: l10n.walkDiaryAiFillHint,
+                        onFilled: _cubit.applyFill,
+                        onFallback: _cubit.applyFillFallback,
                       ),
-                      onChanged: _cubit.setBody,
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: TextField(
+                        controller: _body,
+                        readOnly: writing,
+                        autofocus: widget.autofocusBody,
+                        minLines: 4,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        decoration: InputDecoration(
+                          hintText: l10n.walkDiaryEditorBodyHint,
+                        ),
+                        onChanged: _cubit.setBody,
+                      ),
                     ),
-                  ),
-                  ComposerMediaStrip(
-                    media: state.draft.media,
-                    importing: state.importing,
-                    onRemove: _cubit.removeMedia,
-                    onReorder: _cubit.reorderMedia,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+                    ComposerMediaStrip(
+                      media: state.draft.media,
+                      importing: state.importing,
+                      onRemove: _cubit.removeMedia,
+                      onReorder: _cubit.reorderMedia,
                     ),
-                    child: TagChipInput(
-                      key: _tags,
-                      tags: state.draft.tags,
-                      onAdd: _cubit.addTag,
-                      onRemove: _cubit.removeTag,
-                      suggestionsFor: (q) => _repo.watchTagCounts(query: q),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: TagChipInput(
+                        key: _tags,
+                        tags: state.draft.tags,
+                        onAdd: _cubit.addTag,
+                        onRemove: _cubit.removeTag,
+                        suggestionsFor: (q) => _repo.watchTagCounts(query: q),
+                      ),
                     ),
-                  ),
-                  PlaceInput(
-                    location: state.draft.location,
-                    locating: state.locating,
-                    manualPlace: state.manualPlace,
-                    onClear: _cubit.clearLocation,
-                    onName: _cubit.setPlaceName,
-                    suggestionsFor: (q) => _repo.watchPlaceCounts(query: q),
-                  ),
-                  TimeRow(
-                    photoTakenAt: _cubit.photoTakenAt,
-                    occurredAt: state.draft.occurredAt,
-                    edited: state.timeEdited,
-                    isEditing: state.isEditing,
-                    now: getIt<Clock>().now(),
-                    onPick: _cubit.setTime,
-                    onRevert: _cubit.revertTime,
-                  ),
-                  AppListTile(
-                    leading: const Icon(Icons.auto_stories_outlined),
-                    title: Text(l10n.walkDiaryComposerStory),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_storyTitle(l10n, state)),
-                        const Icon(Icons.chevron_right),
-                      ],
+                    PlaceInput(
+                      location: state.draft.location,
+                      locating: state.locating,
+                      manualPlace: state.manualPlace,
+                      fromPhoto: state.photoPlace,
+                      onClear: _cubit.clearLocation,
+                      onName: _cubit.setPlaceName,
+                      suggestionsFor: (q) => _repo.watchPlaceCounts(query: q),
                     ),
-                    onTap: () => unawaited(_pickStory()),
-                  ),
-                ],
+                    TimeRow(
+                      photoTakenAt: _cubit.photoTakenAt,
+                      occurredAt: state.draft.occurredAt,
+                      edited: state.timeEdited,
+                      isEditing: state.isEditing,
+                      now: getIt<Clock>().now(),
+                      onPick: _cubit.setTime,
+                      onRevert: _cubit.revertTime,
+                    ),
+                    AppListTile(
+                      leading: const Icon(Icons.auto_stories_outlined),
+                      title: Text(l10n.walkDiaryComposerStory),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_storyTitle(l10n, state)),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () => unawaited(_pickStory()),
+                    ),
+                  ],
+                ),
               ),
             ),
             const Divider(height: 1),

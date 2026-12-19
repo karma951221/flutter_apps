@@ -82,4 +82,26 @@ class PrefsDiaryPreferences implements DiaryPreferences {
   @override
   Future<void> setStoryAiVendor(ChatVendor v) =>
       _prefs.setString(storyAiVendorKey, v.name);
+
+  static const autoLocationKey = 'walk.diary.autoLocation';
+  static const spotsBackfilledKey = 'walk.diary.spotsBackfilled';
+
+  @override
+  bool get autoLocation => switch (_prefs.get(autoLocationKey)) {
+    final bool value => value,
+    _ => true,
+  };
+
+  @override
+  Future<void> setAutoLocation(bool v) => _prefs.setBool(autoLocationKey, v);
+
+  @override
+  bool get spotsBackfilled => switch (_prefs.get(spotsBackfilledKey)) {
+    final bool value => value,
+    _ => false,
+  };
+
+  @override
+  Future<void> setSpotsBackfilled(bool v) =>
+      _prefs.setBool(spotsBackfilledKey, v);
 }

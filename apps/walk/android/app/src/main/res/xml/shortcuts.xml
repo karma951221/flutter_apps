@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘을 길게 누르면 뜨는 정적 바로가기(번역 설계 D6). 누르면 MainActivity 가 ShortcutRules 로 받아
+     Dart(ShortcutChannel `take`)가 도구 › 번역으로 가서 카메라를 연다. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="translate"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_translate"
+        android:shortcutShortLabel="@string/shortcut_translate_short"
+        android:shortcutLongLabel="@string/shortcut_translate_long">
+        <intent
+            android:action="com.karma.walk.action.TRANSLATE"
+            android:targetPackage="com.karma.walk"
+            android:targetClass="com.karma.walk.MainActivity" />
+    </shortcut>
+</shortcuts>

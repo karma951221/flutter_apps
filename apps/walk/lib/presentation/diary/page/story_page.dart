@@ -313,7 +313,7 @@ class _StoryHead extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final loaded = entries;
-    final period = DiaryFormat.storyPeriod(l10n, story, now);
+    final period = DiaryFormat.storyPeriodLine(l10n, story, now);
     final stats = loaded == null
         ? null
         : l10n.walkDiaryStoryStats(

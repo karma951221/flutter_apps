@@ -6,6 +6,7 @@ import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/entity/conversation.dart';
 import 'package:walk/domain/chat/entity/wiki_note.dart';
 import 'package:walk/domain/chat/memory/chat_memorizer.dart';
+import 'package:walk/domain/chat/memory/memory_notices.dart';
 import 'package:walk/domain/chat/repository/chat_history_repository.dart';
 import 'package:walk/domain/chat/repository/wiki_repository.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
@@ -53,6 +54,7 @@ class _Wiki implements WikiRepository {
         createdAt: DateTime(2026, 11, 1),
         updatedAt: DateTime(2026, 11, 1),
         autoMemory: draft.autoMemory,
+        kind: draft.kind,
       ),
     );
     return id;
@@ -73,6 +75,7 @@ class _Wiki implements WikiRepository {
       createdAt: old.createdAt,
       updatedAt: DateTime(2026, 11, 2),
       autoMemory: old.autoMemory,
+      kind: old.kind,
     );
   }
 
@@ -104,6 +107,7 @@ void main() {
   late _Wiki wiki;
   late FakeChatSettings settings;
   late FakeChatMemorySettings memory;
+  late MemoryNotices notices;
   late ChatMemorizer memorizer;
 
   setUpAll(() => registerFallbackValue(<ChatTurnRecord>[]));
@@ -116,6 +120,7 @@ void main() {
     settings = FakeChatSettings('sk-ant-test')
       ..consentedVendor = ChatVendor.anthropic;
     memory = FakeChatMemorySettings();
+    notices = MemoryNotices();
     memorizer = ChatMemorizer(
       distiller,
       store,
@@ -123,6 +128,7 @@ void main() {
       wiki,
       settings,
       memory,
+      notices,
     );
     when(
       () => distiller.memorize(
@@ -414,5 +420,91 @@ void main() {
     expect(store.memorized['c1'], 4);
     await memorizer.run();
     expect(wiki.stored, isEmpty);
+  });
+
+  group('결과 알림 · 지금 정리(2026-12-16)', () {
+    test('만들고 고친 수를 MemoryNotices 에 더한다', () async {
+      conversation('c1', last: 1);
+      await wiki.create(
+        const WikiNoteDraft(title: '커피', summary: '라떼', body: '라떼'),
+      );
+      when(
+        () => distiller.memorize(
+          fresh: any(named: 'fresh'),
+          earlier: any(named: 'earlier'),
+          forgotten: any(named: 'forgotten'),
+        ),
+      ).thenAnswer(
+        (_) async => const WikiDistillResult.candidates([
+          WikiCandidate.update(id: 1, title: '커피', summary: '아메', body: '아메'),
+          WikiCandidate.create(title: '이사', summary: '요약', body: '본문'),
+        ]),
+      );
+
+      await memorizer.run();
+
+      expect(notices.pending, const MemorizeOutcome(created: 1, updated: 1));
+    });
+
+    test('남긴 것이 없으면 알리지 않는다', () async {
+      conversation('c1', last: 1);
+      when(
+        () => distiller.memorize(
+          fresh: any(named: 'fresh'),
+          earlier: any(named: 'earlier'),
+          forgotten: any(named: 'forgotten'),
+        ),
+      ).thenAnswer((_) async => const WikiDistillResult.candidates([]));
+      final changes = <void>[];
+      final sub = notices.changes.listen(changes.add);
+
+      await memorizer.run();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(notices.pending.isEmpty, isTrue);
+      expect(changes, isEmpty);
+      await sub.cancel();
+    });
+
+    test('force 면 자동 기억을 꺼 두어도 돈다(키 · 잠금은 본다)', () async {
+      conversation('c1', last: 2);
+      memory.autoMemory = false;
+
+      await memorizer.run(force: true, canRun: () => false);
+      expect(wiki.stored, isEmpty);
+
+      await memorizer.run(force: true);
+      expect(wiki.stored.single.title, '이사 계획');
+      expect(store.memorized['c1'], 2);
+    });
+
+    test('고정 메모(내 취향)는 고치지도, 같은 제목으로 더하지도 않는다', () async {
+      conversation('c1', last: 1);
+      await wiki.create(
+        const WikiNoteDraft(
+          title: '내 취향',
+          summary: '프로필',
+          body: '프로필 본문',
+          kind: WikiNoteKind.tasteProfile,
+        ),
+      );
+      when(
+        () => distiller.memorize(
+          fresh: any(named: 'fresh'),
+          earlier: any(named: 'earlier'),
+          forgotten: any(named: 'forgotten'),
+        ),
+      ).thenAnswer(
+        (_) async => const WikiDistillResult.candidates([
+          WikiCandidate.update(id: 1, title: '내 취향', summary: 'x', body: 'x'),
+          WikiCandidate.create(title: '내 취향', summary: 'y', body: 'y'),
+        ]),
+      );
+
+      await memorizer.run();
+
+      expect(wiki.stored.single.body, '프로필 본문');
+      expect(notices.pending.isEmpty, isTrue);
+    });
   });
 }

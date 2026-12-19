@@ -105,6 +105,18 @@ class MediaPicker {
     return file?.path;
   }
 
+  /// 번역할 사진 한 장 — 카메라(뒷면) 또는 앨범. 취소하면 null.
+  /// 줄이기 · EXIF 지우기는 번역 사진 저장소가 한다. 다 쓰면 [release] 로 캐시 사본을 지운다.
+  Future<String?> pickTranslatePhoto({required bool camera}) async {
+    final file = await _guard.run(
+      () => _picker.pickImage(
+        source: camera ? ImageSource.camera : ImageSource.gallery,
+        requestFullMetadata: false,
+      ),
+    );
+    return file?.path;
+  }
+
   /// 길이 제한을 넘는 녹화는 `MediaStore.importVideo` 가 거절한다.
   Future<List<PickedMedia>> recordVideo() async {
     final file = await _guard.run(

@@ -5,6 +5,7 @@ import '../../../domain/diary/draft/photo_meta.dart';
 import '../../../domain/diary/entity/entry_draft.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/diary/entity/story.dart';
+import '../../../domain/diary/entity/story_bundle.dart';
 
 part 'entry_editor_state.freezed.dart';
 
@@ -37,6 +38,11 @@ class EntryEditorState with _$EntryEditorState {
   /// 지금 위치 대신 장소 이름을 직접 입력한다(과거 시각 · 위치 없음 · 위치 뺌).
   @override
   final bool manualPlace;
+
+  /// 위치를 첫 사진의 촬영 위치로 잡았다(스펙 2026-12-17) — 위치 행에 '사진을 찍은 곳'을 보이고,
+  /// 늦게 온 지금 위치 · 시각 바꾸기가 이 위치를 덮지 않는다.
+  @override
+  final bool photoPlace;
 
   @override
   final bool saving;
@@ -77,6 +83,10 @@ class EntryEditorState with _$EntryEditorState {
   @override
   final int fills;
 
+  /// 저장하며 같은 날 기록과 자동 스토리로 묶었으면 그 결과(되돌리기 스낵바). 묶지 않았으면 null.
+  @override
+  final StoryBundle? bundle;
+
   const EntryEditorState({
     this.editingId,
     required this.draft,
@@ -85,6 +95,7 @@ class EntryEditorState with _$EntryEditorState {
     this.stories = const [],
     this.locating = false,
     this.manualPlace = false,
+    this.photoPlace = false,
     this.saving = false,
     this.importing = false,
     this.newMedia = const [],
@@ -95,6 +106,7 @@ class EntryEditorState with _$EntryEditorState {
     this.storyChosen = false,
     this.classifying = false,
     this.fills = 0,
+    this.bundle,
   });
 
   bool get isEditing => editingId != null;

@@ -12,12 +12,20 @@ class StepGoalRing extends StatelessWidget {
     required this.ratio,
     required this.child,
     this.size = AppSpacing.xl * 6,
+    this.strokeWidth = AppSpacing.md,
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
     super.key,
   });
 
   final double ratio;
   final Widget child;
   final double size;
+
+  /// 링 두께. 작은 링(접힌 오늘 막대)은 가늘게 준다.
+  final double strokeWidth;
+
+  /// 링 안쪽에서 [child] 까지의 여백.
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -34,14 +42,14 @@ class StepGoalRing extends StatelessWidget {
           // 카드(surfaceContainerLow) 위에서 라이트 · 다크 모두 옅게 보이도록 카드 글자색을 낮춘 알파로.
           track: scheme.onSurface.withValues(alpha: 0.12),
           color: scheme.primary,
-          strokeWidth: AppSpacing.md,
+          strokeWidth: strokeWidth,
         ),
         child: child,
       ),
       child: SizedBox.square(
         dimension: size,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: padding,
           child: Center(
             child: FittedBox(fit: BoxFit.scaleDown, child: child),
           ),

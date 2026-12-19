@@ -119,5 +119,19 @@ void main() {
 
       expect(memory.forgottenTitles, isEmpty);
     });
+
+    test('내 취향 프로필을 지우면 제목 대신 취향 프로필 스위치를 끈다', () async {
+      final memory = await deleteNote(
+        wikiNote(7, title: '내 취향').copyWith(
+          autoMemory: true,
+          kind: WikiNoteKind.tasteProfile,
+        ),
+      );
+
+      expect(memory.tasteProfile, isFalse);
+      expect(memory.forgottenTitles, isEmpty);
+      expect(memory.diaryMemory, isTrue);
+      expect(wiki.deleted, [7]);
+    });
   });
 }

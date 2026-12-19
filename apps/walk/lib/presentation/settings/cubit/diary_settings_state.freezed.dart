@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DiarySettingsState {
 
- LockConfig? get lock; TrashRetention get retention; DiaryUsage? get usage; DraftStyle get draftStyle; bool get draftIncludePhotos; bool get draftAutoTags; bool get storyAi;
+ LockConfig? get lock; TrashRetention get retention; DiaryUsage? get usage; DraftStyle get draftStyle; bool get draftIncludePhotos; bool get draftAutoTags; bool get storyAi; bool get autoLocation;
 /// Create a copy of DiarySettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $DiarySettingsStateCopyWith<DiarySettingsState> get copyWith => _$DiarySettingsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiarySettingsState&&(identical(other.lock, lock) || other.lock == lock)&&(identical(other.retention, retention) || other.retention == retention)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.draftStyle, draftStyle) || other.draftStyle == draftStyle)&&(identical(other.draftIncludePhotos, draftIncludePhotos) || other.draftIncludePhotos == draftIncludePhotos)&&(identical(other.draftAutoTags, draftAutoTags) || other.draftAutoTags == draftAutoTags)&&(identical(other.storyAi, storyAi) || other.storyAi == storyAi));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiarySettingsState&&(identical(other.lock, lock) || other.lock == lock)&&(identical(other.retention, retention) || other.retention == retention)&&(identical(other.usage, usage) || other.usage == usage)&&(identical(other.draftStyle, draftStyle) || other.draftStyle == draftStyle)&&(identical(other.draftIncludePhotos, draftIncludePhotos) || other.draftIncludePhotos == draftIncludePhotos)&&(identical(other.draftAutoTags, draftAutoTags) || other.draftAutoTags == draftAutoTags)&&(identical(other.storyAi, storyAi) || other.storyAi == storyAi)&&(identical(other.autoLocation, autoLocation) || other.autoLocation == autoLocation));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lock,retention,usage,draftStyle,draftIncludePhotos,draftAutoTags,storyAi);
+int get hashCode => Object.hash(runtimeType,lock,retention,usage,draftStyle,draftIncludePhotos,draftAutoTags,storyAi,autoLocation);
 
 @override
 String toString() {
-  return 'DiarySettingsState(lock: $lock, retention: $retention, usage: $usage, draftStyle: $draftStyle, draftIncludePhotos: $draftIncludePhotos, draftAutoTags: $draftAutoTags, storyAi: $storyAi)';
+  return 'DiarySettingsState(lock: $lock, retention: $retention, usage: $usage, draftStyle: $draftStyle, draftIncludePhotos: $draftIncludePhotos, draftAutoTags: $draftAutoTags, storyAi: $storyAi, autoLocation: $autoLocation)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $DiarySettingsStateCopyWith<$Res>  {
   factory $DiarySettingsStateCopyWith(DiarySettingsState value, $Res Function(DiarySettingsState) _then) = _$DiarySettingsStateCopyWithImpl;
 @useResult
 $Res call({
- LockConfig? lock, TrashRetention retention, DiaryUsage? usage, DraftStyle draftStyle, bool draftIncludePhotos, bool draftAutoTags, bool storyAi
+ LockConfig? lock, TrashRetention retention, DiaryUsage? usage, DraftStyle draftStyle, bool draftIncludePhotos, bool draftAutoTags, bool storyAi, bool autoLocation
 });
 
 
@@ -62,7 +62,7 @@ class _$DiarySettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of DiarySettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lock = freezed,Object? retention = null,Object? usage = freezed,Object? draftStyle = null,Object? draftIncludePhotos = null,Object? draftAutoTags = null,Object? storyAi = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lock = freezed,Object? retention = null,Object? usage = freezed,Object? draftStyle = null,Object? draftIncludePhotos = null,Object? draftAutoTags = null,Object? storyAi = null,Object? autoLocation = null,}) {
   return _then(DiarySettingsState(
 lock: freezed == lock ? _self.lock : lock // ignore: cast_nullable_to_non_nullable
 as LockConfig?,retention: null == retention ? _self.retention : retention // ignore: cast_nullable_to_non_nullable
@@ -71,6 +71,7 @@ as DiaryUsage?,draftStyle: null == draftStyle ? _self.draftStyle : draftStyle //
 as DraftStyle,draftIncludePhotos: null == draftIncludePhotos ? _self.draftIncludePhotos : draftIncludePhotos // ignore: cast_nullable_to_non_nullable
 as bool,draftAutoTags: null == draftAutoTags ? _self.draftAutoTags : draftAutoTags // ignore: cast_nullable_to_non_nullable
 as bool,storyAi: null == storyAi ? _self.storyAi : storyAi // ignore: cast_nullable_to_non_nullable
+as bool,autoLocation: null == autoLocation ? _self.autoLocation : autoLocation // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

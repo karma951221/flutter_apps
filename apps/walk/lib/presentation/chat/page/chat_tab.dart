@@ -17,6 +17,7 @@ import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/chat_settings.dart';
 import '../../../domain/chat/chat_trace.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/entity/conversation.dart';
 import '../../../domain/chat/memory/chat_memorizer.dart';
 import '../../../domain/chat/persona/answer_feedback.dart';
 import '../../../domain/chat/persona/answer_feedback_repository.dart';
@@ -42,6 +43,7 @@ import '../attachment/chat_file_picker.dart';
 import '../../shell/widget/feature_menu.dart';
 import '../cubit/chat_cubit.dart';
 import '../cubit/chat_progress.dart';
+import '../cubit/chat_resume_cubit.dart';
 import '../cubit/chat_state.dart';
 import '../widget/answer_feedback_bar.dart';
 import '../widget/bubble_actions_sheet.dart';
@@ -52,6 +54,7 @@ import '../widget/chat_examples.dart';
 import '../widget/chat_input.dart';
 import '../../ai_fill/ai_fill_chip.dart';
 import '../widget/chat_jump_to_latest.dart';
+import '../widget/chat_resume_card.dart';
 import '../widget/chat_vendor_icon.dart';
 import '../widget/chat_form_host.dart';
 import '../widget/chat_settings_action.dart';
@@ -64,7 +67,7 @@ import '../wiki/open_wiki.dart';
 import '../workspace/format/reveal_invisible.dart';
 import '../workspace/open_workspace.dart';
 import '../workspace/widget/write_approval_sheet.dart';
-import '../wiki/widget/wiki_candidates_sheet.dart';
+import '../chat_open_requests.dart';
 import 'chat_history_page.dart';
 
 /// 셸의 물어보기 탭: 무엇이든 묻는 채팅(웹 검색 포함). [내 기록 참고]를 켜면 일기 · 걸음 ·
@@ -72,9 +75,16 @@ import 'chat_history_page.dart';
 ///
 /// 대화 내용은 일기에서 나오므로 [DiaryLockGate] 안쪽에 둔다 — 잠긴 동안 트리에 없다.
 /// cubit 은 게이트 바깥(이 State)이 소유해 다시 잠겼다 풀려도 대화가 남는다.
-/// 위에서 `DiaryLockCubit` 를 받는다(셸이 소유). 앱바 ⋮ 는 대화 목록 · 위키 · 위키로 정리(저장된
-/// 대화가 열려 있고 답하는 중이 아닐 때) · 임시 대화로 시작(키가 있을 때) · 물어보기 설정 ·
-/// 앱 설정(잠긴 동안은 앱 설정만)이고, 셸의 설정 cubit 아래에서 연다([openSettings]).
+/// 위에서 `DiaryLockCubit` 를 받는다(셸이 소유). 앱바는 [새 대화] · 대화 목록(아이콘) · 대화 설정 · ⋮.
+/// ⋮ 는 위키 · 작업 폴더 · 임시 대화로 시작(키가 있을 때) · 물어보기 설정 · 앱 설정(잠긴 동안은
+/// 앱 설정만)이고, 셸의 설정 cubit 아래에서 연다([openSettings]). 위키 정리는 자동 기억이 하고,
+/// 지금 정리는 위키 화면 ⋮ 에 있다(2026-12-16). 셸이 [ChatOpenRequests] 로 보낸 대화 id 는 이 탭이
+/// 연다(자동 기억 스낵바 → 위키 → [대화 보기]).
+///
+/// 저장된 대화로 돌아가는 길(QA 2026-12): 뒤로가기로 닫으면 [다시 열기] 스낵바
+/// ([_closeConversation]), 첫 화면 아래에 1시간 안의 대화 이어가기 카드([ChatResumeCard]),
+/// 앱바의 대화 목록 아이콘. [새 대화]는 일부러 누르는 것이고 곧 입력칸에 쓸 때라 입력칸을 가리는
+/// 스낵바를 띄우지 않는다 — 닫은 대화는 이어가기 카드로 돌아간다.
 ///
 /// 임시 대화가 열려 있고 탭이 보이는 동안 창 캡처를 막는다([SecureWindow]). 잠겨 있어도 ·
 /// 위에 화면이 얹혀도 켠 채 둔다(스펙 §2).
@@ -148,7 +158,7 @@ class _ChatTabState extends State<ChatTab>
     unawaited(_secure.setSecure(want));
   }
 
-  /// ⋮ [대화 목록]. 행을 고르면 그 대화를 연다. 잠금 아래 화면이다.
+  /// 앱바 [대화 목록]. 행을 고르면 그 대화를 연다. 잠금 아래 화면이다.
   Future<void> _openHistory() async {
     final id = await pushDiaryRoute<String>(
       context,
@@ -198,20 +208,44 @@ class _ChatTabState extends State<ChatTab>
     if (mounted) unawaited(openWorkspaceFile(context, path));
   }
 
-  /// ⋮ [위키로 정리]. 후보 시트는 잠기면 스스로 닫힌다.
-  Future<void> _distill() async {
-    final id = _cubit.state.conversationId;
-    if (id == null || _cubit.state.temporary) return;
-    await showWikiCandidatesSheet(
-      context,
-      conversationId: id,
-      target: getIt<ChatSession>().target,
-    );
+  /// 셸이 보낸 "이 대화를 열어 줘"([ChatOpenRequests]).
+  StreamSubscription<String>? _openRequests;
+
+  /// 다른 기능이 채워 연 새 대화([ChatSeed]) — 첫 질문을 보내 대화가 생기면 비운다.
+  final _seed = ValueNotifier<ChatSeed?>(null);
+  StreamSubscription<ChatSeed>? _seedRequests;
+
+  Future<void> _applySeed(ChatSeed seed) async {
+    _seed.value = seed;
+    _cubit.newConversation();
+    await _cubit.addFiles(seed.files);
+  }
+
+  /// 시드를 쓰는 동안 대화 id 가 생겼다 — 첫 질문의 답을 저장해 생긴 것이라 알리고 비운다. 다른 대화를
+  /// 열면 그 전에 [ChatState.loading] 이 켜져 시드를 먼저 비운다.
+  void _onSeedConversation(ChatState state) {
+    final seed = _seed.value;
+    final id = state.conversationId;
+    if (seed == null || id == null) return;
+    seed.onConversation?.call(id);
+    _seed.value = null;
   }
 
   @override
   void initState() {
     super.initState();
+    if (getIt.isRegistered<ChatOpenRequests>()) {
+      final requests = getIt<ChatOpenRequests>();
+      _openRequests = requests.requests.listen(
+        (id) => unawaited(_cubit.open(id)),
+      );
+      _seedRequests = requests.seeds.listen((seed) {
+        requests.takeSeed();
+        unawaited(_applySeed(seed));
+      });
+      final pending = requests.takeSeed();
+      if (pending != null) unawaited(_applySeed(pending));
+    }
     widget.back?.attach(_handleBack);
     WidgetsBinding.instance.addObserver(this);
     // 보이지 않는 탭은 상태만 읽는다 — 키 확인(네트워크)은 탭이 보일 때.
@@ -233,7 +267,8 @@ class _ChatTabState extends State<ChatTab>
   }
 
   /// 셸의 뒤로가기. 저장되는 대화를 보고 있으면 그 대화를 닫고 첫 화면(추천 질문)으로 간다 —
-  /// 대화는 저장돼 있어 대화 목록에서 다시 연다. 입력칸의 글 · 첨부는 [새 대화]처럼 그대로 남는다.
+  /// [_closeConversation] 처럼 [다시 열기] 스낵바를 띄운다. 입력칸의 글 · 첨부는 [새 대화]처럼
+  /// 그대로 남는다.
   ///
   /// 셸에 넘기는 경우(false): 잠겨 있음 · 첫 화면 · 읽는 중 · 답하는 중(끊지 않는다) · 임시 대화
   /// (저장되지 않아 닫으면 사라진다).
@@ -247,8 +282,70 @@ class _ChatTabState extends State<ChatTab>
         state.temporary) {
       return false;
     }
-    _cubit.newConversation();
+    _closeConversation();
     return true;
+  }
+
+  /// [다시 열기] 스낵바가 떠 있는 동안 닫은 대화 id.
+  String? _reopenId;
+
+  /// 뒤로가기. 지금 대화를 닫고 첫 화면으로 간다. 닫은 것이 저장된 대화(답하는 중 · 읽는 중 ·
+  /// 임시 대화가 아님)면 '대화를 닫았어요 [다시 열기]' 스낵바를 띄운다 — 뒤로가기는 앱을 나가려다
+  /// 눌리기도 해 바로 되돌릴 길을 둔다.
+  void _closeConversation() {
+    final state = _cubit.state;
+    final closed = state.temporary || state.busy || state.loading
+        ? null
+        : state.conversationId;
+    _cubit.newConversation();
+    if (closed != null) _offerReopen(closed);
+  }
+
+  void _offerReopen(String id) {
+    final l10n = AppLocalizations.of(context);
+    _reopenId = id;
+    final snack = AppSnackBar.show(
+      context,
+      message: l10n.walkChatClosedSnack,
+      actionLabel: l10n.walkChatReopen,
+      onAction: () => _reopen(id),
+      // 되돌리기라 잠깐만 둔다(동작이 있으면 기본은 저절로 닫히지 않는다).
+      persist: false,
+    );
+    unawaited(
+      snack.closed.then((_) {
+        if (_reopenId == id) _reopenId = null;
+      }),
+    );
+  }
+
+  /// 되돌리기 규칙: 닫은 뒤 첫 화면 그대로일 때만 다시 연다 — 탭이 보이고 풀려 있고, 새 질문을
+  /// 보내지 않았고(말풍선 없음) 임시 대화 · 다른 대화로 옮기지 않았을 때. 그렇지 않으면 스낵바를
+  /// 먼저 걷으므로([_hideReopenIfStale]) 누를 일이 거의 없지만, 걷히는 사이에 눌러도 아무것도 않는다.
+  /// 입력칸의 글 · 첨부는 [ChatCubit.open] 이 건드리지 않아 그대로 남는다.
+  void _reopen(String id) {
+    if (!mounted || !_onStartScreen) return;
+    _reopenId = null;
+    unawaited(_cubit.open(id));
+  }
+
+  bool get _onStartScreen {
+    final state = _cubit.state;
+    return widget.active &&
+        _lock?.state is LockUnlocked &&
+        state.bubbles.isEmpty &&
+        state.conversationId == null &&
+        !state.temporary &&
+        !state.loading &&
+        !state.busy;
+  }
+
+  /// 첫 화면을 떠나면(새 질문 · 임시 대화 · 다른 대화 열기 · 탭 전환) [다시 열기] 스낵바를 걷는다.
+  void _hideReopenIfStale() {
+    if (_reopenId == null || _onStartScreen) return;
+    _reopenId = null;
+    // 스낵바는 입력 줄 위 영역([AppSnackBarArea])에 떴을 수 있다 — 그 영역의 messenger 로 걷는다.
+    AppSnackBarArea.messengerFor(context).hideCurrentSnackBar();
   }
 
   @override
@@ -270,7 +367,10 @@ class _ChatTabState extends State<ChatTab>
     }
     if (oldWidget.active != widget.active) _syncSecure();
     // 탭을 떠나면 지금 대화를 자동 기억에 넘긴다.
-    if (oldWidget.active && !widget.active) _cubit.leave();
+    if (oldWidget.active && !widget.active) {
+      _cubit.leave();
+      _hideReopenIfStale();
+    }
   }
 
   /// 앱이 백그라운드로 가면 지금 대화를 자동 기억에 넘긴다(잠기기 전에 본다).
@@ -302,6 +402,9 @@ class _ChatTabState extends State<ChatTab>
 
   @override
   void dispose() {
+    unawaited(_openRequests?.cancel());
+    unawaited(_seedRequests?.cancel());
+    _seed.dispose();
     widget.back?.detach(_handleBack);
     WidgetsBinding.instance.removeObserver(this);
     appRouteObserver.unsubscribe(this);
@@ -330,6 +433,21 @@ class _ChatTabState extends State<ChatTab>
                 !a.selectionReplaced && b.selectionReplaced && widget.active,
             listener: (_, _) => _showSelectionReplaced(),
           ),
+          BlocListener<ChatCubit, ChatState>(
+            listenWhen: (_, _) => _reopenId != null,
+            listener: (_, _) => _hideReopenIfStale(),
+          ),
+          BlocListener<ChatCubit, ChatState>(
+            listenWhen: (a, b) =>
+                _seed.value != null && a.conversationId != b.conversationId,
+            listener: (_, state) => _onSeedConversation(state),
+          ),
+          BlocListener<ChatCubit, ChatState>(
+            // 저장된 대화를 연다 — 시드는 그 대화와 상관없다.
+            listenWhen: (a, b) =>
+                _seed.value != null && !a.loading && b.loading,
+            listener: (_, _) => _seed.value = null,
+          ),
         ],
         child: Scaffold(
           appBar: AppBar(
@@ -339,13 +457,13 @@ class _ChatTabState extends State<ChatTab>
             ),
             actions: [
               if (unlocked) ...[
+                // 새 대화는 나타났다 사라진다 — 맨 앞에 둬 아이콘들의 자리가 흔들리지 않게.
                 const _NewConversationAction(),
+                _HistoryAction(onPressed: () => unawaited(_openHistory())),
                 _SettingsAction(onOpenSettings: widget.onOpenSettings),
                 _ChatMenu(
-                  onHistory: () => unawaited(_openHistory()),
                   onWiki: () => unawaited(_openWiki()),
                   onWorkspace: () => unawaited(_openWorkspace()),
-                  onDistill: () => unawaited(_distill()),
                   onTemporary: _cubit.startTemporary,
                 ),
               ] else
@@ -357,9 +475,12 @@ class _ChatTabState extends State<ChatTab>
           ),
           body: DiaryLockGate(
             dismissPopups: widget.active,
-            child: _ChatBody(
-              active: widget.active,
-              onOpenSettings: widget.onOpenSettings,
+            child: RepositoryProvider<_SeedBox>.value(
+              value: _SeedBox(_seed),
+              child: _ChatBody(
+                active: widget.active,
+                onOpenSettings: widget.onOpenSettings,
+              ),
             ),
           ),
         ),
@@ -368,44 +489,28 @@ class _ChatTabState extends State<ChatTab>
   }
 }
 
-/// 풀린 동안의 ⋮ — 대화 목록 · 위키 · 작업 폴더 · 위키로 정리 · 임시 대화로 시작(쓸 수 있을 때) 아래에
-/// 물어보기 설정 · 앱 설정.
+/// 풀린 동안의 ⋮ — 위키 · 작업 폴더 · 임시 대화로 시작(쓸 수 있을 때) 아래에
+/// 물어보기 설정 · 앱 설정. 대화 목록은 자주 찾아 앱바 아이콘([_HistoryAction])으로 뺐다.
 class _ChatMenu extends StatelessWidget {
   const _ChatMenu({
-    required this.onHistory,
     required this.onWiki,
     required this.onWorkspace,
-    required this.onDistill,
     required this.onTemporary,
   });
 
-  final VoidCallback onHistory;
   final VoidCallback onWiki;
   final VoidCallback onWorkspace;
-  final VoidCallback onDistill;
   final VoidCallback onTemporary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (ready, distillable) = context.select<ChatCubit, (bool, bool)>(
-      (c) => (
-        c.state.access == ChatAccess.ready,
-        // 저장된 대화(턴이 있는 것)만 — 임시 대화 · 빈 대화 · 답하는 중엔 없다.
-        c.state.conversationId != null && !c.state.temporary && !c.state.busy,
-      ),
+    final ready = context.select<ChatCubit, bool>(
+      (c) => c.state.access == ChatAccess.ready,
     );
     return FeatureMenu(
       settings: SettingsTarget.chat,
       entries: [
-        // 키 · 동의 전엔 고른 대화를 열어도 보이지 않는다 — 임시 대화처럼 숨긴다.
-        if (ready)
-          FeatureMenuEntry(
-            key: const Key('chat-menu-history'),
-            label: l10n.walkChatHistoryTitle,
-            icon: Icons.history,
-            onTap: onHistory,
-          ),
         if (ready)
           FeatureMenuEntry(
             key: const Key('chat-menu-wiki'),
@@ -420,13 +525,6 @@ class _ChatMenu extends StatelessWidget {
             icon: Icons.folder_outlined,
             onTap: onWorkspace,
           ),
-        if (ready && distillable)
-          FeatureMenuEntry(
-            key: const Key('chat-menu-distill'),
-            label: l10n.walkChatWikiDistill,
-            icon: Icons.auto_awesome_outlined,
-            onTap: onDistill,
-          ),
         if (ready)
           FeatureMenuEntry(
             key: const Key('chat-menu-temporary'),
@@ -435,6 +533,27 @@ class _ChatMenu extends StatelessWidget {
             onTap: onTemporary,
           ),
       ],
+    );
+  }
+}
+
+/// 앱바 [대화 목록] 아이콘. 키 · 동의 전엔 고른 대화를 열어도 보이지 않는다 — 숨긴다.
+class _HistoryAction extends StatelessWidget {
+  const _HistoryAction({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = context.select<ChatCubit, bool>(
+      (c) => c.state.access == ChatAccess.ready,
+    );
+    if (!ready) return const SizedBox.shrink();
+    return IconButton(
+      key: const Key('chat-history-action'),
+      tooltip: AppLocalizations.of(context).walkChatHistoryTitle,
+      icon: const Icon(Icons.history),
+      onPressed: onPressed,
     );
   }
 }
@@ -828,11 +947,17 @@ class _ReadyBody extends StatelessWidget {
 
   final VoidCallback onOpenSettings;
 
+  /// 스낵바는 대화 영역 아래 끝 — 입력 줄 바로 위에 뜬다([AppSnackBarArea]). 탭 앱바 · 셸에서
+  /// 띄운 것도 이 탭이 보이면 여기로 온다.
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Expanded(child: _Conversation(onOpenSettings: onOpenSettings)),
+      Expanded(
+        child: AppSnackBarArea(
+          child: _Conversation(onOpenSettings: onOpenSettings),
+        ),
+      ),
       const _TemporaryBanner(),
       const _InputArea(),
     ],
@@ -919,7 +1044,7 @@ class _InputArea extends StatelessWidget {
   }
 }
 
-/// 대화가 비었으면 추천 질문, 아니면 말풍선 목록.
+/// 대화가 비었으면 추천 질문(아래에 이어가기 카드), 아니면 말풍선 목록.
 class _Conversation extends StatelessWidget {
   const _Conversation({required this.onOpenSettings});
 
@@ -932,9 +1057,140 @@ class _Conversation extends StatelessWidget {
     );
     if (empty) {
       final cubit = context.read<ChatCubit>();
-      return ChatSuggestionArea(onAsk: (q) => unawaited(cubit.send(q)));
+      final seed = context.read<_SeedBox>().notifier;
+      return ValueListenableBuilder<ChatSeed?>(
+        valueListenable: seed,
+        builder: (context, value, _) {
+          // 다른 기능이 채워 연 대화 — 그 기능의 질문 · 칩(예: 번역 결과에 대해).
+          if (value != null) {
+            return _SeedQuestions(
+              seed: value,
+              onAsk: (q) => unawaited(cubit.send(q)),
+              onOffer: () async {
+                final offer = value.offer;
+                if (offer == null) return;
+                // 한 번만 — 칩을 먼저 빼고 담는다.
+                seed.value = ChatSeed(
+                  files: value.files,
+                  questions: value.questions,
+                  onConversation: value.onConversation,
+                );
+                final file = await offer();
+                if (file != null) await cubit.addFiles([file]);
+              },
+            );
+          }
+          // 카드는 추천 질문 아래 · 입력칸 바로 위 — 추천 질문이 가운데 주인공으로 남고, 카드는
+          // 엄지 가까이에서 한 번 누르면 된다.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ChatSuggestionArea(
+                  onAsk: (q) => unawaited(cubit.send(q)),
+                ),
+              ),
+              const _ResumeSlot(),
+            ],
+          );
+        },
+      );
     }
     return _BubbleList(onOpenSettings: onOpenSettings);
+  }
+}
+
+/// [ChatSeed] 알림을 아래 위젯에 건넨다 — Provider 는 Listenable 을 바로 담지 못한다.
+class _SeedBox {
+  const _SeedBox(this.notifier);
+
+  final ValueNotifier<ChatSeed?> notifier;
+}
+
+/// 다른 기능이 채워 연 새 대화의 첫 화면 — 안내 한 줄 · 그 기능의 질문 칩 · 덧붙이기 칩(있으면).
+class _SeedQuestions extends StatelessWidget {
+  const _SeedQuestions({
+    required this.seed,
+    required this.onAsk,
+    required this.onOffer,
+  });
+
+  final ChatSeed seed;
+  final ValueChanged<String> onAsk;
+  final Future<void> Function() onOffer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final offerLabel = seed.offer == null ? null : seed.offerLabel;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.attach_file,
+              size: AppSpacing.xl,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.walkChatSeedPrompt,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                if (offerLabel != null)
+                  ActionChip(
+                    key: const Key('chat-seed-offer'),
+                    avatar: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(offerLabel),
+                    onPressed: () => unawaited(onOffer()),
+                  ),
+                for (final q in seed.questions)
+                  ActionChip(label: Text(q), onPressed: () => onAsk(q)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 첫 화면의 이어가기 카드 자리. 임시 대화 · 대화를 읽는 동안엔 비운다. 1시간 안에 고친 가장
+/// 최근 대화가 있을 때만 카드 한 장([ChatResumeCubit]).
+class _ResumeSlot extends StatelessWidget {
+  const _ResumeSlot();
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = context.select<ChatCubit, bool>(
+      (c) => c.state.temporary || c.state.loading,
+    );
+    if (hidden) return const SizedBox.shrink();
+    return BlocProvider(
+      create: (_) =>
+          ChatResumeCubit(getIt<ChatHistoryRepository>(), getIt<Clock>()),
+      child: BlocBuilder<ChatResumeCubit, Conversation?>(
+        builder: (context, conversation) {
+          if (conversation == null) return const SizedBox.shrink();
+          return ChatResumeCard(
+            conversation: conversation,
+            now: getIt<Clock>().now(),
+            onTap: () =>
+                unawaited(context.read<ChatCubit>().open(conversation.id)),
+          );
+        },
+      ),
+    );
   }
 }
 

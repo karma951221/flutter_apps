@@ -140,4 +140,27 @@ void main() {
       expect(prefs.storyAiVendor, isNull);
     });
   });
+
+  group('위치 자동 기록 · 장소 묶음 채우기(스펙 2026-12-17)', () {
+    test('기본은 자동 기록 켬 · 채우기 안 함, 타입이 다르면 기본값', () async {
+      final prefs = await _prefs({
+        PrefsDiaryPreferences.spotsBackfilledKey: 'yes',
+      });
+      expect(prefs.autoLocation, isTrue);
+      expect(prefs.spotsBackfilled, isFalse);
+    });
+
+    test('저장하고 새 인스턴스에서 다시 읽는다', () async {
+      final prefs = await _prefs();
+      await prefs.setAutoLocation(false);
+      await prefs.setSpotsBackfilled(true);
+
+      final reader = PrefsDiaryPreferences(
+        await SharedPreferences.getInstance(),
+      );
+      expect(reader.autoLocation, isFalse);
+      expect(reader.spotsBackfilled, isTrue);
+      expect(PrefsDiaryPreferences.autoLocationKey, 'walk.diary.autoLocation');
+    });
+  });
 }

@@ -18,7 +18,7 @@ import 'package:walk/presentation/alarm/cubit/alarm_edit_result.dart';
 import 'package:walk/presentation/alarm/cubit/alarm_save_result.dart';
 import 'package:walk/presentation/alarm/format/alarm_format.dart';
 import 'package:walk/presentation/alarm/page/alarm_edit_page.dart';
-import 'package:walk/presentation/alarm/page/alarm_sound_page.dart';
+import 'package:walk/presentation/alarm/widget/alarm_sound_sheet.dart';
 
 class _MockUseCase extends Mock implements AlarmUseCase {}
 
@@ -127,7 +127,17 @@ void main() {
   Alarm savedAlarm() => verify(() => useCase.save(captureAny())).captured.single as Alarm;
 
   bool saveEnabled(WidgetTester tester) =>
-      tester.widget<FilledButton>(find.widgetWithText(FilledButton, '저장')).onPressed != null;
+      tester.widget<AppButton>(find.byKey(const Key('alarm-save'))).onPressed != null;
+
+  final menuFinder = find.byWidgetPredicate((w) => w is AppOverflowMenu);
+
+  /// 앱바 ⋮ 를 열고 [label] 을 누른다.
+  Future<void> tapMenu(WidgetTester tester, String label) async {
+    await tester.tap(find.byTooltip('더보기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
 
   group('한 번 알람', () {
     testWidgets('새 한 번 알람은 0분 뒤 · 지금 시각 칩 · 저장 잠김 + 안내, 휠 · 요일은 없다', (tester) async {
@@ -236,8 +246,12 @@ void main() {
       expect(find.text('알람 수정'), findsOneWidget);
       expect(find.text('7시간 12분 뒤'), findsOneWidget);
       expect(find.text('내일 (월) 오전 7:00에 울림'), findsOneWidget);
-      expect(find.text('삭제'), findsOneWidget);
       expect(find.widgetWithText(TextField, '낮잠'), findsOneWidget);
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('삭제'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 300));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), '산책');
       await tester.tap(find.text('저장'));
@@ -490,7 +504,71 @@ void main() {
     });
   });
 
-  testWidgets('공통 아래쪽: 제목 · 알람음 · 체크 줄 · 저장 순서, 진동 토글은 없다', (tester) async {
+  group('앱바: 저장 · 삭제는 스크롤하지 않아도 닿는다', () {
+    testWidgets('저장은 앱바 글자 버튼이고 몸통에는 저장 · 삭제 버튼이 없다', (tester) async {
+      await pump(tester, const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
+
+      final save = find.byKey(const Key('alarm-save'));
+      expect(find.descendant(of: find.byType(AppBar), matching: save), findsOneWidget);
+      expect(tester.widget<AppButton>(save).compact, isTrue);
+      expect(
+        find.descendant(of: find.byType(ListView), matching: find.byType(AppButton)),
+        findsNothing,
+      );
+      expect(find.descendant(of: find.byType(ListView), matching: find.text('삭제')), findsNothing);
+    });
+
+    testWidgets('작은 화면에서 맨 아래까지 내리지 않아도 저장 · 삭제가 보인다', (tester) async {
+      answerSaveWithId();
+      when(() => useCase.delete(3)).thenAnswer((_) async => null);
+      await pump(
+        tester,
+        const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}),
+        size: const Size(360, 640),
+      );
+
+      // 몸통은 화면보다 길다 — 맨 아래 행은 스크롤해야 보인다.
+      expect(find.byKey(const Key('alarm-setting-remind-before')).hitTestable(), findsNothing);
+      expect(find.byKey(const Key('alarm-save')).hitTestable(), findsOneWidget);
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('삭제').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('삭제는 ⋮ 메뉴의 파괴적 항목(복제 아래)', (tester) async {
+      await pump(tester, const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
+
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('복제')).dy,
+        lessThan(tester.getTopLeft(find.text('삭제')).dy),
+      );
+      final menu = tester.widget<AppOverflowMenu<Object>>(menuFinder);
+      expect(
+        [for (final item in menu.items) (item.label, item.isDestructive)],
+        [('복제', false), ('삭제', true)],
+      );
+    });
+
+    testWidgets('저장 중에는 앱바에 진행 막대가 보이고 ⋮ 메뉴가 잠긴다', (tester) async {
+      final saving = Completer<Alarm>();
+      when(() => useCase.save(any())).thenAnswer((_) => saving.future);
+      await pump(tester, const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
+
+      await tester.tap(find.text('저장'));
+      await tester.pump();
+
+      expect(find.byKey(const Key('alarm-edit-busy')), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+      expect(tester.widget<AppOverflowMenu<Object>>(menuFinder).enabled, isFalse);
+      saving.complete(const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets('공통 아래쪽: 제목 · 소리 묶음(알람음 · 볼륨 · 점점 커지기 · 무음) · 울림 설정 묶음 순서', (tester) async {
     await pump(
       tester,
       const Alarm(
@@ -499,6 +577,8 @@ void main() {
         minute: 30,
         repeat: {Weekday.mon},
         sound: AlarmSound.bundled(BundledAlarmSounds.morning),
+        snoozeMinutes: 10,
+        autoStopMinutes: 5,
       ),
     );
 
@@ -507,52 +587,66 @@ void main() {
     expect(find.text('알람음'), findsOneWidget);
     expect(find.text('아침 차임'), findsOneWidget);
     expect(find.text('무음 · 진동 모드에선 진동만'), findsOneWidget);
-    expect(find.text('폰이 무음이나 진동 모드면 소리 없이 진동으로 울려요'), findsOneWidget);
+    expect(find.text('10분'), findsOneWidget);
+    expect(find.text('5분'), findsOneWidget);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('제목'), lessThan(top('알람음')));
-    expect(top('알람음'), lessThan(top('무음 · 진동 모드에선 진동만')));
-    expect(top('무음 · 진동 모드에선 진동만'), lessThan(top('저장')));
-    expect(find.text('진동'), findsNothing);
-    // 스위치는 무음 · 진동 줄 하나뿐 — 진동 켜기 줄은 없다.
-    expect(find.byType(Switch), findsOneWidget);
-  });
-
-  testWidgets('울림 설정은 체크 줄 아래 · 저장 위에 접혀 있고, 요약은 알람 값', (tester) async {
-    await pump(tester, _newRepeat.copyWith(id: 3, snoozeMinutes: 10, autoStopMinutes: 5));
-
-    expect(find.text('울림 설정'), findsOneWidget);
-    expect(find.text('볼륨 80% · 스누즈 10분 · 자동 멈춤 5분'), findsOneWidget);
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('제목'), lessThan(top('소리')));
+    expect(top('소리'), lessThan(top('알람음')));
+    expect(top('알람음'), lessThan(top('볼륨')));
+    expect(top('볼륨'), lessThan(top('점점 커지기')));
+    expect(top('점점 커지기'), lessThan(top('무음 · 진동 모드에선 진동만')));
     expect(top('무음 · 진동 모드에선 진동만'), lessThan(top('울림 설정')));
-    expect(top('울림 설정'), lessThan(top('저장')));
+    expect(top('울림 설정'), lessThan(top('스누즈 간격')));
+    expect(top('스누즈 간격'), lessThan(top('스누즈 횟수')));
+    expect(top('스누즈 횟수'), lessThan(top('자동 멈춤')));
+    expect(top('자동 멈춤'), lessThan(top('30분 전에 알려 주기')));
+    expect(find.text('진동'), findsNothing);
+    // 바꾸는 방법은 모두 시트 — 화면에 스위치 · 슬라이더 · 펼치는 영역 · 세그먼트가 없다.
+    expect(find.byType(Switch), findsNothing);
     expect(find.byType(Slider), findsNothing);
+    expect(find.byType(ExpansionTile), findsNothing);
+    expect(find.byType(SegmentedButton<int>), findsNothing);
   });
 
-  testWidgets('울림 설정을 펼쳐 고른 값으로 저장한다', (tester) async {
+  testWidgets('설정 행마다 바텀시트로 고르고, 고른 값으로 저장한다', (tester) async {
     answerSaveWithId();
     await pump(tester, _newRepeat);
 
-    await tester.tap(find.text('울림 설정'));
-    await tester.pumpAndSettle();
-    Finder segment(String group, String label) =>
-        find.descendant(of: find.byKey(Key('ring-$group')), matching: find.text(label));
-    await tester.tap(segment('fade', '30초'));
-    await tester.tap(segment('snooze-interval', '15분'));
-    await tester.tap(segment('snooze-limit', '3회'));
-    await tester.tap(segment('auto-stop', '10분'));
-    await tester.tap(find.text('30분 전에 알려 주기'));
-    await tester.pump();
-    expect(find.text('볼륨 80% · 스누즈 15분 · 자동 멈춤 10분'), findsOneWidget);
+    Future<void> choose(String row, String label) async {
+      await tester.ensureVisible(find.byKey(Key('alarm-setting-$row')));
+      await tester.tap(find.byKey(Key('alarm-setting-$row')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget, reason: row);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing, reason: row);
+    }
 
-    await tester.ensureVisible(find.text('저장'));
+    await choose('volume', '60%');
+    await choose('fade', '30초');
+    await choose('silent-when-muted', '켬');
+    await choose('snooze-interval', '15분');
+    await choose('snooze-limit', '3회');
+    await choose('auto-stop', '10분');
+    await choose('remind-before', '켬');
+    expect(find.text('60%'), findsOneWidget);
+    expect(find.text('30초'), findsOneWidget);
+
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
 
     final saved = savedAlarm();
     expect(
-      (saved.fadeSeconds, saved.snoozeMinutes, saved.snoozeLimit, saved.autoStopMinutes),
-      (30, 15, 3, 10),
+      (
+        saved.volumePercent,
+        saved.fadeSeconds,
+        saved.snoozeMinutes,
+        saved.snoozeLimit,
+        saved.autoStopMinutes,
+      ),
+      (60, 30, 15, 3, 10),
     );
+    expect(saved.silentWhenRingerMuted, isTrue);
     expect(saved.remindBefore, isTrue);
   });
 
@@ -561,27 +655,13 @@ void main() {
     await pump(tester, Alarm.draft());
 
     expect(find.text('울림 설정'), findsOneWidget);
+    expect(find.text('스누즈 간격'), findsOneWidget);
     await tester.tap(find.text('+1시간'));
     await tester.pump();
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
 
     verifyNever(calendar.ensureIfReminding);
-  });
-
-  testWidgets('체크 줄을 누르면 체크되고 그 값으로 저장한다', (tester) async {
-    answerSaveWithId();
-    await pump(tester, _newRepeat);
-
-    Switch silent() => tester.widget<Switch>(find.byKey(const Key('alarm-silent-when-muted')));
-    expect(silent().value, isFalse);
-    await tester.tap(find.text('무음 · 진동 모드에선 진동만'));
-    await tester.pump();
-    expect(silent().value, isTrue);
-
-    await tester.tap(find.text('저장'));
-    await tester.pumpAndSettle();
-    expect(savedAlarm().silentWhenRingerMuted, isTrue);
   });
 
   testWidgets('저장이 실패하면 머물고 오류 스낵바', (tester) async {
@@ -618,7 +698,7 @@ void main() {
 
     await tester.tap(find.text('저장'));
     await tester.pump();
-    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    await tester.tap(find.text('저장'), warnIfMissed: false);
     await tester.pump();
     saving.complete(const Alarm(id: 1, hour: 7, minute: 0, repeat: {Weekday.mon}));
     await tester.pumpAndSettle();
@@ -633,19 +713,20 @@ void main() {
     expect(find.text('아침 차임'), findsOneWidget);
   });
 
-  testWidgets('알람음 줄 → 선택 화면에서 고르면 줄에 반영되고 그 소리로 저장한다', (tester) async {
+  testWidgets('알람음 줄 → 선택 시트에서 고르면 줄에 반영되고 그 소리로 저장한다', (tester) async {
     when(() => useCase.save(any())).thenAnswer((i) async => i.positionalArguments.single as Alarm);
     await pump(tester, const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
 
     await tester.tap(find.text('알람음'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlarmSoundPage), findsOneWidget);
+    expect(find.byType(AlarmSoundSheet), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
     await tester.tap(find.text('비프'));
     await tester.pump();
     await tester.tap(find.text('선택'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlarmSoundPage), findsNothing);
+    expect(find.byType(AlarmSoundSheet), findsNothing);
     expect(find.text('비프'), findsOneWidget);
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
@@ -653,7 +734,7 @@ void main() {
     expect(savedAlarm().sound, const AlarmSound.bundled(BundledAlarmSounds.beep));
   });
 
-  testWidgets('선택 화면에서 그냥 돌아오면 알람음은 그대로', (tester) async {
+  testWidgets('선택 시트를 그냥 닫으면 알람음은 그대로', (tester) async {
     await pump(tester, const Alarm(id: 3, hour: 6, minute: 30, repeat: {Weekday.mon}));
 
     await tester.tap(find.text('알람음'));
@@ -689,14 +770,14 @@ void main() {
         await tester.tap(find.text('선택'));
       },
     ]) {
-      if (find.byType(AlarmSoundPage).evaluate().isEmpty) {
+      if (find.byType(AlarmSoundSheet).evaluate().isEmpty) {
         await tester.tap(find.text('알람음'));
         await tester.pumpAndSettle();
       }
       await back();
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlarmSoundPage), findsNothing);
+      expect(find.byType(AlarmSoundSheet), findsNothing);
       expect(titleFocused(), isFalse);
       expect(tester.testTextInput.isVisible, isFalse);
     }
@@ -710,8 +791,7 @@ void main() {
       when(() => useCase.delete(3)).thenAnswer((_) async => gone);
       final results = await pump(tester, alarm);
 
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
 
       verify(() => useCase.delete(3)).called(1);
       expect(find.byType(AlarmEditPage), findsNothing);
@@ -723,8 +803,7 @@ void main() {
       final results = await pump(tester, alarm);
 
       await tester.enterText(find.byType(TextField), '고치던 제목');
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
 
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(AlarmEditPage), findsNothing);
@@ -736,8 +815,7 @@ void main() {
       when(() => useCase.delete(3)).thenAnswer((_) async => null);
       final results = await pump(tester, alarm);
 
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
 
       expect(results, [null]);
     });
@@ -746,16 +824,14 @@ void main() {
       when(() => useCase.delete(3)).thenThrow(StateError('x'));
       final results = await pump(tester, alarm);
 
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
 
       expect(find.byType(AlarmEditPage), findsOneWidget);
       expect(find.text('알람을 저장하지 못했어요'), findsOneWidget);
       expect(results, isEmpty);
 
       when(() => useCase.delete(3)).thenAnswer((_) async => gone);
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
       expect(results, [const AlarmEditResult.deleted(gone)]);
     });
 
@@ -763,16 +839,13 @@ void main() {
       when(() => useCase.delete(3)).thenAnswer((_) async => gone);
       final results = await pump(tester, alarm);
 
-      await tester.tap(find.byTooltip('더보기'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('복제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '복제');
+      expect(find.byTooltip('더보기'), findsNothing);
       expect(find.text('삭제'), findsNothing);
 
       Navigator.of(tester.element(find.byType(AlarmEditPage))).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('삭제'));
-      await tester.pumpAndSettle();
+      await tapMenu(tester, '삭제');
 
       verify(() => useCase.delete(3)).called(1);
       expect(results, [const AlarmEditResult.deleted(gone)]);

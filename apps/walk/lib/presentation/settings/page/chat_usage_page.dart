@@ -5,16 +5,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../../domain/chat/chat_usage_log.dart';
+import '../../../domain/chat/chat_vendor.dart';
 import '../../../domain/chat/entity/chat_usage_summary.dart';
 import '../../../domain/chat/repository/chat_usage_repository.dart';
+import '../../../domain/chat/usage_cost/chat_cost_dashboard.dart';
+import '../../../domain/chat/usage_cost/chat_usage_feature.dart';
+import '../../../domain/chat/usage_cost/chat_usage_period.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
+import '../../theme/chat_vendor_colors.dart';
 import '../cubit/chat_usage_cubit.dart';
 import '../cubit/chat_usage_state.dart';
+import '../format/usage_cost_format.dart';
+import '../widget/usage_cost_chart.dart';
 
 enum _PageAction { clear }
 
-/// 물어보기 사용량 — 달마다 질문 수 · 토큰 합계와 모델별 줄. 금액은 보이지 않는다.
+/// 물어보기 · 일기 자동 생성 등 AI 기능의 추정 비용 — 일 · 주 · 월 막대(벤더별로 쌓음)와
+/// 고른 기간의 벤더별 · 기능별 · 모델별 줄. 금액은 단가표로 낸 추정치다.
 /// 물어보기 설정의 사용량 행이 `pushDiaryRoute` 로 연다(잠금 아래).
 class ChatUsagePage extends StatelessWidget {
   const ChatUsagePage({super.key});
@@ -77,18 +84,21 @@ class _ChatUsageView extends StatelessWidget {
           ),
           body: ListView(
             children: [
-              _MonthBar(
-                year: state.year,
-                month: state.month,
-                onPrevious: cubit.canGoBack ? cubit.previousMonth : null,
-                onNext: cubit.canGoForward ? cubit.nextMonth : null,
+              _PeriodSwitch(
+                period: state.period,
+                onChanged: state.loading ? null : cubit.setPeriod,
               ),
               ..._content(context, state, l10n),
               AppFootnote(
-                l10n.walkChatUsageCostNote,
+                l10n.walkChatCostEstimateNote(
+                  DateFormat.yMMMd(
+                    l10n.localeName,
+                  ).format(cubit.prices.pricesAsOf),
+                ),
+                key: const Key('usage-cost-estimate-note'),
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
-                  AppSpacing.md,
+                  AppSpacing.xs,
                   AppSpacing.md,
                   AppSpacing.lg,
                 ),
@@ -105,13 +115,16 @@ class _ChatUsageView extends StatelessWidget {
     ChatUsageState state,
     AppLocalizations l10n,
   ) {
-    final usage = state.usage;
-    if (state.loading && usage == null) {
+    if (state.loading && state.buckets.isEmpty) {
+      // 목록 안이라 높이를 정해 준다(AppLoading 은 남은 자리를 채운다).
       return const [
-        Padding(padding: EdgeInsets.all(AppSpacing.lg), child: AppLoading()),
+        SizedBox(
+          height: UsageCostChart.chartHeight,
+          child: AppLoading(delayed: true),
+        ),
       ];
     }
-    if (usage == null) {
+    if (state.failed) {
       return [
         AppPlaceholder(
           icon: Icons.error_outline,
@@ -119,42 +132,65 @@ class _ChatUsageView extends StatelessWidget {
         ),
       ];
     }
-    if (usage.rows.isEmpty) {
+    if (!state.hasUsage) {
       return [
         AppPlaceholder(
           icon: Icons.bar_chart_outlined,
-          message: l10n.walkChatUsageEmpty,
+          message: l10n.walkChatCostEmpty,
         ),
       ];
     }
-    final number = NumberFormat.decimalPattern(l10n.localeName);
-    final totals = usage.totals;
+    final cubit = context.read<ChatUsageCubit>();
+    final labels = _Labels(l10n, state.period);
+    final bucket = state.selectedBucket!;
     return [
-      AppSectionHeader(l10n.walkChatUsageTotals),
-      for (final (key, label, value) in [
-        ('questions', l10n.walkChatUsageQuestions, totals.questions),
-        ('input', l10n.walkChatUsageInput, totals.inputTokens),
-        ('output', l10n.walkChatUsageOutput, totals.outputTokens),
-        ('cache-read', l10n.walkChatUsageCacheRead, totals.cacheReadTokens),
-      ])
-        AppListTile(
-          key: Key('chat-usage-$key'),
-          title: Text(label),
-          trailing: Text(number.format(value)),
-        ),
-      AppSectionHeader(l10n.walkChatUsageByModel),
-      for (final row in usage.rows) _ModelRow(row: row, number: number),
-      ..._wiki(usage.wiki, l10n, number),
+      _Headline(state: state),
+      const SizedBox(height: AppSpacing.md),
+      UsageCostChart(
+        buckets: state.buckets,
+        selected: state.selected,
+        onSelect: cubit.select,
+        labelOf: labels.full,
+        axisLabelOf: labels.axis,
+      ),
+      _Legend(buckets: state.buckets),
+      _SelectedTitle(label: labels.full(bucket), cost: bucket.total),
+      if (bucket.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            l10n.walkChatCostEmptyBucket,
+            key: const Key('usage-cost-empty-bucket'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        )
+      else ...[
+        AppSectionHeader(l10n.walkChatCostByVendor),
+        for (final line in bucket.vendors) _CostLineTile(line: line),
+        AppSectionHeader(l10n.walkChatCostByFeature),
+        for (final line in bucket.features) _CostLineTile(line: line),
+        AppSectionHeader(l10n.walkChatUsageByModel),
+        for (final line in bucket.models) _CostLineTile(line: line),
+        if (bucket.total.unpricedRequests > 0)
+          AppFootnote(
+            l10n.walkChatCostUnpricedNote(
+              NumberFormat.decimalPattern(
+                l10n.localeName,
+              ).format(bucket.total.unpricedRequests),
+            ),
+            key: const Key('usage-cost-unpriced-note'),
+          ),
+      ],
+      ..._wiki(state.wiki, l10n),
     ];
   }
 
-  /// 위키 절 — 질문당 평균 색인, read_wiki 를 부른 질문 비율. 질문이 없으면 없다.
-  List<Widget> _wiki(
-    ChatUsageWikiStats wiki,
-    AppLocalizations l10n,
-    NumberFormat number,
-  ) {
+  /// 위키 절 — 고른 기간의 질문당 평균 색인, read_wiki 를 부른 질문 비율. 질문이 없으면 없다.
+  List<Widget> _wiki(ChatUsageWikiStats wiki, AppLocalizations l10n) {
     if (wiki.questions == 0) return const [];
+    final number = NumberFormat.decimalPattern(l10n.localeName);
     // 평균 메모 수는 소수 한 자리까지("23.5"), 정수면 소수점 없이.
     final notes = NumberFormat.decimalPattern(l10n.localeName)
       ..maximumFractionDigits = 1;
@@ -184,50 +220,134 @@ class _ChatUsageView extends StatelessWidget {
   }
 }
 
-/// ‹ 2026년 11월 › — 보관 기간(13개월)과 이번 달 밖으로는 버튼이 꺼진다.
-class _MonthBar extends StatelessWidget {
-  const _MonthBar({
-    required this.year,
-    required this.month,
-    required this.onPrevious,
-    required this.onNext,
-  });
+/// 기간 이름 — 상세 제목 · 스크린 리더용 [full] 과 가로축용 [axis].
+final class _Labels {
+  _Labels(this.l10n, this.period);
 
-  final int year;
-  final int month;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
+  final AppLocalizations l10n;
+  final ChatUsagePeriod period;
+
+  String get _locale => l10n.localeName;
+
+  String full(ChatCostBucket b) => switch (period) {
+    ChatUsagePeriod.day => DateFormat.MMMEd(_locale).format(b.start),
+    ChatUsagePeriod.week => l10n.walkChatCostRange(
+      DateFormat.MMMd(_locale).format(b.start),
+      DateFormat.MMMd(
+        _locale,
+      ).format(DateTime(b.end.year, b.end.month, b.end.day - 1)),
+    ),
+    ChatUsagePeriod.month => DateFormat.yMMMM(_locale).format(b.start),
+  };
+
+  String axis(ChatCostBucket b) => switch (period) {
+    ChatUsagePeriod.day ||
+    ChatUsagePeriod.week => DateFormat.Md(_locale).format(b.start),
+    ChatUsagePeriod.month => DateFormat.yMMM(_locale).format(b.start),
+  };
+}
+
+/// 일 · 주 · 월.
+class _PeriodSwitch extends StatelessWidget {
+  const _PeriodSwitch({required this.period, required this.onChanged});
+
+  final ChatUsagePeriod period;
+  final ValueChanged<ChatUsagePeriod>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
       ),
-      child: Row(
+      child: SegmentedButton<ChatUsagePeriod>(
+        key: const Key('usage-cost-period'),
+        segments: [
+          ButtonSegment(
+            value: ChatUsagePeriod.day,
+            label: Text(l10n.walkChatCostPeriodDay),
+          ),
+          ButtonSegment(
+            value: ChatUsagePeriod.week,
+            label: Text(l10n.walkChatCostPeriodWeek),
+          ),
+          ButtonSegment(
+            value: ChatUsagePeriod.month,
+            label: Text(l10n.walkChatCostPeriodMonth),
+          ),
+        ],
+        selected: {period},
+        showSelectedIcon: false,
+        onSelectionChanged: onChanged == null
+            ? null
+            : (selected) => onChanged!(selected.first),
+      ),
+    );
+  }
+}
+
+/// 이번 기간 추정 비용(크게)과 지난 기간 금액 · 차이.
+class _Headline extends StatelessWidget {
+  const _Headline({required this.state});
+
+  final ChatUsageState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final (current, previous) = switch (state.period) {
+      ChatUsagePeriod.day => (
+        l10n.walkChatCostCurrentDay,
+        l10n.walkChatCostPreviousDay,
+      ),
+      ChatUsagePeriod.week => (
+        l10n.walkChatCostCurrentWeek,
+        l10n.walkChatCostPreviousWeek,
+      ),
+      ChatUsagePeriod.month => (
+        l10n.walkChatCostCurrentMonth,
+        l10n.walkChatCostPreviousMonth,
+      ),
+    };
+    final now = state.current!.total;
+    final before = state.previous?.total ?? UsageCost.zero;
+    final diff = now.knownUsd - before.knownUsd;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            key: const Key('chat-usage-prev'),
-            icon: const Icon(Icons.chevron_left),
-            tooltip: l10n.walkChatUsagePrevMonth,
-            onPressed: onPrevious,
+          Text(
+            l10n.walkChatCostHeadline(current),
+            style: theme.textTheme.bodyMedium?.copyWith(color: muted),
           ),
-          Expanded(
-            child: Text(
-              DateFormat.yMMMM(l10n.localeName).format(DateTime(year, month)),
-              key: const Key('chat-usage-month'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-            ),
+          Text(
+            _amount(now, locale),
+            key: const Key('usage-cost-headline'),
+            style: theme.textTheme.headlineMedium,
           ),
-          IconButton(
-            key: const Key('chat-usage-next'),
-            icon: const Icon(Icons.chevron_right),
-            tooltip: l10n.walkChatUsageNextMonth,
-            onPressed: onNext,
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              Text(
+                l10n.walkChatCostPrevious(previous, _amount(before, locale)),
+                key: const Key('usage-cost-previous'),
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+              if (!now.isUnknown && !before.isUnknown)
+                Text(
+                  UsageCostFormat.signedUsd(diff, locale),
+                  key: const Key('usage-cost-diff'),
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+            ],
           ),
         ],
       ),
@@ -235,52 +355,165 @@ class _MonthBar extends StatelessWidget {
   }
 }
 
-/// `Anthropic · claude-… (· 위키 정리 | · 일기 초안)` / `질문 n · 입력 n · 출력 n`.
-class _ModelRow extends StatelessWidget {
-  const _ModelRow({required this.row, required this.number});
+String _amount(UsageCost cost, String locale) => cost.isUnknown
+    ? UsageCostFormat.unknown
+    : UsageCostFormat.usd(cost.knownUsd, locale);
 
-  final ChatUsageModelRow row;
-  final NumberFormat number;
+/// 그래프 범례 — 그래프에 나온 벤더만, 색 네모 + 이름.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.buckets});
+
+  final List<ChatCostBucket> buckets;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final title = StringBuffer(
-      '${chatVendorName(l10n, row.vendor)} · ${row.model}',
-    );
-    switch (row.purpose) {
-      case ChatUsagePurpose.chat:
-        break;
-      case ChatUsagePurpose.wikiDistill:
-        title.write(' · ${l10n.walkChatUsageWikiDistill}');
-      case ChatUsagePurpose.diaryDraft:
-        title.write(' · ${l10n.walkChatUsageDiaryDraft}');
-      case ChatUsagePurpose.chatSuggest:
-        title.write(' · ${l10n.walkChatUsageChatSuggest}');
-      case ChatUsagePurpose.storyClassify:
-        title.write(' · ${l10n.walkChatUsageStoryClassify}');
-      case ChatUsagePurpose.imageGenerate:
-        title.write(' · ${l10n.walkChatUsageImageGenerate}');
-      case ChatUsagePurpose.autoMemory:
-        title.write(' · ${l10n.walkChatUsageAutoMemory}');
-      case ChatUsagePurpose.todoParse:
-        title.write(' · ${l10n.walkChatUsageTodoParse}');
-      case ChatUsagePurpose.aiFill:
-        title.write(' · ${l10n.walkChatUsageAiFill}');
-      case ChatUsagePurpose.personaLearn:
-        title.write(' · ${l10n.walkChatUsagePersonaLearn}');
-      case ChatUsagePurpose.personaImport:
-        title.write(' · ${l10n.walkChatUsagePersonaImport}');
-    }
-    return AppListTile(
-      title: Text(title.toString()),
-      subtitle: Text(
-        l10n.walkChatUsageModelLine(
-          number.format(row.questions),
-          number.format(row.inputTokens),
-          number.format(row.outputTokens),
-        ),
+    final theme = Theme.of(context);
+    final colors = ChatVendorColors.of(context);
+    final shown = {
+      for (final b in buckets)
+        for (final line in b.vendors)
+          if (line.cost.knownUsd > 0) line.vendor!,
+    };
+    if (shown.isEmpty) return const SizedBox(height: AppSpacing.sm);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final vendor in ChatVendor.values)
+            if (shown.contains(vendor))
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Swatch(color: colors.colorOf(vendor)),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    chatVendorName(l10n, vendor),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+        ],
       ),
     );
   }
 }
+
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: AppSpacing.md - AppSpacing.xs,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm / 4)),
+      ),
+    ),
+  );
+}
+
+/// 고른 기간 이름과 그 기간 합계.
+class _SelectedTitle extends StatelessWidget {
+  const _SelectedTitle({required this.label, required this.cost});
+
+  final String label;
+  final UsageCost cost;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = AppLocalizations.of(context).localeName;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+        0,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        children: [
+          Text(
+            label,
+            key: const Key('usage-cost-selected-label'),
+            style: theme.textTheme.titleMedium,
+          ),
+          Text(
+            _amount(cost, locale),
+            key: const Key('usage-cost-selected-total'),
+            style: theme.textTheme.titleMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 벤더 · 기능 · 모델 한 줄 — 이름 / 요청 · 입력 · 출력 / 금액(모르면 —).
+class _CostLineTile extends StatelessWidget {
+  const _CostLineTile({required this.line});
+
+  final ChatCostLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
+    final number = NumberFormat.decimalPattern(locale);
+    final vendor = line.vendor;
+    final feature = line.feature;
+    final model = line.model;
+    final String title;
+    final String key;
+    Widget? leading;
+    if (model != null) {
+      title = model;
+      key = 'usage-cost-model-$model';
+    } else if (feature != null) {
+      title = _featureName(l10n, feature);
+      key = 'usage-cost-feature-${feature.name}';
+    } else {
+      title = chatVendorName(l10n, vendor!);
+      key = 'usage-cost-vendor-${vendor.name}';
+      leading = _Swatch(color: ChatVendorColors.of(context).colorOf(vendor));
+    }
+    return AppListTile(
+      key: Key(key),
+      leading: leading,
+      title: Text(title),
+      subtitle: Text(
+        l10n.walkChatCostLine(
+          number.format(line.requests),
+          number.format(line.inputTokens),
+          number.format(line.outputTokens),
+        ),
+      ),
+      trailing: Text(
+        _amount(line.cost, locale),
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+    );
+  }
+}
+
+String _featureName(AppLocalizations l10n, ChatUsageFeature feature) =>
+    switch (feature) {
+      ChatUsageFeature.chat => l10n.walkChatCostFeatureChat,
+      ChatUsageFeature.diary => l10n.walkChatCostFeatureDiary,
+      ChatUsageFeature.memory => l10n.walkChatCostFeatureMemory,
+      ChatUsageFeature.image => l10n.walkChatCostFeatureImage,
+      ChatUsageFeature.translate => l10n.walkChatCostFeatureTranslate,
+      ChatUsageFeature.other => l10n.walkChatCostFeatureOther,
+    };

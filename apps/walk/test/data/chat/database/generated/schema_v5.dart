@@ -59,14 +59,6 @@ class Conversations extends Table
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
-  late final GeneratedColumn<int> personaSeq = GeneratedColumn<int>(
-    'persona_seq',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -75,7 +67,6 @@ class Conversations extends Table
     createdAt,
     updatedAt,
     memorizedSeq,
-    personaSeq,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -112,10 +103,6 @@ class Conversations extends Table
         DriftSqlType.int,
         data['${effectivePrefix}memorized_seq'],
       ),
-      personaSeq: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}persona_seq'],
-      ),
     );
   }
 
@@ -138,7 +125,6 @@ class ConversationsData extends DataClass
   final String createdAt;
   final String updatedAt;
   final int? memorizedSeq;
-  final int? personaSeq;
   const ConversationsData({
     required this.id,
     required this.title,
@@ -146,7 +132,6 @@ class ConversationsData extends DataClass
     required this.createdAt,
     required this.updatedAt,
     this.memorizedSeq,
-    this.personaSeq,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -158,9 +143,6 @@ class ConversationsData extends DataClass
     map['updated_at'] = Variable<String>(updatedAt);
     if (!nullToAbsent || memorizedSeq != null) {
       map['memorized_seq'] = Variable<int>(memorizedSeq);
-    }
-    if (!nullToAbsent || personaSeq != null) {
-      map['persona_seq'] = Variable<int>(personaSeq);
     }
     return map;
   }
@@ -175,9 +157,6 @@ class ConversationsData extends DataClass
       memorizedSeq: memorizedSeq == null && nullToAbsent
           ? const Value.absent()
           : Value(memorizedSeq),
-      personaSeq: personaSeq == null && nullToAbsent
-          ? const Value.absent()
-          : Value(personaSeq),
     );
   }
 
@@ -193,7 +172,6 @@ class ConversationsData extends DataClass
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       memorizedSeq: serializer.fromJson<int?>(json['memorizedSeq']),
-      personaSeq: serializer.fromJson<int?>(json['personaSeq']),
     );
   }
   @override
@@ -206,7 +184,6 @@ class ConversationsData extends DataClass
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'memorizedSeq': serializer.toJson<int?>(memorizedSeq),
-      'personaSeq': serializer.toJson<int?>(personaSeq),
     };
   }
 
@@ -217,7 +194,6 @@ class ConversationsData extends DataClass
     String? createdAt,
     String? updatedAt,
     Value<int?> memorizedSeq = const Value.absent(),
-    Value<int?> personaSeq = const Value.absent(),
   }) => ConversationsData(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -225,7 +201,6 @@ class ConversationsData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     memorizedSeq: memorizedSeq.present ? memorizedSeq.value : this.memorizedSeq,
-    personaSeq: personaSeq.present ? personaSeq.value : this.personaSeq,
   );
   ConversationsData copyWithCompanion(ConversationsCompanion data) {
     return ConversationsData(
@@ -239,9 +214,6 @@ class ConversationsData extends DataClass
       memorizedSeq: data.memorizedSeq.present
           ? data.memorizedSeq.value
           : this.memorizedSeq,
-      personaSeq: data.personaSeq.present
-          ? data.personaSeq.value
-          : this.personaSeq,
     );
   }
 
@@ -253,22 +225,14 @@ class ConversationsData extends DataClass
           ..write('titleEdited: $titleEdited, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('memorizedSeq: $memorizedSeq, ')
-          ..write('personaSeq: $personaSeq')
+          ..write('memorizedSeq: $memorizedSeq')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    title,
-    titleEdited,
-    createdAt,
-    updatedAt,
-    memorizedSeq,
-    personaSeq,
-  );
+  int get hashCode =>
+      Object.hash(id, title, titleEdited, createdAt, updatedAt, memorizedSeq);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -278,8 +242,7 @@ class ConversationsData extends DataClass
           other.titleEdited == this.titleEdited &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.memorizedSeq == this.memorizedSeq &&
-          other.personaSeq == this.personaSeq);
+          other.memorizedSeq == this.memorizedSeq);
 }
 
 class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
@@ -289,7 +252,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
   final Value<String> createdAt;
   final Value<String> updatedAt;
   final Value<int?> memorizedSeq;
-  final Value<int?> personaSeq;
   final Value<int> rowid;
   const ConversationsCompanion({
     this.id = const Value.absent(),
@@ -298,7 +260,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.memorizedSeq = const Value.absent(),
-    this.personaSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationsCompanion.insert({
@@ -308,7 +269,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
     required String createdAt,
     required String updatedAt,
     this.memorizedSeq = const Value.absent(),
-    this.personaSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -321,7 +281,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<int>? memorizedSeq,
-    Expression<int>? personaSeq,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -331,7 +290,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (memorizedSeq != null) 'memorized_seq': memorizedSeq,
-      if (personaSeq != null) 'persona_seq': personaSeq,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -343,7 +301,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
     Value<String>? createdAt,
     Value<String>? updatedAt,
     Value<int?>? memorizedSeq,
-    Value<int?>? personaSeq,
     Value<int>? rowid,
   }) {
     return ConversationsCompanion(
@@ -353,7 +310,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       memorizedSeq: memorizedSeq ?? this.memorizedSeq,
-      personaSeq: personaSeq ?? this.personaSeq,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -379,9 +335,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
     if (memorizedSeq.present) {
       map['memorized_seq'] = Variable<int>(memorizedSeq.value);
     }
-    if (personaSeq.present) {
-      map['persona_seq'] = Variable<int>(personaSeq.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -397,7 +350,6 @@ class ConversationsCompanion extends UpdateCompanion<ConversationsData> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('memorizedSeq: $memorizedSeq, ')
-          ..write('personaSeq: $personaSeq, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -492,46 +444,6 @@ class ChatTurns extends Table with TableInfo<ChatTurns, ChatTurnsData> {
     $customConstraints: 'NOT NULL DEFAULT \'[]\'',
     defaultValue: const CustomExpression('\'[]\''),
   );
-  late final GeneratedColumn<String> rating = GeneratedColumn<String>(
-    'rating',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
-  late final GeneratedColumn<String> dislikeReasons = GeneratedColumn<String>(
-    'dislike_reasons',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
-  late final GeneratedColumn<String> feedbackNote = GeneratedColumn<String>(
-    'feedback_note',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
-  late final GeneratedColumn<String> ratedAt = GeneratedColumn<String>(
-    'rated_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
-  late final GeneratedColumn<String> learnedRating = GeneratedColumn<String>(
-    'learned_rating',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
   @override
   List<GeneratedColumn> get $columns => [
     conversationId,
@@ -544,11 +456,6 @@ class ChatTurns extends Table with TableInfo<ChatTurns, ChatTurnsData> {
     model,
     askedAt,
     attachments,
-    rating,
-    dislikeReasons,
-    feedbackNote,
-    ratedAt,
-    learnedRating,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -601,26 +508,6 @@ class ChatTurns extends Table with TableInfo<ChatTurns, ChatTurnsData> {
         DriftSqlType.string,
         data['${effectivePrefix}attachments'],
       )!,
-      rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}rating'],
-      ),
-      dislikeReasons: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dislike_reasons'],
-      ),
-      feedbackNote: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}feedback_note'],
-      ),
-      ratedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}rated_at'],
-      ),
-      learnedRating: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}learned_rating'],
-      ),
     );
   }
 
@@ -648,11 +535,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
   final String model;
   final String askedAt;
   final String attachments;
-  final String? rating;
-  final String? dislikeReasons;
-  final String? feedbackNote;
-  final String? ratedAt;
-  final String? learnedRating;
   const ChatTurnsData({
     required this.conversationId,
     required this.seq,
@@ -664,11 +546,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
     required this.model,
     required this.askedAt,
     required this.attachments,
-    this.rating,
-    this.dislikeReasons,
-    this.feedbackNote,
-    this.ratedAt,
-    this.learnedRating,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -683,21 +560,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
     map['model'] = Variable<String>(model);
     map['asked_at'] = Variable<String>(askedAt);
     map['attachments'] = Variable<String>(attachments);
-    if (!nullToAbsent || rating != null) {
-      map['rating'] = Variable<String>(rating);
-    }
-    if (!nullToAbsent || dislikeReasons != null) {
-      map['dislike_reasons'] = Variable<String>(dislikeReasons);
-    }
-    if (!nullToAbsent || feedbackNote != null) {
-      map['feedback_note'] = Variable<String>(feedbackNote);
-    }
-    if (!nullToAbsent || ratedAt != null) {
-      map['rated_at'] = Variable<String>(ratedAt);
-    }
-    if (!nullToAbsent || learnedRating != null) {
-      map['learned_rating'] = Variable<String>(learnedRating);
-    }
     return map;
   }
 
@@ -713,21 +575,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
       model: Value(model),
       askedAt: Value(askedAt),
       attachments: Value(attachments),
-      rating: rating == null && nullToAbsent
-          ? const Value.absent()
-          : Value(rating),
-      dislikeReasons: dislikeReasons == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dislikeReasons),
-      feedbackNote: feedbackNote == null && nullToAbsent
-          ? const Value.absent()
-          : Value(feedbackNote),
-      ratedAt: ratedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(ratedAt),
-      learnedRating: learnedRating == null && nullToAbsent
-          ? const Value.absent()
-          : Value(learnedRating),
     );
   }
 
@@ -747,11 +594,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
       model: serializer.fromJson<String>(json['model']),
       askedAt: serializer.fromJson<String>(json['askedAt']),
       attachments: serializer.fromJson<String>(json['attachments']),
-      rating: serializer.fromJson<String?>(json['rating']),
-      dislikeReasons: serializer.fromJson<String?>(json['dislikeReasons']),
-      feedbackNote: serializer.fromJson<String?>(json['feedbackNote']),
-      ratedAt: serializer.fromJson<String?>(json['ratedAt']),
-      learnedRating: serializer.fromJson<String?>(json['learnedRating']),
     );
   }
   @override
@@ -768,11 +610,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
       'model': serializer.toJson<String>(model),
       'askedAt': serializer.toJson<String>(askedAt),
       'attachments': serializer.toJson<String>(attachments),
-      'rating': serializer.toJson<String?>(rating),
-      'dislikeReasons': serializer.toJson<String?>(dislikeReasons),
-      'feedbackNote': serializer.toJson<String?>(feedbackNote),
-      'ratedAt': serializer.toJson<String?>(ratedAt),
-      'learnedRating': serializer.toJson<String?>(learnedRating),
     };
   }
 
@@ -787,11 +624,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
     String? model,
     String? askedAt,
     String? attachments,
-    Value<String?> rating = const Value.absent(),
-    Value<String?> dislikeReasons = const Value.absent(),
-    Value<String?> feedbackNote = const Value.absent(),
-    Value<String?> ratedAt = const Value.absent(),
-    Value<String?> learnedRating = const Value.absent(),
   }) => ChatTurnsData(
     conversationId: conversationId ?? this.conversationId,
     seq: seq ?? this.seq,
@@ -803,15 +635,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
     model: model ?? this.model,
     askedAt: askedAt ?? this.askedAt,
     attachments: attachments ?? this.attachments,
-    rating: rating.present ? rating.value : this.rating,
-    dislikeReasons: dislikeReasons.present
-        ? dislikeReasons.value
-        : this.dislikeReasons,
-    feedbackNote: feedbackNote.present ? feedbackNote.value : this.feedbackNote,
-    ratedAt: ratedAt.present ? ratedAt.value : this.ratedAt,
-    learnedRating: learnedRating.present
-        ? learnedRating.value
-        : this.learnedRating,
   );
   ChatTurnsData copyWithCompanion(ChatTurnsCompanion data) {
     return ChatTurnsData(
@@ -831,17 +654,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
       attachments: data.attachments.present
           ? data.attachments.value
           : this.attachments,
-      rating: data.rating.present ? data.rating.value : this.rating,
-      dislikeReasons: data.dislikeReasons.present
-          ? data.dislikeReasons.value
-          : this.dislikeReasons,
-      feedbackNote: data.feedbackNote.present
-          ? data.feedbackNote.value
-          : this.feedbackNote,
-      ratedAt: data.ratedAt.present ? data.ratedAt.value : this.ratedAt,
-      learnedRating: data.learnedRating.present
-          ? data.learnedRating.value
-          : this.learnedRating,
     );
   }
 
@@ -857,12 +669,7 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
           ..write('vendor: $vendor, ')
           ..write('model: $model, ')
           ..write('askedAt: $askedAt, ')
-          ..write('attachments: $attachments, ')
-          ..write('rating: $rating, ')
-          ..write('dislikeReasons: $dislikeReasons, ')
-          ..write('feedbackNote: $feedbackNote, ')
-          ..write('ratedAt: $ratedAt, ')
-          ..write('learnedRating: $learnedRating')
+          ..write('attachments: $attachments')
           ..write(')'))
         .toString();
   }
@@ -879,11 +686,6 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
     model,
     askedAt,
     attachments,
-    rating,
-    dislikeReasons,
-    feedbackNote,
-    ratedAt,
-    learnedRating,
   );
   @override
   bool operator ==(Object other) =>
@@ -898,12 +700,7 @@ class ChatTurnsData extends DataClass implements Insertable<ChatTurnsData> {
           other.vendor == this.vendor &&
           other.model == this.model &&
           other.askedAt == this.askedAt &&
-          other.attachments == this.attachments &&
-          other.rating == this.rating &&
-          other.dislikeReasons == this.dislikeReasons &&
-          other.feedbackNote == this.feedbackNote &&
-          other.ratedAt == this.ratedAt &&
-          other.learnedRating == this.learnedRating);
+          other.attachments == this.attachments);
 }
 
 class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
@@ -917,11 +714,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
   final Value<String> model;
   final Value<String> askedAt;
   final Value<String> attachments;
-  final Value<String?> rating;
-  final Value<String?> dislikeReasons;
-  final Value<String?> feedbackNote;
-  final Value<String?> ratedAt;
-  final Value<String?> learnedRating;
   final Value<int> rowid;
   const ChatTurnsCompanion({
     this.conversationId = const Value.absent(),
@@ -934,11 +726,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
     this.model = const Value.absent(),
     this.askedAt = const Value.absent(),
     this.attachments = const Value.absent(),
-    this.rating = const Value.absent(),
-    this.dislikeReasons = const Value.absent(),
-    this.feedbackNote = const Value.absent(),
-    this.ratedAt = const Value.absent(),
-    this.learnedRating = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ChatTurnsCompanion.insert({
@@ -952,11 +739,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
     required String model,
     required String askedAt,
     this.attachments = const Value.absent(),
-    this.rating = const Value.absent(),
-    this.dislikeReasons = const Value.absent(),
-    this.feedbackNote = const Value.absent(),
-    this.ratedAt = const Value.absent(),
-    this.learnedRating = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : conversationId = Value(conversationId),
        seq = Value(seq),
@@ -977,11 +759,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
     Expression<String>? model,
     Expression<String>? askedAt,
     Expression<String>? attachments,
-    Expression<String>? rating,
-    Expression<String>? dislikeReasons,
-    Expression<String>? feedbackNote,
-    Expression<String>? ratedAt,
-    Expression<String>? learnedRating,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -995,11 +772,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
       if (model != null) 'model': model,
       if (askedAt != null) 'asked_at': askedAt,
       if (attachments != null) 'attachments': attachments,
-      if (rating != null) 'rating': rating,
-      if (dislikeReasons != null) 'dislike_reasons': dislikeReasons,
-      if (feedbackNote != null) 'feedback_note': feedbackNote,
-      if (ratedAt != null) 'rated_at': ratedAt,
-      if (learnedRating != null) 'learned_rating': learnedRating,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1015,11 +787,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
     Value<String>? model,
     Value<String>? askedAt,
     Value<String>? attachments,
-    Value<String?>? rating,
-    Value<String?>? dislikeReasons,
-    Value<String?>? feedbackNote,
-    Value<String?>? ratedAt,
-    Value<String?>? learnedRating,
     Value<int>? rowid,
   }) {
     return ChatTurnsCompanion(
@@ -1033,11 +800,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
       model: model ?? this.model,
       askedAt: askedAt ?? this.askedAt,
       attachments: attachments ?? this.attachments,
-      rating: rating ?? this.rating,
-      dislikeReasons: dislikeReasons ?? this.dislikeReasons,
-      feedbackNote: feedbackNote ?? this.feedbackNote,
-      ratedAt: ratedAt ?? this.ratedAt,
-      learnedRating: learnedRating ?? this.learnedRating,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1075,21 +837,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
     if (attachments.present) {
       map['attachments'] = Variable<String>(attachments.value);
     }
-    if (rating.present) {
-      map['rating'] = Variable<String>(rating.value);
-    }
-    if (dislikeReasons.present) {
-      map['dislike_reasons'] = Variable<String>(dislikeReasons.value);
-    }
-    if (feedbackNote.present) {
-      map['feedback_note'] = Variable<String>(feedbackNote.value);
-    }
-    if (ratedAt.present) {
-      map['rated_at'] = Variable<String>(ratedAt.value);
-    }
-    if (learnedRating.present) {
-      map['learned_rating'] = Variable<String>(learnedRating.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1109,11 +856,6 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnsData> {
           ..write('model: $model, ')
           ..write('askedAt: $askedAt, ')
           ..write('attachments: $attachments, ')
-          ..write('rating: $rating, ')
-          ..write('dislikeReasons: $dislikeReasons, ')
-          ..write('feedbackNote: $feedbackNote, ')
-          ..write('ratedAt: $ratedAt, ')
-          ..write('learnedRating: $learnedRating, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1958,6 +1700,14 @@ class WikiNotes extends Table with TableInfo<WikiNotes, WikiNotesData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL CHECK (auto_memory IN (0, 1))',
   );
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1968,6 +1718,7 @@ class WikiNotes extends Table with TableInfo<WikiNotes, WikiNotesData> {
     createdAt,
     updatedAt,
     autoMemory,
+    kind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2012,6 +1763,10 @@ class WikiNotes extends Table with TableInfo<WikiNotes, WikiNotesData> {
         DriftSqlType.int,
         data['${effectivePrefix}auto_memory'],
       ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      ),
     );
   }
 
@@ -2033,6 +1788,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
   final String createdAt;
   final String updatedAt;
   final int? autoMemory;
+  final String? kind;
   const WikiNotesData({
     required this.id,
     required this.title,
@@ -2042,6 +1798,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
     required this.createdAt,
     required this.updatedAt,
     this.autoMemory,
+    this.kind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2057,6 +1814,9 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
     map['updated_at'] = Variable<String>(updatedAt);
     if (!nullToAbsent || autoMemory != null) {
       map['auto_memory'] = Variable<int>(autoMemory);
+    }
+    if (!nullToAbsent || kind != null) {
+      map['kind'] = Variable<String>(kind);
     }
     return map;
   }
@@ -2075,6 +1835,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
       autoMemory: autoMemory == null && nullToAbsent
           ? const Value.absent()
           : Value(autoMemory),
+      kind: kind == null && nullToAbsent ? const Value.absent() : Value(kind),
     );
   }
 
@@ -2094,6 +1855,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
       autoMemory: serializer.fromJson<int?>(json['autoMemory']),
+      kind: serializer.fromJson<String?>(json['kind']),
     );
   }
   @override
@@ -2108,6 +1870,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
       'autoMemory': serializer.toJson<int?>(autoMemory),
+      'kind': serializer.toJson<String?>(kind),
     };
   }
 
@@ -2120,6 +1883,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
     String? createdAt,
     String? updatedAt,
     Value<int?> autoMemory = const Value.absent(),
+    Value<String?> kind = const Value.absent(),
   }) => WikiNotesData(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -2131,6 +1895,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     autoMemory: autoMemory.present ? autoMemory.value : this.autoMemory,
+    kind: kind.present ? kind.value : this.kind,
   );
   WikiNotesData copyWithCompanion(WikiNotesCompanion data) {
     return WikiNotesData(
@@ -2146,6 +1911,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
       autoMemory: data.autoMemory.present
           ? data.autoMemory.value
           : this.autoMemory,
+      kind: data.kind.present ? data.kind.value : this.kind,
     );
   }
 
@@ -2159,7 +1925,8 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('autoMemory: $autoMemory')
+          ..write('autoMemory: $autoMemory, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -2174,6 +1941,7 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
     createdAt,
     updatedAt,
     autoMemory,
+    kind,
   );
   @override
   bool operator ==(Object other) =>
@@ -2186,7 +1954,8 @@ class WikiNotesData extends DataClass implements Insertable<WikiNotesData> {
           other.sourceConversationId == this.sourceConversationId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.autoMemory == this.autoMemory);
+          other.autoMemory == this.autoMemory &&
+          other.kind == this.kind);
 }
 
 class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
@@ -2198,6 +1967,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
   final Value<String> createdAt;
   final Value<String> updatedAt;
   final Value<int?> autoMemory;
+  final Value<String?> kind;
   const WikiNotesCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -2207,6 +1977,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.autoMemory = const Value.absent(),
+    this.kind = const Value.absent(),
   });
   WikiNotesCompanion.insert({
     this.id = const Value.absent(),
@@ -2217,6 +1988,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
     required String createdAt,
     required String updatedAt,
     this.autoMemory = const Value.absent(),
+    this.kind = const Value.absent(),
   }) : title = Value(title),
        summary = Value(summary),
        body = Value(body),
@@ -2231,6 +2003,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<int>? autoMemory,
+    Expression<String>? kind,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2242,6 +2015,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (autoMemory != null) 'auto_memory': autoMemory,
+      if (kind != null) 'kind': kind,
     });
   }
 
@@ -2254,6 +2028,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
     Value<String>? createdAt,
     Value<String>? updatedAt,
     Value<int?>? autoMemory,
+    Value<String?>? kind,
   }) {
     return WikiNotesCompanion(
       id: id ?? this.id,
@@ -2264,6 +2039,7 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       autoMemory: autoMemory ?? this.autoMemory,
+      kind: kind ?? this.kind,
     );
   }
 
@@ -2296,6 +2072,9 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
     if (autoMemory.present) {
       map['auto_memory'] = Variable<int>(autoMemory.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     return map;
   }
 
@@ -2309,386 +2088,8 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNotesData> {
           ..write('sourceConversationId: $sourceConversationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('autoMemory: $autoMemory')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class PersonaTraits extends Table
-    with TableInfo<PersonaTraits, PersonaTraitsData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  PersonaTraits(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
-  );
-  late final GeneratedColumn<String> category = GeneratedColumn<String>(
-    'category',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> body = GeneratedColumn<String>(
-    'body',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> strength = GeneratedColumn<int>(
-    'strength',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<int> evidenceCount = GeneratedColumn<int>(
-    'evidence_count',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT 1',
-    defaultValue: const CustomExpression('1'),
-  );
-  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> lastSeenAt = GeneratedColumn<String>(
-    'last_seen_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    category,
-    body,
-    strength,
-    evidenceCount,
-    createdAt,
-    lastSeenAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'persona_traits';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  PersonaTraitsData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PersonaTraitsData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      category: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}category'],
-      )!,
-      body: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}body'],
-      )!,
-      strength: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}strength'],
-      )!,
-      evidenceCount: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}evidence_count'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}created_at'],
-      )!,
-      lastSeenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}last_seen_at'],
-      )!,
-    );
-  }
-
-  @override
-  PersonaTraits createAlias(String alias) {
-    return PersonaTraits(attachedDatabase, alias);
-  }
-
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class PersonaTraitsData extends DataClass
-    implements Insertable<PersonaTraitsData> {
-  final int id;
-  final String category;
-  final String body;
-  final int strength;
-  final int evidenceCount;
-  final String createdAt;
-  final String lastSeenAt;
-  const PersonaTraitsData({
-    required this.id,
-    required this.category,
-    required this.body,
-    required this.strength,
-    required this.evidenceCount,
-    required this.createdAt,
-    required this.lastSeenAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['category'] = Variable<String>(category);
-    map['body'] = Variable<String>(body);
-    map['strength'] = Variable<int>(strength);
-    map['evidence_count'] = Variable<int>(evidenceCount);
-    map['created_at'] = Variable<String>(createdAt);
-    map['last_seen_at'] = Variable<String>(lastSeenAt);
-    return map;
-  }
-
-  PersonaTraitsCompanion toCompanion(bool nullToAbsent) {
-    return PersonaTraitsCompanion(
-      id: Value(id),
-      category: Value(category),
-      body: Value(body),
-      strength: Value(strength),
-      evidenceCount: Value(evidenceCount),
-      createdAt: Value(createdAt),
-      lastSeenAt: Value(lastSeenAt),
-    );
-  }
-
-  factory PersonaTraitsData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PersonaTraitsData(
-      id: serializer.fromJson<int>(json['id']),
-      category: serializer.fromJson<String>(json['category']),
-      body: serializer.fromJson<String>(json['body']),
-      strength: serializer.fromJson<int>(json['strength']),
-      evidenceCount: serializer.fromJson<int>(json['evidenceCount']),
-      createdAt: serializer.fromJson<String>(json['createdAt']),
-      lastSeenAt: serializer.fromJson<String>(json['lastSeenAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'category': serializer.toJson<String>(category),
-      'body': serializer.toJson<String>(body),
-      'strength': serializer.toJson<int>(strength),
-      'evidenceCount': serializer.toJson<int>(evidenceCount),
-      'createdAt': serializer.toJson<String>(createdAt),
-      'lastSeenAt': serializer.toJson<String>(lastSeenAt),
-    };
-  }
-
-  PersonaTraitsData copyWith({
-    int? id,
-    String? category,
-    String? body,
-    int? strength,
-    int? evidenceCount,
-    String? createdAt,
-    String? lastSeenAt,
-  }) => PersonaTraitsData(
-    id: id ?? this.id,
-    category: category ?? this.category,
-    body: body ?? this.body,
-    strength: strength ?? this.strength,
-    evidenceCount: evidenceCount ?? this.evidenceCount,
-    createdAt: createdAt ?? this.createdAt,
-    lastSeenAt: lastSeenAt ?? this.lastSeenAt,
-  );
-  PersonaTraitsData copyWithCompanion(PersonaTraitsCompanion data) {
-    return PersonaTraitsData(
-      id: data.id.present ? data.id.value : this.id,
-      category: data.category.present ? data.category.value : this.category,
-      body: data.body.present ? data.body.value : this.body,
-      strength: data.strength.present ? data.strength.value : this.strength,
-      evidenceCount: data.evidenceCount.present
-          ? data.evidenceCount.value
-          : this.evidenceCount,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      lastSeenAt: data.lastSeenAt.present
-          ? data.lastSeenAt.value
-          : this.lastSeenAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PersonaTraitsData(')
-          ..write('id: $id, ')
-          ..write('category: $category, ')
-          ..write('body: $body, ')
-          ..write('strength: $strength, ')
-          ..write('evidenceCount: $evidenceCount, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('lastSeenAt: $lastSeenAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    category,
-    body,
-    strength,
-    evidenceCount,
-    createdAt,
-    lastSeenAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PersonaTraitsData &&
-          other.id == this.id &&
-          other.category == this.category &&
-          other.body == this.body &&
-          other.strength == this.strength &&
-          other.evidenceCount == this.evidenceCount &&
-          other.createdAt == this.createdAt &&
-          other.lastSeenAt == this.lastSeenAt);
-}
-
-class PersonaTraitsCompanion extends UpdateCompanion<PersonaTraitsData> {
-  final Value<int> id;
-  final Value<String> category;
-  final Value<String> body;
-  final Value<int> strength;
-  final Value<int> evidenceCount;
-  final Value<String> createdAt;
-  final Value<String> lastSeenAt;
-  const PersonaTraitsCompanion({
-    this.id = const Value.absent(),
-    this.category = const Value.absent(),
-    this.body = const Value.absent(),
-    this.strength = const Value.absent(),
-    this.evidenceCount = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.lastSeenAt = const Value.absent(),
-  });
-  PersonaTraitsCompanion.insert({
-    this.id = const Value.absent(),
-    required String category,
-    required String body,
-    required int strength,
-    this.evidenceCount = const Value.absent(),
-    required String createdAt,
-    required String lastSeenAt,
-  }) : category = Value(category),
-       body = Value(body),
-       strength = Value(strength),
-       createdAt = Value(createdAt),
-       lastSeenAt = Value(lastSeenAt);
-  static Insertable<PersonaTraitsData> custom({
-    Expression<int>? id,
-    Expression<String>? category,
-    Expression<String>? body,
-    Expression<int>? strength,
-    Expression<int>? evidenceCount,
-    Expression<String>? createdAt,
-    Expression<String>? lastSeenAt,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (category != null) 'category': category,
-      if (body != null) 'body': body,
-      if (strength != null) 'strength': strength,
-      if (evidenceCount != null) 'evidence_count': evidenceCount,
-      if (createdAt != null) 'created_at': createdAt,
-      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
-    });
-  }
-
-  PersonaTraitsCompanion copyWith({
-    Value<int>? id,
-    Value<String>? category,
-    Value<String>? body,
-    Value<int>? strength,
-    Value<int>? evidenceCount,
-    Value<String>? createdAt,
-    Value<String>? lastSeenAt,
-  }) {
-    return PersonaTraitsCompanion(
-      id: id ?? this.id,
-      category: category ?? this.category,
-      body: body ?? this.body,
-      strength: strength ?? this.strength,
-      evidenceCount: evidenceCount ?? this.evidenceCount,
-      createdAt: createdAt ?? this.createdAt,
-      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (category.present) {
-      map['category'] = Variable<String>(category.value);
-    }
-    if (body.present) {
-      map['body'] = Variable<String>(body.value);
-    }
-    if (strength.present) {
-      map['strength'] = Variable<int>(strength.value);
-    }
-    if (evidenceCount.present) {
-      map['evidence_count'] = Variable<int>(evidenceCount.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<String>(createdAt.value);
-    }
-    if (lastSeenAt.present) {
-      map['last_seen_at'] = Variable<String>(lastSeenAt.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PersonaTraitsCompanion(')
-          ..write('id: $id, ')
-          ..write('category: $category, ')
-          ..write('body: $body, ')
-          ..write('strength: $strength, ')
-          ..write('evidenceCount: $evidenceCount, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('lastSeenAt: $lastSeenAt')
+          ..write('autoMemory: $autoMemory, ')
+          ..write('kind: $kind')
           ..write(')'))
         .toString();
   }
@@ -2700,7 +2101,6 @@ class DatabaseAtV5 extends GeneratedDatabase {
   late final ChatTurns chatTurns = ChatTurns(this);
   late final ChatUsage chatUsage = ChatUsage(this);
   late final WikiNotes wikiNotes = WikiNotes(this);
-  late final PersonaTraits personaTraits = PersonaTraits(this);
   late final Index chatUsageAt = Index(
     'chat_usage_at',
     'CREATE INDEX chat_usage_at ON chat_usage (at)',
@@ -2718,7 +2118,6 @@ class DatabaseAtV5 extends GeneratedDatabase {
     chatTurns,
     chatUsage,
     wikiNotes,
-    personaTraits,
     chatUsageAt,
     wikiNotesUpdatedAt,
   ];

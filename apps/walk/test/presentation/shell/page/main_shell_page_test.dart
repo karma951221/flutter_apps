@@ -1,5 +1,17 @@
+import '../../../support/todo_fakes.dart';
+import '../../../support/fake_chat_model_registry.dart';
+import '../../../support/fake_chat_usage_log.dart';
+import '../../../support/translate_fakes.dart';
 import '../../../support/fake_profile_repository.dart';
 import '../../../support/fake_feed_repository.dart';
+import 'package:uuid/uuid.dart';
+import 'package:walk/domain/shortcut/app_shortcuts.dart';
+import 'package:walk/domain/translate/translate_photo_store.dart';
+import 'package:walk/domain/translate/translate_settings.dart';
+import 'package:walk/domain/translate/translation_repository.dart';
+import 'package:walk/domain/translate/translator.dart';
+import 'package:walk/presentation/diary/media_picker.dart';
+import 'package:walk/presentation/translate/page/translate_page.dart';
 import 'package:walk/domain/feed/feed_repository.dart';
 import 'package:walk/presentation/feed/page/feed_tab.dart';
 import 'dart:async';
@@ -69,6 +81,11 @@ import 'package:walk/presentation/alarm/page/alarm_edit_page.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
 import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/chat/page/chat_tab.dart';
+import 'package:walk/presentation/chat/chat_open_requests.dart';
+import 'package:walk/presentation/chat/wiki/page/wiki_page.dart';
+import 'package:walk/domain/chat/memory/auto_memory.dart';
+import 'package:walk/domain/chat/memory/memory_notices.dart';
+import '../../chat/wiki/wiki_fakes.dart';
 import 'package:walk/presentation/diary/page/diary_tab.dart';
 import 'package:walk/presentation/commute/page/commute_tab.dart';
 import 'package:walk/presentation/lock/media_pick_guard.dart';
@@ -175,6 +192,18 @@ class _FakeCalendar implements HolidayCalendar {
 
   @override
   String? nameOf(DateTime date) => null;
+}
+
+/// 다음 [take] 가 한 번 돌려줄 바로가기.
+class _FakeShortcuts implements AppShortcuts {
+  AppShortcut? next;
+
+  @override
+  Future<AppShortcut?> take() async {
+    final s = next;
+    next = null;
+    return s;
+  }
 }
 
 /// 위젯을 눌러 연 횟수만큼 [takeLaunch] 가 한 번씩 true.
@@ -377,6 +406,8 @@ void main() {
           fullScreenIntent: fullScreen,
         ),
       );
+    // 일정 화면이 할 일을 함께 본다(2026-12-19).
+    registerFakeTodos(clock);
   });
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -563,6 +594,40 @@ void main() {
     final after = tester.getRect(fab);
     expect(after.overlaps(snack), isFalse, reason: '$after ∩ $snack');
     expect(after.right, before.right);
+  });
+
+  testWidgets('도구 › 알람: 앱바에서 띄운 스낵바도 하단 탭 바로 위에 앉고 ＋ 는 그 위로 비킨다', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pump(tester);
+    final fab = find.byTooltip('알람 추가');
+    expect(fab, findsOneWidget);
+    final before = tester.getRect(fab);
+
+    // 쉬기 저장 실패처럼 탭 바깥(도구 탭 앱바) context 로 띄운 것.
+    AppSnackBar.show(
+      tester.element(find.byTooltip('알람 쉬기')),
+      message: '알람을 저장하지 못했어요',
+      type: AppSnackBarType.error,
+    );
+    await tester.pumpAndSettle();
+
+    final snack = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(AppSnackBarCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    final nav = tester.getRect(find.byType(NavigationBar));
+    final after = tester.getRect(fab);
+    expect(after.overlaps(snack), isFalse, reason: '$after ∩ $snack');
+    expect(snack.overlaps(nav), isFalse, reason: '$snack ∩ $nav');
+    expect(nav.top - snack.bottom, lessThanOrEqualTo(AppSpacing.md));
+    expect(after.top, lessThan(before.top));
   });
 
   testWidgets('시작할 때 고아 미디어 청소를 한 번 부르고, 실패해도 화면은 뜬다', (tester) async {
@@ -1008,6 +1073,77 @@ void main() {
 
     expect(onstage(AlarmListPage), isTrue);
     expect(toolsSection(tester), ToolsSection.alarm);
+  });
+
+  group('앱 바로가기(번역, D6)', () {
+    late _FakeShortcuts shortcuts;
+
+    setUp(() {
+      shortcuts = _FakeShortcuts();
+      final repo = FakeTranslationRepository();
+      final settings = FakeTranslateSettings();
+      final photos = FakeTranslatePhotoStore();
+      getIt
+        ..registerSingleton<AppShortcuts>(shortcuts)
+        ..registerSingleton<TranslationRepository>(repo)
+        ..registerSingleton<TranslateSettings>(settings)
+        ..registerSingleton<TranslatePhotoStore>(photos)
+        ..registerSingleton<MediaPicker>(MediaPicker(getIt<MediaPickGuard>()))
+        ..registerSingleton<Translator>(
+          Translator(
+            FakeChatModelRegistry(const {}),
+            getIt<ChatSettings>(),
+            FakeChatModelCatalog(),
+            settings,
+            repo,
+            photos,
+            FakeChatUsageLog(),
+            const IdGenerator(Uuid()),
+            const Clock(),
+          ),
+        );
+    });
+
+    testWidgets('바로가기로 열면 도구 › 번역(키가 없으면 키 안내)', (tester) async {
+      shortcuts.next = AppShortcut.translate;
+      await pump(tester);
+
+      expect(toolsSection(tester), ToolsSection.translate);
+      expect(onstage(TranslatePage), isTrue);
+      expect(find.text('번역하려면 물어보기에 AI 키를 연결해 주세요'), findsOneWidget);
+    });
+
+    testWidgets('다른 탭 · 얹힌 화면에서 바로가기로 복귀하면 위 화면을 닫고 번역으로', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('얹힌 화면')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      shortcuts.next = AppShortcut.translate;
+      resume(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('얹힌 화면'), findsNothing);
+      expect(toolsSection(tester), ToolsSection.translate);
+      expect(onstage(TranslatePage), isTrue);
+    });
+
+    testWidgets('바로가기 없이 복귀하면 그대로', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+      resume(tester);
+      await tester.pumpAndSettle();
+      expect(onstage(TranslatePage), isFalse);
+    });
   });
 
   testWidgets('위젯으로 열지 않은 복귀는 탭을 그대로 둔다', (tester) async {
@@ -2275,7 +2411,7 @@ void main() {
   });
 
   group('날씨 상단 탭', () {
-    testWidgets('도구 상단 탭은 알람 · 일정 · 날씨', (tester) async {
+    testWidgets('도구 상단 탭은 알람 · 일정 · 날씨 · 번역', (tester) async {
       await pump(tester);
       final labels = tester
           .widgetList<Text>(
@@ -2286,7 +2422,7 @@ void main() {
           )
           .map((t) => t.data)
           .toList();
-      expect(labels, ['알람', '일정', '날씨']);
+      expect(labels, ['알람', '일정', '날씨', '번역']);
     });
 
     testWidgets('날씨 상단 탭을 누르면 WeatherPage 가 보이고 shown 이 불린다', (tester) async {
@@ -2354,7 +2490,128 @@ void main() {
       verifyNever(weather.resumed);
     });
   });
+
+  group('자동 기억 알림 · 실행(2026-12-16)', () {
+    late _MockAutoMemory auto;
+    late MemoryNotices notices;
+    late MemoryWikiRepository memoryWiki;
+    final canRuns = <bool Function()>[];
+
+    setUp(() async {
+      canRuns.clear();
+      auto = _MockAutoMemory();
+      when(
+        () => auto.onAppActive(canRun: any(named: 'canRun')),
+      ).thenAnswer((invocation) async {
+        canRuns.add(invocation.namedArguments[#canRun] as bool Function());
+      });
+      notices = MemoryNotices();
+      memoryWiki = MemoryWikiRepository([wikiNote(1, title: '카페 취향')]);
+      await getIt.unregister<WikiRepository>();
+      getIt
+        ..registerSingleton<WikiRepository>(memoryWiki)
+        ..registerSingleton<AutoMemory>(auto)
+        ..registerSingleton<MemoryNotices>(notices)
+        ..registerSingleton<ChatOpenRequests>(ChatOpenRequests());
+      when(() => getIt<ChatSession>().busy).thenReturn(false);
+      when(() => getIt<ChatSession>().target).thenReturn(null);
+    });
+    tearDown(() => memoryWiki.close());
+
+    testWidgets('시작할 때 일기 자동 기억 · 취향 프로필을 부르고, 잠기면 canRun 이 false', (
+      tester,
+    ) async {
+      await enableDiaryLock();
+      await pump(tester);
+
+      verify(() => auto.onAppActive(canRun: any(named: 'canRun'))).called(1);
+      expect(canRuns.single(), isFalse);
+
+      await tapTab(tester, '기록');
+      for (final d in '1234'.split('')) {
+        await tester.tap(find.widgetWithText(TextButton, d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      // 풀리면 다시 부른다(하루 · 주 규칙은 각자 본다).
+      verify(() => auto.onAppActive(canRun: any(named: 'canRun'))).called(1);
+      expect(canRuns.last(), isTrue);
+    });
+
+    testWidgets('셸 위 화면이 채워 연 대화(ChatSeed) — 위 화면을 닫고 물어보기 탭으로', (
+      tester,
+    ) async {
+      await pump(tester);
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('번역 결과')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      getIt<ChatOpenRequests>().seed(
+        const ChatSeed(files: [], questions: ['안 매운 것만 골라 줘']),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('번역 결과'), findsNothing);
+      expect(onstage(ChatTab), isTrue);
+      // 질문 칩 · 첨부는 탭이 그린다(chat_tab_test 의 ChatSeed 묶음).
+    });
+
+    testWidgets('기억한 결과는 잠깐 모아 "위키에 n개 기억했어요" 하나로, [보기]는 위키를 연다', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      notices
+        ..report(const MemorizeOutcome(created: 1))
+        ..report(const MemorizeOutcome(updated: 1));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
+      expect(find.text('위키에 2개 기억했어요'), findsOneWidget);
+      expect(notices.pending.isEmpty, isTrue);
+
+      await tester.tap(find.text('보기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WikiPage), findsOneWidget);
+      expect(find.text('카페 취향'), findsOneWidget);
+    });
+
+    testWidgets('잠긴 동안 · 답하는 중에는 미뤘다가 풀리면 알린다', (tester) async {
+      await enableDiaryLock();
+      await pump(tester);
+
+      notices.report(const MemorizeOutcome(created: 3));
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('위키에 3개 기억했어요'), findsNothing);
+      expect(notices.pending.total, 3);
+
+      await tapTab(tester, '기록');
+      when(() => getIt<ChatSession>().busy).thenReturn(true);
+      for (final d in '1234'.split('')) {
+        await tester.tap(find.widgetWithText(TextButton, d));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('위키에 3개 기억했어요'), findsNothing);
+
+      when(() => getIt<ChatSession>().busy).thenReturn(false);
+      await tapTab(tester, '도구');
+      expect(find.text('위키에 3개 기억했어요'), findsOneWidget);
+    });
+  });
 }
+
+class _MockAutoMemory extends Mock implements AutoMemory {}
 
 class _MockMapView extends MockCubit<MapViewState> implements MapViewCubit {}
 

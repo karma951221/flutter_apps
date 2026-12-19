@@ -9,6 +9,352 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get walkDiaryViewFeed => 'Feed';
+
+  @override
+  String get walkDiaryViewCalendar => 'Calendar';
+
+  @override
+  String get walkDiaryViewFolders => 'Folders';
+
+  @override
+  String get walkDiaryCalendarPrev => 'Previous month';
+
+  @override
+  String get walkDiaryCalendarNext => 'Next month';
+
+  @override
+  String get walkDiaryCalendarToday => 'Today';
+
+  @override
+  String walkDiaryCalendarCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkDiaryCalendarEmptyDay => 'No entries on this day';
+
+  @override
+  String get walkDiaryCalendarWriteDay => 'Write for this day';
+
+  @override
+  String get walkDiaryFolderByMonth => 'Month';
+
+  @override
+  String get walkDiaryFolderByStory => 'Story';
+
+  @override
+  String get walkDiaryFolderByPlace => 'Place';
+
+  @override
+  String get walkDiaryFolderByTag => 'Tag';
+
+  @override
+  String walkDiaryFolderYear(int year) {
+    return '$year';
+  }
+
+  @override
+  String walkDiaryFolderSubtitle(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0 · last $date';
+  }
+
+  @override
+  String get walkDiaryFolderEmpty => 'Nothing to group this way';
+
+  @override
+  String get walkReviewTitle => 'Look back';
+
+  @override
+  String get walkReviewWeekly => 'Weekly';
+
+  @override
+  String get walkReviewMonthly => 'Monthly';
+
+  @override
+  String get walkReviewAutoWeekly => 'Write automatically each week';
+
+  @override
+  String get walkReviewAutoMonthly => 'Write automatically each month';
+
+  @override
+  String get walkReviewAutoHint =>
+      'Once a day when you open the diary, catching up a little';
+
+  @override
+  String get walkReviewAutoNotice =>
+      'When a period ends, all diary text from it plus steps, wake-ups and place names are sent at once to the AI connected in Ask. No coordinates or photos. It uses your chosen Ask model, so it costs a little.';
+
+  @override
+  String get walkReviewAutoTurnOn => 'Turn on';
+
+  @override
+  String get walkReviewEndedHeader => 'Past periods';
+
+  @override
+  String get walkReviewNotYet => 'No write-up yet';
+
+  @override
+  String get walkReviewLastWeek => 'Last week';
+
+  @override
+  String get walkReviewLastMonth => 'Last month';
+
+  @override
+  String walkReviewCardTitle(String period) {
+    return '$period in review';
+  }
+
+  @override
+  String get walkReviewCardDismiss => 'Dismiss';
+
+  @override
+  String get walkReviewStepsHeader => 'Steps';
+
+  @override
+  String get walkReviewWakeHeader => 'Wake-ups';
+
+  @override
+  String get walkReviewPlacesHeader => 'Frequent places';
+
+  @override
+  String get walkReviewTextHeader => 'Write-up';
+
+  @override
+  String walkReviewAverageSteps(String steps) {
+    return '$steps steps a day on average';
+  }
+
+  @override
+  String walkReviewGoalDays(int done, int total) {
+    return 'Goal met $done/$total days';
+  }
+
+  @override
+  String get walkReviewVsLastWeek => 'vs last week';
+
+  @override
+  String get walkReviewVsLastMonth => 'vs last month';
+
+  @override
+  String get walkReviewNoSteps => 'No step data';
+
+  @override
+  String walkReviewAverageWake(String time) {
+    return 'Woke up around $time';
+  }
+
+  @override
+  String walkReviewWakeDays(int days, int snoozes) {
+    return '$days alarm days · $snoozes snoozes';
+  }
+
+  @override
+  String get walkReviewNoPlaces => 'No named places';
+
+  @override
+  String walkReviewPlaceDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkReviewEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diary entries',
+      one: '1 diary entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkReviewConsent(String vendor) {
+    return 'All diary text from this period plus steps, wake-ups and place names are sent to $vendor to write this. No coordinates or photos.';
+  }
+
+  @override
+  String get walkReviewTooLittle =>
+      'A write-up appears once there\'s more (2 entries or 3 days of location)';
+
+  @override
+  String get walkReviewWrite => 'Write it';
+
+  @override
+  String get walkReviewRewrite => 'Rewrite';
+
+  @override
+  String get walkReviewSaveAsDiary => 'Save as diary';
+
+  @override
+  String walkReviewMadeWith(String model, String date) {
+    return 'Written by $model on $date';
+  }
+
+  @override
+  String walkReviewEntryChip(String date) {
+    return '$date entry';
+  }
+
+  @override
+  String get walkReviewEntryChipGone => 'Deleted entry';
+
+  @override
+  String get walkReviewEntryGone =>
+      'Some entries were deleted since — rewrite to update';
+
+  @override
+  String get walkLifeAiNoKey =>
+      'Connect an AI in Ask to get questions and a written draft';
+
+  @override
+  String get walkLifeAiOpenSettings => 'Open settings';
+
+  @override
+  String get walkLifeAiConsentAction => 'Allow';
+
+  @override
+  String get walkLifeAiRetry => 'Try again';
+
+  @override
+  String get walkLifeAiErrorNetwork =>
+      'Connection problem — please try again shortly';
+
+  @override
+  String get walkLifeAiErrorInvalidKey =>
+      'The AI key was rejected — check it in settings';
+
+  @override
+  String get walkLifeAiErrorQuota =>
+      'Out of credits — check your vendor console';
+
+  @override
+  String get walkLifeAiErrorUnusable =>
+      'Couldn\'t read the answer — please try again';
+
+  @override
+  String get walkRecapTitleToday => 'Recap today';
+
+  @override
+  String get walkRecapTitleYesterday => 'Recap yesterday';
+
+  @override
+  String walkRecapConsent(String vendor) {
+    return 'Your day (place names, times, steps, wake-ups, that day\'s diary) is sent to $vendor to make questions and a draft. No coordinates or photos.';
+  }
+
+  @override
+  String get walkRecapQuestionsHeader => 'Fill in the gaps';
+
+  @override
+  String get walkRecapAsking => 'Picking a few questions…';
+
+  @override
+  String get walkRecapNoQuestions =>
+      'Nothing to ask — even one line makes a draft';
+
+  @override
+  String get walkRecapAnswerHint => 'A few words is enough';
+
+  @override
+  String get walkRecapSkip => 'Skip';
+
+  @override
+  String get walkRecapUnskip => 'Answer';
+
+  @override
+  String get walkRecapExtraLabel => 'One more line';
+
+  @override
+  String get walkRecapExtraHint => 'Something to remember about today';
+
+  @override
+  String get walkRecapMakeDraft => 'Make a draft';
+
+  @override
+  String get walkRecapJustWrite => 'Just write';
+
+  @override
+  String get walkRecapDraftFailed =>
+      'Couldn\'t make a draft — your notes were kept as-is';
+
+  @override
+  String get walkRecapEmptyFacts => 'No records collected — one line is fine';
+
+  @override
+  String get walkRecapNoLocation =>
+      'Location history is off, so places are missing';
+
+  @override
+  String walkRecapWake(String time) {
+    return 'Woke up $time';
+  }
+
+  @override
+  String walkRecapSnoozes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Snoozed $count times',
+      one: 'Snoozed once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkRecapStayUnnamed => 'Unnamed place';
+
+  @override
+  String walkRecapStaySpan(String from, String to, int minutes) {
+    return '$from–$to · $minutes min';
+  }
+
+  @override
+  String get walkRecapEntry => 'Diary entry';
+
+  @override
+  String walkRecapSteps(String steps) {
+    return '$steps steps';
+  }
+
+  @override
+  String walkRecapStepGoal(String goal) {
+    return 'Goal $goal steps';
+  }
+
+  @override
+  String walkRecapCardPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkRecapCardDismiss => 'Hide for today';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -1477,6 +1823,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkTodayCompactGoal(String goal, int percent) {
+    return 'Goal $goal · $percent%';
+  }
+
+  @override
+  String get walkTodayExpand => 'Expand';
+
+  @override
   String get walkGoalLine => 'Goal';
 
   @override
@@ -1586,12 +1940,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkAlarmRingSettings => 'Ring settings';
 
   @override
-  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
-    return 'Volume $volume% · Snooze $snooze · Auto-stop $autoStop';
-  }
+  String get walkAlarmSoundSettings => 'Sound';
 
   @override
-  String get walkAlarmAutoStopNone => 'off';
+  String get walkAlarmSettingOn => 'On';
+
+  @override
+  String get walkAlarmSettingOff => 'Off';
 
   @override
   String get walkAlarmVolume => 'Volume';
@@ -2686,6 +3041,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkDiaryEditorUnnamedPlace => 'Unnamed location';
 
   @override
+  String get walkDiaryEditorPhotoPlace => 'Where the photo was taken';
+
+  @override
   String get walkDiaryEditorRemoveLocation => 'Remove location';
 
   @override
@@ -2745,6 +3103,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryErrorMediaProcessing => 'Couldn\'t load the photo/video';
+
+  @override
+  String get walkDiaryErrorEmptySpotName => 'Enter a place name';
 
   @override
   String get walkDiaryErrorSave => 'Couldn\'t save. Please try again';
@@ -2877,6 +3238,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryEntryMove => 'Move to story';
+
+  @override
+  String get walkDiaryEntryPlace => 'Organize place';
+
+  @override
+  String get walkDiarySpotSheetDescription =>
+      'Entries written close together are grouped into one place. You can move this entry or keep it separate.';
+
+  @override
+  String walkDiarySpotAddress(String address) {
+    return 'Address: $address';
+  }
+
+  @override
+  String get walkDiarySpotDetach => 'Keep separate';
+
+  @override
+  String get walkDiarySpotDetachDescription =>
+      'Don\'t group this entry with any place';
+
+  @override
+  String walkDiarySpotDistance(int meters) {
+    return '$meters m away';
+  }
+
+  @override
+  String get walkDiarySpotUnnamed => 'Unnamed place';
+
+  @override
+  String get walkDiarySpotMoved => 'Place changed';
+
+  @override
+  String get walkDiarySpotMoveFailed => 'Couldn\'t change the place';
+
+  @override
+  String get walkDiarySpotRename => 'Rename';
+
+  @override
+  String get walkDiarySpotRenameHint => 'Place name';
+
+  @override
+  String get walkDiarySpotRenamed =>
+      'Renamed. All entries at this place show the new name';
+
+  @override
+  String get walkDiarySpotRenameFailed => 'Couldn\'t rename';
+
+  @override
+  String get walkDiarySpotNoneNearby => 'No places nearby';
 
   @override
   String get walkDiaryEntryActionsHint =>
@@ -4376,10 +4786,134 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t change how long conversations are kept';
 
   @override
+  String get walkChatClosedSnack => 'Chat closed';
+
+  @override
+  String get walkChatReopen => 'Reopen';
+
+  @override
+  String walkChatResumeSubtitle(String when) {
+    return 'Continue chat · $when';
+  }
+
+  @override
+  String get walkChatResumeJustNow => 'just now';
+
+  @override
+  String walkChatResumeMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkChatUsageLoadFailed => 'Couldn\'t load usage';
 
   @override
   String get walkChatUsageClearFailed => 'Couldn\'t clear usage records';
+
+  @override
+  String get walkChatCostPeriodDay => 'Day';
+
+  @override
+  String get walkChatCostPeriodWeek => 'Week';
+
+  @override
+  String get walkChatCostPeriodMonth => 'Month';
+
+  @override
+  String get walkChatCostCurrentDay => 'Today';
+
+  @override
+  String get walkChatCostCurrentWeek => 'This week';
+
+  @override
+  String get walkChatCostCurrentMonth => 'This month';
+
+  @override
+  String get walkChatCostPreviousDay => 'Yesterday';
+
+  @override
+  String get walkChatCostPreviousWeek => 'Last week';
+
+  @override
+  String get walkChatCostPreviousMonth => 'Last month';
+
+  @override
+  String walkChatCostHeadline(String label) {
+    return 'Estimated cost · $label';
+  }
+
+  @override
+  String walkChatCostPrevious(String label, String amount) {
+    return '$label $amount';
+  }
+
+  @override
+  String walkChatCostRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get walkChatCostByVendor => 'By provider';
+
+  @override
+  String get walkChatCostByFeature => 'By feature';
+
+  @override
+  String get walkChatCostFeatureChat => 'Ask';
+
+  @override
+  String get walkChatCostFeatureDiary => 'Diary auto-writing';
+
+  @override
+  String get walkChatCostFeatureMemory => 'Auto memory · Wiki';
+
+  @override
+  String get walkChatCostFeatureImage => 'Image generation';
+
+  @override
+  String get walkChatCostFeatureOther => 'Other';
+
+  @override
+  String walkChatCostLine(String requests, String input, String output) {
+    return '$requests requests · $input in · $output out';
+  }
+
+  @override
+  String walkChatCostEstimateNote(String date) {
+    return 'These are estimates. Check actual charges in each provider\'s console. Prices as of $date. Temporary chats are included.';
+  }
+
+  @override
+  String walkChatCostUnpricedNote(String count) {
+    return '$count requests to models with unknown prices aren\'t included in the amounts (shown as —).';
+  }
+
+  @override
+  String get walkChatCostEmptyBucket => 'No usage in this period';
+
+  @override
+  String get walkChatCostEmpty => 'No usage yet';
+
+  @override
+  String walkChatCostChartSemantics(
+    String count,
+    String total,
+    String maxLabel,
+    String maxAmount,
+  ) {
+    return 'Estimated cost bar chart, $count periods, total $total, highest $maxLabel $maxAmount';
+  }
+
+  @override
+  String walkChatCostBarSemantics(String label, String amount) {
+    return '$label, $amount';
+  }
 
   @override
   String get walkChatTemporaryStart => 'Start temporary chat';
@@ -5055,6 +5589,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkMapFrequentTitle => 'Frequent places';
 
   @override
+  String get walkMapSpotRanking => 'Most-logged places';
+
+  @override
+  String walkMapSpotRankingDescription(String period) {
+    return '$period · by number of entries';
+  }
+
+  @override
+  String get walkMapSpotRankingEmpty =>
+      'No entries with a place in this period';
+
+  @override
+  String walkMapSpotSummary(int count, String range) {
+    return '$count entries · $range';
+  }
+
+  @override
+  String walkMapSpotPin(String name, int count) {
+    return '$name, $count entries';
+  }
+
+  @override
+  String get walkMapSpotEntriesEmpty => 'No entries left at this place';
+
+  @override
   String get walkMapUnnamedPlace => 'Unnamed place';
 
   @override
@@ -5567,6 +6126,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkDiaryDraftSettingsSection => 'Auto draft';
+
+  @override
+  String get walkDiaryLocationSettingsSection => 'Location';
+
+  @override
+  String get walkDiaryAutoLocation => 'Record location automatically';
+
+  @override
+  String get walkDiaryAutoLocationDescription =>
+      'Adds your current location to new entries (only when location access is allowed). If a photo has its own location, that\'s used first. Locations stay on this device.';
 
   @override
   String get walkDiaryDraftSettingsStyle => 'Default style';
@@ -6336,6 +6905,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkDiaryStoryAiSettingDescription =>
       'Suggests a matching story, or a new one, when you post. Uses the key connected in Ask.';
+
+  @override
+  String walkDiaryStoryBundled(int count, String title) {
+    return 'Grouped $count entries into the story \'$title\'';
+  }
+
+  @override
+  String get walkDiaryStoryAutoBadge => 'Auto';
 
   @override
   String get walkChatToolGenerateImage => 'Drawing a picture';
@@ -7208,6 +7785,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkScheduleViewTodo => 'To-do';
 
   @override
+  String get walkTodoAddTitle => 'Add to-do';
+
+  @override
+  String walkScheduleDayTodos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to-dos',
+      one: '1 to-do',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkTodoGroupOverdue => 'Overdue';
 
   @override
@@ -7426,6 +8017,285 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkFunFeedReload => 'Reload';
+
+  @override
+  String get walkChatUsageDiaryMemory => 'Diary auto memory';
+
+  @override
+  String get walkChatUsageTasteProfile => 'Taste profile';
+
+  @override
+  String get walkChatDiaryMemory => 'Remember diary automatically';
+
+  @override
+  String get walkChatTasteProfile => 'Taste profile';
+
+  @override
+  String walkChatMemoryAutoNote(int days) {
+    return 'Diary auto memory runs once a day when you open the app (while the diary is unlocked) and saves lasting details from new or edited entries to the wiki. When first turned on, it starts from the last $days days. Taste profile rewrites the \"내 취향\" note once a week from your wiki, diary tags and places, alarm stop times, and feed likes (pinned at the top of the wiki; deleting it turns this off). Diary text and the wiki are sent automatically to the low-cost model of the AI connected in Ask.';
+  }
+
+  @override
+  String walkChatMemorySaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remembered $count notes in the wiki',
+      one: 'Remembered 1 note in the wiki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkChatMemoryView => 'View';
+
+  @override
+  String get walkChatWikiMemorizeNow => 'Organize now';
+
+  @override
+  String get walkChatWikiMemorizing =>
+      'Looking for things to remember in recent chats and diary…';
+
+  @override
+  String get walkChatWikiMemorizeNone => 'Nothing new to remember';
+
+  @override
+  String get walkChatWikiMemorizeUnavailable =>
+      'Connect an AI and agree to sending in Ask settings to organize';
+
+  @override
+  String get walkChatWikiPinnedBadge => 'Pinned';
+
+  @override
+  String get walkToolsTabTranslate => 'Translate';
+
+  @override
+  String get walkChatCostFeatureTranslate => 'Photo translation';
+
+  @override
+  String get walkTranslateTakePhoto => 'Take photo';
+
+  @override
+  String get walkTranslatePickPhoto => 'From gallery';
+
+  @override
+  String walkTranslateTarget(String language) {
+    return 'Translate to $language';
+  }
+
+  @override
+  String get walkTranslateEmpty =>
+      'Take a photo of a menu or sign to translate and explain it';
+
+  @override
+  String get walkTranslateRecent => 'Recent';
+
+  @override
+  String get walkTranslateNoKey => 'Connect an AI key in Ask to translate';
+
+  @override
+  String get walkTranslateOpenChatSettings => 'Connect';
+
+  @override
+  String get walkTranslateConsentTitle => 'Send the photo?';
+
+  @override
+  String walkTranslateConsentNotice(String vendor) {
+    return 'To translate, the area you choose is sent to $vendor. Keep faces and card numbers out of the photo.';
+  }
+
+  @override
+  String get walkTranslateConsentAccept => 'Send';
+
+  @override
+  String get walkTranslateConsentDecline => 'Cancel';
+
+  @override
+  String get walkTranslateCropTitle => 'Area to translate';
+
+  @override
+  String get walkTranslateCropHint => 'Drag the corners to frame the text';
+
+  @override
+  String get walkTranslateCropAction => 'Translate';
+
+  @override
+  String get walkTranslateClose => 'Close';
+
+  @override
+  String get walkTranslateStartFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get walkTranslateResultTitle => 'Translation';
+
+  @override
+  String get walkTranslateWorking => 'Translating…';
+
+  @override
+  String get walkTranslateStop => 'Stop';
+
+  @override
+  String get walkTranslateRetry => 'Retry';
+
+  @override
+  String get walkTranslateRetryAccurate => 'Retry more accurately';
+
+  @override
+  String get walkTranslateDelete => 'Delete';
+
+  @override
+  String get walkTranslateDeleted => 'Translation deleted';
+
+  @override
+  String get walkTranslateUndo => 'Undo';
+
+  @override
+  String get walkTranslatePartial => 'Only part was translated';
+
+  @override
+  String get walkTranslateFailed =>
+      'Couldn\'t translate. Check your connection and try again';
+
+  @override
+  String get walkTranslateNone => 'No text to translate';
+
+  @override
+  String walkTranslateSame(String language) {
+    return 'Already in $language';
+  }
+
+  @override
+  String get walkTranslateKindMenu => 'Menu';
+
+  @override
+  String get walkTranslateKindText => 'Text';
+
+  @override
+  String get walkTranslateKindMixed => 'Menu & text';
+
+  @override
+  String walkTranslateShow(int count) {
+    return 'Show ($count)';
+  }
+
+  @override
+  String get walkTranslateShowTitle => 'Show to staff';
+
+  @override
+  String get walkTranslateSelectHint =>
+      'Tap items to pick them and show the original to staff. Long-press to copy';
+
+  @override
+  String get walkTranslateCopied => 'Original copied';
+
+  @override
+  String get walkTranslateLess => 'Remove one';
+
+  @override
+  String get walkTranslateMore => 'Add one';
+
+  @override
+  String get walkTranslateSettings => 'Translation settings';
+
+  @override
+  String get walkTranslateSettingTarget => 'Translate to';
+
+  @override
+  String get walkTranslateSettingAccurate => 'More accurate';
+
+  @override
+  String get walkTranslateSettingAccurateHint =>
+      'Slower and pricier, better with handwriting and blurry photos';
+
+  @override
+  String get walkTranslateSettingReading => 'Show pronunciation';
+
+  @override
+  String get walkTranslateSettingDataSaver => 'Data saver';
+
+  @override
+  String get walkTranslateSettingDataSaverHint =>
+      'Sends a smaller photo: faster, but may miss small text';
+
+  @override
+  String get walkTranslateGptUnverified =>
+      'Translating with GPT hasn\'t been tested';
+
+  @override
+  String get walkTranslateShowPhoto => 'View photo';
+
+  @override
+  String get walkTranslateFollowUp => 'Ask a follow-up';
+
+  @override
+  String get walkTranslateOpenConversation => 'Open conversation';
+
+  @override
+  String get walkTranslateFollowUpFile => 'Translation';
+
+  @override
+  String get walkTranslateAttachPhoto => 'Attach photo';
+
+  @override
+  String get walkTranslateAskNotSpicy => 'Which ones aren\'t spicy?';
+
+  @override
+  String get walkTranslateAskCilantro => 'Any with cilantro?';
+
+  @override
+  String get walkTranslateAskCombo => 'Suggest a good combo for two';
+
+  @override
+  String get walkTranslateAskExplain => 'Explain in more detail';
+
+  @override
+  String get walkChatSeedPrompt => 'Ask about the attached content';
+
+  @override
+  String get walkBackupAreaTranslate => 'Photo translation';
+
+  @override
+  String walkBackupCountTranslations(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString translations',
+      one: '$countString translation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkTranslateSearch => 'Search translations';
+
+  @override
+  String get walkTranslateSearchHint => 'Search original, translation, notes';
+
+  @override
+  String get walkTranslateSearchEmpty => 'No matching translations';
+
+  @override
+  String get walkTranslateHistoryHint => 'Long-press to delete';
+
+  @override
+  String walkTranslateStorage(String size) {
+    return 'Translation photos use $size';
+  }
+
+  @override
+  String get walkTranslateSettingHow => 'How to translate';
+
+  @override
+  String walkAlarmRingSummary(int volume, String snooze, String autoStop) {
+    return 'Volume $volume% · Snooze $snooze · Auto-stop $autoStop';
+  }
+
+  @override
+  String get walkAlarmAutoStopNone => 'off';
 
   @override
   String get walkChatToolAppAction => 'Working in the app';
