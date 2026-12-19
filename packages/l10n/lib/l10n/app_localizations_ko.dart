@@ -6632,6 +6632,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkScheduleViewTodo => '할 일';
 
   @override
+  String get walkTodoAddTitle => '할 일 추가';
+
+  @override
+  String walkScheduleDayTodos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '할 일 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkTodoGroupOverdue => '지난 마감';
 
   @override

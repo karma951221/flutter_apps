@@ -54,7 +54,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
       switch (view) {
         ScheduleView.month => _firstOfMonth(day),
         ScheduleView.week => startOfWeek(day, weekStart),
-        ScheduleView.day || ScheduleView.list || ScheduleView.todo => day,
+        ScheduleView.day || ScheduleView.list => day,
       };
 
   static DateTime _firstOfMonth(DateTime d) => DateTime(d.year, d.month);
@@ -142,7 +142,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
         addDays(state.selectedDay, DateTime.daysPerWeek * direction),
       ),
       ScheduleView.day => _goTo(addDays(state.selectedDay, direction)),
-      ScheduleView.list || ScheduleView.todo => Future.value(),
+      ScheduleView.list => Future.value(),
     };
   }
 
@@ -204,7 +204,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
       ),
       ScheduleView.day => (addDays(a, -1), addDays(a, 2)),
       // 할 일 보기는 일정을 그리지 않지만 띠(알림)가 쓰는 값은 목록과 같게 읽는다.
-      ScheduleView.list || ScheduleView.todo => (state.listFrom, state.listTo),
+      ScheduleView.list => (state.listFrom, state.listTo),
     };
   }
 

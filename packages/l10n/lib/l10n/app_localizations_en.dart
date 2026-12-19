@@ -7208,6 +7208,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkScheduleViewTodo => 'To-do';
 
   @override
+  String get walkTodoAddTitle => 'Add to-do';
+
+  @override
+  String walkScheduleDayTodos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to-dos',
+      one: '1 to-do',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get walkTodoGroupOverdue => 'Overdue';
 
   @override

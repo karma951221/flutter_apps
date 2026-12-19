@@ -24,11 +24,6 @@ class ScheduleNewEventButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 할 일 보기는 아래 입력창으로 넣는다 — ＋ 가 입력창을 가리지 않게 그리지 않는다.
-    final todo = context.select<ScheduleCubit, bool>(
-      (c) => c.state.view == ScheduleView.todo,
-    );
-    if (todo) return const SizedBox.shrink();
     return FloatingActionButton(
       // 셸의 IndexedStack 에 도구 › 알람의 ＋ 도 있다 — 기본 Hero 태그가 겹치지 않게 끈다.
       heroTag: null,

@@ -80,13 +80,14 @@ class TodoUseCase {
     return items.length;
   }
 
-  /// 적은 한 줄을 그대로 한 항목으로 — [kTodoTitleMax] 를 넘으면 나머지는 메모로.
-  Future<int> addText(String text) {
+  /// 적은 한 줄을 그대로 한 항목으로 — [kTodoTitleMax] 를 넘으면 나머지는 메모로. [due] 는 마감(달력에서 고른 날).
+  Future<int> addText(String text, {DateTime? due}) {
     final chars = text.trim().characters;
     return addDrafts([
       TodoDraft(
         title: chars.take(kTodoTitleMax).toString(),
         note: chars.skip(kTodoTitleMax).toString(),
+        due: due,
       ),
     ]);
   }

@@ -1,5 +1,5 @@
-/// 일정 화면의 보기. [todo] 는 일정이 아니라 할 일 목록이다(2026-12-06).
-enum ScheduleView { month, week, day, list, todo }
+/// 일정 화면의 보기. 할 일은 따로 보기가 없고 월 · 일 · 목록 보기에 함께 보인다(2026-12-19).
+enum ScheduleView { month, week, day, list }
 
 /// 일정 설정. 읽기는 동기, 저장된 값이 깨졌으면 기본값.
 abstract interface class SchedulePreferences {
@@ -19,7 +19,7 @@ abstract interface class SchedulePreferences {
   int get allDayReminderMinuteOfDay;
   Future<void> setAllDayReminderMinuteOfDay(int v);
 
-  /// 마지막에 본 보기. 기본 월.
+  /// 마지막에 본 보기. 기본 월. 예전 할 일 보기(`todo`)는 목록으로 읽는다.
   ScheduleView get lastView;
   Future<void> setLastView(ScheduleView v);
 }

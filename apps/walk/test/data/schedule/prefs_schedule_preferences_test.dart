@@ -26,12 +26,17 @@ void main() {
     await p.setDefaultTimedReminder(null);
     await p.setDefaultAllDayReminder(1440);
     await p.setAllDayReminderMinuteOfDay(480);
-    await p.setLastView(ScheduleView.todo);
+    await p.setLastView(ScheduleView.list);
     expect(p.weekStart, DateTime.monday);
     expect(p.defaultTimedReminder, isNull);
     expect(p.defaultAllDayReminder, 1440);
     expect(p.allDayReminderMinuteOfDay, 480);
-    expect(p.lastView, ScheduleView.todo);
+    expect(p.lastView, ScheduleView.list);
+  });
+
+  test('없어진 할 일 보기(todo)는 목록으로 읽는다', () async {
+    final p = await make({PrefsSchedulePreferences.lastViewKey: 'todo'});
+    expect(p.lastView, ScheduleView.list);
   });
 
   test('깨진 값은 기본값', () async {

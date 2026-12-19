@@ -70,6 +70,8 @@ class PrefsSchedulePreferences implements SchedulePreferences {
   @override
   ScheduleView get lastView {
     final raw = _prefs.get(lastViewKey);
+    // 할 일 보기는 2026-12-19 에 없어졌다 — 할 일이 가장 많이 보이는 목록으로.
+    if (raw == 'todo') return ScheduleView.list;
     return ScheduleView.values.asNameMap()[raw is String ? raw : null] ??
         ScheduleView.month;
   }
