@@ -396,6 +396,8 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | 대화 자동 기억 | `domain/chat/memory/chat_memorizer_test`(새 턴 정리 · 자동 표시 · 출처 · 끔 · 키 · 동의 · 잠금 · 예전 대화 제외 · 새 턴만 + 앞 턴 둘 · 새 턴 없으면 안 돎 · 같은 제목은 더하기 · update · 돌던 중 다시 부르면 한 번 더 · 지운 제목 · 실패는 표시 없음 · 못 읽음 3번 · 정리 사이 잠김 · 다시 켜면 지금까지를 정리한 것으로) · `usecase/wiki_distiller_test`(초안 모델 · `autoMemory` 사용량 · `<earlier>` · 지운 주제 · 4개 · cancel 무관 · 키 없음) · `data/chat/database/drift_chat_memory_store_test`(backlog · 표시 · null 제외 · 순서 · 모두 표시 · 찾기 · 이스케이프 · 날짜) · `chat_database_migration_test`(v3 → v4) · `presentation/chat/cubit/chat_cubit_test`(새 대화 · leave · 열기 · 임시 · 저장 전 · 잠김) · `wiki/cubit/wiki_note_cubit_test`(지운 자동 메모 제목) · 설정 cubit · 섹션(스위치) |
 | 자동 기억 알림 · 일기 자동 기억 · 내 취향 | `domain/chat/memory/chat_memorizer_test`(결과 알림 · 지금 정리는 스위치 무시 · 고정 메모 안 건드림) · `diary_memorizer_test`(끔 · 잠금 · 하루 한 번 · 연결 · 14일 · 워터마크 · 글자 · 편수 상한 · 지운 제목 · 실패 · 못 읽음 3번 · 다시 켜면 지금부터) · `taste_profiler_test`(주 1회 · 고정 메모 만들기 · 고치기 · 재료 없음 · 실패 하루 뒤 · 끈 사이 · 글자 상한 · 링크 id) · `taste_signals_test`(태그 · 장소 · 알람 끈 시각 · 피드 좋아요 · 소스 실패) · `auto_memory_test` · `usecase/wiki_distiller_test`(memorizeDiary · profileTaste) · `data/diary/drift_diary_repository_changed_since_test` · `data/chat/prefs_memory_schedule_test` · `drift_wiki_repository_test`(고정 먼저 · kind) · `chat_database_migration_test`(v4 → v5) · `backup/area/wiki_backup_area_test`(kind 왕복 · 옛 백업) · `presentation/shell/page/main_shell_page_test`(시작 · 잠금 풀림 실행 · 모은 스낵바 · [보기] · 잠김/답하는 중 미룸) · `wiki/page/wiki_page_test`(지금 정리 · 고정 배지) · `wiki_note_cubit_test`(고정 메모 지우면 스위치 끔) · `chat_tab_test`(⋮ 에 정리 없음 · 대화 열기 요청) · 설정 섹션(스위치 둘) |
 | 지난 대화 찾기 · 기억과 기록 분리 | `domain/chat/tool/chat_search_tools_test`(낱말 · 날짜 · 결과 모양 · 글자 한도 · 오류 · 발췌) · `chat_session_test`(기록 꺼도 위키 · read_wiki 실행 · search_chats 켬/끔 · 기록 끈 질문에서 실행 · 임시 대화 제외 · 안내 줄) |
+| 답 평가 · 성향 배우기 | `domain/chat/persona/persona_learner_test`(평가 · 새 턴 보냄 · add/reinforce/weaken/revise · 2번 이상 확정 · 60일 감쇠 · 30개 · 지운 항목 · 끔 · 키 · 동의 · 잠금 · 못 읽음 3번 · 배운 평가 표시 · 다시 켜면 지금까지 본 것으로) · `persona_prompt_test`(지시 · 파싱 4개 · `<about_user>` 절 · 강도 2 미만 제외) · `data/chat/database/drift_answer_feedback_repository_test` · `drift_persona_repository_test` · `data/chat/prefs_persona_settings_test` · `chat_database_migration_test`(v4 → v5) · `wiki_backup_area_test`(성향 왕복 · v5 전 백업) · `chat_session_test`(AI가 아는 나: 저장 대화 · 임시 제외 · AI 모드 · 끔 · 기록 끔에도) · `presentation/chat/cubit/chat_cubit_test`(답 평가: 토글 · 싫어요 이유 · 다시 배우기 표시 · 실패 되돌림 · 임시 · 열기 · 새 대화 · leave) · `widget/answer_feedback_test`(바 · 이유 시트) · `persona/page/persona_page_test`(빈 상태 · 분류 · 확인 중 · 지우기 · 되돌리기 · 모두 지우기 · 스위치) |
+| 글에서 가져오기 | `domain/chat/persona/import/persona_source_test`(주소 · https 올림 · 로컬 · 사설 IP · 고루 자르기 · 서로게이트) · `persona_import_prompt_test`(단일 · 여러 글 지시 · 태그 흉내 · 12개 · 지시문 · 주소 거름 · 잘린 응답) · `persona_importer_test`(키 · 동의 · 초안 모델 · 사용량 · 지운 글 · existingId · 키 거절 · 실패 · 강도 2 · 유지만 · 빈 자리만) · `persona_learner_test`(serialized) · `data/chat/persona/html_text_test` · `http_persona_source_fetcher_test`(네이버 주소 · RSS → 모바일 본문 · 요약 대체 · 글 주소 우선 · RSS 없음 · naver.me · 일반 페이지 · 404 · 500 · 형식 · EUC-KR · 2MB · 시간 초과) · `prefs_persona_settings_test`(가져오기 확인) · `presentation/chat/persona/cubit/persona_import_cubit_test` · `page/persona_import_page_test`(확인 · 후보 · 기본 체크 · 저장 · 오류 · 키 없음 · 붙여넣기 · 후보 없음) |
 | 답 모양 — 말투 | `domain/chat/chat_style_settings_test`(말투 문장 · 직접 입력 정리 · 상한) · `data/chat/prefs_chat_style_settings_test`(기본값 · 잘못된 값 · 저장 · 직접 입력 유지) · `chat_session_test`(말투 줄은 날짜 줄 바로 앞 · 직접 입력 · 기본이면 없음 · 같으면 system 같음 · 답 스타일 마크다운/svg 줄) · `chat_settings_sheet_test`(말투 행 · 고르기 · 직접 입력 저장/취소) · `presentation/settings/widget/chat_style_settings_section_test`('답' 묶음 · 그림 만들기 스위치) |
 | 작업 폴더 화면 | `presentation/chat/workspace/cubit/workspace_cubit_test` · `page/workspace_page_test`(구역 순서 · 사용량 줄 · 빈 상태 · 지우기 확인 · [물어보기에 첨부] · [공유] · 보기: 글 · 사진 · 그 밖은 공유) · `chat_tab_test`(⋮ [작업 폴더] · 작업 폴더에서 첨부 · 저장 → [보기]) |
 
@@ -914,6 +916,40 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM9 | 임시 대화에서 대화하고 떠나기 | 아무것도 정리하지 않고, 임시 대화에는 위키 · 지난 대화 찾기가 없다 | 대기 |
 | AM10 | 비행기 모드로 대화를 떠난 뒤 → 네트워크 켜고 다른 대화를 떠나기 | 실패한 대화가 다음 기회에 정리된다 | 대기 |
 | AM11 | 일기 잠금(즉시 잠김)을 켜고 대화 중 앱을 백그라운드로 | 떠날 때 풀려 있었으니 그 대화는 정리된다. 잠긴 동안 다른 대화를 떠나는 일은 없다 | 대기 |
+
+### 물어보기 답 평가 · 성향 배우기
+
+키 · 물어보기 동의가 있는 상태에서 본다. 배우기는 백그라운드라 'AI가 아는 나' 화면(물어보기 설정)과 사용량 화면으로 확인한다.
+자동 테스트: `test/domain/chat/persona/` · `test/presentation/chat/persona/` · `test/presentation/chat/widget/answer_feedback_test.dart`.
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| PF1 | 업데이트 뒤 처음 열기 · 예전 대화 열기 | 예전 대화 답에도 👍 👎 가 보인다. 배우기 요청이 몰려 가지 않는다(사용량에 '성향 배우기' 줄이 바로 늘지 않는다) | 대기 |
+| PF2 | 답에 👍 → 다시 👍 · 👎 → 이유 시트에서 '너무 길어요' + 메모 → 보내기 | 첫 누름은 채워지고 두 번째는 취소. 👎 는 시트가 뜨고, 그냥 닫아도 👎 는 남는다 | 대기 |
+| PF3 | 긴 답 두 개에 👎(너무 길어요) 후 각각 [새 대화] | 'AI가 아는 나'에 "짧게 답하길 원함" 류 항목이 첫 번엔 '확인 중', 두 번째 뒤 확인됨. 사용량에 "· 성향 배우기" 줄(초안 모델) | 대기 |
+| PF4 | 확인된 항목이 있는 상태에서 새 질문 | 답이 그 성향을 따른다(예: 결론부터 짧게). 말투 설정을 바꾸면 말투가 우선한다 | 대기 |
+| PF5 | 임시 대화에서 질문 · 평가 | 👍 👎 가 없고, 성향을 싣지 않는다(답이 성향을 따르지 않는다) | 대기 |
+| PF6 | AI 모드(✨)에서 "저녁 메뉴 일정 잡아줘" 류 | 확인된 취향을 반영한다 | 대기 |
+| PF7 | 'AI가 아는 나'에서 항목 지우기 → 되돌리기 → 다시 지우기 → 같은 이야기로 대화 | 되돌리면 그대로 돌아온다. 지운 항목은 다시 생기지 않는다 | 대기 |
+| PF8 | '대화에서 배우기' 끄기 → 대화 · 평가하고 떠나기 → 다시 켜기 | 끈 동안 성향을 싣지 않고 배우지 않는다. 다시 켜도 끈 동안의 대화는 배우지 않는다 | 대기 |
+| PF9 | 모두 지우기 | 확인 다이얼로그 뒤 빈 상태 안내. 같은 성향은 다시 배울 수 있다 | 대기 |
+| PF10 | 백업(LLM 위키 · 물어보기 대화) → 지우고 복원 | 성향 항목 · 스위치 · 답 평가가 돌아온다 | 대기 |
+
+### 물어보기 글에서 가져오기
+
+키 · 물어보기 동의가 있는 상태에서 물어보기 설정 › AI가 아는 나 › [글에서 가져오기] 로 본다.
+자동 테스트: `test/domain/chat/persona/import/` · `test/data/chat/persona/` · `test/presentation/chat/persona/`.
+
+| # | 하는 일 | 기대 | 상태 |
+|---|---|---|---|
+| PI1 | 링크에 내 네이버 블로그 주소(`blog.naver.com/<아이디>`) → [가져오기] | 처음엔 전송 확인. "글 가져오는 중" → "성향 찾는 중(글 n개)" → 후보. n 이 공개 글 수(최대 15)와 맞고, 근거 줄이 실제 글 제목과 맞다 | 대기 |
+| PI2 | 글 주소(`…/<아이디>/<글번호>`) · `m.blog.naver.com` 주소 · `naver.me` 공유 링크 | 모두 같은 블로그를 읽는다. 글 주소의 글이 근거에 보인다 | 대기 |
+| PI3 | 비공개 · 이웃공개 글만 있는 블로그 · 없는 아이디 | "읽을 글이 없어요" · "그 주소에서 글을 찾지 못했어요" | 대기 |
+| PI4 | 일반 블로그 글(티스토리 · 브런치 등) 주소 · 그림 주소 | 본문 하나로 후보가 나온다. 그림은 "읽을 수 없는 형식" | 대기 |
+| PI5 | 후보 화면 | 취향 · 판단만 체크돼 있고 답 방식 · 피하기는 꺼져 있다. 체크를 바꾸면 [n개 저장] 숫자가 따라간다 | 대기 |
+| PI6 | 저장 → AI가 아는 나 | 고른 것이 '확인 중' 없이 보이고, 새 질문 답에 반영된다. 사용량에 "· 글에서 가져오기" 줄 | 대기 |
+| PI7 | 같은 블로그를 다시 가져와 같은 후보 저장 | "이미 있음" 표시, 강도는 오르지 않는다(근거 수 그대로) | 대기 |
+| PI8 | [가져오기] 중 [취소] · 비행기 모드로 가져오기 · 글 탭에 붙여넣기 | 취소하면 입력으로 돌아간다. 네트워크 오류 배너. 붙여넣기는 받기 없이 바로 찾는다 | 대기 |
 
 ### 자동 기억 알림 · 일기 자동 기억 · 내 취향
 

@@ -16,6 +16,8 @@ void main() {
       ChatUsagePurpose.autoMemory: ChatUsageFeature.memory,
       ChatUsagePurpose.diaryMemory: ChatUsageFeature.memory,
       ChatUsagePurpose.tasteProfile: ChatUsageFeature.memory,
+      ChatUsagePurpose.personaLearn: ChatUsageFeature.memory,
+      ChatUsagePurpose.personaImport: ChatUsageFeature.memory,
       ChatUsagePurpose.imageGenerate: ChatUsageFeature.image,
       ChatUsagePurpose.translate: ChatUsageFeature.translate,
       ChatUsagePurpose.todoParse: ChatUsageFeature.other,

@@ -8459,4 +8459,263 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       'Speech recognition isn\'t available — check the microphone permission and your phone\'s speech app';
+
+  @override
+  String get walkChatUsagePersonaLearn => 'Persona learning';
+
+  @override
+  String get walkChatFeedbackLike => 'Good answer';
+
+  @override
+  String get walkChatFeedbackDislike => 'Bad answer';
+
+  @override
+  String get walkChatDislikeTitle => 'What could be better?';
+
+  @override
+  String get walkChatDislikeSend => 'Send';
+
+  @override
+  String get walkChatDislikeNoteHint => 'Anything else? (optional)';
+
+  @override
+  String get walkChatDislikeTooLong => 'Too long';
+
+  @override
+  String get walkChatDislikeTooShort => 'Too short';
+
+  @override
+  String get walkChatDislikeWrong => 'Wrong';
+
+  @override
+  String get walkChatDislikeNotMyTaste => 'Not my taste';
+
+  @override
+  String get walkChatDislikeGeneric => 'Too generic';
+
+  @override
+  String get walkChatDislikeTone => 'Didn\'t like the tone';
+
+  @override
+  String get walkChatDislikeMisread => 'Misread my records';
+
+  @override
+  String get walkPersonaTitle => 'What AI knows about me';
+
+  @override
+  String get walkPersonaLearn => 'Learn from conversations';
+
+  @override
+  String get walkPersonaLearnNote =>
+      'Learned from your conversations and the 👍 👎 you leave on answers. Only things confirmed at least twice are sent with your questions. Anything not confirmed again for 60 days slowly fades.';
+
+  @override
+  String get walkPersonaEmpty =>
+      'Chat or leave 👍 👎 on answers and it builds up here.';
+
+  @override
+  String get walkPersonaSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get walkPersonaDeleted => 'Deleted. It won\'t be learned again.';
+
+  @override
+  String get walkPersonaUndo => 'Undo';
+
+  @override
+  String get walkPersonaDeleteAll => 'Delete all';
+
+  @override
+  String get walkPersonaDeleteAllTitle => 'Delete everything learned?';
+
+  @override
+  String get walkPersonaDeleteAllBody =>
+      'Conversations and ratings are kept, and it can learn again.';
+
+  @override
+  String get walkPersonaPending => 'Checking';
+
+  @override
+  String get walkPersonaCategoryStyle => 'How to answer';
+
+  @override
+  String get walkPersonaCategoryTaste => 'Tastes';
+
+  @override
+  String get walkPersonaCategoryDecision => 'How I decide';
+
+  @override
+  String get walkPersonaCategoryAvoid => 'Avoid';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count signals',
+      one: '1 signal',
+    );
+    return '$_temp0 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count traits used in answers',
+      one: '1 trait used in answers',
+      zero: 'Nothing used in answers yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkChatUsagePersonaImport => 'Import from writing';
+
+  @override
+  String get walkPersonaImportOpen => 'Import from my writing';
+
+  @override
+  String get walkPersonaImportTitle => 'Import from writing';
+
+  @override
+  String get walkPersonaImportModeLink => 'Link';
+
+  @override
+  String get walkPersonaImportModeText => 'Text';
+
+  @override
+  String get walkPersonaImportLinkHint => 'Blog or post URL';
+
+  @override
+  String get walkPersonaImportLinkNote =>
+      'A Naver blog address reads its 15 latest posts. Any other address reads just that page.';
+
+  @override
+  String get walkPersonaImportTextHint => 'Paste something you wrote';
+
+  @override
+  String get walkPersonaImportSendNote =>
+      'The text is sent to your connected AI to find trait suggestions. The text isn\'t saved — only the traits you pick.';
+
+  @override
+  String get walkPersonaImportStart => 'Import';
+
+  @override
+  String get walkPersonaImportConsentTitle => 'Send the text to AI?';
+
+  @override
+  String get walkPersonaImportConsentBody =>
+      'Only import things you wrote. The text goes to your connected AI provider to find trait suggestions and isn\'t kept in the app.';
+
+  @override
+  String get walkPersonaImportNotReady =>
+      'You need an Ask key and send consent to import.';
+
+  @override
+  String get walkPersonaImportLearnOff =>
+      'Learning is off, so saved traits won\'t be used in answers.';
+
+  @override
+  String get walkPersonaImportFetching => 'Fetching the text';
+
+  @override
+  String walkPersonaImportAnalyzing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts',
+      one: '1 post',
+    );
+    return 'Finding traits ($_temp0)';
+  }
+
+  @override
+  String walkPersonaImportFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts',
+      one: '1 post',
+    );
+    return 'Found in $_temp0. Only the checked ones are saved.';
+  }
+
+  @override
+  String get walkPersonaImportNone => 'No traits found in the text';
+
+  @override
+  String get walkPersonaImportRetry => 'Try again';
+
+  @override
+  String get walkPersonaImportExisting => 'Already known';
+
+  @override
+  String walkPersonaImportSave(int count) {
+    return 'Save $count';
+  }
+
+  @override
+  String walkPersonaImportNoRoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count won\'t fit',
+      one: '1 won\'t fit',
+    );
+    return '$_temp0 (30 max)';
+  }
+
+  @override
+  String walkPersonaImportSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count',
+      one: 'Saved 1',
+      zero: 'Nothing new saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String walkPersonaImportSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count didn\'t fit',
+      one: '1 didn\'t fit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkPersonaImportErrorInvalidUrl => 'Check the address';
+
+  @override
+  String get walkPersonaImportErrorUnreachable =>
+      'Couldn\'t fetch the text. Check your connection and try again.';
+
+  @override
+  String get walkPersonaImportErrorNotFound => 'Nothing found at that address';
+
+  @override
+  String get walkPersonaImportErrorUnsupported =>
+      'That format can\'t be read (image, file, too large or text encoding)';
+
+  @override
+  String get walkPersonaImportErrorEmpty =>
+      'There\'s no readable text. Make sure it\'s public.';
+
+  @override
+  String get walkPersonaImportErrorInvalidKey =>
+      'Your key was rejected. Check it in Ask settings.';
+
+  @override
+  String get walkPersonaImportErrorAi =>
+      'Couldn\'t find traits. Try again in a moment.';
+
+  @override
+  String get walkPersonaImportErrorSave => 'Couldn\'t save';
 }

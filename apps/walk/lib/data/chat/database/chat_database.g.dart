@@ -75,6 +75,17 @@ class $ConversationsTable extends Conversations
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _personaSeqMeta = const VerificationMeta(
+    'personaSeq',
+  );
+  @override
+  late final GeneratedColumn<int> personaSeq = GeneratedColumn<int>(
+    'persona_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -83,6 +94,7 @@ class $ConversationsTable extends Conversations
     createdAt,
     updatedAt,
     memorizedSeq,
+    personaSeq,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -143,6 +155,12 @@ class $ConversationsTable extends Conversations
         ),
       );
     }
+    if (data.containsKey('persona_seq')) {
+      context.handle(
+        _personaSeqMeta,
+        personaSeq.isAcceptableOrUnknown(data['persona_seq']!, _personaSeqMeta),
+      );
+    }
     return context;
   }
 
@@ -176,6 +194,10 @@ class $ConversationsTable extends Conversations
         DriftSqlType.int,
         data['${effectivePrefix}memorized_seq'],
       ),
+      personaSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}persona_seq'],
+      ),
     );
   }
 
@@ -195,6 +217,10 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
   /// 자동 기억이 정리를 마친 마지막 턴 seq(v4). 새 대화는 0 으로 만든다. null 은 v4 전에
   /// 있던 대화(또는 그런 백업에서 돌아온 대화) — 자동 기억이 돌아보지 않는다.
   final int? memorizedSeq;
+
+  /// 성향 배우기("AI가 아는 나")가 돌아본 마지막 턴 seq(v6). 새 대화는 0, v6 으로 올릴 때 있던 대화도
+  /// 0(지난 대화에서 배운다). null 은 v6 전 백업에서 돌아온 대화 — 돌아보지 않는다.
+  final int? personaSeq;
   const ConversationRow({
     required this.id,
     required this.title,
@@ -202,6 +228,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     required this.createdAt,
     required this.updatedAt,
     this.memorizedSeq,
+    this.personaSeq,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -213,6 +240,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || memorizedSeq != null) {
       map['memorized_seq'] = Variable<int>(memorizedSeq);
+    }
+    if (!nullToAbsent || personaSeq != null) {
+      map['persona_seq'] = Variable<int>(personaSeq);
     }
     return map;
   }
@@ -227,6 +257,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       memorizedSeq: memorizedSeq == null && nullToAbsent
           ? const Value.absent()
           : Value(memorizedSeq),
+      personaSeq: personaSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personaSeq),
     );
   }
 
@@ -242,6 +275,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       memorizedSeq: serializer.fromJson<int?>(json['memorizedSeq']),
+      personaSeq: serializer.fromJson<int?>(json['personaSeq']),
     );
   }
   @override
@@ -254,6 +288,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'memorizedSeq': serializer.toJson<int?>(memorizedSeq),
+      'personaSeq': serializer.toJson<int?>(personaSeq),
     };
   }
 
@@ -264,6 +299,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<int?> memorizedSeq = const Value.absent(),
+    Value<int?> personaSeq = const Value.absent(),
   }) => ConversationRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -271,6 +307,7 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     memorizedSeq: memorizedSeq.present ? memorizedSeq.value : this.memorizedSeq,
+    personaSeq: personaSeq.present ? personaSeq.value : this.personaSeq,
   );
   ConversationRow copyWithCompanion(ConversationsCompanion data) {
     return ConversationRow(
@@ -284,6 +321,9 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
       memorizedSeq: data.memorizedSeq.present
           ? data.memorizedSeq.value
           : this.memorizedSeq,
+      personaSeq: data.personaSeq.present
+          ? data.personaSeq.value
+          : this.personaSeq,
     );
   }
 
@@ -295,14 +335,22 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           ..write('titleEdited: $titleEdited, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('memorizedSeq: $memorizedSeq')
+          ..write('memorizedSeq: $memorizedSeq, ')
+          ..write('personaSeq: $personaSeq')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, titleEdited, createdAt, updatedAt, memorizedSeq);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    titleEdited,
+    createdAt,
+    updatedAt,
+    memorizedSeq,
+    personaSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -312,7 +360,8 @@ class ConversationRow extends DataClass implements Insertable<ConversationRow> {
           other.titleEdited == this.titleEdited &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.memorizedSeq == this.memorizedSeq);
+          other.memorizedSeq == this.memorizedSeq &&
+          other.personaSeq == this.personaSeq);
 }
 
 class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
@@ -322,6 +371,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int?> memorizedSeq;
+  final Value<int?> personaSeq;
   final Value<int> rowid;
   const ConversationsCompanion({
     this.id = const Value.absent(),
@@ -330,6 +380,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.memorizedSeq = const Value.absent(),
+    this.personaSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ConversationsCompanion.insert({
@@ -339,6 +390,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     required DateTime createdAt,
     required DateTime updatedAt,
     this.memorizedSeq = const Value.absent(),
+    this.personaSeq = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -351,6 +403,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? memorizedSeq,
+    Expression<int>? personaSeq,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -360,6 +413,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (memorizedSeq != null) 'memorized_seq': memorizedSeq,
+      if (personaSeq != null) 'persona_seq': personaSeq,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -371,6 +425,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int?>? memorizedSeq,
+    Value<int?>? personaSeq,
     Value<int>? rowid,
   }) {
     return ConversationsCompanion(
@@ -380,6 +435,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       memorizedSeq: memorizedSeq ?? this.memorizedSeq,
+      personaSeq: personaSeq ?? this.personaSeq,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -405,6 +461,9 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
     if (memorizedSeq.present) {
       map['memorized_seq'] = Variable<int>(memorizedSeq.value);
     }
+    if (personaSeq.present) {
+      map['persona_seq'] = Variable<int>(personaSeq.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -420,6 +479,7 @@ class ConversationsCompanion extends UpdateCompanion<ConversationRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('memorizedSeq: $memorizedSeq, ')
+          ..write('personaSeq: $personaSeq, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -541,6 +601,57 @@ class $ChatTurnsTable extends ChatTurns
     defaultValue: const Constant('[]'),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<AnswerRating?, String> rating =
+      GeneratedColumn<String>(
+        'rating',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<AnswerRating?>($ChatTurnsTable.$converterratingn);
+  static const VerificationMeta _dislikeReasonsMeta = const VerificationMeta(
+    'dislikeReasons',
+  );
+  @override
+  late final GeneratedColumn<String> dislikeReasons = GeneratedColumn<String>(
+    'dislike_reasons',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _feedbackNoteMeta = const VerificationMeta(
+    'feedbackNote',
+  );
+  @override
+  late final GeneratedColumn<String> feedbackNote = GeneratedColumn<String>(
+    'feedback_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ratedAtMeta = const VerificationMeta(
+    'ratedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> ratedAt = GeneratedColumn<DateTime>(
+    'rated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AnswerRating?, String>
+  learnedRating = GeneratedColumn<String>(
+    'learned_rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<AnswerRating?>($ChatTurnsTable.$converterlearnedRatingn);
+  @override
   List<GeneratedColumn> get $columns => [
     conversationId,
     seq,
@@ -552,6 +663,11 @@ class $ChatTurnsTable extends ChatTurns
     model,
     askedAt,
     attachments,
+    rating,
+    dislikeReasons,
+    feedbackNote,
+    ratedAt,
+    learnedRating,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -631,6 +747,30 @@ class $ChatTurnsTable extends ChatTurns
         ),
       );
     }
+    if (data.containsKey('dislike_reasons')) {
+      context.handle(
+        _dislikeReasonsMeta,
+        dislikeReasons.isAcceptableOrUnknown(
+          data['dislike_reasons']!,
+          _dislikeReasonsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('feedback_note')) {
+      context.handle(
+        _feedbackNoteMeta,
+        feedbackNote.isAcceptableOrUnknown(
+          data['feedback_note']!,
+          _feedbackNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rated_at')) {
+      context.handle(
+        _ratedAtMeta,
+        ratedAt.isAcceptableOrUnknown(data['rated_at']!, _ratedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -684,6 +824,30 @@ class $ChatTurnsTable extends ChatTurns
         DriftSqlType.string,
         data['${effectivePrefix}attachments'],
       )!,
+      rating: $ChatTurnsTable.$converterratingn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}rating'],
+        ),
+      ),
+      dislikeReasons: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dislike_reasons'],
+      ),
+      feedbackNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feedback_note'],
+      ),
+      ratedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}rated_at'],
+      ),
+      learnedRating: $ChatTurnsTable.$converterlearnedRatingn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}learned_rating'],
+        ),
+      ),
     );
   }
 
@@ -696,6 +860,18 @@ class $ChatTurnsTable extends ChatTurns
       const StringListConverter();
   static JsonTypeConverter2<ChatVendor, String, String> $convertervendor =
       const EnumNameConverter<ChatVendor>(ChatVendor.values);
+  static JsonTypeConverter2<AnswerRating, String, String> $converterrating =
+      const EnumNameConverter<AnswerRating>(AnswerRating.values);
+  static JsonTypeConverter2<AnswerRating?, String?, String?> $converterratingn =
+      JsonTypeConverter2.asNullable($converterrating);
+  static JsonTypeConverter2<AnswerRating, String, String>
+  $converterlearnedRating = const EnumNameConverter<AnswerRating>(
+    AnswerRating.values,
+  );
+  static JsonTypeConverter2<AnswerRating?, String?, String?>
+  $converterlearnedRatingn = JsonTypeConverter2.asNullable(
+    $converterlearnedRating,
+  );
 }
 
 class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
@@ -711,6 +887,19 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
 
   /// 첨부 ref(이름 · 종류 · 작업 폴더 경로) JSON 배열. 본문은 두지 않는다.
   final String attachments;
+
+  /// 답 평가(v6) — `up` / `down` / null. 아래 넷도 모두 null 허용(예전 백업에는 열이 없다).
+  final AnswerRating? rating;
+
+  /// 싫어요 이유 enum 이름 JSON 배열.
+  final String? dislikeReasons;
+
+  /// 싫어요 한 줄 글.
+  final String? feedbackNote;
+  final DateTime? ratedAt;
+
+  /// 성향 배우기가 마지막으로 배운 평가 값. rating 과 다르면 다시 배운다.
+  final AnswerRating? learnedRating;
   const ChatTurnRow({
     required this.conversationId,
     required this.seq,
@@ -722,6 +911,11 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
     required this.model,
     required this.askedAt,
     required this.attachments,
+    this.rating,
+    this.dislikeReasons,
+    this.feedbackNote,
+    this.ratedAt,
+    this.learnedRating,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -744,6 +938,25 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
     map['model'] = Variable<String>(model);
     map['asked_at'] = Variable<DateTime>(askedAt);
     map['attachments'] = Variable<String>(attachments);
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<String>(
+        $ChatTurnsTable.$converterratingn.toSql(rating),
+      );
+    }
+    if (!nullToAbsent || dislikeReasons != null) {
+      map['dislike_reasons'] = Variable<String>(dislikeReasons);
+    }
+    if (!nullToAbsent || feedbackNote != null) {
+      map['feedback_note'] = Variable<String>(feedbackNote);
+    }
+    if (!nullToAbsent || ratedAt != null) {
+      map['rated_at'] = Variable<DateTime>(ratedAt);
+    }
+    if (!nullToAbsent || learnedRating != null) {
+      map['learned_rating'] = Variable<String>(
+        $ChatTurnsTable.$converterlearnedRatingn.toSql(learnedRating),
+      );
+    }
     return map;
   }
 
@@ -759,6 +972,21 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
       model: Value(model),
       askedAt: Value(askedAt),
       attachments: Value(attachments),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      dislikeReasons: dislikeReasons == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dislikeReasons),
+      feedbackNote: feedbackNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(feedbackNote),
+      ratedAt: ratedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ratedAt),
+      learnedRating: learnedRating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(learnedRating),
     );
   }
 
@@ -780,6 +1008,15 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
       model: serializer.fromJson<String>(json['model']),
       askedAt: serializer.fromJson<DateTime>(json['askedAt']),
       attachments: serializer.fromJson<String>(json['attachments']),
+      rating: $ChatTurnsTable.$converterratingn.fromJson(
+        serializer.fromJson<String?>(json['rating']),
+      ),
+      dislikeReasons: serializer.fromJson<String?>(json['dislikeReasons']),
+      feedbackNote: serializer.fromJson<String?>(json['feedbackNote']),
+      ratedAt: serializer.fromJson<DateTime?>(json['ratedAt']),
+      learnedRating: $ChatTurnsTable.$converterlearnedRatingn.fromJson(
+        serializer.fromJson<String?>(json['learnedRating']),
+      ),
     );
   }
   @override
@@ -798,6 +1035,15 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
       'model': serializer.toJson<String>(model),
       'askedAt': serializer.toJson<DateTime>(askedAt),
       'attachments': serializer.toJson<String>(attachments),
+      'rating': serializer.toJson<String?>(
+        $ChatTurnsTable.$converterratingn.toJson(rating),
+      ),
+      'dislikeReasons': serializer.toJson<String?>(dislikeReasons),
+      'feedbackNote': serializer.toJson<String?>(feedbackNote),
+      'ratedAt': serializer.toJson<DateTime?>(ratedAt),
+      'learnedRating': serializer.toJson<String?>(
+        $ChatTurnsTable.$converterlearnedRatingn.toJson(learnedRating),
+      ),
     };
   }
 
@@ -812,6 +1058,11 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
     String? model,
     DateTime? askedAt,
     String? attachments,
+    Value<AnswerRating?> rating = const Value.absent(),
+    Value<String?> dislikeReasons = const Value.absent(),
+    Value<String?> feedbackNote = const Value.absent(),
+    Value<DateTime?> ratedAt = const Value.absent(),
+    Value<AnswerRating?> learnedRating = const Value.absent(),
   }) => ChatTurnRow(
     conversationId: conversationId ?? this.conversationId,
     seq: seq ?? this.seq,
@@ -823,6 +1074,15 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
     model: model ?? this.model,
     askedAt: askedAt ?? this.askedAt,
     attachments: attachments ?? this.attachments,
+    rating: rating.present ? rating.value : this.rating,
+    dislikeReasons: dislikeReasons.present
+        ? dislikeReasons.value
+        : this.dislikeReasons,
+    feedbackNote: feedbackNote.present ? feedbackNote.value : this.feedbackNote,
+    ratedAt: ratedAt.present ? ratedAt.value : this.ratedAt,
+    learnedRating: learnedRating.present
+        ? learnedRating.value
+        : this.learnedRating,
   );
   ChatTurnRow copyWithCompanion(ChatTurnsCompanion data) {
     return ChatTurnRow(
@@ -842,6 +1102,17 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
       attachments: data.attachments.present
           ? data.attachments.value
           : this.attachments,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      dislikeReasons: data.dislikeReasons.present
+          ? data.dislikeReasons.value
+          : this.dislikeReasons,
+      feedbackNote: data.feedbackNote.present
+          ? data.feedbackNote.value
+          : this.feedbackNote,
+      ratedAt: data.ratedAt.present ? data.ratedAt.value : this.ratedAt,
+      learnedRating: data.learnedRating.present
+          ? data.learnedRating.value
+          : this.learnedRating,
     );
   }
 
@@ -857,7 +1128,12 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
           ..write('vendor: $vendor, ')
           ..write('model: $model, ')
           ..write('askedAt: $askedAt, ')
-          ..write('attachments: $attachments')
+          ..write('attachments: $attachments, ')
+          ..write('rating: $rating, ')
+          ..write('dislikeReasons: $dislikeReasons, ')
+          ..write('feedbackNote: $feedbackNote, ')
+          ..write('ratedAt: $ratedAt, ')
+          ..write('learnedRating: $learnedRating')
           ..write(')'))
         .toString();
   }
@@ -874,6 +1150,11 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
     model,
     askedAt,
     attachments,
+    rating,
+    dislikeReasons,
+    feedbackNote,
+    ratedAt,
+    learnedRating,
   );
   @override
   bool operator ==(Object other) =>
@@ -888,7 +1169,12 @@ class ChatTurnRow extends DataClass implements Insertable<ChatTurnRow> {
           other.vendor == this.vendor &&
           other.model == this.model &&
           other.askedAt == this.askedAt &&
-          other.attachments == this.attachments);
+          other.attachments == this.attachments &&
+          other.rating == this.rating &&
+          other.dislikeReasons == this.dislikeReasons &&
+          other.feedbackNote == this.feedbackNote &&
+          other.ratedAt == this.ratedAt &&
+          other.learnedRating == this.learnedRating);
 }
 
 class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
@@ -902,6 +1188,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
   final Value<String> model;
   final Value<DateTime> askedAt;
   final Value<String> attachments;
+  final Value<AnswerRating?> rating;
+  final Value<String?> dislikeReasons;
+  final Value<String?> feedbackNote;
+  final Value<DateTime?> ratedAt;
+  final Value<AnswerRating?> learnedRating;
   final Value<int> rowid;
   const ChatTurnsCompanion({
     this.conversationId = const Value.absent(),
@@ -914,6 +1205,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
     this.model = const Value.absent(),
     this.askedAt = const Value.absent(),
     this.attachments = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.dislikeReasons = const Value.absent(),
+    this.feedbackNote = const Value.absent(),
+    this.ratedAt = const Value.absent(),
+    this.learnedRating = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ChatTurnsCompanion.insert({
@@ -927,6 +1223,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
     required String model,
     required DateTime askedAt,
     this.attachments = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.dislikeReasons = const Value.absent(),
+    this.feedbackNote = const Value.absent(),
+    this.ratedAt = const Value.absent(),
+    this.learnedRating = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : conversationId = Value(conversationId),
        seq = Value(seq),
@@ -947,6 +1248,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
     Expression<String>? model,
     Expression<DateTime>? askedAt,
     Expression<String>? attachments,
+    Expression<String>? rating,
+    Expression<String>? dislikeReasons,
+    Expression<String>? feedbackNote,
+    Expression<DateTime>? ratedAt,
+    Expression<String>? learnedRating,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -960,6 +1266,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
       if (model != null) 'model': model,
       if (askedAt != null) 'asked_at': askedAt,
       if (attachments != null) 'attachments': attachments,
+      if (rating != null) 'rating': rating,
+      if (dislikeReasons != null) 'dislike_reasons': dislikeReasons,
+      if (feedbackNote != null) 'feedback_note': feedbackNote,
+      if (ratedAt != null) 'rated_at': ratedAt,
+      if (learnedRating != null) 'learned_rating': learnedRating,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -975,6 +1286,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
     Value<String>? model,
     Value<DateTime>? askedAt,
     Value<String>? attachments,
+    Value<AnswerRating?>? rating,
+    Value<String?>? dislikeReasons,
+    Value<String?>? feedbackNote,
+    Value<DateTime?>? ratedAt,
+    Value<AnswerRating?>? learnedRating,
     Value<int>? rowid,
   }) {
     return ChatTurnsCompanion(
@@ -988,6 +1304,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
       model: model ?? this.model,
       askedAt: askedAt ?? this.askedAt,
       attachments: attachments ?? this.attachments,
+      rating: rating ?? this.rating,
+      dislikeReasons: dislikeReasons ?? this.dislikeReasons,
+      feedbackNote: feedbackNote ?? this.feedbackNote,
+      ratedAt: ratedAt ?? this.ratedAt,
+      learnedRating: learnedRating ?? this.learnedRating,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1029,6 +1350,25 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
     if (attachments.present) {
       map['attachments'] = Variable<String>(attachments.value);
     }
+    if (rating.present) {
+      map['rating'] = Variable<String>(
+        $ChatTurnsTable.$converterratingn.toSql(rating.value),
+      );
+    }
+    if (dislikeReasons.present) {
+      map['dislike_reasons'] = Variable<String>(dislikeReasons.value);
+    }
+    if (feedbackNote.present) {
+      map['feedback_note'] = Variable<String>(feedbackNote.value);
+    }
+    if (ratedAt.present) {
+      map['rated_at'] = Variable<DateTime>(ratedAt.value);
+    }
+    if (learnedRating.present) {
+      map['learned_rating'] = Variable<String>(
+        $ChatTurnsTable.$converterlearnedRatingn.toSql(learnedRating.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1048,6 +1388,11 @@ class ChatTurnsCompanion extends UpdateCompanion<ChatTurnRow> {
           ..write('model: $model, ')
           ..write('askedAt: $askedAt, ')
           ..write('attachments: $attachments, ')
+          ..write('rating: $rating, ')
+          ..write('dislikeReasons: $dislikeReasons, ')
+          ..write('feedbackNote: $feedbackNote, ')
+          ..write('ratedAt: $ratedAt, ')
+          ..write('learnedRating: $learnedRating, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2615,6 +2960,473 @@ class WikiNotesCompanion extends UpdateCompanion<WikiNoteRow> {
   }
 }
 
+class $PersonaTraitsTable extends PersonaTraits
+    with TableInfo<$PersonaTraitsTable, PersonaTraitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PersonaTraitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PersonaCategory, String>
+  category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<PersonaCategory>($PersonaTraitsTable.$convertercategory);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _strengthMeta = const VerificationMeta(
+    'strength',
+  );
+  @override
+  late final GeneratedColumn<int> strength = GeneratedColumn<int>(
+    'strength',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _evidenceCountMeta = const VerificationMeta(
+    'evidenceCount',
+  );
+  @override
+  late final GeneratedColumn<int> evidenceCount = GeneratedColumn<int>(
+    'evidence_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSeenAtMeta = const VerificationMeta(
+    'lastSeenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSeenAt = GeneratedColumn<DateTime>(
+    'last_seen_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    body,
+    strength,
+    evidenceCount,
+    createdAt,
+    lastSeenAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'persona_traits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PersonaTraitRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('strength')) {
+      context.handle(
+        _strengthMeta,
+        strength.isAcceptableOrUnknown(data['strength']!, _strengthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_strengthMeta);
+    }
+    if (data.containsKey('evidence_count')) {
+      context.handle(
+        _evidenceCountMeta,
+        evidenceCount.isAcceptableOrUnknown(
+          data['evidence_count']!,
+          _evidenceCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('last_seen_at')) {
+      context.handle(
+        _lastSeenAtMeta,
+        lastSeenAt.isAcceptableOrUnknown(
+          data['last_seen_at']!,
+          _lastSeenAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastSeenAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PersonaTraitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PersonaTraitRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      category: $PersonaTraitsTable.$convertercategory.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}category'],
+        )!,
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      strength: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}strength'],
+      )!,
+      evidenceCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}evidence_count'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastSeenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_seen_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PersonaTraitsTable createAlias(String alias) {
+    return $PersonaTraitsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<PersonaCategory, String, String>
+  $convertercategory = const EnumNameConverter<PersonaCategory>(
+    PersonaCategory.values,
+  );
+}
+
+class PersonaTraitRow extends DataClass implements Insertable<PersonaTraitRow> {
+  final int id;
+  final PersonaCategory category;
+  final String body;
+  final int strength;
+  final int evidenceCount;
+  final DateTime createdAt;
+  final DateTime lastSeenAt;
+  const PersonaTraitRow({
+    required this.id,
+    required this.category,
+    required this.body,
+    required this.strength,
+    required this.evidenceCount,
+    required this.createdAt,
+    required this.lastSeenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['category'] = Variable<String>(
+        $PersonaTraitsTable.$convertercategory.toSql(category),
+      );
+    }
+    map['body'] = Variable<String>(body);
+    map['strength'] = Variable<int>(strength);
+    map['evidence_count'] = Variable<int>(evidenceCount);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
+    return map;
+  }
+
+  PersonaTraitsCompanion toCompanion(bool nullToAbsent) {
+    return PersonaTraitsCompanion(
+      id: Value(id),
+      category: Value(category),
+      body: Value(body),
+      strength: Value(strength),
+      evidenceCount: Value(evidenceCount),
+      createdAt: Value(createdAt),
+      lastSeenAt: Value(lastSeenAt),
+    );
+  }
+
+  factory PersonaTraitRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PersonaTraitRow(
+      id: serializer.fromJson<int>(json['id']),
+      category: $PersonaTraitsTable.$convertercategory.fromJson(
+        serializer.fromJson<String>(json['category']),
+      ),
+      body: serializer.fromJson<String>(json['body']),
+      strength: serializer.fromJson<int>(json['strength']),
+      evidenceCount: serializer.fromJson<int>(json['evidenceCount']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      lastSeenAt: serializer.fromJson<DateTime>(json['lastSeenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'category': serializer.toJson<String>(
+        $PersonaTraitsTable.$convertercategory.toJson(category),
+      ),
+      'body': serializer.toJson<String>(body),
+      'strength': serializer.toJson<int>(strength),
+      'evidenceCount': serializer.toJson<int>(evidenceCount),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'lastSeenAt': serializer.toJson<DateTime>(lastSeenAt),
+    };
+  }
+
+  PersonaTraitRow copyWith({
+    int? id,
+    PersonaCategory? category,
+    String? body,
+    int? strength,
+    int? evidenceCount,
+    DateTime? createdAt,
+    DateTime? lastSeenAt,
+  }) => PersonaTraitRow(
+    id: id ?? this.id,
+    category: category ?? this.category,
+    body: body ?? this.body,
+    strength: strength ?? this.strength,
+    evidenceCount: evidenceCount ?? this.evidenceCount,
+    createdAt: createdAt ?? this.createdAt,
+    lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+  );
+  PersonaTraitRow copyWithCompanion(PersonaTraitsCompanion data) {
+    return PersonaTraitRow(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      body: data.body.present ? data.body.value : this.body,
+      strength: data.strength.present ? data.strength.value : this.strength,
+      evidenceCount: data.evidenceCount.present
+          ? data.evidenceCount.value
+          : this.evidenceCount,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      lastSeenAt: data.lastSeenAt.present
+          ? data.lastSeenAt.value
+          : this.lastSeenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonaTraitRow(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('body: $body, ')
+          ..write('strength: $strength, ')
+          ..write('evidenceCount: $evidenceCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastSeenAt: $lastSeenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    category,
+    body,
+    strength,
+    evidenceCount,
+    createdAt,
+    lastSeenAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PersonaTraitRow &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.body == this.body &&
+          other.strength == this.strength &&
+          other.evidenceCount == this.evidenceCount &&
+          other.createdAt == this.createdAt &&
+          other.lastSeenAt == this.lastSeenAt);
+}
+
+class PersonaTraitsCompanion extends UpdateCompanion<PersonaTraitRow> {
+  final Value<int> id;
+  final Value<PersonaCategory> category;
+  final Value<String> body;
+  final Value<int> strength;
+  final Value<int> evidenceCount;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> lastSeenAt;
+  const PersonaTraitsCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.body = const Value.absent(),
+    this.strength = const Value.absent(),
+    this.evidenceCount = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+  });
+  PersonaTraitsCompanion.insert({
+    this.id = const Value.absent(),
+    required PersonaCategory category,
+    required String body,
+    required int strength,
+    this.evidenceCount = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime lastSeenAt,
+  }) : category = Value(category),
+       body = Value(body),
+       strength = Value(strength),
+       createdAt = Value(createdAt),
+       lastSeenAt = Value(lastSeenAt);
+  static Insertable<PersonaTraitRow> custom({
+    Expression<int>? id,
+    Expression<String>? category,
+    Expression<String>? body,
+    Expression<int>? strength,
+    Expression<int>? evidenceCount,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? lastSeenAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (body != null) 'body': body,
+      if (strength != null) 'strength': strength,
+      if (evidenceCount != null) 'evidence_count': evidenceCount,
+      if (createdAt != null) 'created_at': createdAt,
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
+    });
+  }
+
+  PersonaTraitsCompanion copyWith({
+    Value<int>? id,
+    Value<PersonaCategory>? category,
+    Value<String>? body,
+    Value<int>? strength,
+    Value<int>? evidenceCount,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? lastSeenAt,
+  }) {
+    return PersonaTraitsCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      body: body ?? this.body,
+      strength: strength ?? this.strength,
+      evidenceCount: evidenceCount ?? this.evidenceCount,
+      createdAt: createdAt ?? this.createdAt,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(
+        $PersonaTraitsTable.$convertercategory.toSql(category.value),
+      );
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (strength.present) {
+      map['strength'] = Variable<int>(strength.value);
+    }
+    if (evidenceCount.present) {
+      map['evidence_count'] = Variable<int>(evidenceCount.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastSeenAt.present) {
+      map['last_seen_at'] = Variable<DateTime>(lastSeenAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonaTraitsCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('body: $body, ')
+          ..write('strength: $strength, ')
+          ..write('evidenceCount: $evidenceCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastSeenAt: $lastSeenAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ChatDatabase extends GeneratedDatabase {
   _$ChatDatabase(QueryExecutor e) : super(e);
   $ChatDatabaseManager get managers => $ChatDatabaseManager(this);
@@ -2622,6 +3434,7 @@ abstract class _$ChatDatabase extends GeneratedDatabase {
   late final $ChatTurnsTable chatTurns = $ChatTurnsTable(this);
   late final $ChatUsageRowsTable chatUsageRows = $ChatUsageRowsTable(this);
   late final $WikiNotesTable wikiNotes = $WikiNotesTable(this);
+  late final $PersonaTraitsTable personaTraits = $PersonaTraitsTable(this);
   late final Index chatUsageAt = Index(
     'chat_usage_at',
     'CREATE INDEX chat_usage_at ON chat_usage (at)',
@@ -2639,6 +3452,7 @@ abstract class _$ChatDatabase extends GeneratedDatabase {
     chatTurns,
     chatUsageRows,
     wikiNotes,
+    personaTraits,
     chatUsageAt,
     wikiNotesUpdatedAt,
   ];
@@ -2672,6 +3486,7 @@ typedef $$ConversationsTableCreateCompanionBuilder =
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int?> memorizedSeq,
+      Value<int?> personaSeq,
       Value<int> rowid,
     });
 typedef $$ConversationsTableUpdateCompanionBuilder =
@@ -2682,6 +3497,7 @@ typedef $$ConversationsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int?> memorizedSeq,
+      Value<int?> personaSeq,
       Value<int> rowid,
     });
 
@@ -2766,6 +3582,11 @@ class $$ConversationsTableFilterComposer
 
   ColumnFilters<int> get memorizedSeq => $composableBuilder(
     column: $table.memorizedSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get personaSeq => $composableBuilder(
+    column: $table.personaSeq,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2858,6 +3679,11 @@ class $$ConversationsTableOrderingComposer
     column: $table.memorizedSeq,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get personaSeq => $composableBuilder(
+    column: $table.personaSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConversationsTableAnnotationComposer
@@ -2888,6 +3714,11 @@ class $$ConversationsTableAnnotationComposer
 
   GeneratedColumn<int> get memorizedSeq => $composableBuilder(
     column: $table.memorizedSeq,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get personaSeq => $composableBuilder(
+    column: $table.personaSeq,
     builder: (column) => column,
   );
 
@@ -2976,6 +3807,7 @@ class $$ConversationsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int?> memorizedSeq = const Value.absent(),
+                Value<int?> personaSeq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationsCompanion(
                 id: id,
@@ -2984,6 +3816,7 @@ class $$ConversationsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 memorizedSeq: memorizedSeq,
+                personaSeq: personaSeq,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2994,6 +3827,7 @@ class $$ConversationsTableTableManager
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int?> memorizedSeq = const Value.absent(),
+                Value<int?> personaSeq = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationsCompanion.insert(
                 id: id,
@@ -3002,6 +3836,7 @@ class $$ConversationsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 memorizedSeq: memorizedSeq,
+                personaSeq: personaSeq,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3099,6 +3934,11 @@ typedef $$ChatTurnsTableCreateCompanionBuilder =
       required String model,
       required DateTime askedAt,
       Value<String> attachments,
+      Value<AnswerRating?> rating,
+      Value<String?> dislikeReasons,
+      Value<String?> feedbackNote,
+      Value<DateTime?> ratedAt,
+      Value<AnswerRating?> learnedRating,
       Value<int> rowid,
     });
 typedef $$ChatTurnsTableUpdateCompanionBuilder =
@@ -3113,6 +3953,11 @@ typedef $$ChatTurnsTableUpdateCompanionBuilder =
       Value<String> model,
       Value<DateTime> askedAt,
       Value<String> attachments,
+      Value<AnswerRating?> rating,
+      Value<String?> dislikeReasons,
+      Value<String?> feedbackNote,
+      Value<DateTime?> ratedAt,
+      Value<AnswerRating?> learnedRating,
       Value<int> rowid,
     });
 
@@ -3195,6 +4040,33 @@ class $$ChatTurnsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<AnswerRating?, AnswerRating, String>
+  get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get dislikeReasons => $composableBuilder(
+    column: $table.dislikeReasons,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get feedbackNote => $composableBuilder(
+    column: $table.feedbackNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ratedAt => $composableBuilder(
+    column: $table.ratedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AnswerRating?, AnswerRating, String>
+  get learnedRating => $composableBuilder(
+    column: $table.learnedRating,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   $$ConversationsTableFilterComposer get conversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3273,6 +4145,31 @@ class $$ChatTurnsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dislikeReasons => $composableBuilder(
+    column: $table.dislikeReasons,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feedbackNote => $composableBuilder(
+    column: $table.feedbackNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ratedAt => $composableBuilder(
+    column: $table.ratedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get learnedRating => $composableBuilder(
+    column: $table.learnedRating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ConversationsTableOrderingComposer get conversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3338,6 +4235,28 @@ class $$ChatTurnsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<AnswerRating?, String> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<String> get dislikeReasons => $composableBuilder(
+    column: $table.dislikeReasons,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get feedbackNote => $composableBuilder(
+    column: $table.feedbackNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get ratedAt =>
+      $composableBuilder(column: $table.ratedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AnswerRating?, String> get learnedRating =>
+      $composableBuilder(
+        column: $table.learnedRating,
+        builder: (column) => column,
+      );
+
   $$ConversationsTableAnnotationComposer get conversationId {
     final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -3400,6 +4319,11 @@ class $$ChatTurnsTableTableManager
                 Value<String> model = const Value.absent(),
                 Value<DateTime> askedAt = const Value.absent(),
                 Value<String> attachments = const Value.absent(),
+                Value<AnswerRating?> rating = const Value.absent(),
+                Value<String?> dislikeReasons = const Value.absent(),
+                Value<String?> feedbackNote = const Value.absent(),
+                Value<DateTime?> ratedAt = const Value.absent(),
+                Value<AnswerRating?> learnedRating = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatTurnsCompanion(
                 conversationId: conversationId,
@@ -3412,6 +4336,11 @@ class $$ChatTurnsTableTableManager
                 model: model,
                 askedAt: askedAt,
                 attachments: attachments,
+                rating: rating,
+                dislikeReasons: dislikeReasons,
+                feedbackNote: feedbackNote,
+                ratedAt: ratedAt,
+                learnedRating: learnedRating,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3426,6 +4355,11 @@ class $$ChatTurnsTableTableManager
                 required String model,
                 required DateTime askedAt,
                 Value<String> attachments = const Value.absent(),
+                Value<AnswerRating?> rating = const Value.absent(),
+                Value<String?> dislikeReasons = const Value.absent(),
+                Value<String?> feedbackNote = const Value.absent(),
+                Value<DateTime?> ratedAt = const Value.absent(),
+                Value<AnswerRating?> learnedRating = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatTurnsCompanion.insert(
                 conversationId: conversationId,
@@ -3438,6 +4372,11 @@ class $$ChatTurnsTableTableManager
                 model: model,
                 askedAt: askedAt,
                 attachments: attachments,
+                rating: rating,
+                dislikeReasons: dislikeReasons,
+                feedbackNote: feedbackNote,
+                ratedAt: ratedAt,
+                learnedRating: learnedRating,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4342,6 +5281,247 @@ typedef $$WikiNotesTableProcessedTableManager =
       WikiNoteRow,
       PrefetchHooks Function({bool sourceConversationId})
     >;
+typedef $$PersonaTraitsTableCreateCompanionBuilder =
+    PersonaTraitsCompanion Function({
+      Value<int> id,
+      required PersonaCategory category,
+      required String body,
+      required int strength,
+      Value<int> evidenceCount,
+      required DateTime createdAt,
+      required DateTime lastSeenAt,
+    });
+typedef $$PersonaTraitsTableUpdateCompanionBuilder =
+    PersonaTraitsCompanion Function({
+      Value<int> id,
+      Value<PersonaCategory> category,
+      Value<String> body,
+      Value<int> strength,
+      Value<int> evidenceCount,
+      Value<DateTime> createdAt,
+      Value<DateTime> lastSeenAt,
+    });
+
+class $$PersonaTraitsTableFilterComposer
+    extends Composer<_$ChatDatabase, $PersonaTraitsTable> {
+  $$PersonaTraitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PersonaCategory, PersonaCategory, String>
+  get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get strength => $composableBuilder(
+    column: $table.strength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get evidenceCount => $composableBuilder(
+    column: $table.evidenceCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PersonaTraitsTableOrderingComposer
+    extends Composer<_$ChatDatabase, $PersonaTraitsTable> {
+  $$PersonaTraitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get strength => $composableBuilder(
+    column: $table.strength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get evidenceCount => $composableBuilder(
+    column: $table.evidenceCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PersonaTraitsTableAnnotationComposer
+    extends Composer<_$ChatDatabase, $PersonaTraitsTable> {
+  $$PersonaTraitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PersonaCategory, String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get strength =>
+      $composableBuilder(column: $table.strength, builder: (column) => column);
+
+  GeneratedColumn<int> get evidenceCount => $composableBuilder(
+    column: $table.evidenceCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => column,
+  );
+}
+
+class $$PersonaTraitsTableTableManager
+    extends
+        RootTableManager<
+          _$ChatDatabase,
+          $PersonaTraitsTable,
+          PersonaTraitRow,
+          $$PersonaTraitsTableFilterComposer,
+          $$PersonaTraitsTableOrderingComposer,
+          $$PersonaTraitsTableAnnotationComposer,
+          $$PersonaTraitsTableCreateCompanionBuilder,
+          $$PersonaTraitsTableUpdateCompanionBuilder,
+          (
+            PersonaTraitRow,
+            BaseReferences<
+              _$ChatDatabase,
+              $PersonaTraitsTable,
+              PersonaTraitRow
+            >,
+          ),
+          PersonaTraitRow,
+          PrefetchHooks Function()
+        > {
+  $$PersonaTraitsTableTableManager(_$ChatDatabase db, $PersonaTraitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PersonaTraitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PersonaTraitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PersonaTraitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<PersonaCategory> category = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> strength = const Value.absent(),
+                Value<int> evidenceCount = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> lastSeenAt = const Value.absent(),
+              }) => PersonaTraitsCompanion(
+                id: id,
+                category: category,
+                body: body,
+                strength: strength,
+                evidenceCount: evidenceCount,
+                createdAt: createdAt,
+                lastSeenAt: lastSeenAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required PersonaCategory category,
+                required String body,
+                required int strength,
+                Value<int> evidenceCount = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime lastSeenAt,
+              }) => PersonaTraitsCompanion.insert(
+                id: id,
+                category: category,
+                body: body,
+                strength: strength,
+                evidenceCount: evidenceCount,
+                createdAt: createdAt,
+                lastSeenAt: lastSeenAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PersonaTraitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ChatDatabase,
+      $PersonaTraitsTable,
+      PersonaTraitRow,
+      $$PersonaTraitsTableFilterComposer,
+      $$PersonaTraitsTableOrderingComposer,
+      $$PersonaTraitsTableAnnotationComposer,
+      $$PersonaTraitsTableCreateCompanionBuilder,
+      $$PersonaTraitsTableUpdateCompanionBuilder,
+      (
+        PersonaTraitRow,
+        BaseReferences<_$ChatDatabase, $PersonaTraitsTable, PersonaTraitRow>,
+      ),
+      PersonaTraitRow,
+      PrefetchHooks Function()
+    >;
 
 class $ChatDatabaseManager {
   final _$ChatDatabase _db;
@@ -4354,4 +5534,6 @@ class $ChatDatabaseManager {
       $$ChatUsageRowsTableTableManager(_db, _db.chatUsageRows);
   $$WikiNotesTableTableManager get wikiNotes =>
       $$WikiNotesTableTableManager(_db, _db.wikiNotes);
+  $$PersonaTraitsTableTableManager get personaTraits =>
+      $$PersonaTraitsTableTableManager(_db, _db.personaTraits);
 }

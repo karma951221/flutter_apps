@@ -54,6 +54,6 @@ void main() {
   });
 
   test('schemaVersion 은 5', () {
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
   });
 }

@@ -11,6 +11,7 @@ import 'package:walk/data/backup/area/wiki_backup_area.dart';
 import 'package:walk/data/chat/database/chat_database.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_failure.dart';
+import 'package:walk/domain/chat/persona/persona_trait.dart';
 import 'package:walk/domain/chat/entity/wiki_note_kind.dart';
 
 import '../../../support/chat_db_seed.dart';
@@ -61,7 +62,7 @@ void main() {
     final areaA = WikiBackupArea(a, prefsA);
 
     final counts = await areaA.export(staging);
-    expect(counts, {'notes': 2});
+    expect(counts, {'notes': 2, 'persona': 0});
     expect(await areaA.counts(), counts);
 
     SharedPreferences.setMockInitialValues({'walk.chat.retention': 'days7'});
@@ -185,6 +186,73 @@ void main() {
     expect(prefsB.containsKey('walk.chat.wikiIndexSize'), isFalse);
   });
 
+  Future<int> insertTrait(ChatDatabase db, String text, {int? id}) => db
+      .into(db.personaTraits)
+      .insert(
+        PersonaTraitsCompanion.insert(
+          id: id == null ? const Value.absent() : Value(id),
+          category: PersonaCategory.style,
+          body: text,
+          strength: 3,
+          createdAt: DateTime(2026, 12, 1),
+          lastSeenAt: DateTime(2026, 12, 10),
+        ),
+      );
+
+  test(
+    'persona traits and prefs round trip, autoincrement continues',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'walk.chat.personaLearn': false,
+        'walk.chat.personaForgotten': ['장황한 서론'],
+      });
+      final prefsA = await SharedPreferences.getInstance();
+      await insertTrait(a, '핵심부터 짧게', id: 4);
+      await insertTrait(a, '표보다 문장', id: 9);
+      final counts = await WikiBackupArea(a, prefsA).export(staging);
+      expect(counts, {'notes': 0, 'persona': 2});
+
+      SharedPreferences.setMockInitialValues({});
+      final prefsB = await SharedPreferences.getInstance();
+      for (var i = 0; i < 12; i++) {
+        await insertTrait(b, 'b$i');
+      }
+      final areaB = WikiBackupArea(b, prefsB);
+      await areaB.validate(staging);
+      await areaB.replace(staging);
+
+      expect(
+        await dumpTable(b, b.personaTraits),
+        await dumpTable(a, a.personaTraits),
+      );
+      expect(await insertTrait(b, '새 항목'), 10);
+      expect(prefsB.getBool('walk.chat.personaLearn'), isFalse);
+      expect(prefsB.getStringList('walk.chat.personaForgotten'), ['장황한 서론']);
+    },
+  );
+
+  test(
+    'backup without persona_traits (before v5) restores an empty profile',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      await insertWikiNote(a, 1);
+      await WikiBackupArea(a, prefs).export(staging);
+      final file = File('${staging.path}/wiki/notes.json');
+      final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      data.remove('persona_traits');
+      file.writeAsStringSync(jsonEncode(data));
+
+      await insertTrait(b, '지워질 항목');
+      final areaB = WikiBackupArea(b, prefs);
+      await areaB.validate(staging);
+      await areaB.replace(staging);
+
+      expect((await notesOf(b)).map((n) => n.id), [1]);
+      expect(await b.select(b.personaTraits).get(), isEmpty);
+    },
+  );
+
   group('validate', () {
     late WikiBackupArea areaB;
 
@@ -233,7 +301,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final area = WikiBackupArea(a, prefs);
     expect(area.id, BackupAreaId.wiki);
-    expect(area.schema, {'chat': 5});
+    expect(area.schema, {'chat': 6});
     expect(await area.estimatedBytes(), greaterThanOrEqualTo(0));
   });
 }

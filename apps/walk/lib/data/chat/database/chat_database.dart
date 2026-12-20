@@ -2,12 +2,16 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/chat/chat_usage_log.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/persona/answer_feedback.dart';
+import '../../../domain/chat/persona/persona_trait.dart';
 import '../../../domain/chat/entity/wiki_note_kind.dart';
 import 'chat_tables.dart';
 
 part 'chat_database.g.dart';
 
-@DriftDatabase(tables: [Conversations, ChatTurns, ChatUsageRows, WikiNotes])
+@DriftDatabase(
+  tables: [Conversations, ChatTurns, ChatUsageRows, WikiNotes, PersonaTraits],
+)
 class ChatDatabase extends _$ChatDatabase {
   ChatDatabase(super.e);
 
@@ -16,6 +20,8 @@ class ChatDatabase extends _$ChatDatabase {
   /// 4(자동 기억): conversations.memorized_seq · wiki_notes.auto_memory 를 더한다(둘 다 null 허용 —
   /// 예전 대화는 null 로 남아 자동 기억이 돌아보지 않는다).
   /// 5(취향 프로필): wiki_notes.kind 를 더한다(null 허용 — 보통 메모, 예전 백업에는 열이 없다).
+  /// 6("AI가 아는 나"): conversations.persona_seq · chat_turns 의 평가 열 다섯 · persona_traits 를 더한다.
+  /// 있던 대화의 persona_seq 는 0 — 지난 대화에서도 배운다.
   /// drift_schemas/chat/ 에 버전마다 덤프를 두고, 그 덤프에서 만든
   /// test/data/chat/database/generated/ 의 도우미로 migration 테스트를 한다.
   ///
@@ -23,7 +29,8 @@ class ChatDatabase extends _$ChatDatabase {
   /// (`dart run drift_dev schema dump` 실패), 새 drift_dev 는 analyzer ≥13 이 필요해
   /// freezed 3.2.5(analyzer <11)와 함께 못 올린다. 그래서 drift · drift_dev 를 2.34.0 으로
   /// 고정한 임시 패키지에 이 파일 · chat_tables.dart · chat_database.g.dart ·
-  /// domain/chat/{chat_vendor,chat_usage_log(.freezed),entity/wiki_note_kind}.dart · apps/walk/build.yaml 을 같은
+  /// domain/chat/{chat_vendor,chat_usage_log(.freezed),entity/wiki_note_kind}.dart ·
+  /// domain/chat/persona/{answer_feedback,persona_trait}(.freezed).dart · apps/walk/build.yaml 을 같은
   /// 경로로 복사한 뒤 거기서
   /// `dart run drift_dev schema dump lib/data/chat/database/chat_database.dart drift_schemas/chat/`
   /// 를 돌려 나온 JSON 을 apps/walk/drift_schemas/chat/ 에 둔다. 결과의
@@ -35,7 +42,7 @@ class ChatDatabase extends _$ChatDatabase {
   /// migration 테스트는 도우미로 옛 DB 를 만들고 PRAGMA 로 스키마를 비교한다.
   /// (임시 패키지에서는 SchemaVerifier.migrateAndValidate 로도 한 번 확인한다.)
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   DriftDatabaseOptions get options =>
@@ -65,6 +72,18 @@ class ChatDatabase extends _$ChatDatabase {
       // from < 2 면 위에서 지금 모양(이 열 포함)으로 만들었다.
       if (from >= 2 && from < 5) {
         await m.addColumn(wikiNotes, wikiNotes.kind);
+      }
+      if (from < 6) {
+        await transaction(() async {
+          await m.addColumn(conversations, conversations.personaSeq);
+          await m.addColumn(chatTurns, chatTurns.rating);
+          await m.addColumn(chatTurns, chatTurns.dislikeReasons);
+          await m.addColumn(chatTurns, chatTurns.feedbackNote);
+          await m.addColumn(chatTurns, chatTurns.ratedAt);
+          await m.addColumn(chatTurns, chatTurns.learnedRating);
+          await m.createTable(personaTraits);
+          await customStatement('UPDATE conversations SET persona_seq = 0');
+        });
       }
     },
     // 꺼져 있으면 대화를 지울 때 턴이 cascade 로 지워지지 않는다.

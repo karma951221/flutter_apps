@@ -23,6 +23,9 @@ import '../chat_usage_log.dart';
 import '../chat_vendor.dart';
 import '../entity/conversation.dart';
 import '../memory/chat_memory_settings.dart';
+import '../persona/persona_prompt.dart';
+import '../persona/persona_repository.dart';
+import '../persona/persona_settings.dart';
 import '../tool/chat_search_tools.dart';
 import '../tool/image_tools.dart';
 import '../tool/life_tools.dart';
@@ -234,6 +237,8 @@ class ChatSession {
     ChatSearchTools? chatSearch,
     AiFillForms? forms,
     AiActions? actions,
+    PersonaRepository? persona,
+    PersonaSettings? personaSettings,
     // AI 모드 입력 줄의 세션인가(모듈이 참으로 만든다) — 답을 짧게, 화면을 띄워 둔 채 시킨다는 줄을 더한다.
     @ignoreParam bool aiMode = false,
   }) : _profile = profile,
@@ -243,6 +248,8 @@ class ChatSession {
        _chatSearch = chatSearch,
        _forms = forms?.all ?? const [],
        _actions = actions,
+       _persona = persona,
+       _personaSettings = personaSettings,
        _aiMode = aiMode;
 
   final ChatModelRegistry _registry;
@@ -279,6 +286,10 @@ class ChatSession {
   /// AI 모드 앱 조작 도구(일정 · 할 일 등). null 이면 싣지 않는다. 사용자가 AI 모드를 켜며 동의했으므로
   /// [useRecords] 와 상관없이 싣는다 — 그 밖의 기록 도구(일기 · 걸음 등)는 [useRecords] 를 따른다.
   final AiActions? _actions;
+
+  /// "AI가 아는 나" — 저장 대화 · AI 모드에 성향 절을 싣는다. null(테스트)이면 싣지 않는다.
+  final PersonaRepository? _persona;
+  final PersonaSettings? _personaSettings;
 
   /// AI 모드 입력 줄의 세션인가.
   final bool _aiMode;
@@ -658,6 +669,8 @@ class ChatSession {
       // 질문마다 한 번 — 이 질문의 라운드 동안 system · 도구가 고정된다.
       // 위키(기억)는 내 기록 참고와 따로 — 임시 대화에만 붙이지 않는다.
       final wiki = _temporary ? WikiContext.none : await _safeWiki(question);
+      // 성향은 물어보기 임시 대화에만 싣지 않는다 — AI 모드는 늘 임시지만 싣는다(설계 2026-12-19 §5).
+      final persona = _temporary && !_aiMode ? null : await _safePersona();
       final searchOn = _chatSearchOn;
       if (stale()) return;
       final model = _registry.of(target.vendor);
@@ -675,6 +688,7 @@ class ChatSession {
         progressNotes: model.progressNotes,
         records: records,
         wikiSection: wiki.systemSection,
+        personaSection: persona,
         imageTool: imageOn,
         chatSearch: searchOn,
         forms: forms,
@@ -1342,6 +1356,18 @@ class ChatSession {
       .length;
 
   /// 정책이 던지면 위키 없이 — 질문은 계속한다.
+  /// 성향 절. 스위치가 꺼졌거나 실을 항목이 없거나 읽기 실패면 null.
+  Future<String?> _safePersona() async {
+    final persona = _persona;
+    final settings = _personaSettings;
+    if (persona == null || settings == null || !settings.learn) return null;
+    try {
+      return PersonaPrompt.section(await persona.all(), _clock.now());
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<WikiContext> _safeWiki(String question) async {
     try {
       return await _wiki.build(question: question);
@@ -1529,13 +1555,14 @@ class ChatSession {
       '붙으니 경로나 그림 마크다운을 다시 쓰지 않는다.';
 
   /// 순서: 규약(첨부 줄 · AI로 채우기 폼 줄(등록 순서) · 작업 폴더 줄 · 쓰기 줄 포함) → 그림 만들기 줄(있을 때) → 위키 절(있을 때)
-  /// → 지난 대화 줄(있을 때) → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
+  /// → 지난 대화 줄(있을 때) → 성향 절(있을 때) → 도구 전 안내 → 말투 줄 → 이름 줄 → 날짜 줄.
   /// 날짜 줄은 맨 끝 — 그 앞까지가 날마다(위키 · [records] · 말투가 그대로면) 같은 캐시 접두부다.
   /// [records] 가 false 면 기록 규칙 · 작업 폴더 줄 없이 일반 도우미 규약에 위키(기억)만.
   String _systemPrompt({
     required bool progressNotes,
     required bool records,
     String? wikiSection,
+    String? personaSection,
     bool imageTool = false,
     bool chatSearch = false,
     List<AiFillForm> forms = const [],
@@ -1557,6 +1584,7 @@ class ChatSession {
         '${imageTool ? '$_imageRule\n' : ''}'
         '${wikiSection != null ? '\n$wikiSection\n\n' : ''}'
         '${chatSearch ? '${_memoryRule(wiki: wikiSection != null)}\n' : ''}'
+        '${personaSection != null ? '\n$personaSection\n\n' : ''}'
         '${progressNotes ? '$_noteHint\n' : ''}'
         '${_toneLine()}'
         '${_nameLine()}'

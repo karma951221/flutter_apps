@@ -8,7 +8,7 @@ enum ChatUsageFeature {
   /// 일기 자동 생성 — 초안 · 스토리 고르기 · 작성 화면 AI로 채우기 · 하루 되짚기 · 돌아보기.
   diary,
 
-  /// 자동 기억 · 위키 — 위키 정리 · 대화 자동 기억.
+  /// 자동 기억 · 위키 — 위키 정리 · 대화 자동 기억 · AI가 아는 나(성향 배우기 · 글에서 가져오기).
   memory,
 
   /// 그림 만들기.
@@ -30,7 +30,9 @@ enum ChatUsageFeature {
     ChatUsagePurpose.wikiDistill ||
     ChatUsagePurpose.autoMemory ||
     ChatUsagePurpose.diaryMemory ||
-    ChatUsagePurpose.tasteProfile => memory,
+    ChatUsagePurpose.tasteProfile ||
+    ChatUsagePurpose.personaLearn ||
+    ChatUsagePurpose.personaImport => memory,
     ChatUsagePurpose.imageGenerate => image,
     ChatUsagePurpose.translate => translate,
     ChatUsagePurpose.todoParse => other,

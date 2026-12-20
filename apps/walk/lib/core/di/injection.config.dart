@@ -55,17 +55,22 @@ import '../../data/chat/channel_secure_window.dart' as _i241;
 import '../../data/chat/chat_model_registry.dart' as _i1037;
 import '../../data/chat/compressed_chat_image_source.dart' as _i957;
 import '../../data/chat/database/chat_database.dart' as _i933;
+import '../../data/chat/database/drift_answer_feedback_repository.dart'
+    as _i345;
 import '../../data/chat/database/drift_chat_history_repository.dart' as _i991;
 import '../../data/chat/database/drift_chat_memory_store.dart' as _i8;
 import '../../data/chat/database/drift_chat_usage_log.dart' as _i1028;
+import '../../data/chat/database/drift_persona_repository.dart' as _i188;
 import '../../data/chat/database/drift_wiki_repository.dart' as _i3;
 import '../../data/chat/openai_chat_model.dart' as _i442;
 import '../../data/chat/openai_image_generator.dart' as _i857;
+import '../../data/chat/persona/http_persona_source_fetcher.dart' as _i693;
 import '../../data/chat/prefs_chat_history_settings.dart' as _i433;
 import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
 import '../../data/chat/prefs_chat_style_settings.dart' as _i452;
 import '../../data/chat/prefs_chat_suggestion_store.dart' as _i510;
+import '../../data/chat/prefs_persona_settings.dart' as _i776;
 import '../../data/chat/prefs_memory_schedule.dart' as _i262;
 import '../../data/chat/secure_chat_settings.dart' as _i1030;
 import '../../data/chat/workspace/file_workspace.dart' as _i373;
@@ -156,6 +161,13 @@ import '../../domain/chat/memory/auto_memory.dart' as _i737;
 import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
+import '../../domain/chat/persona/answer_feedback_repository.dart' as _i561;
+import '../../domain/chat/persona/import/persona_importer.dart' as _i684;
+import '../../domain/chat/persona/import/persona_source.dart' as _i758;
+import '../../domain/chat/persona/persona_learner.dart' as _i433;
+import '../../domain/chat/persona/persona_repository.dart' as _i235;
+import '../../domain/chat/persona/persona_settings.dart' as _i94;
+import '../../domain/chat/persona/persona_source_store.dart' as _i513;
 import '../../domain/chat/memory/diary_memorizer.dart' as _i913;
 import '../../domain/chat/memory/memory_notices.dart' as _i525;
 import '../../domain/chat/memory/memory_schedule.dart' as _i1036;
@@ -542,6 +554,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i880.ChatModelCatalog>(
       () => _i878.PrefsChatModelCatalog(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i94.PersonaSettings>(
+      () => _i776.PrefsPersonaSettings(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i239.DiaryFormTools>(
       () =>
           _i239.DiaryFormTools(gh<_i300.DiaryPreferences>(), gh<_i494.Clock>()),
@@ -612,6 +627,12 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'workspaceRoot',
     );
+    gh.lazySingleton<_i561.AnswerFeedbackRepository>(
+      () => _i345.DriftAnswerFeedbackRepository(gh<_i933.ChatDatabase>()),
+    );
+    gh.lazySingleton<_i758.PersonaSourceFetcher>(
+      () => _i693.HttpPersonaSourceFetcher(gh<_i519.Client>()),
+    );
     gh.factory<_i673.StayNamer>(
       () => _i673.StayNamer(
         gh<_i379.LocationRepository>(),
@@ -651,12 +672,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i367.ChatStyleSettings>(
       () => _i452.PrefsChatStyleSettings(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i513.PersonaSourceStore>(
+      () => _i345.DriftPersonaSourceStore(gh<_i933.ChatDatabase>()),
+    );
     gh.lazySingleton<_i16.DiaryBackupArea>(
       () => registerModule.diaryBackupArea(
         gh<_i611.DiaryDatabase>(),
         gh<_i497.Directory>(instanceName: 'diaryRoot'),
         gh<_i460.SharedPreferences>(),
       ),
+    );
+    gh.lazySingleton<_i235.PersonaRepository>(
+      () => _i188.DriftPersonaRepository(gh<_i933.ChatDatabase>()),
     );
     gh.lazySingleton<_i130.RoutePreferenceRepository>(
       () => _i644.PrefsRoutePreferenceRepository(gh<_i460.SharedPreferences>()),
@@ -794,6 +821,23 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i569.AppActions(
         gh<_i354.AiScreenRequests>(),
         gh<_i91.SettingsRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i433.PersonaLearner>(
+      () => _i433.PersonaLearner(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i752.ChatHistoryRepository>(),
+        gh<_i31.ChatHistorySettings>(),
+        gh<_i624.WikiRepository>(),
+        gh<_i513.PersonaSourceStore>(),
+        gh<_i235.PersonaRepository>(),
+        gh<_i94.PersonaSettings>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+        style: gh<_i367.ChatStyleSettings>(),
       ),
     );
     gh.lazySingleton<_i5.ChatKeyVerifier>(
@@ -956,6 +1000,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i583.CategoriesCubit(
         gh<_i870.ScheduleUseCase>(),
         gh<_i494.IdGenerator>(),
+      ),
+    );
+    gh.lazySingleton<_i684.PersonaImporter>(
+      () => _i684.PersonaImporter(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i880.ChatModelCatalog>(),
+        gh<_i235.PersonaRepository>(),
+        gh<_i94.PersonaSettings>(),
+        gh<_i433.PersonaLearner>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
       ),
     );
     gh.lazySingleton<_i923.TasteSignals>(
@@ -1230,6 +1287,8 @@ extension GetItInjectableX on _i174.GetIt {
         chatSearch: gh<_i382.ChatSearchTools>(),
         forms: gh<_i1056.AiFillForms>(),
         actions: gh<_i286.AiActions>(),
+        persona: gh<_i235.PersonaRepository>(),
+        personaSettings: gh<_i94.PersonaSettings>(),
       ),
     );
     gh.lazySingleton<_i1000.BackupService>(
@@ -1339,6 +1398,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.ChatStyleSettings>(),
         gh<_i1056.AiFillForms>(),
         gh<_i286.AiActions>(),
+        gh<_i235.PersonaRepository>(),
+        gh<_i94.PersonaSettings>(),
       ),
       instanceName: 'aiModeSession',
     );

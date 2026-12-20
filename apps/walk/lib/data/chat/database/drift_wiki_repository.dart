@@ -18,9 +18,7 @@ class DriftWikiRepository implements WikiRepository {
   /// kind 가 null(보통 메모)이면 비교가 NULL 이라 DESC 에서 뒤로 간다.
   SimpleSelectStatement<$WikiNotesTable, WikiNoteRow> _recentFirst() =>
       _db.select(_db.wikiNotes)..orderBy([
-        (w) => OrderingTerm.desc(
-          w.kind.equalsValue(WikiNoteKind.tasteProfile),
-        ),
+        (w) => OrderingTerm.desc(w.kind.equalsValue(WikiNoteKind.tasteProfile)),
         (w) => OrderingTerm.desc(w.updatedAt),
         (w) => OrderingTerm.desc(w.id),
       ]);
@@ -100,9 +98,7 @@ class DriftWikiRepository implements WikiRepository {
               createdAt: now,
               updatedAt: now,
               autoMemory: Value(draft.autoMemory),
-              kind: Value(
-                draft.kind == WikiNoteKind.note ? null : draft.kind,
-              ),
+              kind: Value(draft.kind == WikiNoteKind.note ? null : draft.kind),
             ),
           ),
     );

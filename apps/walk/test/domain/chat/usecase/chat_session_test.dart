@@ -6,6 +6,9 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:walk/domain/chat/persona/persona_repository.dart';
+import 'package:walk/domain/chat/persona/persona_settings.dart';
+import 'package:walk/domain/chat/persona/persona_trait.dart';
 import 'package:walk/domain/profile/profile.dart';
 import 'package:walk/domain/profile/profile_repository.dart';
 import 'package:walk/domain/chat/chat_connection.dart';
@@ -34,6 +37,7 @@ import 'package:walk/domain/chat/wiki/wiki_context_policy.dart';
 import 'package:walk/domain/schedule/entity/event_category.dart';
 import 'package:walk/domain/schedule/entity/schedule_event.dart';
 
+import '../../../support/fake_persona.dart';
 import '../../../support/fake_chat_key_verifier.dart';
 import '../../../support/fake_chat_memory.dart';
 import '../../../support/fake_chat_model_catalog.dart';
@@ -281,6 +285,9 @@ void main() {
     ImageTools? imageTools,
     EventFormTools? eventForm,
     TodoFormTools? todoForm,
+    PersonaRepository? persona,
+    PersonaSettings? personaSettings,
+    bool aiMode = false,
   }) => ChatSession(
     FakeChatModelRegistry(models),
     tools,
@@ -298,6 +305,9 @@ void main() {
     forms: eventForm == null && todoForm == null
         ? null
         : AiFillForms.of([?eventForm, ?todoForm]),
+    persona: persona,
+    personaSettings: personaSettings,
+    aiMode: aiMode,
   );
 
   ChatSession session(
@@ -1832,6 +1842,76 @@ void main() {
       await chat.ask('하나').toList();
       await chat.ask('둘').toList();
       expect(model.requests[0].system, model.requests[1].system);
+    });
+  });
+
+  group('AI가 아는 나', () {
+    PersonaTrait trait(int id, String text, int strength) => PersonaTrait(
+      id: id,
+      category: PersonaCategory.style,
+      text: text,
+      strength: strength,
+      evidenceCount: strength,
+      createdAt: clock.value,
+      lastSeenAt: clock.value,
+    );
+
+    late FakePersonaRepository persona;
+    late FakePersonaSettings personaSettings;
+
+    setUp(() {
+      persona = FakePersonaRepository([
+        trait(1, '핵심부터 짧게 답한다', 3),
+        trait(2, '아직 한 번뿐', 1),
+      ]);
+      personaSettings = FakePersonaSettings();
+    });
+
+    Future<String> systemOf({
+      bool temporary = false,
+      bool aiMode = false,
+    }) async {
+      final model = _FakeModel([_answer('네')]);
+      final chat = sessionOf(
+        {ChatVendor.anthropic: model},
+        persona: persona,
+        personaSettings: personaSettings,
+        aiMode: aiMode,
+      )..reset(temporary: temporary);
+      await chat.ask('점심 뭐 먹지').toList();
+      return model.requests.single.system;
+    }
+
+    test('저장 대화에는 강도 2 이상 성향을 싣고, 날짜 줄은 맨 끝', () async {
+      final system = await systemOf();
+      expect(system, contains('<about_user>'));
+      expect(system, contains('[답 방식] 핵심부터 짧게 답한다 (3)'));
+      expect(system, isNot(contains('아직 한 번뿐')));
+      expect(system.split('\n').last, startsWith('오늘은 '));
+    });
+
+    test('물어보기 임시 대화에는 싣지 않고, AI 모드(늘 임시)에는 싣는다', () async {
+      expect(await systemOf(temporary: true), isNot(contains('<about_user>')));
+      expect(
+        await systemOf(temporary: true, aiMode: true),
+        contains('<about_user>'),
+      );
+    });
+
+    test('스위치를 끄면 싣지 않는다', () async {
+      personaSettings.learn = false;
+      expect(await systemOf(), isNot(contains('<about_user>')));
+    });
+
+    test('내 기록 참고를 꺼도 싣는다', () async {
+      final model = _FakeModel([_answer('네')]);
+      final chat = sessionOf(
+        {ChatVendor.anthropic: model},
+        persona: persona,
+        personaSettings: personaSettings,
+      )..useRecords = false;
+      await chat.ask('안녕').toList();
+      expect(model.requests.single.system, contains('<about_user>'));
     });
   });
 

@@ -944,7 +944,7 @@ case _:
 /// @nodoc
 mixin _$ChatState {
 
- ChatAccess get access; List<ChatBubble> get bubbles; bool get busy; String? get restoredDraft; String? get conversationId; bool get temporary; ChatVendor get vendor; bool get loading; ModelChipData? get model; bool get modelsInvalidKey; bool get selectionReplaced; List<ChatAttachment> get pendingAttachments; AttachmentNotice? get attachmentNotice; AttachBlock? get attachBlock; bool get preparing; bool get useRecords; PendingApproval? get pendingApproval; SavedFileNotice? get savedFile; ChatFormFill? get formRequest;
+ ChatAccess get access; List<ChatBubble> get bubbles; bool get busy; String? get restoredDraft; String? get conversationId; bool get temporary; ChatVendor get vendor; bool get loading; ModelChipData? get model; bool get modelsInvalidKey; bool get selectionReplaced; List<ChatAttachment> get pendingAttachments; AttachmentNotice? get attachmentNotice; AttachBlock? get attachBlock; bool get preparing; bool get useRecords; PendingApproval? get pendingApproval; SavedFileNotice? get savedFile; ChatFormFill? get formRequest; Map<int, AnswerFeedback> get feedback;
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -955,12 +955,12 @@ $ChatStateCopyWith<ChatState> get copyWith => _$ChatStateCopyWithImpl<ChatState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.access, access) || other.access == access)&&const DeepCollectionEquality().equals(other.bubbles, bubbles)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.restoredDraft, restoredDraft) || other.restoredDraft == restoredDraft)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.temporary, temporary) || other.temporary == temporary)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.model, model) || other.model == model)&&(identical(other.modelsInvalidKey, modelsInvalidKey) || other.modelsInvalidKey == modelsInvalidKey)&&(identical(other.selectionReplaced, selectionReplaced) || other.selectionReplaced == selectionReplaced)&&const DeepCollectionEquality().equals(other.pendingAttachments, pendingAttachments)&&(identical(other.attachmentNotice, attachmentNotice) || other.attachmentNotice == attachmentNotice)&&(identical(other.attachBlock, attachBlock) || other.attachBlock == attachBlock)&&(identical(other.preparing, preparing) || other.preparing == preparing)&&(identical(other.useRecords, useRecords) || other.useRecords == useRecords)&&(identical(other.pendingApproval, pendingApproval) || other.pendingApproval == pendingApproval)&&(identical(other.savedFile, savedFile) || other.savedFile == savedFile)&&(identical(other.formRequest, formRequest) || other.formRequest == formRequest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatState&&(identical(other.access, access) || other.access == access)&&const DeepCollectionEquality().equals(other.bubbles, bubbles)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.restoredDraft, restoredDraft) || other.restoredDraft == restoredDraft)&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.temporary, temporary) || other.temporary == temporary)&&(identical(other.vendor, vendor) || other.vendor == vendor)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.model, model) || other.model == model)&&(identical(other.modelsInvalidKey, modelsInvalidKey) || other.modelsInvalidKey == modelsInvalidKey)&&(identical(other.selectionReplaced, selectionReplaced) || other.selectionReplaced == selectionReplaced)&&const DeepCollectionEquality().equals(other.pendingAttachments, pendingAttachments)&&(identical(other.attachmentNotice, attachmentNotice) || other.attachmentNotice == attachmentNotice)&&(identical(other.attachBlock, attachBlock) || other.attachBlock == attachBlock)&&(identical(other.preparing, preparing) || other.preparing == preparing)&&(identical(other.useRecords, useRecords) || other.useRecords == useRecords)&&(identical(other.pendingApproval, pendingApproval) || other.pendingApproval == pendingApproval)&&(identical(other.savedFile, savedFile) || other.savedFile == savedFile)&&(identical(other.formRequest, formRequest) || other.formRequest == formRequest)&&const DeepCollectionEquality().equals(other.feedback, feedback));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,access,const DeepCollectionEquality().hash(bubbles),busy,restoredDraft,conversationId,temporary,vendor,loading,model,modelsInvalidKey,selectionReplaced,const DeepCollectionEquality().hash(pendingAttachments),attachmentNotice,attachBlock,preparing,useRecords,pendingApproval,savedFile,formRequest]);
+int get hashCode => Object.hashAll([runtimeType,access,const DeepCollectionEquality().hash(bubbles),busy,restoredDraft,conversationId,temporary,vendor,loading,model,modelsInvalidKey,selectionReplaced,const DeepCollectionEquality().hash(pendingAttachments),attachmentNotice,attachBlock,preparing,useRecords,pendingApproval,savedFile,formRequest,const DeepCollectionEquality().hash(feedback)]);
 
 
 
@@ -971,7 +971,7 @@ abstract mixin class $ChatStateCopyWith<$Res>  {
   factory $ChatStateCopyWith(ChatState value, $Res Function(ChatState) _then) = _$ChatStateCopyWithImpl;
 @useResult
 $Res call({
- ChatAccess access, List<ChatBubble> bubbles, bool busy, String? restoredDraft, String? conversationId, bool temporary, ChatVendor vendor, bool loading, ModelChipData? model, bool modelsInvalidKey, bool selectionReplaced, List<ChatAttachment> pendingAttachments, AttachmentNotice? attachmentNotice, AttachBlock? attachBlock, bool preparing, bool useRecords, PendingApproval? pendingApproval, SavedFileNotice? savedFile, ChatFormFill? formRequest
+ ChatAccess access, List<ChatBubble> bubbles, bool busy, String? restoredDraft, String? conversationId, bool temporary, ChatVendor vendor, bool loading, ModelChipData? model, bool modelsInvalidKey, bool selectionReplaced, List<ChatAttachment> pendingAttachments, AttachmentNotice? attachmentNotice, AttachBlock? attachBlock, bool preparing, bool useRecords, PendingApproval? pendingApproval, SavedFileNotice? savedFile, ChatFormFill? formRequest, Map<int, AnswerFeedback> feedback
 });
 
 
@@ -988,7 +988,7 @@ class _$ChatStateCopyWithImpl<$Res>
 
 /// Create a copy of ChatState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? bubbles = null,Object? busy = null,Object? restoredDraft = freezed,Object? conversationId = freezed,Object? temporary = null,Object? vendor = null,Object? loading = null,Object? model = freezed,Object? modelsInvalidKey = null,Object? selectionReplaced = null,Object? pendingAttachments = null,Object? attachmentNotice = freezed,Object? attachBlock = freezed,Object? preparing = null,Object? useRecords = null,Object? pendingApproval = freezed,Object? savedFile = freezed,Object? formRequest = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? bubbles = null,Object? busy = null,Object? restoredDraft = freezed,Object? conversationId = freezed,Object? temporary = null,Object? vendor = null,Object? loading = null,Object? model = freezed,Object? modelsInvalidKey = null,Object? selectionReplaced = null,Object? pendingAttachments = null,Object? attachmentNotice = freezed,Object? attachBlock = freezed,Object? preparing = null,Object? useRecords = null,Object? pendingApproval = freezed,Object? savedFile = freezed,Object? formRequest = freezed,Object? feedback = null,}) {
   return _then(ChatState(
 access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as ChatAccess,bubbles: null == bubbles ? _self.bubbles : bubbles // ignore: cast_nullable_to_non_nullable
@@ -1009,7 +1009,8 @@ as bool,useRecords: null == useRecords ? _self.useRecords : useRecords // ignore
 as bool,pendingApproval: freezed == pendingApproval ? _self.pendingApproval : pendingApproval // ignore: cast_nullable_to_non_nullable
 as PendingApproval?,savedFile: freezed == savedFile ? _self.savedFile : savedFile // ignore: cast_nullable_to_non_nullable
 as SavedFileNotice?,formRequest: freezed == formRequest ? _self.formRequest : formRequest // ignore: cast_nullable_to_non_nullable
-as ChatFormFill?,
+as ChatFormFill?,feedback: null == feedback ? _self.feedback : feedback // ignore: cast_nullable_to_non_nullable
+as Map<int, AnswerFeedback>,
   ));
 }
 

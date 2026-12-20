@@ -7810,4 +7810,214 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '음성 인식을 쓸 수 없어요 — 마이크 권한 · 폰의 음성 인식 앱을 확인해 주세요';
+
+  @override
+  String get walkChatUsagePersonaLearn => '성향 배우기';
+
+  @override
+  String get walkChatFeedbackLike => '좋아요';
+
+  @override
+  String get walkChatFeedbackDislike => '싫어요';
+
+  @override
+  String get walkChatDislikeTitle => '어떤 점이 아쉬웠어요?';
+
+  @override
+  String get walkChatDislikeSend => '보내기';
+
+  @override
+  String get walkChatDislikeNoteHint => '한 줄 더 (선택)';
+
+  @override
+  String get walkChatDislikeTooLong => '너무 길어';
+
+  @override
+  String get walkChatDislikeTooShort => '너무 짧아';
+
+  @override
+  String get walkChatDislikeWrong => '틀렸어';
+
+  @override
+  String get walkChatDislikeNotMyTaste => '내 취향 아니야';
+
+  @override
+  String get walkChatDislikeGeneric => '뻔해';
+
+  @override
+  String get walkChatDislikeTone => '말투가 별로';
+
+  @override
+  String get walkChatDislikeMisread => '기록을 잘못 봤어';
+
+  @override
+  String get walkPersonaTitle => 'AI가 아는 나';
+
+  @override
+  String get walkPersonaLearn => '대화에서 배우기';
+
+  @override
+  String get walkPersonaLearnNote =>
+      '대화와 답에 남긴 👍 👎 로 배운 것이에요. 두 번 이상 확인된 것만 질문할 때 함께 보내요. 60일 동안 다시 확인되지 않으면 조금씩 약해져요.';
+
+  @override
+  String get walkPersonaEmpty => '대화하거나 답에 👍 👎 를 남기면 여기에 쌓여요.';
+
+  @override
+  String get walkPersonaSaveFailed => '저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get walkPersonaDeleted => '지웠어요. 다시 배우지 않아요.';
+
+  @override
+  String get walkPersonaUndo => '되돌리기';
+
+  @override
+  String get walkPersonaDeleteAll => '모두 지우기';
+
+  @override
+  String get walkPersonaDeleteAllTitle => '배운 것을 모두 지울까요?';
+
+  @override
+  String get walkPersonaDeleteAllBody => '대화와 평가는 남고, 앞으로 다시 배울 수 있어요.';
+
+  @override
+  String get walkPersonaPending => '확인 중';
+
+  @override
+  String get walkPersonaCategoryStyle => '답 방식';
+
+  @override
+  String get walkPersonaCategoryTaste => '취향';
+
+  @override
+  String get walkPersonaCategoryDecision => '판단 기준';
+
+  @override
+  String get walkPersonaCategoryAvoid => '피하기';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    return '근거 $count번 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    return '답에 쓰는 성향 $count개';
+  }
+
+  @override
+  String get walkChatUsagePersonaImport => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportOpen => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportTitle => '글에서 가져오기';
+
+  @override
+  String get walkPersonaImportModeLink => '링크';
+
+  @override
+  String get walkPersonaImportModeText => '글';
+
+  @override
+  String get walkPersonaImportLinkHint => '블로그나 글 주소';
+
+  @override
+  String get walkPersonaImportLinkNote =>
+      '네이버 블로그 주소를 넣으면 최근 글 15개를 읽어요. 그 밖의 주소는 그 페이지 하나를 읽어요.';
+
+  @override
+  String get walkPersonaImportTextHint => '내가 쓴 글을 붙여 넣어 주세요';
+
+  @override
+  String get walkPersonaImportSendNote =>
+      '가져온 글은 연결된 AI 로 보내 성향 후보를 뽑아요. 글은 저장하지 않고, 고른 성향만 저장해요.';
+
+  @override
+  String get walkPersonaImportStart => '가져오기';
+
+  @override
+  String get walkPersonaImportConsentTitle => '글을 AI 로 보낼까요?';
+
+  @override
+  String get walkPersonaImportConsentBody =>
+      '내가 쓴 글만 가져와 주세요. 가져온 글은 연결된 AI 회사로 보내 성향 후보를 뽑고, 앱에는 저장하지 않아요.';
+
+  @override
+  String get walkPersonaImportNotReady => '물어보기 키와 전송 동의가 있어야 가져올 수 있어요.';
+
+  @override
+  String get walkPersonaImportLearnOff =>
+      '\'대화에서 배우기\'가 꺼져 있어 저장해도 답에는 쓰이지 않아요.';
+
+  @override
+  String get walkPersonaImportFetching => '글 가져오는 중';
+
+  @override
+  String walkPersonaImportAnalyzing(int count) {
+    return '성향 찾는 중(글 $count개)';
+  }
+
+  @override
+  String walkPersonaImportFound(int count) {
+    return '글 $count개에서 찾았어요. 고른 것만 저장해요.';
+  }
+
+  @override
+  String get walkPersonaImportNone => '글에서 성향을 찾지 못했어요';
+
+  @override
+  String get walkPersonaImportRetry => '다시';
+
+  @override
+  String get walkPersonaImportExisting => '이미 있음';
+
+  @override
+  String walkPersonaImportSave(int count) {
+    return '$count개 저장';
+  }
+
+  @override
+  String walkPersonaImportNoRoom(int count) {
+    return '자리가 없어 $count개는 빠져요';
+  }
+
+  @override
+  String walkPersonaImportSaved(int count) {
+    return '$count개를 저장했어요';
+  }
+
+  @override
+  String walkPersonaImportSkipped(int count) {
+    return '$count개는 자리가 없어 빠졌어요';
+  }
+
+  @override
+  String get walkPersonaImportErrorInvalidUrl => '주소를 확인해 주세요';
+
+  @override
+  String get walkPersonaImportErrorUnreachable =>
+      '글을 가져오지 못했어요. 네트워크를 확인하고 다시 해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorNotFound => '그 주소에서 글을 찾지 못했어요';
+
+  @override
+  String get walkPersonaImportErrorUnsupported =>
+      '읽을 수 없는 형식이에요(그림 · 파일 · 너무 큼 · 글자 인코딩)';
+
+  @override
+  String get walkPersonaImportErrorEmpty => '읽을 글이 없어요. 공개 글인지 확인해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorInvalidKey =>
+      '키가 거절됐어요. 물어보기 설정에서 키를 확인해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorAi => '성향을 찾지 못했어요. 잠시 뒤 다시 해 주세요.';
+
+  @override
+  String get walkPersonaImportErrorSave => '저장하지 못했어요';
 }

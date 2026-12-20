@@ -7796,4 +7796,213 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get walkAiModeSpeechUnavailable =>
       '音声認識を使えません — マイクの権限と端末の音声認識アプリを確認してください';
+
+  @override
+  String get walkChatUsagePersonaLearn => '性格の学習';
+
+  @override
+  String get walkChatFeedbackLike => 'いいね';
+
+  @override
+  String get walkChatFeedbackDislike => 'よくない';
+
+  @override
+  String get walkChatDislikeTitle => 'どこが物足りなかったですか？';
+
+  @override
+  String get walkChatDislikeSend => '送信';
+
+  @override
+  String get walkChatDislikeNoteHint => 'ひとこと（任意）';
+
+  @override
+  String get walkChatDislikeTooLong => '長すぎる';
+
+  @override
+  String get walkChatDislikeTooShort => '短すぎる';
+
+  @override
+  String get walkChatDislikeWrong => '間違っている';
+
+  @override
+  String get walkChatDislikeNotMyTaste => '好みじゃない';
+
+  @override
+  String get walkChatDislikeGeneric => 'ありきたり';
+
+  @override
+  String get walkChatDislikeTone => '口調が微妙';
+
+  @override
+  String get walkChatDislikeMisread => '記録を読み違えた';
+
+  @override
+  String get walkPersonaTitle => 'AIが知っている私';
+
+  @override
+  String get walkPersonaLearn => '会話から学ぶ';
+
+  @override
+  String get walkPersonaLearnNote =>
+      '会話と回答に残した 👍 👎 から学んだことです。2回以上確かめられたものだけを質問と一緒に送ります。60日間確かめられないと少しずつ弱まります。';
+
+  @override
+  String get walkPersonaEmpty => '会話したり回答に 👍 👎 を残すと、ここにたまります。';
+
+  @override
+  String get walkPersonaSaveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get walkPersonaDeleted => '削除しました。もう学びません。';
+
+  @override
+  String get walkPersonaUndo => '元に戻す';
+
+  @override
+  String get walkPersonaDeleteAll => 'すべて削除';
+
+  @override
+  String get walkPersonaDeleteAllTitle => '学んだことをすべて削除しますか？';
+
+  @override
+  String get walkPersonaDeleteAllBody => '会話と評価は残り、また学ぶことができます。';
+
+  @override
+  String get walkPersonaPending => '確認中';
+
+  @override
+  String get walkPersonaCategoryStyle => '答え方';
+
+  @override
+  String get walkPersonaCategoryTaste => '好み';
+
+  @override
+  String get walkPersonaCategoryDecision => '判断の基準';
+
+  @override
+  String get walkPersonaCategoryAvoid => '避けること';
+
+  @override
+  String walkPersonaTraitLine(int count, String date) {
+    return '根拠 $count回 · $date';
+  }
+
+  @override
+  String walkPersonaSummary(int count) {
+    return '回答に使う性格 $count件';
+  }
+
+  @override
+  String get walkChatUsagePersonaImport => '文章から取り込み';
+
+  @override
+  String get walkPersonaImportOpen => '自分の文章から取り込む';
+
+  @override
+  String get walkPersonaImportTitle => '文章から取り込み';
+
+  @override
+  String get walkPersonaImportModeLink => 'リンク';
+
+  @override
+  String get walkPersonaImportModeText => '文章';
+
+  @override
+  String get walkPersonaImportLinkHint => 'ブログや記事のURL';
+
+  @override
+  String get walkPersonaImportLinkNote =>
+      'NAVERブログのアドレスなら最新15件、それ以外はそのページだけを読みます。';
+
+  @override
+  String get walkPersonaImportTextHint => '自分で書いた文章を貼り付けてください';
+
+  @override
+  String get walkPersonaImportSendNote =>
+      '取り込んだ文章は接続中のAIに送って傾向の候補を見つけます。文章は保存せず、選んだ傾向だけを保存します。';
+
+  @override
+  String get walkPersonaImportStart => '取り込む';
+
+  @override
+  String get walkPersonaImportConsentTitle => '文章をAIに送りますか？';
+
+  @override
+  String get walkPersonaImportConsentBody =>
+      '自分で書いた文章だけを取り込んでください。文章は接続中のAI事業者に送って傾向の候補を見つけ、アプリには保存しません。';
+
+  @override
+  String get walkPersonaImportNotReady => '取り込むには質問のキーと送信の同意が必要です。';
+
+  @override
+  String get walkPersonaImportLearnOff => '「会話から学ぶ」がオフなので、保存しても回答には使われません。';
+
+  @override
+  String get walkPersonaImportFetching => '文章を取得中';
+
+  @override
+  String walkPersonaImportAnalyzing(int count) {
+    return '傾向を探しています（$count件）';
+  }
+
+  @override
+  String walkPersonaImportFound(int count) {
+    return '$count件の文章から見つけました。選んだものだけ保存します。';
+  }
+
+  @override
+  String get walkPersonaImportNone => '文章から傾向が見つかりませんでした';
+
+  @override
+  String get walkPersonaImportRetry => 'やり直す';
+
+  @override
+  String get walkPersonaImportExisting => '登録済み';
+
+  @override
+  String walkPersonaImportSave(int count) {
+    return '$count件を保存';
+  }
+
+  @override
+  String walkPersonaImportNoRoom(int count) {
+    return '枠がないため$count件は入りません';
+  }
+
+  @override
+  String walkPersonaImportSaved(int count) {
+    return '$count件を保存しました';
+  }
+
+  @override
+  String walkPersonaImportSkipped(int count) {
+    return '$count件は枠がなく入りませんでした';
+  }
+
+  @override
+  String get walkPersonaImportErrorInvalidUrl => 'アドレスを確認してください';
+
+  @override
+  String get walkPersonaImportErrorUnreachable =>
+      '文章を取得できませんでした。ネットワークを確認してもう一度お試しください。';
+
+  @override
+  String get walkPersonaImportErrorNotFound => 'そのアドレスに文章が見つかりませんでした';
+
+  @override
+  String get walkPersonaImportErrorUnsupported =>
+      '読めない形式です（画像・ファイル・大きすぎる・文字コード）';
+
+  @override
+  String get walkPersonaImportErrorEmpty => '読める文章がありません。公開されているか確認してください。';
+
+  @override
+  String get walkPersonaImportErrorInvalidKey =>
+      'キーが拒否されました。質問の設定でキーを確認してください。';
+
+  @override
+  String get walkPersonaImportErrorAi => '傾向を見つけられませんでした。しばらくしてからお試しください。';
+
+  @override
+  String get walkPersonaImportErrorSave => '保存できませんでした';
 }
