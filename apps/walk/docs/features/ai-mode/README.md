@@ -22,7 +22,7 @@ presentation/ai_mode/
   cubit/                  AiModeCubit · AiModeState(턴 · 카드 상태)
   widget/ai_mode_panel.dart   셸 아래 입력 줄 · 펼치기 · 키 없음 · 동의
   widget/ai_mode_card_view.dart  결과 · 확인 카드
-presentation/shell/        ✨ 버튼(FAB 묶음) · 패널 자리 · 뒤로가기 · "지금 화면" 한 줄
+presentation/shell/        탭바 가운데 ✨ 칸 · 패널 자리 · 물어보기(✨ 전체 화면) · 뒤로가기 · "지금 화면" 한 줄
 ```
 
 세션 · 확인 기다리기 · 카드 · 되돌리기 · 진행 줄은 등록만 하면 따라온다. **채팅 · AI 모드 코드는 고치지 않는다.**

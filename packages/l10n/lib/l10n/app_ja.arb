@@ -2446,5 +2446,7 @@
   "walkPersonaImportErrorEmpty": "読める文章がありません。公開されているか確認してください。",
   "walkPersonaImportErrorInvalidKey": "キーが拒否されました。質問の設定でキーを確認してください。",
   "walkPersonaImportErrorAi": "傾向を見つけられませんでした。しばらくしてからお試しください。",
-  "walkPersonaImportErrorSave": "保存できませんでした"
+  "walkPersonaImportErrorSave": "保存できませんでした",
+  "walkShellTabAi": "AI",
+  "walkAiModeOpenChat": "会話履歴・全画面"
 }

@@ -2446,5 +2446,7 @@
   "walkPersonaImportErrorEmpty": "There's no readable text. Make sure it's public.",
   "walkPersonaImportErrorInvalidKey": "Your key was rejected. Check it in Ask settings.",
   "walkPersonaImportErrorAi": "Couldn't find traits. Try again in a moment.",
-  "walkPersonaImportErrorSave": "Couldn't save"
+  "walkPersonaImportErrorSave": "Couldn't save",
+  "walkShellTabAi": "AI",
+  "walkAiModeOpenChat": "Full screen · history"
 }

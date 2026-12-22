@@ -8718,4 +8718,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkPersonaImportErrorSave => 'Couldn\'t save';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => 'Full screen · history';
 }

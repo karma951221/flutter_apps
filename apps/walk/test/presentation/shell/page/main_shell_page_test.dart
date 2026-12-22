@@ -13,6 +13,8 @@ import 'package:walk/domain/translate/translator.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/translate/page/translate_page.dart';
 import 'package:walk/domain/feed/feed_repository.dart';
+import 'package:walk/core/di/ai_mode_module.dart';
+import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
 import 'package:walk/presentation/feed/page/feed_tab.dart';
 import 'dart:async';
 import 'package:walk/domain/chat/chat_style_settings.dart';
@@ -506,13 +508,13 @@ void main() {
     expect(icon(destinations[0].selectedIcon), Icons.handyman);
     expect(icon(destinations[1].icon), Icons.auto_stories_outlined);
     expect(icon(destinations[1].selectedIcon), Icons.auto_stories);
-    expect(icon(destinations[2].icon), Icons.dynamic_feed_outlined);
-    expect(icon(destinations[2].selectedIcon), Icons.dynamic_feed);
-    expect(icon(destinations[3].icon), Icons.chat_bubble_outline);
-    expect(icon(destinations[3].selectedIcon), Icons.chat_bubble);
+    expect(icon(destinations[2].icon), Icons.auto_awesome_outlined);
+    expect(icon(destinations[2].selectedIcon), Icons.auto_awesome);
+    expect(icon(destinations[3].icon), Icons.dynamic_feed_outlined);
+    expect(icon(destinations[3].selectedIcon), Icons.dynamic_feed);
   });
 
-  testWidgets('하단 탭은 도구 · 기록 · 피드 · 물어보기 · 설정 다섯이고 통근 탭은 없다', (tester) async {
+  testWidgets('하단 탭은 도구 · 기록 · ✨(AI) · 피드 · 설정 다섯이고 통근 탭은 없다', (tester) async {
     await pump(tester);
 
     final labels = [
@@ -521,7 +523,7 @@ void main() {
       ))
         d.label,
     ];
-    expect(labels, ['도구', '기록', '피드', '물어보기', '설정']);
+    expect(labels, ['도구', '기록', 'AI', '피드', '설정']);
     expect(find.byType(CommuteTab, skipOffstage: false), findsNothing);
     expect(ShellTab.values, [
       ShellTab.tools,
@@ -792,13 +794,55 @@ void main() {
   testWidgets('뒤로가기: 다른 탭이면 기본 탭(도구)으로, 앱은 닫지 않는다', (tester) async {
     await pump(tester);
     final pops = await recordSystemPops(tester);
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
     expect(onstage(ChatTab), isTrue);
 
     await pressBack(tester);
 
     expect(onstage(AlarmListPage), isTrue);
     expect(pops, isEmpty);
+  });
+
+  group('탭바 가운데 ✨', () {
+    late _MockChatSession aiSession;
+
+    setUp(() {
+      aiSession = _MockChatSession();
+      when(() => aiSession.stop()).thenReturn(const ChatStopResult.idle());
+      getIt.registerSingleton<ChatSession>(
+        aiSession,
+        instanceName: aiModeSessionName,
+      );
+    });
+
+    testWidgets('누르면 AI 모드 줄이 열리고(탭은 그대로), 닫기로 접힌다', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+
+      await tapTab(tester, 'AI');
+      expect(find.byType(AiModePanel), findsOneWidget);
+      expect(onstage(LogTab), isTrue);
+
+      // 줄은 탭바를 덮는다 — 닫기(X)나 뒤로가기로 접는다.
+      await tester.tap(find.byTooltip('AI 모드 닫기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AiModePanel), findsNothing);
+      expect(onstage(LogTab), isTrue);
+    });
+
+    testWidgets('줄의 [전체 화면]은 물어보기로, 뒤로가기는 들어오기 전 탭으로', (tester) async {
+      await pump(tester);
+      await tapTab(tester, '기록');
+      await tapTab(tester, 'AI');
+
+      await tester.tap(find.byTooltip('대화 기록 · 전체 화면'));
+      await tester.pumpAndSettle();
+      expect(onstage(ChatTab), isTrue);
+      expect(find.byType(AiModePanel), findsNothing);
+
+      await pressBack(tester);
+      expect(onstage(LogTab), isTrue);
+    });
   });
 
   testWidgets('뒤로가기: 기본 탭에서는 안내를 보이고 2초 안에 다시 누르면 닫는다', (tester) async {
@@ -832,7 +876,7 @@ void main() {
     );
     await pump(tester);
     final pops = await recordSystemPops(tester);
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
     final input = find.byType(TextField).hitTestable();
     expect(input, findsOneWidget);
     await tester.showKeyboard(input);
@@ -886,7 +930,7 @@ void main() {
     expect(find.text('알람이 없어요'), findsOneWidget);
     expect(onstage(LogTab), isFalse);
 
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
     expect(onstage(ChatTab), isTrue);
     expect(onstage(AlarmListPage), isFalse);
   });
@@ -926,7 +970,7 @@ void main() {
 
   testWidgets('물어보기 [설정 열기] → 물어보기 설정 화면이 열리고 연결 행이 glow', (tester) async {
     await pump(tester);
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
 
     await tester.tap(find.text('설정 열기'));
     final peak = await peakGlow(
@@ -950,7 +994,7 @@ void main() {
 
   testWidgets('⋮ › 물어보기 설정으로 열면 glow 가 없다', (tester) async {
     await pump(tester);
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
 
     await tester.tap(find.byIcon(Icons.more_vert).hitTestable());
     await tester.pumpAndSettle();
@@ -1148,7 +1192,7 @@ void main() {
 
   testWidgets('위젯으로 열지 않은 복귀는 탭을 그대로 둔다', (tester) async {
     await pump(tester);
-    await tapTab(tester, '물어보기');
+    await tapTab(tester, 'AI');
 
     resume(tester);
     await tester.pumpAndSettle();
@@ -1626,7 +1670,7 @@ void main() {
       testWidgets('다른 탭을 보던 중이면 탭을 바꾸고 상세', (tester) async {
         addEvent('회의');
         await pump(tester);
-        await tapTab(tester, '물어보기');
+        await tapTab(tester, 'AI');
         tapNotification('회의');
         await comeBack(tester);
         expect(detail('회의'), findsOneWidget);

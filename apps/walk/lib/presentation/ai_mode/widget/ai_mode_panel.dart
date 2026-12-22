@@ -21,9 +21,13 @@ class AiModePanel extends StatefulWidget {
   const AiModePanel({
     required this.screen,
     required this.onOpenSettings,
+    this.onOpenChat,
     this.speech,
     super.key,
   });
+
+  /// [전체 화면] — 셸이 물어보기(대화 기록 · 위키 · 작업 폴더 · 첨부)를 연다. null 이면 버튼이 없다.
+  final VoidCallback? onOpenChat;
 
   /// 말로 하기. null 이면 마이크 버튼이 없다.
   final SpeechInput? speech;
@@ -192,6 +196,12 @@ class _AiModePanelState extends State<AiModePanel> {
                           label: l10n.walkAiModeDirect,
                           onPressed: () => unawaited(cubit.writeDirectly()),
                           compact: true,
+                        ),
+                      if (widget.onOpenChat case final open?)
+                        IconButton(
+                          tooltip: l10n.walkAiModeOpenChat,
+                          icon: const Icon(Icons.open_in_full),
+                          onPressed: open,
                         ),
                       IconButton(
                         tooltip: l10n.walkAiModeClose,

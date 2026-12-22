@@ -8020,4 +8020,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkPersonaImportErrorSave => '저장하지 못했어요';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => '대화 기록 · 전체 화면';
 }

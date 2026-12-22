@@ -8005,4 +8005,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkPersonaImportErrorSave => '保存できませんでした';
+
+  @override
+  String get walkShellTabAi => 'AI';
+
+  @override
+  String get walkAiModeOpenChat => '会話履歴・全画面';
 }

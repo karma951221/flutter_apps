@@ -14146,6 +14146,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'저장하지 못했어요'**
   String get walkPersonaImportErrorSave;
+
+  /// 하단 탭바 가운데 ✨ 칸 라벨 — 누르면 AI 모드 입력 줄
+  ///
+  /// In ko, this message translates to:
+  /// **'AI'**
+  String get walkShellTabAi;
+
+  /// AI 모드 머리: 물어보기 전체 화면(대화 기록 · 위키 · 작업 폴더)으로 가는 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 기록 · 전체 화면'**
+  String get walkAiModeOpenChat;
 }
 
 class _AppLocalizationsDelegate
