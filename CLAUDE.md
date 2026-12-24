@@ -11,7 +11,7 @@ Flutter 모노레포(토이 프로젝트). 앱이 다섯이다 — **trader(dayl
 ## 먼저 읽을 것
 
 작업 전에 [docs/README.md](docs/README.md)(문서 허브)에서 필요한 문서를 찾는다.
-작업할 앱의 허브부터 연다 — [트레이더](apps/trader/docs/README.md) · [통근](apps/commute/docs/README.md) · [걷기](apps/walk/docs/README.md) · [pawlog](apps/pawlog/docs/README.md) · [모닥](apps/modak/docs/README.md).
+작업할 앱의 허브부터 연다 — [트레이더](apps/trader/docs/README.md) · [통근](apps/commute/docs/README.md) · [걷기](apps/walk/docs/README.md) · [pawlog](apps/pawlog/docs/README.md) · [모닥](apps/modak/docs/README.md) · [선물장부](apps/gift/docs/README.md)(기획 단계).
 
 | 알고 싶은 것 | 문서 |
 |---|---|
