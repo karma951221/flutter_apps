@@ -12,7 +12,7 @@
 | walk (걷기) | 오늘 걸음과 주간·월간 막대그래프. Health Connect 읽기, 백엔드 없음 | [걷기 허브](../apps/walk/docs/README.md) |
 | pawlog (강아지 산책) | 강아지 산책을 GPS 로 기록하고 피드로 돌아본다. 로컬 우선(drift), v2 첫 조각 W5 social(산책 공유 · 모두의 산책 · 좋아요)은 Supabase 에 선택적으로 붙는다 | [pawlog 허브](../apps/pawlog/docs/README.md) |
 | modak (모닥) | 취미가 같은 동네 사람들의 모임(모닥) · 그룹 채팅 · 모임 안 번개(불 지피기). 트레이더와 같은 Supabase 프로젝트 · 계정 | [모닥 허브](../apps/modak/docs/README.md) |
-| gift (선물장부) | 사람별 취향 · 주고받은 선물과 경조사비 · 기념일 기록. 트레이더와 같은 Supabase 프로젝트 · 계정 | [선물장부 허브](../apps/gift/docs/README.md) |
+| gift (선물장부) | 사람별 취향 · 주고받은 선물과 경조사비 · 기념일 기록. 로컬 저장(drift), 백엔드 없음 | [선물장부 허브](../apps/gift/docs/README.md) |
 
 ## 공통 문서
 
