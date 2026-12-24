@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 잠금 화면 위 알람 울림(AlarmRingActivity). 배치 · 크기는 Flutter AlarmRingingPage 를 따른다. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ImageView
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_stat_alarm"
+        android:tint="@color/alarm_ring_primary" />
+
+    <TextClock
+        android:id="@+id/alarm_ring_time"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="24dp"
+        android:autoSizeMaxTextSize="57sp"
+        android:autoSizeMinTextSize="24sp"
+        android:autoSizeTextType="uniform"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/alarm_ring_on_background" />
+
+    <TextView
+        android:id="@+id/alarm_ring_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="3"
+        android:textColor="@color/alarm_ring_on_background"
+        android:textSize="24sp" />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="24dp"
+        android:baselineAligned="false"
+        android:divider="@drawable/alarm_ring_button_gap"
+        android:orientation="horizontal"
+        android:showDividers="middle">
+
+        <Button
+            android:id="@+id/alarm_ring_snooze"
+            style="@style/AlarmRingButton"
+            android:background="@drawable/alarm_ring_button_secondary"
+            android:textColor="@color/alarm_ring_primary" />
+
+        <Button
+            android:id="@+id/alarm_ring_stop"
+            style="@style/AlarmRingButton"
+            android:background="@drawable/alarm_ring_button_primary"
+            android:textColor="@color/alarm_ring_on_primary" />
+    </LinearLayout>
+</LinearLayout>

@@ -64,6 +64,22 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- 알람 울림: 잠금 화면 위에 바로 뜨는 전용 화면(포크 AlarmService 가 ACTION_RING 으로 찾는다).
+             MainActivity 와 다른 태스크라 잠금을 풀지 않아도 앱 내용은 드러나지 않는다. -->
+        <activity
+            android:name=".AlarmRingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.karma.walk.ring"
+            android:theme="@style/AlarmRingTheme"
+            android:turnScreenOn="true">
+            <intent-filter>
+                <action android:name="com.gdelataillade.alarm.action.RING" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <!-- Health Connect 권한 창의 개인정보 · 이유 보기 링크. MainActivity 로 받으면 앱이 하나 더 떠
              권한 창이 겹친다 — 대화상자 하나로 끝나는 화면이 받는다. -->
         <activity

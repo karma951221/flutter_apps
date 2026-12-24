@@ -15,4 +15,11 @@
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- 잠금 화면 위 알람 울림(AlarmRingActivity). -->
+    <style name="AlarmRingTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/alarm_ring_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/alarm_ring_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

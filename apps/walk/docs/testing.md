@@ -55,6 +55,7 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `convention/alarm_assets_test.dart` | `assets/alarm/` | `BundledAlarmSounds.all` 파일이 모두 있음 · OGG 는 `OggS` 머리 · OGG 합계 500KB 미만 · 아침 차임이 첫째 · 옛 `chime.wav` · `rising.wav` 도 남아 있음 |
 | `convention/android_icon_resources_test.dart` | `android/app/src/main/res` 알림 아이콘 | **`PackageAlarmScheduler.notificationIcon` 이름의 `drawable/<이름>.xml` 이 있고 `raw/keep.xml` 의 `tools:keep` 이 `@drawable/<이름>` 을 남긴다**(포크는 못 찾으면 조용히 대체 아이콘으로 넘어간다) |
 | `convention/android_health_privacy_test.dart` | `AndroidManifest.xml` · `strings.xml` | **Health Connect 권한 창의 개인정보(`VIEW_PERMISSION_USAGE`) · 이유 보기 인텐트는 MainActivity 가 아닌 `HealthPrivacyActivity` 가 받는다**(QA ⑦) · 안내 문구 ko/en/ja |
+| `convention/android_alarm_ring_activity_test.dart` | `AndroidManifest.xml` | **포크의 `ACTION_RING` 은 `AlarmRingActivity` 하나만 받는다** · `showWhenLocked` · `turnScreenOn` · 앱과 다른 태스크 · exported 아님 · MainActivity 는 잠금 위에 드러내지 않음 |
 | `convention/android_splash_resources_test.dart` | `android/app/src/main/res` 시작 화면 리소스 | 배경 색 라이트 #1D9E75 · 다크 #0F6E56 · **`splash_icon` 은 레이어 리스트가 아닌 288 뷰포트 벡터 하나 · 전경 경로 그대로 · 중심 (54,54)→(144,144) · 안전 원이 지름 192 원 안**(QA: 12+ 스플래시 확대 · 잘림) · `values(-night)-v31` `LaunchTheme` 의 스플래시 배경 · 아이콘(아이콘 배경 없음) · 12 미만 `launch_background`(drawable · v21 · night) 초록 바탕 가운데 아이콘 · `NormalTheme` 은 `?android:colorBackground` 유지 |
 
 걷기 표의 굵은 항목은 최종 리뷰에서 고친 것의 회귀 테스트다([기록](history.md#2026-09-27--최종-리뷰에서-고친-것)).
@@ -681,6 +682,9 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | A28 | 1~2분 뒤 한 번 알람 삭제 → 시각이 지나기 직전/직후 [되돌리기] · 스누즈 중 알람 삭제 → [되돌리기] | 직전이면 그 시각에 울림, 지났으면 꺼진 채 + 경고 스낵바. 스누즈는 남은 시간이 이어져 울림 | 대기(실제 폰) |
 | A29 | 반복 알람의 다음 회차를 건너뛴 뒤 · 쉬는 중에 · 자정을 넘긴 뒤 목록 | 건너뛴 알람은 그다음 회차 자리, 쉬는 중이라 안 울릴 알람은 켜진 묶음 맨 뒤, 자정 뒤에도 순서가 맞음 | 대기(실제 폰) |
 | A30 | 편집 화면에서 제목을 고치다 [삭제] → 목록의 [되돌리기] · [복제]로 연 새 알람 편집 | 확인 창 없이 닫히고 목록에 스낵바, 되돌리면 고치기 전 저장된 알람. 복제 편집에는 [삭제]가 없음 | 대기(실제 폰) |
+| A31 | 앱을 홈으로 내린 채(프로세스 살아 있음) 화면 끄고 PIN 잠금 → 울림 → [알람 끄기] | 잠금을 풀지 않고 울림 화면이 바로 뜨고, 끄면 소리가 멈추며 잠금 화면으로 돌아감(앱 내용은 보이지 않음) | 통과(12-24, 에뮬레이터 API 28 — 같은 조건에서 고치기 전 경로는 소리만 나고 화면이 꺼진 채였음). 실제 폰 대기 |
+| A32 | 최근 앱에서 앱을 없앤 뒤 A31 · [N분 뒤 다시 울림] | 같음. 스누즈하면 N분 뒤 다시 잠금 위에 뜸, 한도를 다 쓰면 [알람 끄기] 만 전체 폭 | 통과(12-24, 에뮬레이터 API 28 — 스누즈 간격만 1분으로 줄인 시험 예약). 한도를 다 쓴 모양 · 실제 폰 대기 |
+| A33 | 같은 시각 알람 둘 → 잠금 위에서 첫 알람 끄기 | 둘째 알람이 이어 울리고 울림 화면이 둘째 이름으로 바뀜 | 통과(12-24, 에뮬레이터 API 28). 실제 폰 대기 |
 
 ## 일기 기기 시나리오 — 대기
 

@@ -15,4 +15,24 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- 잠금 화면 위 알람 울림(AlarmRingActivity). -->
+    <style name="AlarmRingTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/alarm_ring_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/alarm_ring_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <!-- 장갑 낀 손으로도 누르기 쉬운 높이(Flutter 울림 화면과 같은 56dp), 두 줄이면 늘어난다. -->
+    <style name="AlarmRingButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
 </resources>

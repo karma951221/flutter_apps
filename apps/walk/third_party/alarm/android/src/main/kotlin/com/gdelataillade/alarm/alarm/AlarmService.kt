@@ -128,6 +128,16 @@ class AlarmService : Service() {
 
         var instance: AlarmService? = null
 
+        /**
+         * Fork: the [ACTION_RING] intent (same extras) of the alarm ringing
+         * right now, or null when none is or the application declares no ring
+         * activity. The ring activity reads it to close itself when the alarm
+         * ends elsewhere, and to move on to a queued alarm.
+         */
+        @Volatile
+        var currentRingIntent: Intent? = null
+            private set
+
         /** Read live rather than cached: a cache went stale when a non-looping alarm finished on its own. */
         @JvmStatic
         val ringingAlarmIds: List<Int>
@@ -237,7 +247,8 @@ class AlarmService : Service() {
     private fun ringAlarm(id: Int, alarmSettings: AlarmSettings) {
         // Build the notification
         val notificationHandler = NotificationHandler(this)
-        val pendingIntent = ringPendingIntent(id, alarmSettings)
+        val ringIntent = ringActivityIntent(id, alarmSettings)
+        val pendingIntent = ringPendingIntent(id, ringIntent)
 
         val notification = notificationHandler.buildNotification(
             alarmSettings.notificationSettings,
@@ -267,6 +278,8 @@ class AlarmService : Service() {
             Log.e(TAG, "Exception while starting foreground service: ${e.message}", e)
             return
         }
+
+        currentRingIntent = ringIntent
 
         if (alarmSettings.androidFullScreenIntent) {
             AlarmRingingLiveData.instance.update(true)
@@ -378,15 +391,16 @@ class AlarmService : Service() {
     }
 
     /**
-     * The activity a full-screen intent opens for [id].
+     * The application's ring activity presenting [id], or null when it
+     * declares none.
      *
      * Everything the surface needs to present the alarm travels in the intent,
      * so it can render without a Flutter engine. That is the normal case: the
      * process is started by the full-screen intent itself, which does not
      * start Flutter.
      */
-    private fun ringPendingIntent(id: Int, alarmSettings: AlarmSettings): PendingIntent {
-        val ringIntent = resolveRingIntent()?.apply {
+    private fun ringActivityIntent(id: Int, alarmSettings: AlarmSettings): Intent? =
+        resolveRingIntent()?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(EXTRA_ALARM_ID, id)
             putExtra(EXTRA_ALARM_TITLE, alarmSettings.notificationSettings.title)
@@ -397,14 +411,18 @@ class AlarmService : Service() {
                 alarmSettings.notificationSettings.androidSnoozeButton
                     ?.takeIf { alarmSettings.canSnooze }
             )
-        } ?: applicationContext.packageManager
+        }
+
+    /** What a full-screen intent opens for [id]: [ringIntent], else the launcher activity. */
+    private fun ringPendingIntent(id: Int, ringIntent: Intent?): PendingIntent {
+        val target = ringIntent ?: applicationContext.packageManager
             .getLaunchIntentForPackage(applicationContext.packageName)
             ?: Intent()
 
         return PendingIntent.getActivity(
             this,
             id,
-            ringIntent,
+            target,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
     }
@@ -726,6 +744,7 @@ class AlarmService : Service() {
         try {
             stopOnTermination.remove(id)
             cancelAutoStop(id)
+            if (currentRingIntent?.getIntExtra(EXTRA_ALARM_ID, 0) == id) currentRingIntent = null
             audioService?.stopAudio(id)
 
             // Remove from queue if present so stopped alarms never get promoted
@@ -780,6 +799,7 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
+        currentRingIntent = null
         ringingQueue.clear()
         queuedAlarmSettings.clear()
         stopOnTermination.clear()

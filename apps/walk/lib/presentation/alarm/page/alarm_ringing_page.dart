@@ -14,7 +14,8 @@ import '../format/alarm_format.dart';
 import '../widget/ringing_ripple.dart';
 
 /// 앱이 살아 있을 때 울리는 알람 화면(`AlarmRingListener` 가 띄운다). 뒤로가기로는
-/// 닫히지 않는다 — 끄거나 미뤄야 닫힌다. 잠금 화면 위에서도 읽히게 가운데에 크게 둔다.
+/// 닫히지 않는다 — 끄거나 미뤄야 닫힌다. 잠금 화면 위에서는 네이티브 `AlarmRingActivity` 가 대신
+/// 뜬다 — 모양을 바꾸면 `res/layout/alarm_ring.xml` 도 맞춘다.
 class AlarmRingingPage extends StatefulWidget {
   const AlarmRingingPage({required this.packageId, super.key});
 

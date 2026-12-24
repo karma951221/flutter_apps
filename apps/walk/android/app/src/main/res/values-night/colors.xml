@@ -4,4 +4,10 @@
     <color name="widget_background">#0F6E56</color>
     <color name="widget_on_background">#E6F7F1</color>
     <color name="widget_on_background_muted">#B3E6F7F1</color>
+    <!-- 잠금 화면 위 알람 울림(AlarmRingActivity). WalkTheme 의 primaryContainer · onPrimaryContainer · primary · onPrimary · outline -->
+    <color name="alarm_ring_background">#00513A</color>
+    <color name="alarm_ring_on_background">#A7F2CF</color>
+    <color name="alarm_ring_primary">#8CD5B4</color>
+    <color name="alarm_ring_on_primary">#003827</color>
+    <color name="alarm_ring_outline">#8A938D</color>
 </resources>
