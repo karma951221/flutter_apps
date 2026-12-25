@@ -595,7 +595,7 @@ void main() {
     ];
     fakes.first.notices = {RestoreNotice.locationRecordingOff};
     fakes.last.notices = {RestoreNotice.apiKeyNeeded};
-    // 가짜 영역은 모두 스키마 1 이라, 선물장부를 옛것으로 치지 않게 한다.
+    // 가짜 영역은 모두 스키마 1 이라, 주고받기를 옛것으로 치지 않게 한다.
     final service = d.service(areas: fakes, oldestReadable: const {});
     final file = _ok(await service.export(BackupAreaId.values.toSet()));
     final inspected = _ok(await service.inspect(file));
@@ -1193,7 +1193,7 @@ void main() {
     expect(chat.validations, 0);
   });
 
-  test('선물장부는 따로 정하지 않아도 스키마 1 을 읽지 않는다', () async {
+  test('주고받기는 따로 정하지 않아도 스키마 1 을 읽지 않는다', () async {
     final d = await device();
     final log = <String>[];
     final old = d.service(
