@@ -2483,6 +2483,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureImagePrepareFailed => '写真を準備できませんでした。別の写真を選んでください';
 
   @override
+  String get failureContactsLoadFailed => '連絡先を読み込めませんでした';
+
+  @override
+  String get failurePersonNameLength => '名前は1〜30文字で入力してください';
+
+  @override
+  String get failurePersonPhoneTaken => 'この番号は登録済みです';
+
+  @override
+  String get failurePersonPhoneInvalid => '電話番号を確認してください';
+
+  @override
+  String get failureRecordPersonRequired => '相手を選んでください';
+
+  @override
+  String get failureRecordTitleLength => '名前は1〜200文字で入力してください';
+
+  @override
+  String get failureRecordAmountRequired => '金額を入力してください';
+
+  @override
+  String get failureRecordTypeNameLength => '種類の名前は1〜12文字で入力してください';
+
+  @override
+  String get failureRecordTypeNameTaken => 'この種類は既にあります';
+
+  @override
+  String get failureRecordTypeInUse => '記録がある種類は削除できません。非表示にできます';
+
+  @override
+  String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
+
+  @override
+  String get failureRecordTypeLastVisible => '少なくとも1つの種類を表示してください';
+
+  @override
+  String get failureNoteBodyLength => 'メモは1〜200文字で入力してください';
+
+  @override
+  String get failureIdeaAlreadyRecorded => 'このアイデアは記録済みです';
+
+  @override
+  String get failureOccasionDateInvalid => '日付を確認してください';
+
+  @override
+  String get failureOccasionTitleRequired => '記念日の名前は1〜30文字で入力してください';
+
+  @override
+  String get failureOccasionBirthdayTaken => '誕生日は1人につき1つまでです';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

@@ -3256,6 +3256,74 @@
   "@failureImagePrepareFailed": {
     "description": "고른 사진을 읽거나 줄이지 못했을 때"
   },
+  "failureContactsLoadFailed": "연락처를 읽지 못했어요",
+  "@failureContactsLoadFailed": {
+    "description": "전화번호부 읽기 실패"
+  },
+  "failurePersonNameLength": "이름을 1~30자로 적어 주세요",
+  "@failurePersonNameLength": {
+    "description": "사람 이름이 비었거나 길 때"
+  },
+  "failurePersonPhoneTaken": "이미 등록된 번호예요",
+  "@failurePersonPhoneTaken": {
+    "description": "다른 사람이 쓰는 전화번호"
+  },
+  "failurePersonPhoneInvalid": "전화번호를 확인해 주세요",
+  "@failurePersonPhoneInvalid": {
+    "description": "번호로 볼 수 없는 입력"
+  },
+  "failureRecordPersonRequired": "누구와 주고받았는지 골라 주세요",
+  "@failureRecordPersonRequired": {
+    "description": "기록에 사람이 없을 때"
+  },
+  "failureRecordTitleLength": "이름을 1~200자로 적어 주세요",
+  "@failureRecordTitleLength": {
+    "description": "물건 기록의 이름이 비었거나 길 때"
+  },
+  "failureRecordAmountRequired": "금액을 적어 주세요",
+  "@failureRecordAmountRequired": {
+    "description": "돈 기록에 금액이 없을 때"
+  },
+  "failureRecordTypeNameLength": "유형 이름을 1~12자로 적어 주세요",
+  "@failureRecordTypeNameLength": {
+    "description": "기록 유형 이름 길이"
+  },
+  "failureRecordTypeNameTaken": "이미 있는 유형이에요",
+  "@failureRecordTypeNameTaken": {
+    "description": "숨긴 유형까지 통틀어 이름이 겹칠 때"
+  },
+  "failureRecordTypeInUse": "기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요",
+  "@failureRecordTypeInUse": {
+    "description": "쓰는 유형 삭제"
+  },
+  "failureRecordTypeBuiltin": "기본 유형은 바꾸거나 지울 수 없어요",
+  "@failureRecordTypeBuiltin": {
+    "description": "기본 유형 이름 바꾸기 · 삭제"
+  },
+  "failureRecordTypeLastVisible": "유형이 하나는 보여야 해요",
+  "@failureRecordTypeLastVisible": {
+    "description": "마지막 보이는 유형 숨기기 · 삭제"
+  },
+  "failureNoteBodyLength": "메모를 1~200자로 적어 주세요",
+  "@failureNoteBodyLength": {
+    "description": "취향 메모 길이"
+  },
+  "failureIdeaAlreadyRecorded": "이미 기록한 아이디어예요",
+  "@failureIdeaAlreadyRecorded": {
+    "description": "아이디어를 두 번 기록할 때"
+  },
+  "failureOccasionDateInvalid": "날짜를 확인해 주세요",
+  "@failureOccasionDateInvalid": {
+    "description": "없는 날짜나 미래 연도의 기념일"
+  },
+  "failureOccasionTitleRequired": "기념일 이름을 1~30자로 적어 주세요",
+  "@failureOccasionTitleRequired": {
+    "description": "생일이 아닌 기념일의 이름"
+  },
+  "failureOccasionBirthdayTaken": "생일은 한 사람에 하나만 넣을 수 있어요",
+  "@failureOccasionBirthdayTaken": {
+    "description": "생일 중복"
+  },
   "pawlogAppTitle": "pawlog",
   "@pawlogAppTitle": {
     "description": "pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다"

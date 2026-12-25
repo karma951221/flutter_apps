@@ -2683,6 +2683,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t prepare the photo. Please choose another one';
 
   @override
+  String get failureContactsLoadFailed => 'Couldn\'t read your contacts';
+
+  @override
+  String get failurePersonNameLength => 'Enter a name of 1 to 30 characters';
+
+  @override
+  String get failurePersonPhoneTaken => 'This number is already registered';
+
+  @override
+  String get failurePersonPhoneInvalid => 'Check the phone number';
+
+  @override
+  String get failureRecordPersonRequired => 'Choose a person';
+
+  @override
+  String get failureRecordTitleLength => 'Enter a name of 1 to 200 characters';
+
+  @override
+  String get failureRecordAmountRequired => 'Enter an amount';
+
+  @override
+  String get failureRecordTypeNameLength =>
+      'Enter a type name of 1 to 12 characters';
+
+  @override
+  String get failureRecordTypeNameTaken => 'This type already exists';
+
+  @override
+  String get failureRecordTypeInUse =>
+      'This type has records. You can hide it instead';
+
+  @override
+  String get failureRecordTypeBuiltin =>
+      'Built-in types can\'t be changed or deleted';
+
+  @override
+  String get failureRecordTypeLastVisible =>
+      'At least one type must stay visible';
+
+  @override
+  String get failureNoteBodyLength => 'Enter a note of 1 to 200 characters';
+
+  @override
+  String get failureIdeaAlreadyRecorded => 'This idea is already recorded';
+
+  @override
+  String get failureOccasionDateInvalid => 'Check the date';
+
+  @override
+  String get failureOccasionTitleRequired =>
+      'Enter a name of 1 to 30 characters';
+
+  @override
+  String get failureOccasionBirthdayTaken =>
+      'Each person can have only one birthday';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

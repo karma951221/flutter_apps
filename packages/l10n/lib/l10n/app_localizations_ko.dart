@@ -2486,6 +2486,57 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureImagePrepareFailed => '사진을 준비하지 못했어요. 다른 사진을 골라 주세요';
 
   @override
+  String get failureContactsLoadFailed => '연락처를 읽지 못했어요';
+
+  @override
+  String get failurePersonNameLength => '이름을 1~30자로 적어 주세요';
+
+  @override
+  String get failurePersonPhoneTaken => '이미 등록된 번호예요';
+
+  @override
+  String get failurePersonPhoneInvalid => '전화번호를 확인해 주세요';
+
+  @override
+  String get failureRecordPersonRequired => '누구와 주고받았는지 골라 주세요';
+
+  @override
+  String get failureRecordTitleLength => '이름을 1~200자로 적어 주세요';
+
+  @override
+  String get failureRecordAmountRequired => '금액을 적어 주세요';
+
+  @override
+  String get failureRecordTypeNameLength => '유형 이름을 1~12자로 적어 주세요';
+
+  @override
+  String get failureRecordTypeNameTaken => '이미 있는 유형이에요';
+
+  @override
+  String get failureRecordTypeInUse => '기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요';
+
+  @override
+  String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
+
+  @override
+  String get failureRecordTypeLastVisible => '유형이 하나는 보여야 해요';
+
+  @override
+  String get failureNoteBodyLength => '메모를 1~200자로 적어 주세요';
+
+  @override
+  String get failureIdeaAlreadyRecorded => '이미 기록한 아이디어예요';
+
+  @override
+  String get failureOccasionDateInvalid => '날짜를 확인해 주세요';
+
+  @override
+  String get failureOccasionTitleRequired => '기념일 이름을 1~30자로 적어 주세요';
+
+  @override
+  String get failureOccasionBirthdayTaken => '생일은 한 사람에 하나만 넣을 수 있어요';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

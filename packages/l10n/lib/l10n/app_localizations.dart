@@ -4652,6 +4652,108 @@ abstract class AppLocalizations {
   /// **'사진을 준비하지 못했어요. 다른 사진을 골라 주세요'**
   String get failureImagePrepareFailed;
 
+  /// 전화번호부 읽기 실패
+  ///
+  /// In ko, this message translates to:
+  /// **'연락처를 읽지 못했어요'**
+  String get failureContactsLoadFailed;
+
+  /// 사람 이름이 비었거나 길 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 1~30자로 적어 주세요'**
+  String get failurePersonNameLength;
+
+  /// 다른 사람이 쓰는 전화번호
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 등록된 번호예요'**
+  String get failurePersonPhoneTaken;
+
+  /// 번호로 볼 수 없는 입력
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호를 확인해 주세요'**
+  String get failurePersonPhoneInvalid;
+
+  /// 기록에 사람이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'누구와 주고받았는지 골라 주세요'**
+  String get failureRecordPersonRequired;
+
+  /// 물건 기록의 이름이 비었거나 길 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 1~200자로 적어 주세요'**
+  String get failureRecordTitleLength;
+
+  /// 돈 기록에 금액이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'금액을 적어 주세요'**
+  String get failureRecordAmountRequired;
+
+  /// 기록 유형 이름 길이
+  ///
+  /// In ko, this message translates to:
+  /// **'유형 이름을 1~12자로 적어 주세요'**
+  String get failureRecordTypeNameLength;
+
+  /// 숨긴 유형까지 통틀어 이름이 겹칠 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 있는 유형이에요'**
+  String get failureRecordTypeNameTaken;
+
+  /// 쓰는 유형 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요'**
+  String get failureRecordTypeInUse;
+
+  /// 기본 유형 이름 바꾸기 · 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 유형은 바꾸거나 지울 수 없어요'**
+  String get failureRecordTypeBuiltin;
+
+  /// 마지막 보이는 유형 숨기기 · 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'유형이 하나는 보여야 해요'**
+  String get failureRecordTypeLastVisible;
+
+  /// 취향 메모 길이
+  ///
+  /// In ko, this message translates to:
+  /// **'메모를 1~200자로 적어 주세요'**
+  String get failureNoteBodyLength;
+
+  /// 아이디어를 두 번 기록할 때
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 기록한 아이디어예요'**
+  String get failureIdeaAlreadyRecorded;
+
+  /// 없는 날짜나 미래 연도의 기념일
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜를 확인해 주세요'**
+  String get failureOccasionDateInvalid;
+
+  /// 생일이 아닌 기념일의 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'기념일 이름을 1~30자로 적어 주세요'**
+  String get failureOccasionTitleRequired;
+
+  /// 생일 중복
+  ///
+  /// In ko, this message translates to:
+  /// **'생일은 한 사람에 하나만 넣을 수 있어요'**
+  String get failureOccasionBirthdayTaken;
+
   /// pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다
   ///
   /// In ko, this message translates to:

@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- 선물 상자. 알림 아이콘은 흰 단색만 쓸 수 있다. -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M3,8h8v4h-8z M13,8h8v4h-8z M4,14h7v7h-7z M13,14h7v7h-7z M12,7c-1,-4 -6,-4 -6,-1.5c0,1.5 2,1.5 6,1.5z M12,7c1,-4 6,-4 6,-1.5c0,1.5 -2,1.5 -6,1.5z" />
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 30 이하 자동 백업. DB(driftDatabase(name: 'gift') → getDir("flutter")/gift.sqlite)와 앱 설정만 넣는다.
+     하나라도 include 하면 나머지는 빠진다 — 알림 예약은 앱을 열 때 다시 만든다.
+     data_extraction_rules.xml 의 두 목록과 같게 둔다. -->
+<full-backup-content>
+    <include domain="root" path="app_flutter/gift.sqlite" />
+    <include domain="root" path="app_flutter/gift.sqlite-journal" />
+    <include domain="root" path="app_flutter/gift.sqlite-wal" />
+    <include domain="root" path="app_flutter/gift.sqlite-shm" />
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

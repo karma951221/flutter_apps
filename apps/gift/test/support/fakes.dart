@@ -1,0 +1,95 @@
+import 'package:core/core.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gift/data/database/gift_database.dart';
+import 'package:gift/data/person/drift_person_repository.dart';
+import 'package:gift/data/record/drift_record_repository.dart';
+import 'package:gift/data/record/drift_record_type_repository.dart';
+import 'package:gift/domain/person/entity/device_contact.dart';
+import 'package:gift/domain/person/repository/contact_source.dart';
+import 'package:gift/domain/person/usecase/person_use_case.dart';
+import 'package:gift/domain/record/usecase/record_use_case.dart';
+import 'package:permission/permission.dart';
+import 'package:uuid/uuid.dart';
+
+class FakeClock extends Clock {
+  FakeClock([DateTime? now]) : value = now ?? DateTime(2026, 12, 25, 10);
+
+  DateTime value;
+
+  @override
+  DateTime now() => value;
+}
+
+/// `id-1`, `id-2` … 를 준다.
+class SequentialIds extends IdGenerator {
+  SequentialIds() : super(const Uuid());
+
+  int _next = 0;
+
+  @override
+  String newId() => 'id-${++_next}';
+}
+
+class FakeContactSource implements ContactSource {
+  Result<List<DeviceContact>> result = const Ok([]);
+
+  @override
+  Future<Result<List<DeviceContact>>> load() async => result;
+}
+
+class FakePermissionSource implements PermissionSource {
+  FakePermissionSource([this.status = PermissionStatus.granted]);
+
+  PermissionStatus status;
+  int requests = 0;
+  int openedSettings = 0;
+
+  @override
+  Future<PermissionStatus> check() async => status;
+
+  @override
+  Future<PermissionStatus> request() async {
+    requests++;
+    return status;
+  }
+
+  @override
+  Future<void> openSettings() async => openedSettings++;
+}
+
+/// 메모리 DB 위에 진짜 저장소와 유스케이스를 얹은 것.
+class TestApp {
+  TestApp() : db = GiftDatabase(NativeDatabase.memory()) {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  }
+
+  final GiftDatabase db;
+  final clock = FakeClock();
+  final ids = SequentialIds();
+  final contacts = FakeContactSource();
+
+  late final personRepository = DriftPersonRepository(db);
+  late final recordRepository = DriftRecordRepository(db);
+  late final typeRepository = DriftRecordTypeRepository(db, clock);
+  late final people = PersonUseCase(personRepository, contacts, ids, clock);
+  late final records = RecordUseCase(
+    recordRepository,
+    typeRepository,
+    ids,
+    clock,
+  );
+
+  Future<void> close() => db.close();
+}
+
+T okOf<T>(Result<T> result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => throw TestFailure('Err: $failure'),
+};
+
+FailureCode? codeOf(Result<Object?> result) => switch (result) {
+  Ok() => throw TestFailure('Ok 였다'),
+  Err(:final failure) => failure.failureCode,
+};
