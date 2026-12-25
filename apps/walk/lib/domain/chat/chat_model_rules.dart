@@ -355,8 +355,10 @@ String draftModelOf(ChatVendor vendor, List<ModelInfo> models) {
 
 /// 생각(thinking)을 끄려고 Anthropic 본문에 더할 필드.
 /// - effort 를 받지 않는 옛 모델: 기본이 꺼짐이라 아무것도 싣지 않는다.
-/// - Fable · Mythos · Opus 5.5 이상: 끌 수 없다 — effort low 로 줄인다.
-/// - Sonnet 5.5 이상: `disabled` 가 400 — `between_tools` + effort low.
+/// - Fable · Mythos · Opus 5.5 이상 · Sonnet 5.6 이상: 끌 수 없다(`disabled` 도
+///   `between_tools` 도 400) — `thinking` 을 빼고 effort low 로 줄인다. 줄일 뿐이라
+///   생각이 `max_tokens` 를 나눠 쓴다.
+/// - Sonnet 5.5: `disabled` 만 400 — `between_tools` + effort low.
 /// - 그 밖(Haiku 5.x · Opus 5 · Sonnet 5 · 4.6 이상): `disabled`.
 Map<String, Object?> anthropicNoThinkingFieldsOf(String modelId) {
   if (!supportsEffortOf(ChatVendor.anthropic, modelId)) return const {};
@@ -365,9 +367,11 @@ Map<String, Object?> anthropicNoThinkingFieldsOf(String modelId) {
   if (v != null) {
     final (family, major, minor) = v;
     final atLeast55 = major > 5 || (major == 5 && minor >= 5);
+    final atLeast56 = major > 5 || (major == 5 && minor >= 6);
     if (family == 'fable' ||
         family == 'mythos' ||
-        (family == 'opus' && atLeast55)) {
+        (family == 'opus' && atLeast55) ||
+        (family == 'sonnet' && atLeast56)) {
       return const {'output_config': low};
     }
     if (family == 'sonnet' && atLeast55) {

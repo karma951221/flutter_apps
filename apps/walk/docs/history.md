@@ -2850,3 +2850,11 @@ AI로 채우기는 "저장은 사람이" 가 원칙이었다. AI 모드는 모�
 
 검증: `dart analyze` 새 경고 0 · 셸 · AI 모드 180건 · 물어보기 화면 포함 283건 통과.
 
+## 2026-12-25 — Sonnet 5.6 에서 생각 끄기가 400 이던 것
+
+`anthropicNoThinkingFieldsOf` 가 Sonnet 5.5 이상 모두에 `thinking: between_tools` 를 실었는데, Sonnet 5.6 은 `between_tools` 와 `disabled` 를 모두 400 으로 거절한다([공식 이전 가이드](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide)).
+
+- **Sonnet 5.6 이상은 `thinking` 을 빼고 effort low 만.** Opus 5.5 이상 · Fable 과 같은 갈래다. Sonnet 5.5 는 그대로 `between_tools`.
+- **닿던 곳은 둘.** 생각 없이 부르는 기능은 대부분 초안 모델(Haiku)이라 무관하고, 번역 "정확하게"와 주간 · 월간 돌아보기만 Sonnet 을 쓴다. 둘 다 고르지 않아도 추천(최신 Sonnet)이 잡힌다. 하루 되짚기는 초안 모델이라 해당하지 않았다.
+- **두 곳의 출력 상한에 1,024 를 더했다**(돌아보기 1,200 → 2,224, 번역 4,000 → 5,024). effort low 여도 생각이 `max_tokens` 를 나눠 쓴다. 1,024 는 가이드가 채팅 · 분류에 권하는 여유다.
+- **남은 것:** 문서와 테스트로만 확인했고 실제 API 요청은 보내지 않았다. 번역은 생각만큼 첫 줄이 늦어질 수 있어 실제 키로 재 봐야 한다.

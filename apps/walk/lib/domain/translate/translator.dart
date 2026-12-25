@@ -64,7 +64,9 @@ class Translator {
   final IdGenerator _ids;
   final Clock _clock;
 
-  static const maxOutputTokens = 4000;
+  /// 글 4,000 + 생각 몫 1,024. 고른 Claude 가 생각을 끌 수 없는 모델(Sonnet 5.6 등)이면
+  /// 생각이 이 상한을 나눠 쓴다(공식 이전 가이드의 권장 여유).
+  static const maxOutputTokens = 4000 + 1024;
 
   /// 첫 응답 조각까지(설계 §6 — 물어보기 어댑터의 60초는 여행자에게 길다).
   Duration firstByteTimeout = const Duration(seconds: 10);

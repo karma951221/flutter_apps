@@ -53,7 +53,9 @@ class ReviewWriter {
   final ReviewStore _store;
   final Clock _clock;
 
-  static const maxOutputTokens = 1200;
+  /// 글 1,200 + 생각 몫 1,024. 고른 Claude 가 생각을 끌 수 없는 모델(Sonnet 5.6 등)이면
+  /// 생각이 이 상한을 나눠 쓴다(공식 이전 가이드의 권장 여유).
+  static const maxOutputTokens = 1200 + 1024;
 
   /// 저절로 만들 때 거슬러 가는 기간 수.
   static const autoBackfill = {ReviewKind.week: 4, ReviewKind.month: 1};
