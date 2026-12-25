@@ -11,5 +11,6 @@ MVP 는 로그인도 백엔드도 없이 기기 안(drift)에만 저장한다.
 |---|---|
 | [진행 현황](status.md) | 단계별 체크리스트, 다음 할 일 |
 | [기획서](overview.md) | 한 줄 정의 · v1 범위 · 화면 · 데이터 모델 · 알림 · 개인정보 · 단계 · 결정 |
+| [MVP 실행 계획](../../../docs/superpowers/plans/2026-12-25-gift-mvp.md) | 3일 작업 순서 · 인터페이스 · 확인 목록 |
 
 feature 문서는 착수할 때 `features/<name>/plan.md`, 완료할 때 `history.md` · `testing.md` 를 둔다.
