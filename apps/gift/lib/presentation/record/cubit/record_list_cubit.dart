@@ -56,17 +56,16 @@ class RecordListCubit extends Cubit<RecordListState>
     });
   }
 
-  Future<void> retry() => _restart(state.copyWith(entries: const Loading()));
+  void retry() => _restart(state.copyWith(entries: const Loading()));
 
-  Future<void> filterByDirection(Direction? direction) =>
+  void filterByDirection(Direction? direction) =>
       _restart(state.copyWith(direction: direction));
 
-  Future<void> filterByType(String? typeId) =>
-      _restart(state.copyWith(typeId: typeId));
+  void filterByType(String? typeId) => _restart(state.copyWith(typeId: typeId));
 
-  Future<void> _restart(RecordListState next) async {
+  void _restart(RecordListState next) {
+    cancelSubscriptions();
     emit(next);
-    await cancelSubscriptions();
-    if (!isClosed) _listen();
+    _listen();
   }
 }

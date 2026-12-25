@@ -111,9 +111,9 @@ class _RecordFormState extends State<_RecordForm> {
     super.dispose();
   }
 
-  Future<void> _pickPerson() async {
+  Future<void> _pickPerson({String? notice}) async {
     while (mounted) {
-      final pick = await showPersonPicker(context);
+      final pick = await showPersonPicker(context, notice: notice);
       if (!mounted) return;
       switch (pick) {
         case null:
@@ -166,11 +166,9 @@ class _RecordFormState extends State<_RecordForm> {
     _title.clear();
     _amount.clear();
     _memo.clear();
-    AppSnackBar.success(
-      context,
-      message: '$name 님을 적었어요 · 이번에 ${_cubit.state.savedCount}건',
+    await _pickPerson(
+      notice: '$name 님을 적었어요 · 이번에 ${_cubit.state.savedCount}건',
     );
-    await _pickPerson();
   }
 
   Future<void> _delete() async {

@@ -28,18 +28,21 @@ final class PickNewPerson extends PersonPick {
   const PickNewPerson();
 }
 
-Future<PersonPick?> showPersonPicker(BuildContext context) =>
+/// [notice] 는 제목 밑 한 줄. 스낵바는 시트에 가려지므로 여기서 알린다.
+Future<PersonPick?> showPersonPicker(BuildContext context, {String? notice}) =>
     showAppSheet<PersonPick>(
       context: context,
       useRootNavigator: true,
       builder: (_) => BlocProvider(
         create: (_) => PeopleCubit(getIt()),
-        child: const _PersonPickerSheet(),
+        child: _PersonPickerSheet(notice: notice),
       ),
     );
 
 class _PersonPickerSheet extends StatefulWidget {
-  const _PersonPickerSheet();
+  const _PersonPickerSheet({this.notice});
+
+  final String? notice;
 
   @override
   State<_PersonPickerSheet> createState() => _PersonPickerSheetState();
@@ -61,6 +64,7 @@ class _PersonPickerSheetState extends State<_PersonPickerSheet> {
     final state = context.watch<PeopleCubit>().state;
     return AppSheetScaffold.draggable(
       title: '누구와 주고받았나요?',
+      description: widget.notice,
       initialSize: 0.8,
       children: [
         Padding(
@@ -87,7 +91,13 @@ class _PersonPickerSheetState extends State<_PersonPickerSheet> {
           onTap: () => _pick(const PickNewPerson()),
         ),
         ...switch (state.all) {
-          Loading() => [const AppLoading(delayed: true)],
+          // 목록 안이라 높이를 정해 준다. 두지 않으면 끝없이 커지려다 오류가 난다.
+          Loading() => const [
+            SizedBox(
+              height: AppSpacing.xl * 3,
+              child: AppLoading(delayed: true),
+            ),
+          ],
           LoadFailed(:final failure) => [
             AppFootnote(failure.localizedMessage(context)),
           ],

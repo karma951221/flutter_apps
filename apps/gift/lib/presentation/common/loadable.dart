@@ -34,15 +34,18 @@ mixin StreamSubscriptions<S> on Cubit<S> {
   void listenTo<T>(Stream<T> stream, void Function(T value) onData) =>
       _subscriptions.add(stream.listen(onData));
 
-  Future<void> cancelSubscriptions() async {
-    final current = [..._subscriptions];
+  /// 끊는 즉시 이벤트가 멈추므로 `cancel()` 을 기다리지 않는다.
+  /// 위젯 테스트의 가짜 시계에서는 drift 구독의 `cancel()` 이 끝나지 않는다.
+  void cancelSubscriptions() {
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
     _subscriptions.clear();
-    await Future.wait([for (final s in current) s.cancel()]);
   }
 
   @override
-  Future<void> close() async {
-    await cancelSubscriptions();
+  Future<void> close() {
+    cancelSubscriptions();
     return super.close();
   }
 }

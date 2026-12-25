@@ -83,8 +83,7 @@ class RecordEditCubit extends Cubit<RecordEditState>
   );
 
   Future<void> load() async {
-    await cancelSubscriptions();
-    if (isClosed) return;
+    cancelSubscriptions();
     emit(state.copyWith(initial: const Loading()));
 
     GiftRecord? record;
@@ -107,7 +106,7 @@ class RecordEditCubit extends Cubit<RecordEditState>
           return _fail(failure);
       }
     }
-    final types = await _records.watchTypes().first;
+    final types = await _records.getTypes();
     if (isClosed) return;
     switch (types) {
       case Err(:final failure):

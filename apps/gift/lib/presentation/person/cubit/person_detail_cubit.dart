@@ -46,8 +46,8 @@ class PersonDetailCubit extends Cubit<PersonDetailState>
     );
   }
 
-  Future<void> retry() async {
-    await cancelSubscriptions();
+  void retry() {
+    cancelSubscriptions();
     emit(const PersonDetailState());
     _listen();
   }

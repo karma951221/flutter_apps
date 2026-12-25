@@ -95,7 +95,14 @@ void main() {
     await tapText(tester, '5만');
     await tapText(tester, '저장하고 계속 추가');
 
-    expect(find.text('민수 님을 적었어요 · 이번에 1건'), findsOneWidget);
+    // 시트 밖(스낵바)에 두면 시트에 가려 보이지 않는다.
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('민수 님을 적었어요 · 이번에 1건'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('누구와 주고받았나요?'), findsOneWidget);
     await tapText(tester, '영희');
     expect(find.text('50,000'), findsNothing);

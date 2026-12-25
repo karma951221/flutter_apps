@@ -42,8 +42,8 @@ class PeopleCubit extends Cubit<PeopleState>
     (result) => emit(state.copyWith(all: nextLoadable(state.all, result))),
   );
 
-  Future<void> retry() async {
-    await cancelSubscriptions();
+  void retry() {
+    cancelSubscriptions();
     emit(state.copyWith(all: const Loading()));
     _listen();
   }

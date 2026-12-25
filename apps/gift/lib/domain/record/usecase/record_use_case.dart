@@ -38,6 +38,7 @@ class RecordUseCase {
 
   /// 숨긴 유형까지 준다. 고르기에서 거르는 것은 화면의 일이다.
   Stream<Result<List<RecordType>>> watchTypes() => _types.watchAll();
+  Future<Result<List<RecordType>>> getTypes() => _types.getAll();
   Future<Result<RecordType>> addType(String name, {required bool isCash}) =>
       _manage.add(name, isCash: isCash);
   Future<Result<void>> renameType(String id, String name) =>
