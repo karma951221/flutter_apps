@@ -14260,6 +14260,606 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'대화 기록 · 전체 화면'**
   String get walkAiModeOpenChat;
+
+  /// 도구 상단 탭: 선물장부
+  ///
+  /// In ko, this message translates to:
+  /// **'선물'**
+  String get walkToolsTabGift;
+
+  /// 선물 탭 안 전환: 기록
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get walkGiftSegmentRecords;
+
+  /// 선물 탭 안 전환: 사람
+  ///
+  /// In ko, this message translates to:
+  /// **'사람'**
+  String get walkGiftSegmentPeople;
+
+  /// 새 기록 버튼 · 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 적기'**
+  String get walkGiftNewRecord;
+
+  /// 기록 고치기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 고치기'**
+  String get walkGiftEditRecord;
+
+  /// 기록 방향: 줌
+  ///
+  /// In ko, this message translates to:
+  /// **'줬어요'**
+  String get walkGiftGiven;
+
+  /// 기록 방향: 받음
+  ///
+  /// In ko, this message translates to:
+  /// **'받았어요'**
+  String get walkGiftReceived;
+
+  /// 관계
+  ///
+  /// In ko, this message translates to:
+  /// **'가족'**
+  String get walkGiftRelationFamily;
+
+  /// 관계
+  ///
+  /// In ko, this message translates to:
+  /// **'연인'**
+  String get walkGiftRelationPartner;
+
+  /// 관계
+  ///
+  /// In ko, this message translates to:
+  /// **'친구'**
+  String get walkGiftRelationFriend;
+
+  /// 관계
+  ///
+  /// In ko, this message translates to:
+  /// **'직장'**
+  String get walkGiftRelationWork;
+
+  /// 관계
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get walkGiftRelationOther;
+
+  /// 기본 기록 유형: 물건
+  ///
+  /// In ko, this message translates to:
+  /// **'선물'**
+  String get walkGiftTypeGift;
+
+  /// 기본 기록 유형: 결혼 · 돌잔치 등 축하하는 돈
+  ///
+  /// In ko, this message translates to:
+  /// **'축의금'**
+  String get walkGiftTypeCongratulation;
+
+  /// 기본 기록 유형: 장례
+  ///
+  /// In ko, this message translates to:
+  /// **'부의금'**
+  String get walkGiftTypeCondolence;
+
+  /// 기본 기록 유형: 세뱃돈 · 입학 등
+  ///
+  /// In ko, this message translates to:
+  /// **'용돈'**
+  String get walkGiftTypeAllowance;
+
+  /// 필터: 방향 · 관계를 거르지 않음
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get walkGiftAll;
+
+  /// 필터: 유형을 거르지 않음
+  ///
+  /// In ko, this message translates to:
+  /// **'모든 유형'**
+  String get walkGiftAllTypes;
+
+  /// 금액 — amount 는 자리 구분한 숫자 글
+  ///
+  /// In ko, this message translates to:
+  /// **'{amount}원'**
+  String walkGiftWon(String amount);
+
+  /// 금액 칸 뒤 단위
+  ///
+  /// In ko, this message translates to:
+  /// **'원'**
+  String get walkGiftWonUnit;
+
+  /// 빠른 금액 칩 — man 은 만 단위 수, amount 는 자리 구분한 원
+  ///
+  /// In ko, this message translates to:
+  /// **'{man}만'**
+  String walkGiftQuickAmount(int man, String amount);
+
+  /// 기록 목록의 연도 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'{year}년'**
+  String walkGiftYear(String year);
+
+  /// 기록 목록: 비었음
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 기록이 없어요'**
+  String get walkGiftRecordsEmpty;
+
+  /// 기록 목록: 비었음 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'준 선물, 받은 축의금처럼 기억해 둘 것을 적어 보세요.'**
+  String get walkGiftRecordsEmptyHint;
+
+  /// 기록 목록: 필터 결과 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'맞는 기록이 없어요'**
+  String get walkGiftRecordsNoMatch;
+
+  /// 사람 상세: 기록 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받은 기록'**
+  String get walkGiftPersonRecords;
+
+  /// 사람 상세: 기록 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 기록이 없어요. 준 것이나 받은 것을 적어 보세요.'**
+  String get walkGiftPersonRecordsEmpty;
+
+  /// 사람 목록: 비었음
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 등록한 사람이 없어요'**
+  String get walkGiftPeopleEmpty;
+
+  /// 사람 목록: 비었음 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'선물이나 경조사비를 주고받은 사람부터 가져와 보세요.'**
+  String get walkGiftPeopleEmptyHint;
+
+  /// 사람 목록 · 고르기: 검색 결과 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'맞는 사람이 없어요'**
+  String get walkGiftPeopleNoMatch;
+
+  /// 연락처 가져오기 버튼 · 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호부에서 가져오기'**
+  String get walkGiftImportContacts;
+
+  /// 사람 직접 등록 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 등록하기'**
+  String get walkGiftCreatePerson;
+
+  /// 사람 등록 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사람 등록'**
+  String get walkGiftPersonNew;
+
+  /// 사람 고치기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사람 고치기'**
+  String get walkGiftPersonEdit;
+
+  /// 사람 · 연락처 검색 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 · 번호로 찾기'**
+  String get walkGiftSearchPeople;
+
+  /// 이름 칸(필수)
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get walkGiftName;
+
+  /// 돈 기록의 이름 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 (선택)'**
+  String get walkGiftNameOptional;
+
+  /// 선물 이름 칸 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 핸드드립 세트'**
+  String get walkGiftTitleHint;
+
+  /// 전화번호 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호 (선택)'**
+  String get walkGiftPhone;
+
+  /// 관계 고르기 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'관계'**
+  String get walkGiftRelation;
+
+  /// 메모 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'메모 (선택)'**
+  String get walkGiftMemo;
+
+  /// 금액 칸(돈 유형, 필수)
+  ///
+  /// In ko, this message translates to:
+  /// **'금액'**
+  String get walkGiftAmount;
+
+  /// 금액 칸(물건 유형)
+  ///
+  /// In ko, this message translates to:
+  /// **'금액 (선택)'**
+  String get walkGiftAmountOptional;
+
+  /// 계기 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'계기 (선택)'**
+  String get walkGiftReason;
+
+  /// 계기 칸 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 결혼식, 생일, 집들이'**
+  String get walkGiftReasonHint;
+
+  /// 사람 편집: 번호가 겹침
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 등록된 번호예요 · {name}'**
+  String walkGiftPhoneTaken(String name);
+
+  /// 사람 편집: 번호가 겹친 사람으로 가기
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 보기'**
+  String walkGiftOpenPerson(String name);
+
+  /// 사람 상세: 없는 사람
+  ///
+  /// In ko, this message translates to:
+  /// **'지워진 사람이에요'**
+  String get walkGiftPersonGone;
+
+  /// 더보기: 고치기
+  ///
+  /// In ko, this message translates to:
+  /// **'고치기'**
+  String get walkGiftEdit;
+
+  /// 더보기 · 확인: 지우기
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkGiftDelete;
+
+  /// 지우기 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌릴 수 없어요.'**
+  String get walkGiftIrreversible;
+
+  /// 사람 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 님을 지울까요?'**
+  String walkGiftPersonDeleteTitle(String name);
+
+  /// 사람 지우기 확인 본문 — count 는 함께 지워질 기록 수
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받은 기록 {count}개도 함께 지워져요. 되돌릴 수 없어요.'**
+  String walkGiftPersonDeleteBody(int count);
+
+  /// 기록 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 지울까요?'**
+  String get walkGiftRecordDeleteTitle;
+
+  /// 기록 편집: 사람을 아직 안 고름
+  ///
+  /// In ko, this message translates to:
+  /// **'사람 고르기'**
+  String get walkGiftPickPerson;
+
+  /// 기록 고치기 · 선물했어요: 사람 행 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'사람은 바꿀 수 없어요'**
+  String get walkGiftPersonFixed;
+
+  /// 기록 편집: 유형 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'유형'**
+  String get walkGiftType;
+
+  /// 새 유형 칩 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'새 유형'**
+  String get walkGiftNewType;
+
+  /// 기록 편집: 이어 적기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하고 계속 추가'**
+  String get walkGiftSaveAndAdd;
+
+  /// 이어 적기: 사람 고르기 시트의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 님을 적었어요 · 이번에 {count}건'**
+  String walkGiftSavedNotice(String name, int count);
+
+  /// 사람 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'누구와 주고받았나요?'**
+  String get walkGiftPickerTitle;
+
+  /// 새 유형 시트 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'물건인지 돈인지는 만든 뒤 바꿀 수 없어요.'**
+  String get walkGiftTypeSheetHint;
+
+  /// 새 유형 이름 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'유형 이름'**
+  String get walkGiftTypeName;
+
+  /// 새 유형 이름 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 돌반지, 병문안'**
+  String get walkGiftTypeNameHint;
+
+  /// 새 유형 시트 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'만들기'**
+  String get walkGiftCreate;
+
+  /// 유형의 성격: 물건
+  ///
+  /// In ko, this message translates to:
+  /// **'물건'**
+  String get walkGiftThing;
+
+  /// 유형의 성격 설명: 물건
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 꼭 적고 금액은 선택이에요'**
+  String get walkGiftThingHint;
+
+  /// 유형의 성격: 돈
+  ///
+  /// In ko, this message translates to:
+  /// **'돈'**
+  String get walkGiftCash;
+
+  /// 유형의 성격 설명: 돈
+  ///
+  /// In ko, this message translates to:
+  /// **'금액을 꼭 적고 이름은 선택이에요'**
+  String get walkGiftCashHint;
+
+  /// 연락처 가져오기 결과
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}명을 가져왔어요'**
+  String walkGiftImported(int count);
+
+  /// 연락처 가져오기 결과 — 건너뛴 사람 있음
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}명을 가져왔어요. {skipped}명은 이미 있거나 번호가 겹쳐 건너뛰었어요'**
+  String walkGiftImportedSkipped(int count, int skipped);
+
+  /// 연락처 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호부가 비어 있어요'**
+  String get walkGiftContactsEmpty;
+
+  /// 연락처 검색 결과 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'맞는 연락처가 없어요'**
+  String get walkGiftContactsNoMatch;
+
+  /// 연락처 권한 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'연락처를 볼 수 없어요'**
+  String get walkGiftContactsDenied;
+
+  /// 연락처 권한 없음 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 사람의 이름과 번호만 이 폰에 저장해요.'**
+  String get walkGiftContactsDeniedHint;
+
+  /// 연락처 영구 거부 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에서 허용하기'**
+  String get walkGiftAllowInSettings;
+
+  /// 연락처 거부 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 허용하기'**
+  String get walkGiftAllowAgain;
+
+  /// 가져오기 버튼 — 아직 안 고름
+  ///
+  /// In ko, this message translates to:
+  /// **'가져올 사람을 골라 주세요'**
+  String get walkGiftImportPick;
+
+  /// 가져오기 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}명 가져오기'**
+  String walkGiftImportCount(int count);
+
+  /// 연락처 행: 번호 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'번호 없음'**
+  String get walkGiftNoPhone;
+
+  /// 연락처 행: 이미 등록
+  ///
+  /// In ko, this message translates to:
+  /// **'등록됨'**
+  String get walkGiftRegistered;
+
+  /// 사람 상세: 아이디어 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디어'**
+  String get walkGiftIdeas;
+
+  /// 사람 상세: 아이디어 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'떠오른 선물을 적어 두면 줄 때 바로 기록이 돼요.'**
+  String get walkGiftIdeasEmpty;
+
+  /// 아이디어 추가 버튼 툴팁 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디어 추가'**
+  String get walkGiftIdeaAdd;
+
+  /// 아이디어 고치기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'아이디어 고치기'**
+  String get walkGiftIdeaEdit;
+
+  /// 아이디어 행: 기록으로 바꾸는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'선물했어요'**
+  String get walkGiftIdeaGave;
+
+  /// 사람 상세: 취향 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'취향'**
+  String get walkGiftTastes;
+
+  /// 사람 상세: 취향 없음
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아하는 것, 싫어하는 것, 사이즈를 한 줄씩 적어 두세요.'**
+  String get walkGiftTastesEmpty;
+
+  /// 취향 추가 버튼 툴팁 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 추가'**
+  String get walkGiftTasteAdd;
+
+  /// 취향 고치기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'취향 고치기'**
+  String get walkGiftTasteEdit;
+
+  /// 취향 종류
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아함'**
+  String get walkGiftNoteLike;
+
+  /// 취향 종류
+  ///
+  /// In ko, this message translates to:
+  /// **'싫어함'**
+  String get walkGiftNoteDislike;
+
+  /// 취향 종류
+  ///
+  /// In ko, this message translates to:
+  /// **'사이즈'**
+  String get walkGiftNoteSize;
+
+  /// 메모 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄 메모'**
+  String get walkGiftNoteBody;
+
+  /// 메모 칸 힌트: 좋아함
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 산미 있는 원두'**
+  String get walkGiftNoteLikeHint;
+
+  /// 메모 칸 힌트: 싫어함
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 향이 센 것'**
+  String get walkGiftNoteDislikeHint;
+
+  /// 메모 칸 힌트: 사이즈
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 신발 240'**
+  String get walkGiftNoteSizeHint;
+
+  /// 메모 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'메모를 지울까요?'**
+  String get walkGiftNoteDeleteTitle;
+
+  /// 백업 영역 이름: 선물장부
+  ///
+  /// In ko, this message translates to:
+  /// **'선물'**
+  String get walkBackupAreaGift;
+
+  /// 백업 영역 개수: 선물장부
+  ///
+  /// In ko, this message translates to:
+  /// **'사람 {people}명 · 기록 {records}개'**
+  String walkBackupCountGift(int people, int records);
 }
 
 class _AppLocalizationsDelegate

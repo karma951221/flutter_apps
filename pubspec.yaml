@@ -6,7 +6,6 @@ environment:
 
 workspace:
   - apps/commute
-  - apps/gift
   - apps/modak
   - apps/pawlog
   - apps/trader

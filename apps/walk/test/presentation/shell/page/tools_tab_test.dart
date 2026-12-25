@@ -21,6 +21,9 @@ import 'package:walk/domain/settings/repository/settings_repository.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/alarm/cubit/alarm_list_cubit.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
+import 'package:walk/domain/gift/person/usecase/person_use_case.dart';
+import 'package:walk/domain/gift/record/usecase/record_use_case.dart';
+import 'package:walk/presentation/gift/home/page/gift_page.dart';
 import 'package:walk/presentation/map/cubit/map_record_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
@@ -55,6 +58,7 @@ import '../widget/top_tabs_fit.dart';
 import '../../../support/fake_chat_model_catalog.dart';
 import '../../../support/fake_chat_model_registry.dart';
 import '../../../support/fake_chat_settings.dart';
+import '../../../support/gift_fakes.dart' show TestApp;
 import '../../../support/fake_chat_usage_log.dart';
 import '../../../support/translate_fakes.dart';
 
@@ -79,7 +83,7 @@ class _NoHolidays implements HolidayCalendar {
       const HolidaySource.bundled(firstYear: 2026, lastYear: 2027);
 }
 
-/// 상단 탭이 넷(번역 추가, 2026-12-18)이라 en · 360dp · 1.3배에서 약 0.7배까지 준다. 사용자 결정으로
+/// 상단 탭이 다섯(번역 2026-12-18 · 선물 2026-12-25)이라 en · 360dp · 1.3배에서 약 0.7배까지 준다. 사용자 결정으로
 /// 도구 탭만 하한을 낮춘다(기록 탭은 기본 0.8 그대로).
 const toolsTabsMinScale = 0.65;
 
@@ -308,11 +312,11 @@ void main() {
     expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 — 지도 · 걷기는 기록 탭에 있다', (
+  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 · 선물 — 지도 · 걷기는 기록 탭에 있다', (
     tester,
   ) async {
     await pump(tester);
-    expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역']);
+    expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역', '선물']);
     // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
     expect(
       find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
@@ -501,6 +505,31 @@ void main() {
         expectTopTabsFit(tester, minScale: toolsTabsMinScale);
       });
     }
+  });
+
+  group('선물 상단 탭', () {
+    late TestApp gift;
+    setUp(() {
+      gift = TestApp();
+      getIt
+        ..registerSingleton<PersonUseCase>(gift.people)
+        ..registerSingleton<RecordUseCase>(gift.records);
+      addTearDown(gift.close);
+    });
+
+    testWidgets('누르면 선물 화면과 사람을 등록하는 ⋮ 가 보인다', (tester) async {
+      final shell = await pump(tester);
+      await tester.tap(find.text('선물'));
+      await tester.pumpAndSettle();
+      expect(shell.section.value, ToolsSection.gift);
+      expect(find.byType(GiftPage), findsOneWidget);
+      expect(find.text('아직 등록한 사람이 없어요'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('menu-gift-import')), findsOneWidget);
+      expect(find.byKey(const Key('menu-gift-create')), findsOneWidget);
+    });
   });
 
   group('일정 ⋮', () {

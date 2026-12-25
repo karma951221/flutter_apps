@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../alarm/page/alarm_list_page.dart';
+import '../../gift/home/page/gift_page.dart';
+import '../../gift/home/widget/gift_menu.dart';
 import '../../schedule/page/categories_page.dart';
 import '../../schedule/page/schedule_page.dart';
 import '../../schedule/page/schedule_search_page.dart';
@@ -18,9 +20,9 @@ import '../widget/feature_menu.dart';
 import '../widget/top_tabs.dart';
 
 /// 도구 탭의 상단 탭. 순서가 [TopTabs] 순서다.
-enum ToolsSection { alarm, schedule, weather, translate }
+enum ToolsSection { alarm, schedule, weather, translate, gift }
 
-/// 도구 탭 — 알람 · 일정 · 날씨 · 번역을 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다. 앞으로 할 일에 쓰는 것이고,
+/// 도구 탭 — 알람 · 일정 · 날씨 · 번역 · 선물을 앱바 제목 자리의 상단 탭([TopTabs])으로 묶는다. 앞으로 할 일에 쓰는 것이고,
 /// 지나온 하루(일기 · 지도 · 걷기)는 기록 탭(`LogTab`)에 있다.
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음).
@@ -98,6 +100,7 @@ class _ToolsTabState extends State<ToolsTab>
             l10n.walkToolsTabSchedule,
             l10n.walkToolsTabWeather,
             l10n.walkToolsTabTranslate,
+            l10n.walkToolsTabGift,
           ],
         ),
         actions: switch (widget.section) {
@@ -157,6 +160,7 @@ class _ToolsTabState extends State<ToolsTab>
               ),
             ),
           ],
+          ToolsSection.gift => const [GiftMenu()],
         },
       ),
       // 밀기로는 넘기지 않는다 — 일정 달력 넘기기처럼 화면 안 가로 동작이 겹친다.
@@ -182,6 +186,7 @@ class _ToolsTabState extends State<ToolsTab>
               active: widget.active && widget.section == ToolsSection.translate,
             ),
           ),
+          const TabKeepAlive(child: GiftPage()),
         ],
       ),
     );

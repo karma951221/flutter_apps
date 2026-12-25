@@ -28,6 +28,8 @@
     <uses-permission
         android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION"
         android:maxSdkVersion="28" />
+    <!-- 선물: 전화번호부에서 사람 가져오기(고른 사람의 이름 · 번호만 저장). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- 통근: ODsay 경로 · 서울 실시간 지하철 조회. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application

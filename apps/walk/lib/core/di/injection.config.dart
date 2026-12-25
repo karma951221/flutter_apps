@@ -20,6 +20,7 @@ import 'package:http/http.dart' as _i519;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:local_auth/local_auth.dart' as _i152;
 import 'package:location/location.dart' as _i645;
+import 'package:permission/permission.dart' as _i1009;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:uuid/uuid.dart' as _i706;
 
@@ -70,8 +71,8 @@ import '../../data/chat/prefs_chat_memory_settings.dart' as _i708;
 import '../../data/chat/prefs_chat_model_catalog.dart' as _i878;
 import '../../data/chat/prefs_chat_style_settings.dart' as _i452;
 import '../../data/chat/prefs_chat_suggestion_store.dart' as _i510;
-import '../../data/chat/prefs_persona_settings.dart' as _i776;
 import '../../data/chat/prefs_memory_schedule.dart' as _i262;
+import '../../data/chat/prefs_persona_settings.dart' as _i776;
 import '../../data/chat/secure_chat_settings.dart' as _i1030;
 import '../../data/chat/workspace/file_workspace.dart' as _i373;
 import '../../data/commute/geocoding_address_search.dart' as _i667;
@@ -88,6 +89,13 @@ import '../../data/diary/prefs_diary_preferences.dart' as _i383;
 import '../../data/diary/prefs_diary_view_preferences.dart' as _i478;
 import '../../data/feed/feed_config.dart' as _i690;
 import '../../data/feed/rest_feed_repository.dart' as _i320;
+import '../../data/gift/database/gift_database.dart' as _i842;
+import '../../data/gift/gift_module.dart' as _i803;
+import '../../data/gift/note/drift_note_repository.dart' as _i0;
+import '../../data/gift/person/drift_person_repository.dart' as _i553;
+import '../../data/gift/person/flutter_contacts_source.dart' as _i951;
+import '../../data/gift/record/drift_record_repository.dart' as _i657;
+import '../../data/gift/record/drift_record_type_repository.dart' as _i290;
 import '../../data/location/background_location_access.dart' as _i159;
 import '../../data/location/channel_location_recorder.dart' as _i620;
 import '../../data/location/database/location_database.dart' as _i121;
@@ -161,6 +169,11 @@ import '../../domain/chat/memory/auto_memory.dart' as _i737;
 import '../../domain/chat/memory/chat_memorizer.dart' as _i640;
 import '../../domain/chat/memory/chat_memory_settings.dart' as _i69;
 import '../../domain/chat/memory/chat_memory_store.dart' as _i46;
+import '../../domain/chat/memory/diary_memorizer.dart' as _i913;
+import '../../domain/chat/memory/memory_notices.dart' as _i525;
+import '../../domain/chat/memory/memory_schedule.dart' as _i1036;
+import '../../domain/chat/memory/taste_profiler.dart' as _i983;
+import '../../domain/chat/memory/taste_signals.dart' as _i923;
 import '../../domain/chat/persona/answer_feedback_repository.dart' as _i561;
 import '../../domain/chat/persona/import/persona_importer.dart' as _i684;
 import '../../domain/chat/persona/import/persona_source.dart' as _i758;
@@ -168,11 +181,6 @@ import '../../domain/chat/persona/persona_learner.dart' as _i433;
 import '../../domain/chat/persona/persona_repository.dart' as _i235;
 import '../../domain/chat/persona/persona_settings.dart' as _i94;
 import '../../domain/chat/persona/persona_source_store.dart' as _i513;
-import '../../domain/chat/memory/diary_memorizer.dart' as _i913;
-import '../../domain/chat/memory/memory_notices.dart' as _i525;
-import '../../domain/chat/memory/memory_schedule.dart' as _i1036;
-import '../../domain/chat/memory/taste_profiler.dart' as _i983;
-import '../../domain/chat/memory/taste_signals.dart' as _i923;
 import '../../domain/chat/repository/chat_history_repository.dart' as _i752;
 import '../../domain/chat/repository/chat_usage_repository.dart' as _i669;
 import '../../domain/chat/repository/wiki_repository.dart' as _i624;
@@ -222,6 +230,15 @@ import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
+import '../../domain/gift/note/repository/note_repository.dart' as _i918;
+import '../../domain/gift/note/usecase/note_use_case.dart' as _i711;
+import '../../domain/gift/person/repository/contact_source.dart' as _i606;
+import '../../domain/gift/person/repository/person_repository.dart' as _i793;
+import '../../domain/gift/person/usecase/person_use_case.dart' as _i217;
+import '../../domain/gift/record/repository/record_repository.dart' as _i87;
+import '../../domain/gift/record/repository/record_type_repository.dart'
+    as _i295;
+import '../../domain/gift/record/usecase/record_use_case.dart' as _i929;
 import '../../domain/life_review/life_ai.dart' as _i396;
 import '../../domain/life_review/life_facts_reader.dart' as _i1058;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
@@ -302,6 +319,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
     final alarmPermissionModule = _$AlarmPermissionModule();
+    final giftModule = _$GiftModule();
     final holidayModule = _$HolidayModule();
     final transitModule = _$TransitModule();
     final aiModeModule = _$AiModeModule();
@@ -350,6 +368,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i933.AlarmPermissions>(
       () => alarmPermissionModule.alarmPermissions,
     );
+    gh.lazySingleton<_i842.GiftDatabase>(
+      () => giftModule.giftDatabase(),
+      dispose: _i803.disposeGiftDatabase,
+    );
     gh.lazySingleton<_i471.AiActionChanges>(() => _i471.AiActionChanges());
     gh.lazySingleton<_i354.AiScreenRequests>(() => _i354.AiScreenRequests());
     gh.lazySingleton<_i198.AlarmFormTools>(() => const _i198.AlarmFormTools());
@@ -374,6 +396,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i494.IdGenerator>(
       () => registerModule.idGenerator(gh<_i706.Uuid>()),
     );
+    gh.lazySingleton<_i606.ContactSource>(() => _i951.FlutterContactsSource());
     gh.lazySingleton<_i112.KeyboardInsets>(() => _i952.ChannelKeyboardInsets());
     gh.lazySingleton<_i993.LocationRecorder>(
       () => const _i620.ChannelLocationRecorder(),
@@ -448,6 +471,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i1009.PermissionRequester>(
+      () => giftModule.contacts,
+      instanceName: 'contactsPermission',
+    );
     gh.lazySingleton<_i674.MediaProcessor>(() => _i17.PluginMediaProcessor());
     gh.lazySingleton<_i488.RouteFinder>(
       () => _i132.OdsayRouteFinder(
@@ -515,6 +542,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i872.ReviewStore>(
       () => _i115.PrefsReviewStore(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i87.RecordRepository>(
+      () => _i657.DriftRecordRepository(gh<_i842.GiftDatabase>()),
+    );
     gh.lazySingleton<_i1004.ChatModelRegistry>(
       () => _i1037.VendorChatModelRegistry(
         gh<_i645.AnthropicChatModel>(),
@@ -538,6 +568,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i300.DiaryPreferences>(
       () => _i383.PrefsDiaryPreferences(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i918.NoteRepository>(
+      () => _i0.DriftNoteRepository(gh<_i842.GiftDatabase>()),
     );
     gh.lazySingleton<_i142.PlaceRepository>(
       () => _i265.PrefsPlaceRepository(gh<_i460.SharedPreferences>()),
@@ -639,6 +672,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceNamer>(),
       ),
     );
+    gh.lazySingleton<_i295.RecordTypeRepository>(
+      () => _i290.DriftRecordTypeRepository(
+        gh<_i842.GiftDatabase>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i980.TodoRepository>(
       () => _i820.DriftTodoRepository(gh<_i444.ScheduleDatabase>()),
       dispose: _i820.disposeTodoRepository,
@@ -659,6 +698,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
       dispose: _i777.disposeScheduleRepository,
+    );
+    gh.lazySingleton<_i793.PersonRepository>(
+      () => _i553.DriftPersonRepository(gh<_i842.GiftDatabase>()),
     );
     gh.lazySingleton<_i227.HolidayCalendarAccess>(
       () => holidayModule.holidayCalendarAccess(
@@ -706,6 +748,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i460.SharedPreferences>(),
       ),
     );
+    gh.lazySingleton<_i217.PersonUseCase>(
+      () => _i217.PersonUseCase(
+        gh<_i793.PersonRepository>(),
+        gh<_i606.ContactSource>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i1013.SchedulePreferences>(
       () => _i868.PrefsSchedulePreferences(gh<_i460.SharedPreferences>()),
     );
@@ -721,6 +771,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i659.AiFillSettings>(
       () => _i101.PrefsAiFillSettings(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i711.NoteUseCase>(
+      () => _i711.NoteUseCase(
+        gh<_i918.NoteRepository>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.lazySingleton<_i296.AlarmRepository>(
       () => _i1.PrefsAlarmRepository(gh<_i460.SharedPreferences>()),
@@ -1002,6 +1059,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i923.TasteSignals>(
+      () => _i923.TasteSignals(
+        gh<_i122.DiaryRepository>(),
+        gh<_i361.RingArchive>(),
+        gh<_i540.FeedRepository>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i684.PersonaImporter>(
       () => _i684.PersonaImporter(
         gh<_i1004.ChatModelRegistry>(),
@@ -1015,14 +1080,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i923.TasteSignals>(
-      () => _i923.TasteSignals(
-        gh<_i122.DiaryRepository>(),
-        gh<_i361.RingArchive>(),
-        gh<_i540.FeedRepository>(),
-        gh<_i494.Clock>(),
-      ),
-    );
     gh.lazySingleton<_i935.ImageTools>(
       () => _i935.ImageTools(
         gh<_i935.ImageGenerator>(),
@@ -1033,6 +1090,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i553.AlarmTools>(
       () => _i553.AlarmTools(gh<_i873.AlarmUseCase>()),
+    );
+    gh.lazySingleton<_i929.RecordUseCase>(
+      () => _i929.RecordUseCase(
+        gh<_i87.RecordRepository>(),
+        gh<_i295.RecordTypeRepository>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.lazySingleton<_i567.DiaryUseCase>(
       () => _i567.DiaryUseCase(
@@ -1267,30 +1332,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i300.DiaryPreferences>(),
       ),
     );
-    gh.lazySingleton<_i502.ChatSession>(
-      () => _i502.ChatSession(
-        gh<_i1004.ChatModelRegistry>(),
-        gh<_i70.LifeTools>(),
-        gh<_i111.ChatSettings>(),
-        gh<_i317.ChatModelChoice>(),
-        gh<_i494.Clock>(),
-        gh<_i520.ChatUsageLog>(),
-        gh<_i494.IdGenerator>(),
-        gh<_i825.ChatTrace>(),
-        gh<_i795.WikiContextPolicy>(),
-        gh<_i268.WikiTools>(),
-        gh<_i215.WorkspaceTools>(),
-        profile: gh<_i716.ProfileRepository>(),
-        style: gh<_i367.ChatStyleSettings>(),
-        imageTools: gh<_i935.ImageTools>(),
-        memory: gh<_i69.ChatMemorySettings>(),
-        chatSearch: gh<_i382.ChatSearchTools>(),
-        forms: gh<_i1056.AiFillForms>(),
-        actions: gh<_i286.AiActions>(),
-        persona: gh<_i235.PersonaRepository>(),
-        personaSettings: gh<_i94.PersonaSettings>(),
-      ),
-    );
     gh.lazySingleton<_i1000.BackupService>(
       () => registerModule.backupService(
         gh<List<_i355.BackupAreaSource>>(),
@@ -1317,6 +1358,30 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i84.WalkActions>(),
         gh<_i14.FeedActions>(),
         gh<_i569.AppActions>(),
+      ),
+    );
+    gh.lazySingleton<_i502.ChatSession>(
+      () => _i502.ChatSession(
+        gh<_i1004.ChatModelRegistry>(),
+        gh<_i70.LifeTools>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i317.ChatModelChoice>(),
+        gh<_i494.Clock>(),
+        gh<_i520.ChatUsageLog>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i825.ChatTrace>(),
+        gh<_i795.WikiContextPolicy>(),
+        gh<_i268.WikiTools>(),
+        gh<_i215.WorkspaceTools>(),
+        profile: gh<_i716.ProfileRepository>(),
+        style: gh<_i367.ChatStyleSettings>(),
+        imageTools: gh<_i935.ImageTools>(),
+        memory: gh<_i69.ChatMemorySettings>(),
+        chatSearch: gh<_i382.ChatSearchTools>(),
+        forms: gh<_i1056.AiFillForms>(),
+        actions: gh<_i286.AiActions>(),
+        persona: gh<_i235.PersonaRepository>(),
+        personaSettings: gh<_i94.PersonaSettings>(),
       ),
     );
     gh.lazySingleton<_i1056.AiFillForms>(
@@ -1410,6 +1475,8 @@ extension GetItInjectableX on _i174.GetIt {
 class _$RegisterModule extends _i291.RegisterModule {}
 
 class _$AlarmPermissionModule extends _i343.AlarmPermissionModule {}
+
+class _$GiftModule extends _i803.GiftModule {}
 
 class _$HolidayModule extends _i183.HolidayModule {}
 
