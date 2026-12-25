@@ -21,6 +21,8 @@ import 'package:walk/data/backup/area/drift_rows.dart';
 import 'package:walk/data/backup/area/location_backup_area.dart';
 import 'package:walk/data/backup/area/schedule_backup_area.dart';
 import 'package:walk/data/backup/area/translate_backup_area.dart';
+import 'package:walk/data/backup/area/gift_backup_area.dart';
+import 'package:walk/data/gift/database/gift_database.dart';
 import 'package:walk/data/backup/area/settings_backup_area.dart';
 import 'package:walk/data/backup/area/wiki_backup_area.dart';
 import 'package:walk/data/backup/crypto/backup_cipher.dart';
@@ -129,6 +131,7 @@ class _Device {
   final location = LocationDatabase(NativeDatabase.memory());
   final schedule = ScheduleDatabase(NativeDatabase.memory());
   final translate = TranslateDatabase(NativeDatabase.memory());
+  final gift = GiftDatabase(NativeDatabase.memory());
   final alarms = _MockAlarmUseCase();
   final permissions = _MockAlarmPermissions();
   final chatSettings = _MockChatSettings();
@@ -154,6 +157,7 @@ class _Device {
     LocationBackupArea(location, recorder),
     ScheduleBackupArea(schedule, prefs, () async {}),
     TranslateBackupArea(translate, prefs, docs),
+    GiftBackupArea(gift),
   ];
 
   DefaultBackupService service({
@@ -179,6 +183,7 @@ class _Device {
     await location.close();
     await schedule.close();
     await translate.close();
+    await gift.close();
   }
 
   /// 일곱 영역 모두에 데이터를 넣는다.

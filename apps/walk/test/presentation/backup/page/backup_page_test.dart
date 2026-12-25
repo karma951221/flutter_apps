@@ -184,6 +184,7 @@ void main() {
           BackupAreaId.settings,
           BackupAreaId.schedule,
           BackupAreaId.translate,
+          BackupAreaId.gift,
         },
         password: null,
         onProgress: any(named: 'onProgress'),

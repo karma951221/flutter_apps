@@ -21,6 +21,13 @@ void main() {
     expect(counts('ja', BackupAreaId.alarm, {'alarms': 4}), 'アラーム 4件');
   });
 
+  test('선물장부는 사람과 기록 수를 함께 보인다', () {
+    const n = {'people': 1, 'records': 2};
+    expect(counts('ko', BackupAreaId.gift, n), '사람 1명 · 기록 2개');
+    expect(counts('en', BackupAreaId.gift, n), '1 person · 2 records');
+    expect(counts('ja', BackupAreaId.gift, n), '1人 · 記録2件');
+  });
+
   test(
     'schedule has a name, a count and a resync notice in every language',
     () {

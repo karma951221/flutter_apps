@@ -41,6 +41,7 @@ import '../../data/alarm/prefs_alarm_repository.dart' as _i1;
 import '../../data/backup/area/alarm_backup_area.dart' as _i713;
 import '../../data/backup/area/chat_backup_area.dart' as _i809;
 import '../../data/backup/area/diary_backup_area.dart' as _i16;
+import '../../data/backup/area/gift_backup_area.dart' as _i907;
 import '../../data/backup/area/location_backup_area.dart' as _i764;
 import '../../data/backup/area/schedule_backup_area.dart' as _i687;
 import '../../data/backup/area/settings_backup_area.dart' as _i830;
@@ -398,6 +399,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i606.ContactSource>(() => _i951.FlutterContactsSource());
     gh.lazySingleton<_i112.KeyboardInsets>(() => _i952.ChannelKeyboardInsets());
+    gh.lazySingleton<_i907.GiftBackupArea>(
+      () => registerModule.giftBackupArea(gh<_i842.GiftDatabase>()),
+    );
     gh.lazySingleton<_i993.LocationRecorder>(
       () => const _i620.ChannelLocationRecorder(),
     );
@@ -1132,18 +1136,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i870.ScheduleUseCase>(),
       ),
     );
-    gh.lazySingleton<List<_i355.BackupAreaSource>>(
-      () => registerModule.backupAreas(
-        gh<_i16.DiaryBackupArea>(),
-        gh<_i809.ChatBackupArea>(),
-        gh<_i905.WikiBackupArea>(),
-        gh<_i713.AlarmBackupArea>(),
-        gh<_i830.SettingsBackupArea>(),
-        gh<_i764.LocationBackupArea>(),
-        gh<_i687.ScheduleBackupArea>(),
-        gh<_i688.TranslateBackupArea>(),
-      ),
-    );
     gh.factory<_i510.FindTransitRoutes>(
       () => _i510.FindTransitRoutes(
         gh<_i859.TransitRouteSource>(),
@@ -1242,6 +1234,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i239.ScheduleTrashCubit(
         gh<_i870.ScheduleUseCase>(),
         gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<List<_i355.BackupAreaSource>>(
+      () => registerModule.backupAreas(
+        gh<_i16.DiaryBackupArea>(),
+        gh<_i809.ChatBackupArea>(),
+        gh<_i905.WikiBackupArea>(),
+        gh<_i713.AlarmBackupArea>(),
+        gh<_i830.SettingsBackupArea>(),
+        gh<_i764.LocationBackupArea>(),
+        gh<_i687.ScheduleBackupArea>(),
+        gh<_i688.TranslateBackupArea>(),
+        gh<_i907.GiftBackupArea>(),
       ),
     );
     gh.lazySingleton<_i70.LifeTools>(

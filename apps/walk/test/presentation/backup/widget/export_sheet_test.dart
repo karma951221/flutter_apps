@@ -176,6 +176,7 @@ void main() {
       BackupAreaId.settings,
       BackupAreaId.schedule,
       BackupAreaId.translate,
+      BackupAreaId.gift,
     });
     expect(result?.password, 'password1');
   });
