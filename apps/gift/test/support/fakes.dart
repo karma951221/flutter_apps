@@ -1,5 +1,5 @@
 import 'package:core/core.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift/data/database/gift_database.dart';
@@ -61,7 +61,14 @@ class FakePermissionSource implements PermissionSource {
 
 /// 메모리 DB 위에 진짜 저장소와 유스케이스를 얹은 것.
 class TestApp {
-  TestApp() : db = GiftDatabase(NativeDatabase.memory()) {
+  TestApp()
+    : db = GiftDatabase(
+        // 위젯 테스트가 끝날 때 스트림 정리 타이머가 남지 않게 한다.
+        DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ),
+      ) {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   }
 
