@@ -93,6 +93,7 @@ import '../../data/feed/rest_feed_repository.dart' as _i320;
 import '../../data/gift/database/gift_database.dart' as _i842;
 import '../../data/gift/gift_module.dart' as _i803;
 import '../../data/gift/ledger/drift_ledger_repository.dart' as _i542;
+import '../../data/gift/ledger/prefs_last_event_type_store.dart' as _i23;
 import '../../data/gift/note/drift_note_repository.dart' as _i0;
 import '../../data/gift/person/drift_person_repository.dart' as _i553;
 import '../../data/gift/person/flutter_contacts_source.dart' as _i951;
@@ -232,6 +233,8 @@ import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
+import '../../domain/gift/ledger/repository/last_event_type_store.dart'
+    as _i1009;
 import '../../domain/gift/ledger/repository/ledger_repository.dart' as _i352;
 import '../../domain/gift/ledger/usecase/ledger_use_case.dart' as _i754;
 import '../../domain/gift/note/repository/note_repository.dart' as _i918;
@@ -551,6 +554,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i910.TransitKeyStore>(),
         gh<_i546.CommuteApiKeys>(),
       ),
+    );
+    gh.lazySingleton<_i1009.LastEventTypeStore>(
+      () => _i23.PrefsLastEventTypeStore(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i872.ReviewStore>(
       () => _i115.PrefsReviewStore(gh<_i460.SharedPreferences>()),

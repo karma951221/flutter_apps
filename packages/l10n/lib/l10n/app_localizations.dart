@@ -10799,6 +10799,180 @@ abstract class AppLocalizations {
   /// **'다른 사람'**
   String get walkGiveOtherPerson;
 
+  /// 기본 행사 유형
+  ///
+  /// In ko, this message translates to:
+  /// **'결혼'**
+  String get walkGiveTypeWedding;
+
+  /// 기본 행사 유형
+  ///
+  /// In ko, this message translates to:
+  /// **'장례'**
+  String get walkGiveTypeFuneral;
+
+  /// 기본 행사 유형
+  ///
+  /// In ko, this message translates to:
+  /// **'생일'**
+  String get walkGiveTypeBirthday;
+
+  /// 기본 행사 유형
+  ///
+  /// In ko, this message translates to:
+  /// **'돌잔치'**
+  String get walkGiveTypeFirstBirthday;
+
+  /// 기본 행사 유형: 설 · 추석
+  ///
+  /// In ko, this message translates to:
+  /// **'명절'**
+  String get walkGiveTypeHoliday;
+
+  /// 기본 행사 유형
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get walkGiveTypeOther;
+
+  /// 이름 없는 남의 행사
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} {type}'**
+  String walkGiveEventOf(String name, String type);
+
+  /// 이름 없는 내 행사
+  ///
+  /// In ko, this message translates to:
+  /// **'내 {type}'**
+  String walkGiveEventMine(String type);
+
+  /// 주인 없는 행사(명절) — month 는 연도와 달
+  ///
+  /// In ko, this message translates to:
+  /// **'{month} {type}'**
+  String walkGiveEventInMonth(String month, String type);
+
+  /// 합계: 금액 없는 물건 수
+  ///
+  /// In ko, this message translates to:
+  /// **'물건 {count}개'**
+  String walkGiveItemCount(int count);
+
+  /// 기록 적기: 물건 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'물건 (선택)'**
+  String get walkGiveItem;
+
+  /// 행사 줄: 저장할 때 새로 만든다. when 은 오늘 또는 날짜
+  ///
+  /// In ko, this message translates to:
+  /// **'새 행사 · {when}'**
+  String walkGiveNewEventOn(String when);
+
+  /// 행사 줄: 기준 날짜가 오늘
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get walkGiveToday;
+
+  /// 행사 줄: 적는 사이 고른 행사가 지워짐
+  ///
+  /// In ko, this message translates to:
+  /// **'지워진 행사예요'**
+  String get walkGiveEventGone;
+
+  /// 행사 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 행사인가요?'**
+  String get walkGiveEventSheetTitle;
+
+  /// 행사 고르기: 이 날짜로 행사를 찾는다
+  ///
+  /// In ko, this message translates to:
+  /// **'기준 날짜 · {date}'**
+  String walkGiveBaseDate(String date);
+
+  /// 행사 고르기: 기준 날짜 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날짜로 행사를 찾고, 없으면 새로 만들어요'**
+  String get walkGiveBaseDateHint;
+
+  /// 행사 고르기: 새 행사 줄 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'새 행사로 만들기'**
+  String get walkGiveNewEvent;
+
+  /// 행사 고르기: 새 행사 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'비슷한 행사가 있어도 따로 적어요'**
+  String get walkGiveNewEventHint;
+
+  /// 행사 고르기: 같은 유형의 행사 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'{type} 행사'**
+  String walkGiveTypeEvents(String type);
+
+  /// 행사 이름 칸
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 이름'**
+  String get walkGiveEventTitle;
+
+  /// 기록 적기: 지난 기록 띠 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}에게 준 것 ({type})'**
+  String walkGiveGivenTo(String name, String type);
+
+  /// 기록 적기: 지난 기록 띠 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}에게 받은 것 ({type})'**
+  String walkGiveReceivedFrom(String name, String type);
+
+  /// 지난 기록: 보이지 않은 건수
+  ///
+  /// In ko, this message translates to:
+  /// **'외 {count}건'**
+  String walkGiveMoreEntries(int count);
+
+  /// 이어 적기: 사람 고르기 시트의 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 님을 적었어요 · 이번에 {count}명'**
+  String walkGiveSavedNotice(String name, int count);
+
+  /// 새 유형 이름 힌트
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 집들이, 병문안'**
+  String get walkGiveTypeNameHint;
+
+  /// 기록 적기: 저장하지 않고 닫을 때 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'적던 것을 버릴까요?'**
+  String get walkGiveDiscardTitle;
+
+  /// 기록 적기: 닫을 때 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'적은 내용은 저장되지 않아요.'**
+  String get walkGiveDiscardBody;
+
+  /// 기록 적기: 닫기 확인 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'버리기'**
+  String get walkGiveDiscard;
+
   /// 복원 시트 · 확인 대화상자의 복원 버튼
   ///
   /// In ko, this message translates to:

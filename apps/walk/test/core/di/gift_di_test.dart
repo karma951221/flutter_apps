@@ -9,6 +9,7 @@ import 'package:walk/core/di/injection.dart';
 import 'package:walk/data/backup/area/gift_backup_area.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_area_source.dart';
+import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
 import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
 import 'package:walk/domain/gift/note/usecase/note_use_case.dart';
 import 'package:walk/domain/gift/person/contacts_permission.dart';
@@ -35,6 +36,7 @@ void main() {
     expect(getIt<RecordUseCase>(), isNotNull);
     expect(getIt<NoteUseCase>(), isNotNull);
     expect(getIt<LedgerUseCase>(), isNotNull);
+    expect(getIt<LastEventTypeStore>(), isNotNull);
     expect(
       getIt<PermissionRequester>(instanceName: contactsPermission),
       isNotNull,

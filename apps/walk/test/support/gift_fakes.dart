@@ -8,6 +8,7 @@ import 'package:walk/data/gift/note/drift_note_repository.dart';
 import 'package:walk/data/gift/person/drift_person_repository.dart';
 import 'package:walk/data/gift/record/drift_record_repository.dart';
 import 'package:walk/data/gift/record/drift_record_type_repository.dart';
+import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
 import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
 import 'package:walk/domain/gift/note/usecase/note_use_case.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
@@ -67,6 +68,14 @@ class FakePermissionSource implements PermissionSource {
   Future<void> openSettings() async => openedSettings++;
 }
 
+class FakeLastEventTypeStore implements LastEventTypeStore {
+  @override
+  String? lastTypeId;
+
+  @override
+  Future<void> setLastTypeId(String typeId) async => lastTypeId = typeId;
+}
+
 /// 메모리 DB 위에 진짜 저장소와 유스케이스를 얹은 것.
 class TestApp {
   TestApp()
@@ -84,6 +93,7 @@ class TestApp {
   final clock = FakeClock();
   final ids = SequentialIds();
   final contacts = FakeContactSource();
+  final lastEventType = FakeLastEventTypeStore();
 
   late final personRepository = DriftPersonRepository(db);
   late final recordRepository = DriftRecordRepository(db);

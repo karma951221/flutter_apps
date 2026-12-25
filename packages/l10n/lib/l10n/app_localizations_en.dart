@@ -6558,6 +6558,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveOtherPerson => 'Someone else';
 
   @override
+  String get walkGiveTypeWedding => 'Wedding';
+
+  @override
+  String get walkGiveTypeFuneral => 'Funeral';
+
+  @override
+  String get walkGiveTypeBirthday => 'Birthday';
+
+  @override
+  String get walkGiveTypeFirstBirthday => 'First birthday';
+
+  @override
+  String get walkGiveTypeHoliday => 'Holiday';
+
+  @override
+  String get walkGiveTypeOther => 'Other';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$name’s $type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return 'My $type';
+  }
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$type, $month';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveItem => 'Item (optional)';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return 'New event · $when';
+  }
+
+  @override
+  String get walkGiveToday => 'today';
+
+  @override
+  String get walkGiveEventGone => 'This event was deleted';
+
+  @override
+  String get walkGiveEventSheetTitle => 'Which event?';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return 'Date · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint =>
+      'Finds an event around this date, or adds a new one';
+
+  @override
+  String get walkGiveNewEvent => 'Make a new event';
+
+  @override
+  String get walkGiveNewEventHint =>
+      'Kept separate even if a similar event exists';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$type events';
+  }
+
+  @override
+  String get walkGiveEventTitle => 'Event name';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return 'Given to $name ($type)';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return 'Received from $name ($type)';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $name · $count people so far',
+      one: 'Saved $name · 1 person so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => 'e.g. housewarming, hospital visit';
+
+  @override
+  String get walkGiveDiscardTitle => 'Discard this record?';
+
+  @override
+  String get walkGiveDiscardBody => 'What you entered won’t be saved.';
+
+  @override
+  String get walkGiveDiscard => 'Discard';
+
+  @override
   String get walkBackupRestoreAction => 'Restore';
 
   @override

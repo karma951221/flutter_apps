@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:permission/permission.dart';
+import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
+import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
 import 'package:walk/domain/gift/note/usecase/note_use_case.dart';
 import 'package:walk/domain/gift/person/contacts_permission.dart';
 import 'package:walk/domain/gift/person/usecase/person_use_case.dart';
@@ -35,6 +37,8 @@ Future<TestApp> pumpGift(
     ..registerSingleton<PersonUseCase>(app.people)
     ..registerSingleton<RecordUseCase>(app.records)
     ..registerSingleton<NoteUseCase>(app.notes)
+    ..registerSingleton<LedgerUseCase>(app.ledger)
+    ..registerSingleton<LastEventTypeStore>(app.lastEventType)
     ..registerSingleton<PermissionRequester>(
       PermissionRequester(permission ?? FakePermissionSource()),
       instanceName: contactsPermission,

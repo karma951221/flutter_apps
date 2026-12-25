@@ -6028,6 +6028,115 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveOtherPerson => '別の人';
 
   @override
+  String get walkGiveTypeWedding => '結婚';
+
+  @override
+  String get walkGiveTypeFuneral => '葬儀';
+
+  @override
+  String get walkGiveTypeBirthday => '誕生日';
+
+  @override
+  String get walkGiveTypeFirstBirthday => '1歳のお祝い';
+
+  @override
+  String get walkGiveTypeHoliday => '祝日';
+
+  @override
+  String get walkGiveTypeOther => 'その他';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$nameさんの$type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return '自分の$type';
+  }
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$monthの$type';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    return '品物$count点';
+  }
+
+  @override
+  String get walkGiveItem => '品物（任意）';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return '新しい行事 · $when';
+  }
+
+  @override
+  String get walkGiveToday => '今日';
+
+  @override
+  String get walkGiveEventGone => '削除された行事です';
+
+  @override
+  String get walkGiveEventSheetTitle => 'どの行事ですか？';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return '基準日 · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint => 'この日付で行事を探し、なければ新しく作ります';
+
+  @override
+  String get walkGiveNewEvent => '新しい行事にする';
+
+  @override
+  String get walkGiveNewEventHint => '似た行事があっても別に記録します';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$typeの行事';
+  }
+
+  @override
+  String get walkGiveEventTitle => '行事の名前';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return '$nameさんにあげたもの（$type）';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return '$nameさんからもらったもの（$type）';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    return '$nameさんを記録しました · 今回$count人';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => '例: 引っ越し祝い、お見舞い';
+
+  @override
+  String get walkGiveDiscardTitle => '入力中の内容を破棄しますか？';
+
+  @override
+  String get walkGiveDiscardBody => '入力した内容は保存されません。';
+
+  @override
+  String get walkGiveDiscard => '破棄';
+
+  @override
   String get walkBackupRestoreAction => '復元';
 
   @override

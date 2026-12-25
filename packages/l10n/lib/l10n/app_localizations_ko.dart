@@ -6037,6 +6037,115 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiveOtherPerson => '다른 사람';
 
   @override
+  String get walkGiveTypeWedding => '결혼';
+
+  @override
+  String get walkGiveTypeFuneral => '장례';
+
+  @override
+  String get walkGiveTypeBirthday => '생일';
+
+  @override
+  String get walkGiveTypeFirstBirthday => '돌잔치';
+
+  @override
+  String get walkGiveTypeHoliday => '명절';
+
+  @override
+  String get walkGiveTypeOther => '기타';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$name $type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return '내 $type';
+  }
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$month $type';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    return '물건 $count개';
+  }
+
+  @override
+  String get walkGiveItem => '물건 (선택)';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return '새 행사 · $when';
+  }
+
+  @override
+  String get walkGiveToday => '오늘';
+
+  @override
+  String get walkGiveEventGone => '지워진 행사예요';
+
+  @override
+  String get walkGiveEventSheetTitle => '어느 행사인가요?';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return '기준 날짜 · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint => '이 날짜로 행사를 찾고, 없으면 새로 만들어요';
+
+  @override
+  String get walkGiveNewEvent => '새 행사로 만들기';
+
+  @override
+  String get walkGiveNewEventHint => '비슷한 행사가 있어도 따로 적어요';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$type 행사';
+  }
+
+  @override
+  String get walkGiveEventTitle => '행사 이름';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return '$name에게 준 것 ($type)';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return '$name에게 받은 것 ($type)';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return '외 $count건';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    return '$name 님을 적었어요 · 이번에 $count명';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => '예: 집들이, 병문안';
+
+  @override
+  String get walkGiveDiscardTitle => '적던 것을 버릴까요?';
+
+  @override
+  String get walkGiveDiscardBody => '적은 내용은 저장되지 않아요.';
+
+  @override
+  String get walkGiveDiscard => '버리기';
+
+  @override
   String get walkBackupRestoreAction => '복원';
 
   @override
