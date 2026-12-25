@@ -37,10 +37,17 @@ class SaveEventScenario {
         : draft.owner;
     final ownerPerson = owner == EventOwner.person ? draft.ownerPerson : null;
     final hasNoOwnerPerson = owner == EventOwner.person && ownerPerson == null;
-    // 주인을 지운 행사는 주인 없이도 고칠 수 있다. 그 밖에는 주인을 골라야 한다.
-    final ownerWasDeleted =
-        previous?.owner == EventOwner.person && previous?.ownerPersonId == null;
-    if (hasNoOwnerPerson && !ownerWasDeleted) {
+    // 주인을 지운 행사는 유형을 두는 한 주인 없이도 고칠 수 있다.
+    final keepsDeletedOwner =
+        hasNoOwnerPerson &&
+        previous?.owner == EventOwner.person &&
+        previous?.ownerPersonId == null &&
+        previous?.typeId == draft.typeId;
+    // 명절이 아닌데 주인이 없으면 다음 기록이 이 행사를 찾지 못한다.
+    final hasNoOwner =
+        owner == EventOwner.none &&
+        !BuiltinEventTypes.isOwnerless(draft.typeId);
+    if (hasNoOwner || (hasNoOwnerPerson && !keepsDeletedOwner)) {
       return const Err(
         Failure.validation(failureCode: FailureCode.recordPersonRequired),
       );

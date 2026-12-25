@@ -117,3 +117,8 @@ Future<void> tapMenu(WidgetTester tester, String item) async {
   await tester.pumpAndSettle();
   await tapText(tester, item);
 }
+
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton).last);
+  await tester.pumpAndSettle();
+}

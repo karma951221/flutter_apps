@@ -14,7 +14,9 @@ import 'package:walk/domain/gift/person/entity/person.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
 import 'package:walk/domain/gift/record/entity/direction.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
+import 'package:walk/presentation/gift/event/page/event_detail_page.dart';
 import 'package:walk/presentation/gift/event/page/type_events_page.dart';
+import 'package:walk/presentation/gift/person/page/person_compare_page.dart';
 
 import '../../../support/gift_fakes.dart';
 import '../../../support/pump_gift.dart';
@@ -123,8 +125,8 @@ void main() {
       expect(tops, [...tops]..sort());
       expectInRow('민수 결혼', ['6월 13일', '나감 100,000원']);
       expectInRow('내 결혼', ['10월 18일', '들어옴 130,000원 · 2명']);
-      // 아직 상세 화면이 없으니 눌릴 것처럼 보이지 않는다.
-      expect(tester.widget<ListTile>(rowOf('내 결혼')).onTap, isNull);
+      await tapText(tester, '내 결혼');
+      expect(find.byType(EventDetailPage), findsOneWidget);
     });
 
     testWidgets('맨 위 합계는 모든 기록의 나감 · 들어옴이고 사람 · 유형에는 없다', (tester) async {
@@ -191,12 +193,14 @@ void main() {
       expectInRow('민수', ['준 것 100,000원', '받은 것 80,000원']);
       expectInRow('영희', ['준 것 –', '받은 것 50,000원']);
       expectInRow('지연', ['준 것 핸드크림', '받은 것 –']);
-      expect(tester.widget<ListTile>(rowOf('민수')).onTap, isNull);
 
       await tester.enterText(field('이름 · 번호로 찾기'), '1234');
       await tester.pumpAndSettle();
       expect(rowOf('민수'), findsOneWidget);
       expect(rowOf('영희'), findsNothing);
+      await tapText(tester, '민수');
+      expect(find.byType(PersonComparePage), findsOneWidget);
+      await goBack(tester);
       await tester.enterText(field('이름 · 번호로 찾기'), '없는 사람');
       await tester.pumpAndSettle();
       expect(find.text('맞는 사람이 없어요'), findsOneWidget);

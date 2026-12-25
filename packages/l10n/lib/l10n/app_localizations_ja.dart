@@ -8590,4 +8590,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkGiveTypeDeleteTitle(String name) {
     return '種類「$name」を削除しますか？';
   }
+
+  @override
+  String get walkGiveColumnGiven => 'あげたもの';
+
+  @override
+  String get walkGiveColumnReceived => 'もらったもの';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return 'あげたもの（$type） $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return 'もらったもの（$type） $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => '記録をタップすると編集できます';
+
+  @override
+  String get walkGiveAddPerson => '人を追加';
+
+  @override
+  String get walkGiveEventEmpty => 'まだ誰も記録していません';
+
+  @override
+  String get walkGivePersonEmpty => 'まだやり取りはありません';
+
+  @override
+  String get walkGiveEventNew => '行事を作る';
+
+  @override
+  String get walkGiveEventEdit => '行事を編集';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    return '記録$count件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String get walkGiveOwner => '誰の行事';
+
+  @override
+  String get walkGiveOwnerMe => '自分の行事';
+
+  @override
+  String get walkGiveOwnerPerson => 'ほかの人の行事';
+
+  @override
+  String get walkGiveOwnerPick => '誰の行事ですか？';
+
+  @override
+  String get walkGiveOwnerRequired => '誰の行事か選んでください';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return '空欄にするとこう表示されます · $name';
+  }
 }

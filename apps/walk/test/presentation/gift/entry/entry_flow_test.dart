@@ -148,11 +148,6 @@ void main() {
     await tapText(tester, '만들기');
   }
 
-  Future<void> goBack(WidgetTester tester) async {
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-  }
-
   final banner = find.textContaining('민수에게');
   final form = find.byType(EntryEditPage);
 

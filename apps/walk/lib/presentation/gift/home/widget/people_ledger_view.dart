@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/tally.dart';
-import '../../../../domain/gift/person/entity/person.dart';
 import '../../../../domain/gift/person/policy/person_filter.dart';
 import '../../common/widget/gift_text_field.dart';
+import '../../person/page/person_compare_page.dart';
 import 'tally_line.dart';
 
 /// 사람마다 준 것과 받은 것. 이름 · 번호로 찾는다.
@@ -14,7 +16,6 @@ class PeopleLedgerView extends StatelessWidget {
   const PeopleLedgerView({
     required this.ledger,
     required this.query,
-    this.onTap,
     super.key,
   });
 
@@ -22,9 +23,6 @@ class PeopleLedgerView extends StatelessWidget {
 
   /// 찾는 말. 다른 칸에 갔다 와도 남도록 화면이 갖는다.
   final TextEditingController query;
-
-  /// 없으면 행을 누를 수 없다.
-  final void Function(Person person)? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +82,7 @@ class PeopleLedgerView extends StatelessWidget {
             tally: tallies[person.id] ?? tallyOf(const []),
             wording: TallyWording.person,
           ),
-          onTap: onTap == null ? null : () => onTap!(person),
+          onTap: () => unawaited(PersonComparePage.open(context, person.id)),
         );
       },
     );

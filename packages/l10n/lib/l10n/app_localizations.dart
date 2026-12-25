@@ -15184,6 +15184,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name} 유형을 지울까요?'**
   String walkGiveTypeDeleteTitle(String name);
+
+  /// 사람 비교 표의 왼쪽 칸 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 준 것'**
+  String get walkGiveColumnGiven;
+
+  /// 사람 비교 표의 오른쪽 칸 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 받은 것'**
+  String get walkGiveColumnReceived;
+
+  /// 행사 상세: 받은 기록 아래, 같은 유형으로 내가 준 것
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 준 것({type}) {value}'**
+  String walkGiveCounterGiven(String type, String value);
+
+  /// 행사 상세: 준 기록 아래, 같은 유형으로 내가 받은 것
+  ///
+  /// In ko, this message translates to:
+  /// **'내가 받은 것({type}) {value}'**
+  String walkGiveCounterReceived(String type, String value);
+
+  /// 행사 상세 · 사람 비교 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 누르면 고칠 수 있어요'**
+  String get walkGiveEntryHint;
+
+  /// 행사 상세: 이 행사에 기록 더하기
+  ///
+  /// In ko, this message translates to:
+  /// **'사람 추가'**
+  String get walkGiveAddPerson;
+
+  /// 행사 상세: 기록이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 적은 사람이 없어요'**
+  String get walkGiveEventEmpty;
+
+  /// 사람 비교: 기록이 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 주고받은 것이 없어요'**
+  String get walkGivePersonEmpty;
+
+  /// 행사 만들기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 만들기'**
+  String get walkGiveEventNew;
+
+  /// 행사 고치기 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 고치기'**
+  String get walkGiveEventEdit;
+
+  /// 행사 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 행사를 지울까요?'**
+  String walkGiveEventDeleteTitle(String name);
+
+  /// 행사 지우기 확인 내용
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}개도 함께 지워져요. 되돌릴 수 없어요.'**
+  String walkGiveEventDeleteBody(int count);
+
+  /// 행사 폼: 주인 고르기 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'누구의 행사'**
+  String get walkGiveOwner;
+
+  /// 행사 폼: 주인이 나
+  ///
+  /// In ko, this message translates to:
+  /// **'내 행사'**
+  String get walkGiveOwnerMe;
+
+  /// 행사 폼: 주인이 다른 사람
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 사람 행사'**
+  String get walkGiveOwnerPerson;
+
+  /// 행사 폼에서 연 사람 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'누구의 행사인가요?'**
+  String get walkGiveOwnerPick;
+
+  /// 행사 폼: 주인을 고르지 않고 저장했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'누구의 행사인지 골라 주세요'**
+  String get walkGiveOwnerRequired;
+
+  /// 행사 폼: 이름을 비웠을 때 보일 자동 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'비워 두면 이렇게 보여요 · {name}'**
+  String walkGiveAutoTitleHint(String name);
 }
 
 class _AppLocalizationsDelegate

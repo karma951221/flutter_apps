@@ -19,9 +19,11 @@ import '../cubit/person_ref_picker_cubit.dart';
 /// 주고받은 사람과 전화번호부를 한 칸으로 찾아 고른다. 그냥 닫으면 null.
 ///
 /// 여기서는 아무것도 저장하지 않는다 — 새 사람은 기록과 함께 저장한다.
+/// [title] 이 없으면 누구와 주고받았는지 묻는다.
 /// [notice] 는 제목 밑 한 줄. 스낵바는 시트에 가려지므로 여기서 알린다.
 Future<PersonRef?> showPersonRefPicker(
   BuildContext context, {
+  String? title,
   String? notice,
 }) => showAppSheet<PersonRef>(
   context: context,
@@ -31,13 +33,14 @@ Future<PersonRef?> showPersonRefPicker(
       getIt(),
       getIt<PermissionRequester>(instanceName: contactsPermission),
     ),
-    child: _PersonRefPickerSheet(notice: notice),
+    child: _PersonRefPickerSheet(title: title, notice: notice),
   ),
 );
 
 class _PersonRefPickerSheet extends StatefulWidget {
-  const _PersonRefPickerSheet({this.notice});
+  const _PersonRefPickerSheet({this.title, this.notice});
 
+  final String? title;
   final String? notice;
 
   @override
@@ -114,7 +117,7 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
     final newName = truncateText(state.query.trim(), PersonLimits.name).trim();
     // 행을 목록에 바로 넣어야 전화번호부가 길어도 보이는 것만 만든다.
     return AppSheetScaffold.draggable(
-      title: l10n.walkGiftPickerTitle,
+      title: widget.title ?? l10n.walkGiftPickerTitle,
       description: widget.notice,
       initialSize: 0.8,
       children: [

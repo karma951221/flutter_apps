@@ -9367,4 +9367,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String walkGiveTypeDeleteTitle(String name) {
     return 'Delete the type “$name”?';
   }
+
+  @override
+  String get walkGiveColumnGiven => 'I gave';
+
+  @override
+  String get walkGiveColumnReceived => 'I received';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return 'I gave ($type): $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return 'I received ($type): $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => 'Tap a record to edit it';
+
+  @override
+  String get walkGiveAddPerson => 'Add person';
+
+  @override
+  String get walkGiveEventEmpty => 'No one added yet';
+
+  @override
+  String get walkGivePersonEmpty => 'Nothing given or received yet';
+
+  @override
+  String get walkGiveEventNew => 'New event';
+
+  @override
+  String get walkGiveEventEdit => 'Edit event';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records will be deleted too.',
+      one: '1 record will be deleted too.',
+    );
+    return '$_temp0 This can\'t be undone.';
+  }
+
+  @override
+  String get walkGiveOwner => 'Whose event';
+
+  @override
+  String get walkGiveOwnerMe => 'Mine';
+
+  @override
+  String get walkGiveOwnerPerson => 'Someone else’s';
+
+  @override
+  String get walkGiveOwnerPick => 'Whose event is it?';
+
+  @override
+  String get walkGiveOwnerRequired => 'Choose whose event it is';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return 'If left blank, it shows as: $name';
+  }
 }

@@ -11,6 +11,7 @@ import '../../../../domain/gift/record/entity/direction.dart';
 import '../../common/event_label.dart';
 import '../../common/format.dart';
 import '../../common/loadable.dart';
+import '../../common/widget/discard_guard.dart';
 import '../../common/widget/form_scaffold.dart';
 import '../../common/widget/gift_choice_chips.dart';
 import '../../common/widget/gift_text_field.dart';
@@ -166,32 +167,14 @@ class _EntryFormState extends State<_EntryForm> {
     }
   }
 
-  Future<void> _confirmDiscard() async {
-    // 저장이 끝나면 스스로 닫힌다.
-    if (_cubit.state.isSaving) return;
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await AppConfirmDialog.show(
-      context,
-      title: l10n.walkGiveDiscardTitle,
-      content: l10n.walkGiveDiscardBody,
-      confirmLabel: l10n.walkGiveDiscard,
-    );
-    if (confirmed && mounted) Navigator.of(context).pop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<EntryEditCubit>().state;
-    return ListenableBuilder(
-      listenable: _texts,
-      builder: (context, child) => PopScope(
-        canPop: !state.isSaving && !_hasChanges,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _confirmDiscard();
-        },
-        child: child!,
-      ),
+    return DiscardGuard(
+      texts: _texts,
+      hasChanges: () => _hasChanges,
+      isSaving: state.isSaving,
       child: FormScaffold(
         title: _original == null
             ? l10n.walkGiftNewRecord

@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/usecase/ledger_use_case.dart';
 import '../../common/loadable.dart';
@@ -31,4 +32,13 @@ class LedgerCubit extends Cubit<Loadable<Ledger>>
   }) => _ledger.renameType(id, name, shownNames: shownNames);
 
   Future<Result<void>> deleteType(String id) => _ledger.deleteType(id);
+
+  /// 기록도 함께 지운다.
+  Future<Result<void>> deleteEvent(String id) => _ledger.deleteEvent(id);
+
+  /// 기록도 함께 지운다. [titleOf] 는 남길 행사에 굳힐, 지금 보이는 이름이다.
+  Future<Result<void>> deletePerson(
+    String id, {
+    required String Function(GiftEvent event) titleOf,
+  }) => _ledger.deletePerson(id, titleOf: titleOf);
 }

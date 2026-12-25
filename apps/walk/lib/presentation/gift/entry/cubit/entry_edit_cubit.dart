@@ -18,6 +18,7 @@ import '../../../../domain/gift/ledger/repository/last_event_type_store.dart';
 import '../../../../domain/gift/ledger/usecase/ledger_use_case.dart';
 import '../../../../domain/gift/record/entity/direction.dart';
 import '../../common/loadable.dart';
+import '../../common/person_ref_name.dart';
 
 part 'entry_edit_cubit.freezed.dart';
 
@@ -78,16 +79,7 @@ class EntryEditState with _$EntryEditState {
     NamedPerson() || null => null,
   };
 
-  String? get personName => switch (person) {
-    ExistingPerson(:final person) =>
-      ledger.valueOrNull?.people
-              .where((p) => p.id == person.id)
-              .firstOrNull
-              ?.name ??
-          person.name,
-    ContactPerson(:final name) || NamedPerson(:final name) => name,
-    null => null,
-  };
+  String? get personName => person?.nameIn(ledger.valueOrNull);
 
   /// 아직 id 가 없는 사람끼리도 바뀌었는지 가릴 수 있는 값.
   String? get _personKey => switch (person) {

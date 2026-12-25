@@ -8606,4 +8606,68 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkGiveTypeDeleteTitle(String name) {
     return '$name 유형을 지울까요?';
   }
+
+  @override
+  String get walkGiveColumnGiven => '내가 준 것';
+
+  @override
+  String get walkGiveColumnReceived => '내가 받은 것';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return '내가 준 것($type) $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return '내가 받은 것($type) $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => '기록을 누르면 고칠 수 있어요';
+
+  @override
+  String get walkGiveAddPerson => '사람 추가';
+
+  @override
+  String get walkGiveEventEmpty => '아직 적은 사람이 없어요';
+
+  @override
+  String get walkGivePersonEmpty => '아직 주고받은 것이 없어요';
+
+  @override
+  String get walkGiveEventNew => '행사 만들기';
+
+  @override
+  String get walkGiveEventEdit => '행사 고치기';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return '$name 행사를 지울까요?';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    return '기록 $count개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String get walkGiveOwner => '누구의 행사';
+
+  @override
+  String get walkGiveOwnerMe => '내 행사';
+
+  @override
+  String get walkGiveOwnerPerson => '다른 사람 행사';
+
+  @override
+  String get walkGiveOwnerPick => '누구의 행사인가요?';
+
+  @override
+  String get walkGiveOwnerRequired => '누구의 행사인지 골라 주세요';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return '비워 두면 이렇게 보여요 · $name';
+  }
 }

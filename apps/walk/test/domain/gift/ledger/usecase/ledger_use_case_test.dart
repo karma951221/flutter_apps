@@ -462,6 +462,31 @@ void main() {
         ),
       );
       expect((edited.owner, edited.ownerPersonId), (EventOwner.person, null));
+      // 유형을 바꾸면 다른 일이므로 주인을 다시 고른다.
+      expect(
+        codeOf(
+          await app.ledger.saveEvent(
+            eventDraft(
+              id: e.eventId,
+              typeId: BuiltinEventTypes.birthday,
+              owner: EventOwner.person,
+              title: '민수네 잔치',
+            ),
+          ),
+        ),
+        FailureCode.recordPersonRequired,
+      );
+    });
+
+    test('명절이 아닌 행사는 주인 없이 저장할 수 없다', () async {
+      expect(
+        codeOf(
+          await app.ledger.saveEvent(
+            eventDraft(title: '결혼', owner: EventOwner.none),
+          ),
+        ),
+        FailureCode.recordPersonRequired,
+      );
     });
   });
 

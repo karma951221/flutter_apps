@@ -4,6 +4,8 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../domain/gift/ledger/entity/gift_event.dart';
+import '../../../domain/gift/ledger/entity/ledger.dart';
+import '../../../domain/gift/ledger/policy/comparison.dart';
 import '../../../domain/gift/ledger/policy/tally.dart';
 import 'format.dart';
 
@@ -66,3 +68,38 @@ String entryLabel(AppLocalizations l10n, GiftEntry entry) => [
   ?entry.item,
   if (entry.amount case final amount?) formatWon(l10n, amount),
 ].join(' · ');
+
+/// 반대쪽 기록을 한 줄에 하나씩, 나머지는 "외 1건". 없으면 빈 글.
+///
+/// 해마다 오는 유형은 연도를 앞에 붙인다. [showEvent] 로 행사 이름을 함께 보일 때는
+/// 이름에 이미 연도가 있으면(이름 없는 명절) 붙이지 않는다.
+String counterpartLabel(
+  AppLocalizations l10n,
+  Ledger ledger,
+  Counterpart counterpart, {
+  bool showEvent = false,
+}) {
+  String line(GiftEntry entry) {
+    final event = ledger.eventOf(entry);
+    final eventHasYear =
+        showEvent && event.title == null && event.owner == EventOwner.none;
+    final text = [
+      entryLabel(l10n, entry),
+      if (showEvent)
+        eventLabel(
+          l10n,
+          event,
+          ledger.typeOf(event),
+          ledger.ownerOf(event)?.name,
+        ),
+    ].join(' · ');
+    return BuiltinEventTypes.isYearly(event.typeId) && !eventHasYear
+        ? '${event.occurredOn.year} $text'
+        : text;
+  }
+
+  return [
+    for (final entry in counterpart.recent) line(entry),
+    if (counterpart.more > 0) l10n.walkGiveMoreEntries(counterpart.more),
+  ].join('\n');
+}
