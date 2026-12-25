@@ -2534,6 +2534,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureOccasionBirthdayTaken => '誕生日は1人につき1つまでです';
 
   @override
+  String get failureGiveEntryEmpty => '金額か品物の名前を入力してください';
+
+  @override
+  String get failureGiveEventTitleLength => '行事の名前は1〜50文字で入力してください';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

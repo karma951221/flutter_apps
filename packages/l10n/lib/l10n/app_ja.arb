@@ -861,6 +861,8 @@
   "failureOccasionDateInvalid": "日付を確認してください",
   "failureOccasionTitleRequired": "記念日の名前は1〜30文字で入力してください",
   "failureOccasionBirthdayTaken": "誕生日は1人につき1つまでです",
+  "failureGiveEntryEmpty": "金額か品物の名前を入力してください",
+  "failureGiveEventTitleLength": "行事の名前は1〜50文字で入力してください",
   "pawlogAppTitle": "pawlog",
   "walkDogListTitle": "わんちゃん",
   "walkDogListEmptyTitle": "登録されたわんちゃんがいません",

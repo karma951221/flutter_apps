@@ -3324,6 +3324,14 @@
   "@failureOccasionBirthdayTaken": {
     "description": "생일 중복"
   },
+  "failureGiveEntryEmpty": "금액이나 물건 이름을 적어 주세요",
+  "@failureGiveEntryEmpty": {
+    "description": "주고받기 기록에 금액도 물건도 없을 때"
+  },
+  "failureGiveEventTitleLength": "행사 이름을 1~50자로 적어 주세요",
+  "@failureGiveEventTitleLength": {
+    "description": "주고받기 행사 이름 길이"
+  },
   "pawlogAppTitle": "pawlog",
   "@pawlogAppTitle": {
     "description": "pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다"

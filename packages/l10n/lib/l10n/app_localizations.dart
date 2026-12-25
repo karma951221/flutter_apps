@@ -4754,6 +4754,18 @@ abstract class AppLocalizations {
   /// **'생일은 한 사람에 하나만 넣을 수 있어요'**
   String get failureOccasionBirthdayTaken;
 
+  /// 주고받기 기록에 금액도 물건도 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'금액이나 물건 이름을 적어 주세요'**
+  String get failureGiveEntryEmpty;
+
+  /// 주고받기 행사 이름 길이
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 이름을 1~50자로 적어 주세요'**
+  String get failureGiveEventTitleLength;
+
   /// pawlog 앱의 이름. 앱 바와 작업 전환 화면에 쓰인다
   ///
   /// In ko, this message translates to:

@@ -92,6 +92,7 @@ import '../../data/feed/feed_config.dart' as _i690;
 import '../../data/feed/rest_feed_repository.dart' as _i320;
 import '../../data/gift/database/gift_database.dart' as _i842;
 import '../../data/gift/gift_module.dart' as _i803;
+import '../../data/gift/ledger/drift_ledger_repository.dart' as _i542;
 import '../../data/gift/note/drift_note_repository.dart' as _i0;
 import '../../data/gift/person/drift_person_repository.dart' as _i553;
 import '../../data/gift/person/flutter_contacts_source.dart' as _i951;
@@ -231,6 +232,8 @@ import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
+import '../../domain/gift/ledger/repository/ledger_repository.dart' as _i352;
+import '../../domain/gift/ledger/usecase/ledger_use_case.dart' as _i754;
 import '../../domain/gift/note/repository/note_repository.dart' as _i918;
 import '../../domain/gift/note/usecase/note_use_case.dart' as _i711;
 import '../../domain/gift/person/repository/contact_source.dart' as _i606;
@@ -531,6 +534,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i442.OpenAiChatModel>(
       () => _i442.OpenAiChatModel(gh<_i519.Client>(), gh<_i825.ChatTrace>()),
     );
+    gh.lazySingleton<_i352.LedgerRepository>(
+      () => _i542.DriftLedgerRepository(
+        gh<_i842.GiftDatabase>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i935.ImageGenerator>(
       () => _i857.OpenAiImageGenerator(gh<_i519.Client>()),
     );
@@ -569,6 +578,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i440.ChatSuggestionStore>(
       () => _i510.PrefsChatSuggestionStore(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i754.LedgerUseCase>(
+      () => _i754.LedgerUseCase(
+        gh<_i352.LedgerRepository>(),
+        gh<_i494.IdGenerator>(),
+        gh<_i494.Clock>(),
+      ),
     );
     gh.lazySingleton<_i300.DiaryPreferences>(
       () => _i383.PrefsDiaryPreferences(gh<_i460.SharedPreferences>()),

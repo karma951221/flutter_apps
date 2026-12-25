@@ -2740,6 +2740,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each person can have only one birthday';
 
   @override
+  String get failureGiveEntryEmpty => 'Enter an amount or an item name';
+
+  @override
+  String get failureGiveEventTitleLength =>
+      'Enter an event name of 1 to 50 characters';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

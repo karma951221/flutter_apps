@@ -2537,6 +2537,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureOccasionBirthdayTaken => '생일은 한 사람에 하나만 넣을 수 있어요';
 
   @override
+  String get failureGiveEntryEmpty => '금액이나 물건 이름을 적어 주세요';
+
+  @override
+  String get failureGiveEventTitleLength => '행사 이름을 1~50자로 적어 주세요';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override

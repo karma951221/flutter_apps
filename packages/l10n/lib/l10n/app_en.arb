@@ -861,6 +861,8 @@
   "failureOccasionDateInvalid": "Check the date",
   "failureOccasionTitleRequired": "Enter a name of 1 to 30 characters",
   "failureOccasionBirthdayTaken": "Each person can have only one birthday",
+  "failureGiveEntryEmpty": "Enter an amount or an item name",
+  "failureGiveEventTitleLength": "Enter an event name of 1 to 50 characters",
   "pawlogAppTitle": "pawlog",
   "walkDogListTitle": "Dogs",
   "walkDogListEmptyTitle": "No dogs yet",

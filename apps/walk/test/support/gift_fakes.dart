@@ -3,10 +3,12 @@ import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/data/gift/database/gift_database.dart';
+import 'package:walk/data/gift/ledger/drift_ledger_repository.dart';
 import 'package:walk/data/gift/note/drift_note_repository.dart';
 import 'package:walk/data/gift/person/drift_person_repository.dart';
 import 'package:walk/data/gift/record/drift_record_repository.dart';
 import 'package:walk/data/gift/record/drift_record_type_repository.dart';
+import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
 import 'package:walk/domain/gift/note/usecase/note_use_case.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
 import 'package:walk/domain/gift/person/repository/contact_source.dart';
@@ -90,6 +92,9 @@ class TestApp {
     ids,
     clock,
   );
+
+  late final ledgerRepository = DriftLedgerRepository(db, clock);
+  late final ledger = LedgerUseCase(ledgerRepository, ids, clock);
 
   Future<void> close() => db.close();
 }

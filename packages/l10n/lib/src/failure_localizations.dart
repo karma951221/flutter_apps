@@ -174,5 +174,7 @@ extension on FailureCode {
     FailureCode.occasionDateInvalid => l10n.failureOccasionDateInvalid,
     FailureCode.occasionTitleRequired => l10n.failureOccasionTitleRequired,
     FailureCode.occasionBirthdayTaken => l10n.failureOccasionBirthdayTaken,
+    FailureCode.giveEntryEmpty => l10n.failureGiveEntryEmpty,
+    FailureCode.giveEventTitleLength => l10n.failureGiveEventTitleLength,
   };
 }

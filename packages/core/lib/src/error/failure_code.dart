@@ -141,4 +141,6 @@ enum FailureCode {
   occasionDateInvalid,
   occasionTitleRequired,
   occasionBirthdayTaken,
+  giveEntryEmpty,
+  giveEventTitleLength,
 }
