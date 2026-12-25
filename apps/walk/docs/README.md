@@ -52,7 +52,7 @@ flutter run --dart-define-from-file=config/commute_keys.json
 (`android/app/build.gradle.kts`).
 
 1. **빌드** — `cd apps/walk && flutter build apk --release`(통근 탭을 쓰려면 `--dart-define-from-file=config/commute_keys.json` 추가) →
-   `apps/walk/build/app/outputs/flutter-apk/app-release.apk`(약 56MB, 모든 ABI).
+   `apps/walk/build/app/outputs/flutter-apk/app-release.apk`(약 97MB, 모든 ABI).
 2. **옮기기** — 카카오톡 나와의 채팅 · 구글 드라이브 · USB 파일 전송 중 편한 것.
 3. **설치** — 폰에서 파일을 연다. 처음 한 번은 그 파일을 연 앱(카카오톡 · 내 파일 · 드라이브)에
    "출처를 알 수 없는 앱 설치"를 허용한다. Play 프로텍트 경고가 뜨면 "무시하고 설치".

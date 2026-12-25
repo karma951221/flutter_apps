@@ -15,9 +15,9 @@ flutter test test/domain/gift test/data/gift test/presentation/gift test/data/ba
 |---|---|
 | `domain/gift/ledger/policy/event_matching_test.dart` | 유형별 같은 행사 범위(해 · 31일 · 같은 날) · 가까운 행사 · 유형 · 방향 · 사람을 바꿀 때 |
 | `domain/gift/ledger/policy/tally_test.dart` | 금액 없는 물건은 개수로만 · 사람 수 |
-| `domain/gift/ledger/policy/comparison_test.dart` | 결혼 한 줄 · 생일 연도별 · 반대쪽 최근 두 건 |
+| `domain/gift/ledger/policy/comparison_test.dart` | 결혼 한 줄 · 생일 · 명절 연도별 · 반대쪽 최근 두 건 |
 | `domain/gift/ledger/usecase/ledger_use_case_test.dart` | 한 트랜잭션 저장 · 실패하면 아무것도 안 남음 · 빈 행사 지우기 · 사람 지우기 · 사용자 유형 |
-| `domain/gift/ledger/export/ledger_csv_test.dart` | BOM · CRLF · 열 순서 · 따옴표 · 수식 막기 · 파일 이름 |
+| `domain/gift/ledger/export/ledger_csv_test.dart` | BOM · CRLF · 열 순서 · 따옴표 · 수식 막기 · 맨 앞 0 · 파일 이름 |
 | `domain/gift/person/` | 전화번호 맞추기 · 연락처 맞추기 · 사람 저장 · 찾기 |
 | `domain/gift/common/calendar_date_test.dart` | 날짜 변환 · 비교 |
 | `data/gift/database/gift_database_test.dart` | 기본 유형 여섯 · check · 외래 키 · 스키마 1 → 2 |
@@ -31,9 +31,9 @@ flutter test test/domain/gift test/data/gift test/presentation/gift test/data/ba
 | `presentation/gift/home/export_test.dart` | 내보내기 메뉴 · 확인 · 영어 · 실패 |
 | `presentation/gift/entry/entry_flow_test.dart` | 저장 · 두 번 누르기 · 행사 줄 · 지난 기록 띠 · 계속 추가 · 닫기 |
 | `presentation/gift/event/event_flow_test.dart` | 행사 상세 · 만들기 · 고치기 · 지우기 |
-| `presentation/gift/person/person_compare_test.dart` | 비교 표 · 좁은 폭 · 사람 지우기 |
+| `presentation/gift/person/person_compare_test.dart` | 비교 표 · 좁은 폭 · 안드로이드의 1.3배 · 사람 지우기 |
 | `presentation/gift/person/person_ref_picker_test.dart` | 권한 · 전화번호부 · 같은 사람 묻기 · 새 이름 |
-| `presentation/gift/person/person_edit_test.dart` | 고치기 · 겹친 번호 |
+| `presentation/gift/person/person_edit_test.dart` | 고치기 · 겹친 번호 · 닫기 |
 | `presentation/gift/common/` | 행사 이름 · 합계 · 금액 형식 |
 | `presentation/shell/page/tools_tab_test.dart` | 상단 탭 · ⋮ · 라벨 폭 |
 | `core/di/gift_di_test.dart` | 유스케이스 · 권한 · 백업 영역 등록 |
@@ -41,16 +41,23 @@ flutter test test/domain/gift test/data/gift test/presentation/gift test/data/ba
 화면의 넘침 검사는 360×640dp · 1.3배 · ko/en/ja 위젯 테스트다. 테스트에는 한글 · 일본어 글꼴이 없어 폭이 실제와 다를 수 있다.
 도구 탭의 일정 · 번역 "360dp" 폭 검사는 실제로는 800dp 에서 돈다.
 
-마지막 전체 실행(2026-12-25, `5d609180`): 7419 통과 · 1 건너뜀, `flutter analyze` 0. CSV 내보내기를 더한 뒤의 전체 실행과 release APK 는 확인 중이다.
+마지막 전체 실행(2026-12-25, `37d50cc7` — 최종 검토 수정): 7460 통과 · 1 건너뜀, `flutter analyze` 0, release APK 빌드(96.6MB, ABI 셋).
 
 ## 기기
 
+GT-1~GT-5 는 2026-12-25 에뮬레이터(Android 17, arm64)의 release APK 로 확인했다. **최종 검토 수정 전 코드(`74424327`)다.** 수정한 뒤에는
+기기에서 다시 보지 않았다. 앱 로그에 오류는 없었다. release 빌드는 넘침을 알리지 않아 화면은 스크린샷으로 봤다. 이때 찾은 셋은 고쳤고 위젯 테스트로만 확인했다: 안드로이드의 1.3배에서 비교 표의
+유형이 위로 올라가지 않음 · 등록된 연락처를 찾으면 "맞는 연락처가 없어요" · 연락처를 처음 거부했을 때 아무 안내가 없음.
+
+확인하지 않은 것: CSV 내용 · 같은 사람 질문에 "다른 사람" 답하기 · 사용자 유형 · 지우기 · 어두운 테마 · TalkBack · 실제 폰.
+
 | # | 시나리오 | 결과 |
 |---|---|---|
-| GT-1 | 연락처 거부 → 이름으로 저장. 허용 → 전화번호부에서 골라 저장 | 확인 중 |
-| GT-2 | 민수 결혼에 10만 → 내 결혼식 만들기 → 민수 8만과 두 명 더 이어 적기 → 민수 비교에 10만과 8만이 나란히 | 확인 중 |
-| GT-3 | 옛 APK 의 선물 데이터 위에 덮어 깔기 → 선물만 비고 일기 · 알람은 그대로 | 확인 중 |
-| GT-4 | 옛 APK 로 만든 백업 → 선물은 꺼져 있고 일기는 복원 | 확인 중 |
-| GT-5 | ⋮ 내보내기 → CSV 공유 시트 | 확인 중 |
+| GT-1 | 연락처 거부 → 이름으로 저장. 허용 → 전화번호부에서 골라 저장 | 통과. 두 번 거부 뒤의 허용은 설정 화면이 아니라 `adb` 로 했다 |
+| GT-2 | 민수 결혼에 10만 → 내 결혼식 만들기 → 민수 8만과 두 명 더 이어 적기 → 민수 비교에 10만과 8만이 나란히 | 통과 |
+| GT-3 | 옛 APK 의 선물 데이터 위에 덮어 깔기 → 선물만 비고 일기 · 알람은 그대로 | 통과 |
+| GT-4 | 옛 APK 로 만든 백업 → 선물은 꺼져 있고 일기는 복원 | 통과 |
+| GT-5 | ⋮ 내보내기 → CSV 공유 시트 | 통과. 파일 내용은 보지 않았다 |
 | GT-6 | 내보낸 CSV 를 엑셀에서 열기 — 한글 · 전화번호 · 금액 | 사용자 확인 대기 |
 | GT-7 | 실제 폰의 연락처 — 권한 창 · 제조사 전화번호부 | 사용자 확인 대기 |
+| GT-8 | 장례 이름 훑어보기 — 줬어요 "민수네 장례" · 받았어요 "우리 집 장례"가 첫 화면 · 상세 · 기록 적기에서 자연스러운지 | 확인 대기 |
