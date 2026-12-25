@@ -110,6 +110,7 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<PersonRefPickerCubit>();
     final state = context.watch<PersonRefPickerCubit>().state;
+    final contacts = _contacts(l10n, cubit, state);
     final newName = truncateText(state.query.trim(), PersonLimits.name).trim();
     // 행을 목록에 바로 넣어야 전화번호부가 길어도 보이는 것만 만든다.
     return AppSheetScaffold.draggable(
@@ -131,8 +132,10 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
           ),
         ),
         ..._people(l10n, state),
-        AppSectionHeader(l10n.walkGiveContactsSection),
-        ..._contacts(l10n, cubit, state),
+        if (contacts.isNotEmpty) ...[
+          AppSectionHeader(l10n.walkGiveContactsSection),
+          ...contacts,
+        ],
         if (newName.isNotEmpty)
           AppListTile(
             leading: const Icon(Icons.person_add_alt),
@@ -211,7 +214,7 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
         if (value.isEmpty) return [AppFootnote(l10n.walkGiftContactsEmpty)];
         final visible = state.visibleContacts(value);
         if (visible.isEmpty) {
-          // 검색어 없이 비었으면 모두 위의 주고받은 사람이다.
+          // 검색어 없이 비었으면 모두 위의 주고받은 사람이다. 머리도 두지 않는다.
           return [
             if (state.query.trim().isNotEmpty)
               AppFootnote(l10n.walkGiftContactsNoMatch),

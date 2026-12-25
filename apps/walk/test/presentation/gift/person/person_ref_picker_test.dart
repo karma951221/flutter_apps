@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,20 @@ import 'package:walk/presentation/gift/person/widget/person_ref_picker.dart';
 
 import '../../../support/gift_fakes.dart';
 import '../../../support/pump_gift.dart';
+
+/// 답이 늦는 권한 창. 답하기 전에 다시 눌리거나 앱으로 돌아온 것을 흉내 낸다.
+class _SlowPermission extends FakePermissionSource {
+  _SlowPermission() : super(PermissionStatus.denied);
+
+  final answer = Completer<void>();
+
+  @override
+  Future<PermissionStatus> request() async {
+    requests++;
+    await answer.future;
+    return status;
+  }
+}
 
 void main() {
   PersonRef? picked;
@@ -52,6 +68,19 @@ void main() {
   Future<void> search(WidgetTester tester, String query) async {
     await tester.enterText(field('이름 · 번호로 찾기'), query);
     await tester.pumpAndSettle();
+  }
+
+  void leaveAndReturn(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
   }
 
   const minsu = PersonDraft(name: '민수', phone: '010-1234-5678');
@@ -146,20 +175,58 @@ void main() {
     );
 
     permission.status = PermissionStatus.granted;
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
+    leaveAndReturn(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('영희'), findsOneWidget);
     expect(permission.requests, 0);
+  });
+
+  testWidgets('권한을 묻는 사이 돌아와도 연락처는 한 번만 읽는다', (tester) async {
+    final permission = _SlowPermission();
+    final app = await openPicker(
+      tester,
+      contacts: [contact('영희', '010-1111-2222')],
+      permission: permission,
+    );
+    await tester.tap(find.text('전화번호부에서 찾기'));
+    await tester.pump();
+
+    // 허용을 누르면 창이 닫히며 앱으로 돌아오고, 요청의 답은 그 뒤에 온다.
+    permission.status = PermissionStatus.granted;
+    leaveAndReturn(tester);
+    await tester.pump();
+    permission.answer.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('영희'), findsOneWidget);
+    expect(app.contacts.loads, 1);
+  });
+
+  testWidgets('[전화번호부에서 찾기]를 두 번 눌러도 한 번만 묻는다', (tester) async {
+    final permission = _SlowPermission();
+    await openPicker(tester, permission: permission);
+    await tester.tap(find.text('전화번호부에서 찾기'));
+    await tester.tap(find.text('전화번호부에서 찾기'));
+    permission.answer.complete();
+    await tester.pumpAndSettle();
+    expect(permission.requests, 1);
+
+    await tapText(tester, '전화번호부에서 찾기');
+    expect(permission.requests, 2, reason: '거부한 뒤에는 다시 물을 수 있다');
+  });
+
+  testWidgets('연락처가 모두 등록돼 있으면 빈 머리를 두지 않는다', (tester) async {
+    await openPicker(
+      tester,
+      people: [minsu],
+      contacts: [contact('민수', '010-1234-5678')],
+    );
+    expect(find.text('전화번호부'), findsNothing);
+
+    await search(tester, '없는 이름');
+    expect(find.text('전화번호부'), findsOneWidget);
+    expect(find.text('맞는 연락처가 없어요'), findsOneWidget);
   });
 
   testWidgets('연락처를 고르기만 해서는 저장하지 않는다', (tester) async {
@@ -169,10 +236,7 @@ void main() {
     );
     await tapText(tester, '영희');
 
-    expect(
-      picked,
-      const PersonRef.contact(name: '영희', phone: '01011112222'),
-    );
+    expect(picked, const PersonRef.contact(name: '영희', phone: '01011112222'));
     expect(okOf(await app.personRepository.getAll()), isEmpty);
   });
 
@@ -202,10 +266,7 @@ void main() {
       await pickContact(tester);
       await tapText(tester, '다른 사람');
 
-      expect(
-        picked,
-        const PersonRef.contact(name: '민수', phone: '01012345678'),
-      );
+      expect(picked, const PersonRef.contact(name: '민수', phone: '01012345678'));
     });
 
     testWidgets('바깥을 눌러 닫으면 시트에 남는다', (tester) async {

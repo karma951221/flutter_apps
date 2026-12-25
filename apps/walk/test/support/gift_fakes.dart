@@ -38,9 +38,13 @@ class SequentialIds extends IdGenerator {
 
 class FakeContactSource implements ContactSource {
   Result<List<DeviceContact>> result = const Ok([]);
+  int loads = 0;
 
   @override
-  Future<Result<List<DeviceContact>>> load() async => result;
+  Future<Result<List<DeviceContact>>> load() async {
+    loads++;
+    return result;
+  }
 }
 
 class FakePermissionSource implements PermissionSource {

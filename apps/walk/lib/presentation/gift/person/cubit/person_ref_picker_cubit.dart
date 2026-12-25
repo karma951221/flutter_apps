@@ -67,21 +67,39 @@ class PersonRefPickerCubit extends Cubit<PersonRefPickerState>
 
   final PersonUseCase _people;
   final PermissionRequester _permission;
+  bool _isRequesting = false;
 
   /// 시트를 여는 것만으로는 묻지 않는다. 이름만 적고 끝낼 수도 있다.
   Future<void> _check() async => _apply(await _permission.check());
 
   /// [전화번호부에서 찾기]를 눌렀을 때. 사용자가 누른 것이라 앞서 거부했어도 묻는다.
-  Future<void> request() async => _apply(await _permission.requestAgain());
+  Future<void> request() async {
+    if (_isRequesting) return;
+    _isRequesting = true;
+    final PermissionStatus status;
+    try {
+      status = await _permission.requestAgain();
+    } finally {
+      _isRequesting = false;
+    }
+    await _apply(status);
+  }
 
   /// 설정에서 허용하고 돌아왔을 때. 다시 묻지 않고 확인만 한다.
+  ///
+  /// 권한 창이 닫힐 때도 앱으로 돌아온 것이 된다. 그때는 요청의 답을 기다린다 —
+  /// 여기서도 읽으면 연락처를 두 번 읽어 목록이 깜빡인다.
   Future<void> recheck() async {
-    final status = state.permission;
-    if (status == null || status == PermissionStatus.granted) return;
-    if (await _permission.check() == PermissionStatus.granted) {
-      await _apply(PermissionStatus.granted);
-    }
+    if (!_canRecheck) return;
+    final status = await _permission.check();
+    // 확인하는 사이 사용자가 버튼을 눌렀을 수 있다.
+    if (status == PermissionStatus.granted && _canRecheck) await _apply(status);
   }
+
+  bool get _canRecheck =>
+      !_isRequesting &&
+      state.permission != null &&
+      state.permission != PermissionStatus.granted;
 
   Future<void> openSettings() => _permission.openSettings();
 
