@@ -491,6 +491,14 @@ void main() {
       });
     });
 
+    test('Anthropic: Sonnet 5.6 이상은 thinking 없이 effort low 만', () {
+      for (final id in ['claude-sonnet-5-6', 'claude-sonnet-6']) {
+        expect(anthropicNoThinkingFieldsOf(id), {
+          'output_config': {'effort': 'low'},
+        }, reason: id);
+      }
+    });
+
     test('OpenAI: gpt-5 계열 minimal, 5.x 뒤는 none, o 계열 low, 옛 모델 null', () {
       expect(openAiNoReasoningEffortOf('gpt-5-mini'), 'minimal');
       expect(openAiNoReasoningEffortOf('gpt-5'), 'minimal');
