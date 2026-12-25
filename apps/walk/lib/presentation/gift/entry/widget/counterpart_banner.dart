@@ -4,6 +4,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/gift_entry.dart';
+import '../../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/comparison.dart';
 import '../../../../domain/gift/record/entity/direction.dart';
@@ -52,7 +53,9 @@ class CounterpartBanner extends StatelessWidget {
     final event = ledger.eventOf(entry);
     final what = entryLabel(l10n, entry);
     final name = eventLabel(l10n, event, type, ledger.ownerOf(event)?.name);
-    return BuiltinEventTypes.isYearly(type.id)
+    // 이름 없는 명절은 "2026년 2월 명절"이라 연도가 이미 보인다.
+    final showsYear = event.title == null && event.owner == EventOwner.none;
+    return BuiltinEventTypes.isYearly(type.id) && !showsYear
         ? '${event.occurredOn.year} $what · $name'
         : '$what · $name';
   }

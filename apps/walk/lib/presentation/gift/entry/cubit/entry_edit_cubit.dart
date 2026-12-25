@@ -278,21 +278,28 @@ class EntryEditCubit extends Cubit<EntryEditState>
   void selectEvent(EventChoice event) => emit(state.copyWith(event: event));
 
   /// 고른 행사가 바뀐 선택과 맞지 않으면 풀고 다시 찾는다.
-  void _select(EntryEditState next) => emit(
-    state.isEventFixed
-        ? next
-        : next.copyWith(
-            event: choiceAfterChange(
-              state.event,
-              currentEvent: state.shownEvent,
-              typeOrDirectionChanged:
-                  next.typeId != state.typeId ||
-                  next.direction != state.direction,
-              previousPersonId: state._personKey,
-              personId: next._personKey,
-            ),
-          ),
-  );
+  void _select(EntryEditState next) {
+    if (state.isEventFixed) return emit(next);
+    final typeOrDirectionChanged =
+        next.typeId != state.typeId || next.direction != state.direction;
+    // 지워진 행사는 주인을 알 수 없고 붙어 있을 까닭도 없다. 무엇이든 바꾸면 다시 찾는다.
+    final isGone = state.event is ExistingEvent && state.savedEvent == null;
+    final changed =
+        typeOrDirectionChanged || next._personKey != state._personKey;
+    emit(
+      next.copyWith(
+        event: isGone && changed
+            ? EventChoice.auto(state.baseDate)
+            : choiceAfterChange(
+                state.event,
+                currentEvent: state.shownEvent,
+                typeOrDirectionChanged: typeOrDirectionChanged,
+                previousPersonId: state._personKey,
+                personId: next._personKey,
+              ),
+      ),
+    );
+  }
 
   /// 새 유형을 만들고 바로 고른다. [shownNames] 는 기본 유형의 지금 언어 이름.
   Future<Result<EventType>> addType(

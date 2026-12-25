@@ -556,6 +556,32 @@ void main() {
       expect(form, findsNothing);
     });
 
+    for (final (what, change, title) in [
+      ('유형', (WidgetTester t) => tapText(t, '생일'), '민수 생일'),
+      ('방향', (WidgetTester t) => tapText(t, '받았어요'), '내 결혼'),
+      ('사람', (WidgetTester t) => pickPerson(t, '지연'), '지연 결혼'),
+    ]) {
+      testWidgets('고른 행사가 지워진 뒤 $what을 바꾸면 기준 날짜로 다시 찾는다', (tester) async {
+        late GiftEntry other;
+        final app = await openNew(
+          tester,
+          seed: (app) async => other = await addEntry(
+            app,
+            '영희',
+            amount: 1,
+            on: CalendarDate(2025, 6, 13),
+          ),
+        );
+        await pickPerson(tester, '민수');
+        await openEventSheet(tester);
+        await tapText(tester, '영희 결혼');
+        okOf(await app.ledger.deleteEvent(other.eventId));
+        await tester.pumpAndSettle();
+        await change(tester);
+        expectEvent(title, '새 행사 · 오늘');
+      });
+    }
+
     testWidgets('고른 사람', (tester) async {
       final app = await openNew(tester);
       await pickPerson(tester, '민수');
@@ -667,6 +693,41 @@ void main() {
       await openNew(tester);
       expect(find.text('저장하고 계속 추가'), findsNothing);
     });
+  });
+
+  testWidgets('지난 기록 띠의 연도는 행사 이름에 이미 있으면 붙이지 않는다', (tester) async {
+    await openNew(
+      tester,
+      seed: (app) async {
+        const holiday = BuiltinEventTypes.holiday;
+        await addEntry(
+          app,
+          '민수',
+          direction: Direction.received,
+          type: holiday,
+          item: '떡',
+          on: CalendarDate(2026, 2, 17),
+        );
+        await addEntry(
+          app,
+          '민수',
+          direction: Direction.received,
+          type: holiday,
+          item: '과일',
+          event: EventChoice.create(
+            date: CalendarDate(2025, 10, 6),
+            title: '추석',
+          ),
+        );
+      },
+    );
+    await pickPerson(tester, '민수');
+    await tapText(tester, '명절');
+    expect(
+      find.textContaining('떡 · 2026년 2월 명절\n2025 과일 · 추석'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('2026 떡'), findsNothing);
   });
 
   testWidgets('personId 로 열면 그 사람이 정해져 있다', (tester) async {

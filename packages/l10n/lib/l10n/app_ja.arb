@@ -1893,7 +1893,7 @@
   "walkGiveTypeFuneral": "葬儀",
   "walkGiveTypeBirthday": "誕生日",
   "walkGiveTypeFirstBirthday": "1歳のお祝い",
-  "walkGiveTypeHoliday": "祝日",
+  "walkGiveTypeHoliday": "季節の行事",
   "walkGiveTypeOther": "その他",
   "walkGiveEventOf": "{name}さんの{type}",
   "walkGiveEventMine": "自分の{type}",

@@ -6040,7 +6040,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveTypeFirstBirthday => '1歳のお祝い';
 
   @override
-  String get walkGiveTypeHoliday => '祝日';
+  String get walkGiveTypeHoliday => '季節の行事';
 
   @override
   String get walkGiveTypeOther => 'その他';
