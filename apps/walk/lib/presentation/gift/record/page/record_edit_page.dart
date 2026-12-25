@@ -22,20 +22,28 @@ import '../widget/record_type_sheet.dart';
 
 /// 기록 적기([recordId] 가 null) · 고치기.
 class RecordEditPage extends StatelessWidget {
-  const RecordEditPage({this.recordId, this.personId, super.key});
+  const RecordEditPage({this.recordId, this.personId, this.ideaId, super.key});
 
   static Future<void> open(
     BuildContext context, {
     String? recordId,
     String? personId,
+    String? ideaId,
   }) => Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) => RecordEditPage(recordId: recordId, personId: personId),
+      builder: (_) => RecordEditPage(
+        recordId: recordId,
+        personId: personId,
+        ideaId: ideaId,
+      ),
     ),
   );
 
   final String? recordId;
   final String? personId;
+
+  /// "선물했어요" — 저장하면 이 아이디어가 기록이 된다.
+  final String? ideaId;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -43,8 +51,10 @@ class RecordEditPage extends StatelessWidget {
       getIt(),
       getIt(),
       getIt(),
+      getIt(),
       recordId: recordId,
       personId: personId,
+      ideaId: ideaId,
     ),
     child: Builder(
       builder: (context) {
@@ -78,7 +88,9 @@ class _RecordForm extends StatefulWidget {
 class _RecordFormState extends State<_RecordForm> {
   static const _quickAmounts = [50000, 100000, 200000, 300000];
 
-  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _title = TextEditingController(
+    text: widget.initial?.title ?? _cubit.state.idea?.body,
+  );
   late final _amount = TextEditingController(
     text: AmountInputFormatter.format(widget.initial?.amount),
   );
@@ -185,6 +197,7 @@ class _RecordFormState extends State<_RecordForm> {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<RecordEditCubit>().state;
     final isNew = widget.initial == null;
+    final canPickPerson = isNew && state.idea == null;
     final isCash = state.type?.isCash ?? false;
     final labelStyle = Theme.of(context).textTheme.labelLarge;
     final title = GiftTextField(
@@ -242,7 +255,7 @@ class _RecordFormState extends State<_RecordForm> {
               ],
               onSelected: (action) => action(),
             ),
-      footer: isNew
+      footer: canPickPerson
           ? AppButton.secondary(
               label: l10n.walkGiftSaveAndAdd,
               onPressed: state.isSaving ? null : () => _save(keepAdding: true),
@@ -259,9 +272,9 @@ class _RecordFormState extends State<_RecordForm> {
         AppListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(state.person?.name ?? l10n.walkGiftPickPerson),
-          subtitle: isNew ? null : Text(l10n.walkGiftPersonFixed),
-          trailing: isNew ? const Icon(Icons.chevron_right) : null,
-          onTap: isNew ? _pickPerson : null,
+          subtitle: canPickPerson ? null : Text(l10n.walkGiftPersonFixed),
+          trailing: canPickPerson ? const Icon(Icons.chevron_right) : null,
+          onTap: canPickPerson ? _pickPerson : null,
         ),
         Text(l10n.walkGiftType, style: labelStyle),
         GiftChoiceChips<String>(

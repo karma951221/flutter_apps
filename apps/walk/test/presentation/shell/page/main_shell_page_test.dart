@@ -1,3 +1,4 @@
+import '../../../support/gift_fakes.dart' show TestApp;
 import '../../../support/todo_fakes.dart';
 import '../../../support/fake_chat_model_registry.dart';
 import '../../../support/fake_chat_usage_log.dart';
@@ -5,6 +6,9 @@ import '../../../support/translate_fakes.dart';
 import '../../../support/fake_profile_repository.dart';
 import '../../../support/fake_feed_repository.dart';
 import 'package:uuid/uuid.dart';
+import 'package:walk/domain/gift/person/usecase/person_use_case.dart';
+import 'package:walk/domain/gift/record/usecase/record_use_case.dart';
+import 'package:walk/presentation/gift/home/widget/gift_new_record_button.dart';
 import 'package:walk/domain/shortcut/app_shortcuts.dart';
 import 'package:walk/domain/translate/translate_photo_store.dart';
 import 'package:walk/domain/translate/translate_settings.dart';
@@ -1285,6 +1289,23 @@ void main() {
     expect(find.byType(ScheduleNewEventButton), findsNothing);
   });
 
+  testWidgets('선물 ＋ 는 도구 › 선물에서만', (tester) async {
+    final gift = TestApp();
+    getIt
+      ..registerSingleton<PersonUseCase>(gift.people)
+      ..registerSingleton<RecordUseCase>(gift.records);
+    addTearDown(gift.close);
+    await pump(tester);
+    expect(find.byType(GiftNewRecordButton), findsNothing);
+
+    await tapToolsTab(tester, '선물');
+    expect(find.byType(GiftNewRecordButton), findsOneWidget);
+    expect(find.byType(ScheduleNewEventButton), findsNothing);
+
+    await tapToolsTab(tester, '날씨');
+    expect(find.byType(GiftNewRecordButton), findsNothing);
+  });
+
   testWidgets('일정 ＋ — 고른 날의 기본 시작부터 1시간, 기본 알림으로 작성 화면', (tester) async {
     clock.value = DateTime(2026, 11, 25, 10, 20);
     await pump(tester);
@@ -2544,9 +2565,9 @@ void main() {
     setUp(() async {
       canRuns.clear();
       auto = _MockAutoMemory();
-      when(
-        () => auto.onAppActive(canRun: any(named: 'canRun')),
-      ).thenAnswer((invocation) async {
+      when(() => auto.onAppActive(canRun: any(named: 'canRun'))).thenAnswer((
+        invocation,
+      ) async {
         canRuns.add(invocation.namedArguments[#canRun] as bool Function());
       });
       notices = MemoryNotices();

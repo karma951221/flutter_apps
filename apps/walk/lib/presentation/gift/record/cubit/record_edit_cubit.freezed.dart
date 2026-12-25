@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RecordEditState {
 
- Loadable<GiftRecord?> get initial; List<RecordType> get types; Direction get direction; Person? get person; String get typeId; CalendarDate get occurredOn; bool get isSaving; int get savedCount;
+ Loadable<GiftRecord?> get initial; Note? get idea; List<RecordType> get types; Direction get direction; Person? get person; String get typeId; CalendarDate get occurredOn; bool get isSaving; int get savedCount;
 /// Create a copy of RecordEditState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $RecordEditStateCopyWith<RecordEditState> get copyWith => _$RecordEditStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordEditState&&(identical(other.initial, initial) || other.initial == initial)&&const DeepCollectionEquality().equals(other.types, types)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.person, person) || other.person == person)&&(identical(other.typeId, typeId) || other.typeId == typeId)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.savedCount, savedCount) || other.savedCount == savedCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordEditState&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.idea, idea) || other.idea == idea)&&const DeepCollectionEquality().equals(other.types, types)&&(identical(other.direction, direction) || other.direction == direction)&&(identical(other.person, person) || other.person == person)&&(identical(other.typeId, typeId) || other.typeId == typeId)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.savedCount, savedCount) || other.savedCount == savedCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,initial,const DeepCollectionEquality().hash(types),direction,person,typeId,occurredOn,isSaving,savedCount);
+int get hashCode => Object.hash(runtimeType,initial,idea,const DeepCollectionEquality().hash(types),direction,person,typeId,occurredOn,isSaving,savedCount);
 
 @override
 String toString() {
-  return 'RecordEditState(initial: $initial, types: $types, direction: $direction, person: $person, typeId: $typeId, occurredOn: $occurredOn, isSaving: $isSaving, savedCount: $savedCount)';
+  return 'RecordEditState(initial: $initial, idea: $idea, types: $types, direction: $direction, person: $person, typeId: $typeId, occurredOn: $occurredOn, isSaving: $isSaving, savedCount: $savedCount)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $RecordEditStateCopyWith<$Res>  {
   factory $RecordEditStateCopyWith(RecordEditState value, $Res Function(RecordEditState) _then) = _$RecordEditStateCopyWithImpl;
 @useResult
 $Res call({
- Loadable<GiftRecord?> initial, List<RecordType> types, Direction direction, Person? person, String typeId, CalendarDate occurredOn, bool isSaving, int savedCount
+ Loadable<GiftRecord?> initial, Note? idea, List<RecordType> types, Direction direction, Person? person, String typeId, CalendarDate occurredOn, bool isSaving, int savedCount
 });
 
 
@@ -62,10 +62,11 @@ class _$RecordEditStateCopyWithImpl<$Res>
 
 /// Create a copy of RecordEditState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? initial = null,Object? types = null,Object? direction = null,Object? person = freezed,Object? typeId = null,Object? occurredOn = null,Object? isSaving = null,Object? savedCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? initial = null,Object? idea = freezed,Object? types = null,Object? direction = null,Object? person = freezed,Object? typeId = null,Object? occurredOn = null,Object? isSaving = null,Object? savedCount = null,}) {
   return _then(RecordEditState(
 initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
-as Loadable<GiftRecord?>,types: null == types ? _self.types : types // ignore: cast_nullable_to_non_nullable
+as Loadable<GiftRecord?>,idea: freezed == idea ? _self.idea : idea // ignore: cast_nullable_to_non_nullable
+as Note?,types: null == types ? _self.types : types // ignore: cast_nullable_to_non_nullable
 as List<RecordType>,direction: null == direction ? _self.direction : direction // ignore: cast_nullable_to_non_nullable
 as Direction,person: freezed == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Person?,typeId: null == typeId ? _self.typeId : typeId // ignore: cast_nullable_to_non_nullable

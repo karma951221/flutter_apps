@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/gift/common/calendar_date.dart';
+import '../../../domain/gift/note/entity/note_kind.dart';
 import '../../../domain/gift/person/entity/relation.dart';
 import '../../../domain/gift/record/entity/builtin_record_types.dart';
 import '../../../domain/gift/record/entity/direction.dart';
@@ -33,6 +34,22 @@ extension DirectionLabel on Direction {
   String label(AppLocalizations l10n) => switch (this) {
     Direction.given => l10n.walkGiftGiven,
     Direction.received => l10n.walkGiftReceived,
+  };
+}
+
+extension NoteKindLabel on NoteKind {
+  String label(AppLocalizations l10n) => switch (this) {
+    NoteKind.like => l10n.walkGiftNoteLike,
+    NoteKind.dislike => l10n.walkGiftNoteDislike,
+    NoteKind.size => l10n.walkGiftNoteSize,
+    NoteKind.idea => l10n.walkGiftIdeas,
+  };
+
+  String hint(AppLocalizations l10n) => switch (this) {
+    NoteKind.like => l10n.walkGiftNoteLikeHint,
+    NoteKind.dislike => l10n.walkGiftNoteDislikeHint,
+    NoteKind.size => l10n.walkGiftNoteSizeHint,
+    NoteKind.idea => l10n.walkGiftTitleHint,
   };
 }
 

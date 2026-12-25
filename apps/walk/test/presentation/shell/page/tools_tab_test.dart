@@ -312,23 +312,27 @@ void main() {
     expect(find.byType(WalkHomePage, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 · 선물 — 지도 · 걷기는 기록 탭에 있다', (
-    tester,
-  ) async {
-    await pump(tester);
-    expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역', '선물']);
-    // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
-    expect(
-      find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
-      findsNothing,
-    );
-    expect(find.byType(TabBar), findsNothing);
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.byType(TopTabs)),
-      findsOneWidget,
-    );
-    expect(find.byType(MapTab, skipOffstage: false), findsNothing);
-  });
+  testWidgets(
+    '도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 · 선물 — 지도 · 걷기는 기록 탭에 있다',
+    (tester) async {
+      await pump(tester);
+      expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역', '선물']);
+      // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
+      expect(
+        find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
+        findsNothing,
+      );
+      expect(find.byType(TabBar), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(TopTabs),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(MapTab, skipOffstage: false), findsNothing);
+    },
+  );
 
   testWidgets('길찾기 상단 탭은 없다', (tester) async {
     await pump(tester);

@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../domain/gift/common/calendar_date.dart';
+import '../../../../domain/gift/note/entity/note.dart';
+import '../../../../domain/gift/note/usecase/note_use_case.dart';
 import '../../../../domain/gift/person/entity/person.dart';
 import '../../../../domain/gift/person/usecase/person_use_case.dart';
+import '../../../../domain/gift/record/entity/builtin_record_types.dart';
 import '../../../../domain/gift/record/entity/direction.dart';
 import '../../../../domain/gift/record/entity/gift_record.dart';
 import '../../../../domain/gift/record/entity/record_draft.dart';
@@ -20,6 +23,10 @@ class RecordEditState with _$RecordEditState {
   /// 고칠 기록. 새 기록이면 null 을 읽은 것으로 둔다.
   @override
   final Loadable<GiftRecord?> initial;
+
+  /// "선물했어요"로 열었을 때, 기록이 될 아이디어.
+  @override
+  final Note? idea;
   @override
   final List<RecordType> types;
   @override
@@ -39,6 +46,7 @@ class RecordEditState with _$RecordEditState {
 
   const RecordEditState({
     this.initial = const Loading(),
+    this.idea,
     this.types = const [],
     this.direction = Direction.given,
     this.person,
@@ -50,10 +58,13 @@ class RecordEditState with _$RecordEditState {
 
   RecordType? get type => types.where((t) => t.id == typeId).firstOrNull;
 
-  /// 숨긴 유형은 빼되, 고치는 기록이 원래 쓰던 유형은 남긴다.
+  /// 숨긴 유형은 빼되, 고치는 기록이 원래 쓰던 유형과 아이디어가 될 "선물"은 남긴다.
   List<RecordType> get selectableTypes => [
     for (final t in types)
-      if (!t.isHidden || t.id == initial.valueOrNull?.typeId) t,
+      if (!t.isHidden ||
+          t.id == initial.valueOrNull?.typeId ||
+          (idea != null && t.id == BuiltinRecordTypes.gift))
+        t,
   ];
 }
 
@@ -62,10 +73,13 @@ class RecordEditCubit extends Cubit<RecordEditState>
   RecordEditCubit(
     this._records,
     this._people,
+    this._notes,
     Clock clock, {
     this.recordId,
     this.personId,
-  }) : super(
+    this.ideaId,
+  }) : assert(recordId == null || ideaId == null),
+       super(
          RecordEditState(occurredOn: CalendarDate.fromDateTime(clock.now())),
        ) {
     load();
@@ -73,10 +87,14 @@ class RecordEditCubit extends Cubit<RecordEditState>
 
   final RecordUseCase _records;
   final PersonUseCase _people;
+  final NoteUseCase _notes;
   final String? recordId;
 
   /// 사람 상세에서 열었을 때 미리 고른 사람.
   final String? personId;
+
+  /// 기록으로 바꿀 아이디어. 사람은 그 아이디어의 사람으로 정해져 있다.
+  final String? ideaId;
 
   static const _notFound = Failure.notFound(
     failureCode: FailureCode.targetNotFound,
@@ -97,8 +115,19 @@ class RecordEditCubit extends Cubit<RecordEditState>
           return _fail(failure);
       }
     }
+    Note? idea;
+    if (ideaId case final id?) {
+      switch (await _notes.get(id)) {
+        case Ok(:final value?) when value.isOpenIdea:
+          idea = value;
+        case Ok():
+          return _fail(_notFound);
+        case Err(:final failure):
+          return _fail(failure);
+      }
+    }
     Person? person;
-    if (record?.personId ?? personId case final id?) {
+    if (record?.personId ?? idea?.personId ?? personId case final id?) {
       switch (await _people.get(id)) {
         case Ok(:final value):
           person = value;
@@ -115,10 +144,15 @@ class RecordEditCubit extends Cubit<RecordEditState>
         emit(
           state.copyWith(
             initial: Loaded(record),
+            idea: idea,
             types: value,
             person: person,
             direction: record?.direction ?? state.direction,
-            typeId: record?.typeId ?? value.firstWhere((t) => !t.isHidden).id,
+            typeId:
+                record?.typeId ??
+                (idea == null
+                    ? value.firstWhere((t) => !t.isHidden).id
+                    : BuiltinRecordTypes.gift),
             occurredOn: record?.occurredOn ?? state.occurredOn,
           ),
         );
@@ -137,9 +171,10 @@ class RecordEditCubit extends Cubit<RecordEditState>
   void selectType(String typeId) => emit(state.copyWith(typeId: typeId));
   void selectDate(CalendarDate date) => emit(state.copyWith(occurredOn: date));
 
-  /// 만든 기록의 사람은 바꾸지 않는다.
+  /// 만든 기록과 아이디어의 사람은 바꾸지 않는다.
   void selectPerson(Person person) {
-    if (recordId == null) emit(state.copyWith(person: person));
+    if (recordId != null || ideaId != null) return;
+    emit(state.copyWith(person: person));
   }
 
   /// 새 유형을 만들고 바로 고른다.
@@ -173,19 +208,21 @@ class RecordEditCubit extends Cubit<RecordEditState>
   }) async {
     if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true));
-    final result = await _records.save(
-      RecordDraft(
-        id: recordId,
-        personId: state.person?.id,
-        direction: state.direction,
-        typeId: state.typeId,
-        title: title,
-        amount: amount,
-        occurredOn: state.occurredOn,
-        reason: reason,
-        memo: memo,
-      ),
+    final draft = RecordDraft(
+      id: recordId,
+      personId: state.person?.id,
+      direction: state.direction,
+      typeId: state.typeId,
+      title: title,
+      amount: amount,
+      occurredOn: state.occurredOn,
+      reason: reason,
+      memo: memo,
     );
+    final result = await switch (ideaId) {
+      null => _records.save(draft),
+      final id => _records.saveFromIdea(id, draft),
+    };
     if (isClosed) return result;
     if (result is Ok && keepAdding) {
       emit(

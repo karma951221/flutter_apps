@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PersonDetailState {
 
- Loadable<Person?> get person; Loadable<List<RecordEntry>> get records;
+ Loadable<Person?> get person; Loadable<List<RecordEntry>> get records; Loadable<List<Note>> get notes;
 /// Create a copy of PersonDetailState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $PersonDetailStateCopyWith<PersonDetailState> get copyWith => _$PersonDetailStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDetailState&&(identical(other.person, person) || other.person == person)&&(identical(other.records, records) || other.records == records));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDetailState&&(identical(other.person, person) || other.person == person)&&(identical(other.records, records) || other.records == records)&&(identical(other.notes, notes) || other.notes == notes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,person,records);
+int get hashCode => Object.hash(runtimeType,person,records,notes);
 
 @override
 String toString() {
-  return 'PersonDetailState(person: $person, records: $records)';
+  return 'PersonDetailState(person: $person, records: $records, notes: $notes)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $PersonDetailStateCopyWith<$Res>  {
   factory $PersonDetailStateCopyWith(PersonDetailState value, $Res Function(PersonDetailState) _then) = _$PersonDetailStateCopyWithImpl;
 @useResult
 $Res call({
- Loadable<Person?> person, Loadable<List<RecordEntry>> records
+ Loadable<Person?> person, Loadable<List<RecordEntry>> records, Loadable<List<Note>> notes
 });
 
 
@@ -62,11 +62,12 @@ class _$PersonDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of PersonDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? person = null,Object? records = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? person = null,Object? records = null,Object? notes = null,}) {
   return _then(PersonDetailState(
 person: null == person ? _self.person : person // ignore: cast_nullable_to_non_nullable
 as Loadable<Person?>,records: null == records ? _self.records : records // ignore: cast_nullable_to_non_nullable
-as Loadable<List<RecordEntry>>,
+as Loadable<List<RecordEntry>>,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as Loadable<List<Note>>,
   ));
 }
 

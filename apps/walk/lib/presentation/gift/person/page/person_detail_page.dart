@@ -6,14 +6,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../../domain/gift/note/entity/note.dart';
+import '../../../../domain/gift/note/entity/note_kind.dart';
 import '../../../../domain/gift/person/entity/person.dart';
 import '../../../../domain/gift/person/policy/phone_number.dart';
 import '../../common/format.dart';
+import '../../common/loadable.dart';
 import '../../common/widget/list_loading.dart';
 import '../../common/widget/loadable_view.dart';
 import '../../record/page/record_edit_page.dart';
 import '../../record/widget/record_tile.dart';
 import '../cubit/person_detail_cubit.dart';
+import '../widget/note_sheet.dart';
 import 'person_edit_page.dart';
 
 enum _Menu { edit, delete }
@@ -30,7 +34,7 @@ class PersonDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => PersonDetailCubit(getIt(), getIt(), personId),
+    create: (_) => PersonDetailCubit(getIt(), getIt(), getIt(), personId),
     child: Builder(
       builder: (context) {
         final l10n = AppLocalizations.of(context);
@@ -128,7 +132,6 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final records = state.records;
     return ListView(
       // 마지막 줄이 떠 있는 버튼에 가리지 않게.
       padding: const EdgeInsets.only(bottom: AppSpacing.xl * 3),
@@ -160,22 +163,107 @@ class _Detail extends StatelessWidget {
           ),
         ),
         if (person.memo case final memo?) AppFootnote(memo),
+        AppSectionHeader(
+          l10n.walkGiftIdeas,
+          trailing: _AddButton(
+            tooltip: l10n.walkGiftIdeaAdd,
+            onPressed: () => _openNote(context, NoteKind.idea),
+          ),
+        ),
+        ..._section(
+          context,
+          state.notes,
+          select: PersonDetailState.ideasOf,
+          empty: l10n.walkGiftIdeasEmpty,
+          row: (note) => AppListTile(
+            title: Text(note.body),
+            trailing: AppButton.text(
+              label: l10n.walkGiftIdeaGave,
+              compact: true,
+              onPressed: () =>
+                  unawaited(RecordEditPage.open(context, ideaId: note.id)),
+            ),
+            onTap: () => _openNote(context, note.kind, note),
+          ),
+        ),
+        AppSectionHeader(
+          l10n.walkGiftTastes,
+          trailing: _AddButton(
+            tooltip: l10n.walkGiftTasteAdd,
+            onPressed: () => _openNote(context, NoteKind.like),
+          ),
+        ),
+        ..._section(
+          context,
+          state.notes,
+          select: PersonDetailState.tastesOf,
+          empty: l10n.walkGiftTastesEmpty,
+          row: (note) => AppListTile(
+            title: Text(note.body),
+            subtitle: Text(note.kind.label(l10n)),
+            onTap: () => _openNote(context, note.kind, note),
+          ),
+        ),
         AppSectionHeader(l10n.walkGiftPersonRecords),
-        ...switch (records.valueOrNull) {
-          null => [const ListLoading()],
-          [] => [AppFootnote(l10n.walkGiftPersonRecordsEmpty)],
-          final entries => [
-            for (final entry in entries)
-              RecordTile(
-                entry: entry,
-                showPerson: false,
-                onTap: () => unawaited(
-                  RecordEditPage.open(context, recordId: entry.record.id),
-                ),
-              ),
-          ],
-        },
+        ..._section(
+          context,
+          state.records,
+          select: (entries) => entries,
+          empty: l10n.walkGiftPersonRecordsEmpty,
+          row: (entry) => RecordTile(
+            entry: entry,
+            showPerson: false,
+            onTap: () => unawaited(
+              RecordEditPage.open(context, recordId: entry.record.id),
+            ),
+          ),
+        ),
       ],
     );
   }
+
+  void _openNote(BuildContext context, NoteKind kind, [Note? note]) =>
+      unawaited(
+        showNoteSheet(
+          context,
+          cubit: context.read<PersonDetailCubit>(),
+          kind: kind,
+          note: note,
+        ),
+      );
+
+  /// 묶음 하나의 행들. 읽는 중 · 실패 · 비었음은 한 줄로 알린다.
+  List<Widget> _section<T>(
+    BuildContext context,
+    Loadable<List<T>> value, {
+    required List<T> Function(List<T> all) select,
+    required String empty,
+    required Widget Function(T item) row,
+  }) {
+    switch (value) {
+      case Loading():
+        return const [ListLoading()];
+      case LoadFailed(:final failure):
+        return [AppFootnote(failure.localizedMessage(context))];
+      case Loaded(value: final all):
+        final items = select(all);
+        return items.isEmpty
+            ? [AppFootnote(empty)]
+            : [for (final item in items) row(item)];
+    }
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: const Icon(Icons.add),
+  );
 }
