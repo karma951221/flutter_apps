@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../domain/note/entity/note_kind.dart';
 import '../../domain/record/entity/direction.dart';
 import '../../domain/record/entity/gift_record.dart';
 import '../../domain/record/entity/record_entry.dart';
@@ -77,6 +78,31 @@ class DriftRecordRepository implements RecordRepository {
   );
 
   @override
+  Future<Result<void>> insertFromIdea(GiftRecord record, String noteId) =>
+      guardDb(
+        () => _db.transaction(() async {
+          await _db.into(_db.giftRecords).insert(recordToCompanion(record));
+          final linked =
+              await (_db.update(_db.notes)..where(
+                    (t) =>
+                        t.id.equals(noteId) &
+                        t.personId.equals(record.personId) &
+                        t.kind.equalsValue(NoteKind.idea) &
+                        t.recordId.isNull(),
+                  ))
+                  .write(
+                    NotesCompanion(
+                      recordId: Value(record.id),
+                      updatedAt: Value(record.updatedAt),
+                    ),
+                  );
+          // 던져야 되돌아간다. 값으로 돌려주면 기록만 남는다.
+          if (linked != 1) throw const _IdeaUnavailable();
+        }),
+        onError: _targetMissing,
+      );
+
+  @override
   Future<Result<void>> update(GiftRecord record) => guardDb(
     () => (_db.update(
       _db.giftRecords,
@@ -89,8 +115,13 @@ class DriftRecordRepository implements RecordRepository {
     () => (_db.delete(_db.giftRecords)..where((t) => t.id.equals(id))).go(),
   );
 
-  /// 적는 사이에 사람이나 유형이 지워졌다.
-  static Failure? _targetMissing(Object error) => isForeignKeyViolation(error)
+  /// 적는 사이에 사람 · 유형 · 아이디어가 지워졌거나 아이디어가 이미 기록이 됐다.
+  static Failure? _targetMissing(Object error) =>
+      isForeignKeyViolation(error) || error is _IdeaUnavailable
       ? const Failure.notFound(failureCode: FailureCode.targetNotFound)
       : null;
+}
+
+class _IdeaUnavailable implements Exception {
+  const _IdeaUnavailable();
 }

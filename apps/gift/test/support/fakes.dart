@@ -3,9 +3,11 @@ import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gift/data/database/gift_database.dart';
+import 'package:gift/data/note/drift_note_repository.dart';
 import 'package:gift/data/person/drift_person_repository.dart';
 import 'package:gift/data/record/drift_record_repository.dart';
 import 'package:gift/data/record/drift_record_type_repository.dart';
+import 'package:gift/domain/note/usecase/note_use_case.dart';
 import 'package:gift/domain/person/entity/device_contact.dart';
 import 'package:gift/domain/person/repository/contact_source.dart';
 import 'package:gift/domain/person/usecase/person_use_case.dart';
@@ -81,6 +83,7 @@ class TestApp {
   late final recordRepository = DriftRecordRepository(db);
   late final typeRepository = DriftRecordTypeRepository(db, clock);
   late final people = PersonUseCase(personRepository, contacts, ids, clock);
+  late final notes = NoteUseCase(DriftNoteRepository(db), ids, clock);
   late final records = RecordUseCase(
     recordRepository,
     typeRepository,

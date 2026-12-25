@@ -16,10 +16,13 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:permission/permission.dart' as _i1009;
 
 import '../../data/database/gift_database.dart' as _i1061;
+import '../../data/note/drift_note_repository.dart' as _i911;
 import '../../data/person/drift_person_repository.dart' as _i719;
 import '../../data/person/flutter_contacts_source.dart' as _i241;
 import '../../data/record/drift_record_repository.dart' as _i529;
 import '../../data/record/drift_record_type_repository.dart' as _i845;
+import '../../domain/note/repository/note_repository.dart' as _i865;
+import '../../domain/note/usecase/note_use_case.dart' as _i518;
 import '../../domain/person/repository/contact_source.dart' as _i272;
 import '../../domain/person/repository/person_repository.dart' as _i72;
 import '../../domain/person/usecase/person_use_case.dart' as _i839;
@@ -55,6 +58,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i746.RecordTypeRepository>(
       () => _i845.DriftRecordTypeRepository(
         gh<_i1061.GiftDatabase>(),
+        gh<_i494.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i865.NoteRepository>(
+      () => _i911.DriftNoteRepository(gh<_i1061.GiftDatabase>()),
+    );
+    gh.lazySingleton<_i518.NoteUseCase>(
+      () => _i518.NoteUseCase(
+        gh<_i865.NoteRepository>(),
+        gh<_i494.IdGenerator>(),
         gh<_i494.Clock>(),
       ),
     );

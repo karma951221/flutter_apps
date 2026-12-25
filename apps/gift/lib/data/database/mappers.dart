@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/common/calendar_date.dart';
+import '../../domain/note/entity/note.dart';
 import '../../domain/person/entity/person.dart';
 import '../../domain/record/entity/gift_record.dart';
 import '../../domain/record/entity/record_type.dart';
@@ -24,6 +25,16 @@ PeopleCompanion personToCompanion(Person person) => PeopleCompanion.insert(
   memo: Value(person.memo),
   createdAt: person.createdAt,
   updatedAt: person.updatedAt,
+);
+
+Note noteFromRow(NoteRow row) => Note(
+  id: row.id,
+  personId: row.personId,
+  kind: row.kind,
+  body: row.body,
+  recordId: row.recordId,
+  createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
 );
 
 RecordType recordTypeFromRow(RecordTypeRow row) => RecordType(

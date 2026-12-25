@@ -20,7 +20,9 @@ class SaveRecordScenario {
     failureCode: FailureCode.targetNotFound,
   );
 
-  Future<Result<GiftRecord>> call(RecordDraft draft) async {
+  /// [ideaId] 를 주면 새 기록을 그 아이디어와 잇는다.
+  Future<Result<GiftRecord>> call(RecordDraft draft, {String? ideaId}) async {
+    assert(ideaId == null || draft.id == null, '아이디어는 새 기록에만 잇는다');
     final types = await _types.getAll();
     if (types case Err(:final failure)) return Err(failure);
     final type = (types as Ok<List<RecordType>>).value
@@ -56,9 +58,11 @@ class SaveRecordScenario {
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
     );
-    final saved = previous == null
-        ? await _records.insert(record)
-        : await _records.update(record);
+    final saved = await switch ((previous, ideaId)) {
+      (null, null) => _records.insert(record),
+      (null, final id?) => _records.insertFromIdea(record, id),
+      _ => _records.update(record),
+    };
     return switch (saved) {
       Ok() => Ok(record),
       Err(:final failure) => Err(failure),

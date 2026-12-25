@@ -34,6 +34,10 @@ class RecordUseCase {
   Future<Result<List<RecordEntry>>> getEntries() => _records.getEntries();
   Future<Result<GiftRecord?>> get(String id) => _records.findById(id);
   Future<Result<GiftRecord>> save(RecordDraft draft) => _save(draft);
+
+  /// "선물했어요". 기록 추가와 아이디어 연결이 함께 되거나 함께 안 된다.
+  Future<Result<GiftRecord>> saveFromIdea(String noteId, RecordDraft draft) =>
+      _save(draft, ideaId: noteId);
   Future<Result<void>> delete(String id) => _records.delete(id);
 
   /// 숨긴 유형까지 준다. 고르기에서 거르는 것은 화면의 일이다.
