@@ -13,11 +13,11 @@ List<ContactCandidate> matchContacts(
   List<DeviceContact> contacts,
   List<Person> people,
 ) {
-  final phones = {for (final p in people) ?p.phone};
-  final phoneless = {
-    for (final p in people)
-      if (p.phone == null) p.name,
-  };
+  final phones = {for (final p in people) ?p.phone: p.id};
+  final phoneless = <String, List<String>>{};
+  for (final p in people) {
+    if (p.phone == null) (phoneless[p.name] ??= []).add(p.id);
+  }
   final candidates = <ContactCandidate>[];
   for (final contact in contacts) {
     final name = blankToNull(contact.name);
@@ -28,14 +28,23 @@ List<ContactCandidate> matchContacts(
         if (normalizePhone(phone.raw) case final value?)
           (value: value, isMobileLabel: phone.isMobileLabel),
     ];
+    final picked = _pick(numbers);
+    final sameName = phoneless[shortName] ?? const [];
+    // 고르면 저장되는 번호의 주인이 먼저다 — 저장 규칙이 그 번호로 사람을 찾는다.
+    final registered = picked == null
+        ? sameName.firstOrNull
+        : phones[picked] ??
+              numbers.map((n) => phones[n.value]).nonNulls.firstOrNull;
     candidates.add(
       ContactCandidate(
         contactId: contact.id,
         name: shortName,
-        phone: _pick(numbers),
-        isRegistered: numbers.isEmpty
-            ? phoneless.contains(shortName)
-            : numbers.any((n) => phones.contains(n.value)),
+        phone: picked,
+        registeredPersonId: registered,
+        sameNamePersonId:
+            picked != null && registered == null && sameName.length == 1
+            ? sameName.single
+            : null,
       ),
     );
   }

@@ -13,13 +13,22 @@ class ContactCandidate with _$ContactCandidate {
   /// 저장할 번호 하나. 쓸 만한 번호가 없으면 null.
   @override
   final String? phone;
+
+  /// 이 연락처인 사람. 번호가 같거나, 번호 없는 연락처면 번호 없이 같은 이름이다.
   @override
-  final bool isRegistered;
+  final String? registeredPersonId;
+
+  /// 번호 없이 이름만 같은 사람이 하나뿐일 때의 그 사람. 같은 사람인지는 사용자가 안다.
+  @override
+  final String? sameNamePersonId;
 
   const ContactCandidate({
     required this.contactId,
     required this.name,
     this.phone,
-    this.isRegistered = false,
+    this.registeredPersonId,
+    this.sameNamePersonId,
   });
+
+  bool get isRegistered => registeredPersonId != null;
 }

@@ -6533,6 +6533,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveBackupOlder => 'Old format — can\'t be restored';
 
   @override
+  String get walkGivePeopleSection => 'People you’ve exchanged with';
+
+  @override
+  String get walkGiveContactsSection => 'Phone contacts';
+
+  @override
+  String get walkGiveFindInContacts => 'Find in contacts';
+
+  @override
+  String walkGiveAddName(String name) {
+    return 'Add “$name”';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    return 'Is this the same person as $name, already saved?';
+  }
+
+  @override
+  String get walkGiveSamePerson => 'Same person';
+
+  @override
+  String get walkGiveOtherPerson => 'Someone else';
+
+  @override
   String get walkBackupRestoreAction => 'Restore';
 
   @override

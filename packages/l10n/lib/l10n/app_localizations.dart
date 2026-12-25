@@ -10757,6 +10757,48 @@ abstract class AppLocalizations {
   /// **'예전 형식이라 복원할 수 없어요'**
   String get walkGiveBackupOlder;
 
+  /// 사람 고르기: 저장된 사람 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받은 사람'**
+  String get walkGivePeopleSection;
+
+  /// 사람 고르기: 연락처 묶음 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호부'**
+  String get walkGiveContactsSection;
+
+  /// 사람 고르기: 연락처 권한을 묻는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호부에서 찾기'**
+  String get walkGiveFindInContacts;
+
+  /// 사람 고르기: 적은 이름으로 새 사람
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{name}\' 새로 추가'**
+  String walkGiveAddName(String name);
+
+  /// 번호 있는 연락처를 골랐는데 번호 없는 같은 이름이 있을 때. josa 는 한국어 받침용
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 있는 {name}{josa, select, gwa{과} other{와}} 같은 사람인가요?'**
+  String walkGiveSamePersonAsk(String name, String josa);
+
+  /// 같은 사람 확인 창 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 사람'**
+  String get walkGiveSamePerson;
+
+  /// 같은 사람 확인 창 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 사람'**
+  String get walkGiveOtherPerson;
+
   /// 복원 시트 · 확인 대화상자의 복원 버튼
   ///
   /// In ko, this message translates to:

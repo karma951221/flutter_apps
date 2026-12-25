@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ContactCandidate {
 
- String get contactId; String get name; String? get phone; bool get isRegistered;
+ String get contactId; String get name; String? get phone; String? get registeredPersonId; String? get sameNamePersonId;
 /// Create a copy of ContactCandidate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ContactCandidateCopyWith<ContactCandidate> get copyWith => _$ContactCandidateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactCandidate&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.isRegistered, isRegistered) || other.isRegistered == isRegistered));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactCandidate&&(identical(other.contactId, contactId) || other.contactId == contactId)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.registeredPersonId, registeredPersonId) || other.registeredPersonId == registeredPersonId)&&(identical(other.sameNamePersonId, sameNamePersonId) || other.sameNamePersonId == sameNamePersonId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,contactId,name,phone,isRegistered);
+int get hashCode => Object.hash(runtimeType,contactId,name,phone,registeredPersonId,sameNamePersonId);
 
 @override
 String toString() {
-  return 'ContactCandidate(contactId: $contactId, name: $name, phone: $phone, isRegistered: $isRegistered)';
+  return 'ContactCandidate(contactId: $contactId, name: $name, phone: $phone, registeredPersonId: $registeredPersonId, sameNamePersonId: $sameNamePersonId)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ContactCandidateCopyWith<$Res>  {
   factory $ContactCandidateCopyWith(ContactCandidate value, $Res Function(ContactCandidate) _then) = _$ContactCandidateCopyWithImpl;
 @useResult
 $Res call({
- String contactId, String name, String? phone, bool isRegistered
+ String contactId, String name, String? phone, String? registeredPersonId, String? sameNamePersonId
 });
 
 
@@ -62,13 +62,14 @@ class _$ContactCandidateCopyWithImpl<$Res>
 
 /// Create a copy of ContactCandidate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? contactId = null,Object? name = null,Object? phone = freezed,Object? isRegistered = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? contactId = null,Object? name = null,Object? phone = freezed,Object? registeredPersonId = freezed,Object? sameNamePersonId = freezed,}) {
   return _then(ContactCandidate(
 contactId: null == contactId ? _self.contactId : contactId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as String?,isRegistered: null == isRegistered ? _self.isRegistered : isRegistered // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,registeredPersonId: freezed == registeredPersonId ? _self.registeredPersonId : registeredPersonId // ignore: cast_nullable_to_non_nullable
+as String?,sameNamePersonId: freezed == sameNamePersonId ? _self.sameNamePersonId : sameNamePersonId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

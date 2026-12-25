@@ -6011,6 +6011,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiveBackupOlder => '예전 형식이라 복원할 수 없어요';
 
   @override
+  String get walkGivePeopleSection => '주고받은 사람';
+
+  @override
+  String get walkGiveContactsSection => '전화번호부';
+
+  @override
+  String get walkGiveFindInContacts => '전화번호부에서 찾기';
+
+  @override
+  String walkGiveAddName(String name) {
+    return '\'$name\' 새로 추가';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    String _temp0 = intl.Intl.selectLogic(josa, {'gwa': '과', 'other': '와'});
+    return '이미 있는 $name$_temp0 같은 사람인가요?';
+  }
+
+  @override
+  String get walkGiveSamePerson => '같은 사람';
+
+  @override
+  String get walkGiveOtherPerson => '다른 사람';
+
+  @override
   String get walkBackupRestoreAction => '복원';
 
   @override

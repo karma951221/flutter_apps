@@ -6003,6 +6003,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveBackupOlder => '古い形式のため復元できません';
 
   @override
+  String get walkGivePeopleSection => 'やりとりした人';
+
+  @override
+  String get walkGiveContactsSection => '電話帳';
+
+  @override
+  String get walkGiveFindInContacts => '電話帳から探す';
+
+  @override
+  String walkGiveAddName(String name) {
+    return '「$name」を新しく追加';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    return '登録済みの$nameさんと同じ人ですか？';
+  }
+
+  @override
+  String get walkGiveSamePerson => '同じ人';
+
+  @override
+  String get walkGiveOtherPerson => '別の人';
+
+  @override
   String get walkBackupRestoreAction => '復元';
 
   @override
