@@ -1881,6 +1881,7 @@
   "walkBackupRestoreSheetCreated": "{date} のバックアップ",
   "walkBackupRestoreSheetReplaces": "今のデータを置き換えます",
   "walkBackupRestoreSheetNewer": "アプリを更新すると復元できます",
+  "walkGiveBackupOlder": "古い形式のため復元できません",
   "walkBackupRestoreAction": "復元",
   "walkBackupRestoreConfirmTitle": "復元しますか？",
   "walkBackupRestoreConfirmBody": "選んだ項目の今のデータをバックアップ（{date}）のものに置き換えます。今のデータは元に戻すためにしばらく保管されます。",

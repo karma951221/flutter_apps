@@ -8,7 +8,8 @@ import '../../../domain/backup/backup_service.dart';
 import 'backup_area_labels.dart';
 
 /// 복원할 영역 고르기(스펙 §6-3). 백업에 든 영역만, 복원할 수 있는 것은 처음에 모두 체크.
-/// 더 새 앱이 만든 영역은 회색으로 막고 업데이트를 안내한다. 고른 영역, 닫으면 null.
+/// 더 새 앱이 만든 영역은 회색으로 막고 업데이트를 안내하고, 읽을 수 없는 옛 형식 영역도 막는다.
+/// 고른 영역, 닫으면 null.
 class RestoreAreasSheet extends StatefulWidget {
   const RestoreAreasSheet({required this.backup, super.key});
 
@@ -82,11 +83,11 @@ class _RestoreAreasSheetState extends State<RestoreAreasSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (counts != null) Text(counts),
-          Text(
-            ok
-                ? l10n.walkBackupRestoreSheetReplaces
-                : l10n.walkBackupRestoreSheetNewer,
-          ),
+          Text(switch (availability) {
+            AreaAvailability.ok => l10n.walkBackupRestoreSheetReplaces,
+            AreaAvailability.newerSchema => l10n.walkBackupRestoreSheetNewer,
+            AreaAvailability.olderSchema => l10n.walkGiveBackupOlder,
+          }),
         ],
       ),
       onChanged: ok

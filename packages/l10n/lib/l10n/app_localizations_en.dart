@@ -6530,6 +6530,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => 'Update the app to restore this';
 
   @override
+  String get walkGiveBackupOlder => 'Old format — can\'t be restored';
+
+  @override
   String get walkBackupRestoreAction => 'Restore';
 
   @override

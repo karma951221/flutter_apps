@@ -37,6 +37,7 @@ class DefaultBackupService implements BackupService {
     BackupCipher? cipher,
     BackupArchive archive = const BackupArchive(),
     Future<int?> Function()? freeBytes,
+    Map<BackupAreaId, int> oldestReadable = const {BackupAreaId.gift: 2},
     @visibleForTesting Future<void> Function(Directory dir)? deleteTree,
   }) : _areas = {for (final a in areas) a.id: a},
        _appVersion = appVersion,
@@ -44,6 +45,7 @@ class DefaultBackupService implements BackupService {
        _cipher = cipher ?? BackupCipher(),
        _archive = archive,
        _freeBytes = freeBytes,
+       _oldestReadable = oldestReadable,
        _deleteTree = deleteTree ?? _deleteRecursive,
        _staging = Directory('${appDocs.path}/restore_staging'),
        _undo = Directory('${appDocs.path}/restore_undo'),
@@ -57,6 +59,10 @@ class DefaultBackupService implements BackupService {
 
   /// 저장 공간의 여유 바이트. null 이거나 null 을 돌려주면 검사를 건너뛴다.
   final Future<int?> Function()? _freeBytes;
+
+  /// 영역마다 읽을 수 있는 가장 낮은 스키마. 표를 갈아엎어 옛 데이터를 옮길 수 없는 영역만 든다 —
+  /// 그런 영역을 그대로 검증하면 백업 파일 전체가 거부된다. 선물장부는 2 에서 표가 바뀌었다.
+  final Map<BackupAreaId, int> _oldestReadable;
 
   /// 폴더를 통째로 지운다. 테스트가 도중 종료(반쯤 지운 폴더)를 흉내 내려고 바꾼다.
   final Future<void> Function(Directory dir) _deleteTree;
@@ -215,8 +221,13 @@ class DefaultBackupService implements BackupService {
         final newer = entry.schema.entries.any(
           (s) => s.value > (area.schema[s.key] ?? -1),
         );
+        final oldest = _oldestReadable[id];
+        final older =
+            oldest != null && entry.schema.values.any((v) => v < oldest);
         availability[id] = newer
             ? AreaAvailability.newerSchema
+            : older
+            ? AreaAvailability.olderSchema
             : AreaAvailability.ok;
       }
       for (final area in _ordered(availability.keys)) {
@@ -250,6 +261,8 @@ class DefaultBackupService implements BackupService {
               break;
             case AreaAvailability.newerSchema:
               throw const BackupException(BackupFailure.newerAreaSchema);
+            case AreaAvailability.olderSchema:
+              throw const BackupException(BackupFailure.olderAreaSchema);
             case null:
               throw const BackupException(BackupFailure.integrity);
           }
@@ -405,7 +418,8 @@ class DefaultBackupService implements BackupService {
   /// 영역(이미 되돌림)은 건너뛴다.
   ///
   /// [skipUnreadable] 이면(시작 복구) 읽을 수 없는 영역 폴더를 남기고 버린 뒤 나머지를 계속한다 —
-  /// 그러지 않으면 시작할 때마다 실패해 다음 복원도 막힌다.
+  /// 그러지 않으면 시작할 때마다 실패해 다음 복원도 막힌다. [_oldestReadable] 에 든 영역은
+  /// 언제나 그렇게 한다 — 옛 앱이 만든 되돌리기 지점은 다시 해도 읽히지 않는다.
   ///
   /// 바꾼 영역을 돌려준다.
   Future<List<BackupAreaSource>> _replayUndo(
@@ -419,7 +433,7 @@ class DefaultBackupService implements BackupService {
       try {
         await area.validate(_undo);
       } on BackupException catch (e, s) {
-        if (!skipUnreadable) rethrow;
+        if (!skipUnreadable && !_oldestReadable.containsKey(area.id)) rethrow;
         debugPrint('undo area ${area.id.name} is unreadable, skipped: $e\n$s');
         await _trashArea(dir, area.id);
         continue;

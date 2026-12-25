@@ -6008,6 +6008,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => '앱을 업데이트해야 복원할 수 있어요';
 
   @override
+  String get walkGiveBackupOlder => '예전 형식이라 복원할 수 없어요';
+
+  @override
   String get walkBackupRestoreAction => '복원';
 
   @override

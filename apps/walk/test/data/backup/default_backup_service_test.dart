@@ -165,6 +165,7 @@ class _Device {
     Future<int?> Function()? freeBytes,
     Future<void> Function(Directory dir)? deleteTree,
     BackupCipher? cipher,
+    Map<BackupAreaId, int> oldestReadable = const {BackupAreaId.gift: 2},
   }) => DefaultBackupService(
     areas: areas ?? realAreas,
     appDocs: docs,
@@ -174,6 +175,7 @@ class _Device {
     cipher: cipher ?? BackupCipher(iterations: 1000),
     freeBytes: freeBytes,
     deleteTree: deleteTree,
+    oldestReadable: oldestReadable,
   );
 
   Future<void> close() async {
@@ -367,6 +369,12 @@ class _FakeArea implements BackupAreaSource {
   /// [replace] 가 값을 바꾼 뒤 차례로 던질 오류(반쯤 바꾸고 실패 흉내).
   final errorsAfterChange = <Object>[];
 
+  /// [validate] 를 부른 횟수.
+  var validations = 0;
+
+  /// 폴더가 있어도 읽지 못한다(옛 형식 · 손상 흉내).
+  bool unreadable = false;
+
   /// 있으면 [afterRestore] 가 던진다.
   Object? afterRestoreError;
   Set<RestoreNotice> notices = const {};
@@ -393,7 +401,8 @@ class _FakeArea implements BackupAreaSource {
 
   @override
   Future<void> validate(Directory root) async {
-    if (!_file(root).existsSync()) {
+    validations++;
+    if (unreadable || !_file(root).existsSync()) {
       throw const BackupException(BackupFailure.integrity);
     }
   }
@@ -586,7 +595,8 @@ void main() {
     ];
     fakes.first.notices = {RestoreNotice.locationRecordingOff};
     fakes.last.notices = {RestoreNotice.apiKeyNeeded};
-    final service = d.service(areas: fakes);
+    // 가짜 영역은 모두 스키마 1 이라, 선물장부를 옛것으로 치지 않게 한다.
+    final service = d.service(areas: fakes, oldestReadable: const {});
     final file = _ok(await service.export(BackupAreaId.values.toSet()));
     final inspected = _ok(await service.inspect(file));
     log.clear();
@@ -1142,6 +1152,112 @@ void main() {
       expect(chat.value, 'mine');
     },
   );
+
+  test('옛 스키마 영역은 olderSchema 이고 나머지는 복원된다', () async {
+    final d = await device();
+    final log = <String>[];
+    final old = d.service(
+      areas: [
+        _FakeArea(BackupAreaId.diary, log),
+        _FakeArea(BackupAreaId.chat, log),
+      ],
+    );
+    final file = _ok(await old.export({BackupAreaId.diary, BackupAreaId.chat}));
+
+    final diary = _FakeArea(BackupAreaId.diary, log)..value = 'mine';
+    final chat = _FakeArea(BackupAreaId.chat, log, schema: const {'fake': 2})
+      ..value = 'mine';
+    final service = d.service(
+      areas: [diary, chat],
+      oldestReadable: const {BackupAreaId.chat: 2},
+    );
+    final inspected = _ok(await service.inspect(file));
+
+    expect(inspected.areas, {
+      BackupAreaId.diary: AreaAvailability.ok,
+      BackupAreaId.chat: AreaAvailability.olderSchema,
+    });
+    expect(chat.validations, 0);
+    final refused = await service.restore(inspected, {
+      BackupAreaId.diary,
+      BackupAreaId.chat,
+    });
+    expect(_failureOf(refused), BackupFailure.olderAreaSchema);
+    expect(diary.value, 'mine');
+    expect(await service.hasUndoPoint(), isFalse);
+
+    final again = _ok(await service.inspect(file));
+    _ok(await service.restore(again, {BackupAreaId.diary}));
+    expect(diary.value, 'initial');
+    expect(chat.value, 'mine');
+    expect(chat.validations, 0);
+  });
+
+  test('선물장부는 따로 정하지 않아도 스키마 1 을 읽지 않는다', () async {
+    final d = await device();
+    final log = <String>[];
+    final old = d.service(
+      areas: [
+        _FakeArea(BackupAreaId.gift, log, schema: const {'gift': 1}),
+      ],
+    );
+    final file = _ok(await old.export({BackupAreaId.gift}));
+    final service = DefaultBackupService(
+      areas: [
+        _FakeArea(BackupAreaId.gift, log, schema: const {'gift': 2}),
+      ],
+      appDocs: d.docs,
+      cache: d.cache,
+      appVersion: '1.0.0+1',
+      clock: d.clock,
+    );
+
+    final inspected = _ok(await service.inspect(file));
+
+    expect(inspected.areas, {BackupAreaId.gift: AreaAvailability.olderSchema});
+  });
+
+  /// 일기 · 대화를 복원해 되돌리기 지점을 만든 뒤 두 영역을 돌려준다.
+  Future<(DefaultBackupService, _FakeArea, _FakeArea)> restored() async {
+    final d = await device();
+    final log = <String>[];
+    final diary = _FakeArea(BackupAreaId.diary, log);
+    final chat = _FakeArea(BackupAreaId.chat, log);
+    final service = d.service(
+      areas: [diary, chat],
+      oldestReadable: const {BackupAreaId.chat: 1},
+    );
+    final ids = {BackupAreaId.diary, BackupAreaId.chat};
+    final file = _ok(await service.export(ids));
+    diary.value = 'mine';
+    chat.value = 'mine';
+    _ok(await service.restore(_ok(await service.inspect(file)), ids));
+    return (service, diary, chat);
+  }
+
+  test('되돌리기에서 읽을 수 없는 옛 영역은 건너뛰고 나머지는 되돌린다', () async {
+    final (service, diary, chat) = await restored();
+    chat.unreadable = true;
+
+    _ok(await service.undo());
+
+    expect(diary.value, 'mine');
+    expect(chat.value, 'initial');
+    expect(await service.needsRecovery(), isFalse);
+    expect(await service.hasUndoPoint(), isFalse);
+    expect(undoDir().existsSync(), isFalse);
+  });
+
+  test('그 밖의 영역이 깨졌으면 되돌리기는 지금처럼 실패한다', () async {
+    final (service, diary, _) = await restored();
+    diary.unreadable = true;
+
+    final result = await service.undo();
+
+    expect(_failureOf(result), BackupFailure.integrity);
+    expect(diary.value, 'initial');
+    expect(await service.needsRecovery(), isTrue);
+  });
 
   test(
     'cipher runs on the calling isolate (platform crypto lives there)',

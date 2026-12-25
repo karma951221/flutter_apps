@@ -10751,6 +10751,12 @@ abstract class AppLocalizations {
   /// **'앱을 업데이트해야 복원할 수 있어요'**
   String get walkBackupRestoreSheetNewer;
 
+  /// 복원 시트 · 실패 알림: 지금 앱이 읽지 못하는 옛 형식 영역
+  ///
+  /// In ko, this message translates to:
+  /// **'예전 형식이라 복원할 수 없어요'**
+  String get walkGiveBackupOlder;
+
   /// 복원 시트 · 확인 대화상자의 복원 버튼
   ///
   /// In ko, this message translates to:

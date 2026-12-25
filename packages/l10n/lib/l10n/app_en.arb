@@ -1881,6 +1881,7 @@
   "walkBackupRestoreSheetCreated": "Backup from {date}",
   "walkBackupRestoreSheetReplaces": "Replaces current data",
   "walkBackupRestoreSheetNewer": "Update the app to restore this",
+  "walkGiveBackupOlder": "Old format — can't be restored",
   "walkBackupRestoreAction": "Restore",
   "walkBackupRestoreConfirmTitle": "Restore?",
   "walkBackupRestoreConfirmBody": "Current data in the chosen areas will be replaced with the backup ({date}). Current data is kept for now so you can undo.",

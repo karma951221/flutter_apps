@@ -6272,6 +6272,8 @@
   "@walkBackupRestoreSheetReplaces": {"description": "복원 시트: 영역마다 지금 데이터를 바꾼다는 안내"},
   "walkBackupRestoreSheetNewer": "앱을 업데이트해야 복원할 수 있어요",
   "@walkBackupRestoreSheetNewer": {"description": "복원 시트: 더 새 앱이 만든 영역이라 막혔을 때"},
+  "walkGiveBackupOlder": "예전 형식이라 복원할 수 없어요",
+  "@walkGiveBackupOlder": {"description": "복원 시트 · 실패 알림: 지금 앱이 읽지 못하는 옛 형식 영역"},
   "walkBackupRestoreAction": "복원",
   "@walkBackupRestoreAction": {"description": "복원 시트 · 확인 대화상자의 복원 버튼"},
   "walkBackupRestoreConfirmTitle": "복원할까요?",

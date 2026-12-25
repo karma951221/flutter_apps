@@ -65,6 +65,7 @@ extension BackupLabels on AppLocalizations {
     BackupFailure.notBackup => walkBackupFailNotBackup,
     BackupFailure.newerFormat ||
     BackupFailure.newerAreaSchema => walkBackupFailNewer,
+    BackupFailure.olderAreaSchema => walkGiveBackupOlder,
     BackupFailure.wrongPasswordOrCorrupt => walkBackupFailPassword,
     BackupFailure.integrity => walkBackupFailIntegrity,
     BackupFailure.noSpace => walkBackupFailNoSpace,

@@ -6000,6 +6000,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => 'アプリを更新すると復元できます';
 
   @override
+  String get walkGiveBackupOlder => '古い形式のため復元できません';
+
+  @override
   String get walkBackupRestoreAction => '復元';
 
   @override
