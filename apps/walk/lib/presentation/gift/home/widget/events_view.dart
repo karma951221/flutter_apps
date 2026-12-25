@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/tally.dart';
@@ -35,10 +34,7 @@ class EventsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final entries = <String, List<GiftEntry>>{};
-    for (final e in ledger.entries) {
-      (entries[e.eventId] ??= []).add(e);
-    }
+    final tallies = talliesBy(ledger.entries, (e) => e.eventId);
     // 연도 머리(int)와 행사가 한 줄씩이다.
     final rows = <Object>[];
     int? year;
@@ -54,7 +50,7 @@ class EventsView extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index < total) return _total(context);
         return switch (rows[index - total]) {
-          final GiftEvent event => _row(l10n, event, entries[event.id]),
+          final GiftEvent event => _row(l10n, event, tallies[event.id]),
           final year => AppSectionHeader(
             DateFormat.y(l10n.localeName).format(DateTime(year as int)),
           ),
@@ -79,29 +75,26 @@ class EventsView extends StatelessWidget {
     ),
   );
 
-  Widget _row(
-    AppLocalizations l10n,
-    GiftEvent event,
-    List<GiftEntry>? entries,
-  ) => AppListTile(
-    key: ValueKey(event.id),
-    title: Text(
-      eventLabel(
-        l10n,
-        event,
-        ledger.typeOf(event),
-        ledger.ownerOf(event)?.name,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-    subtitle: TallyLine(
-      tally: tallyOf(entries ?? const []),
-      wording: TallyWording.flow,
-      onlyPresent: true,
-      showPeople: true,
-      leading: Text(formatMonthDay(l10n, event.occurredOn)),
-    ),
-    onTap: onTap == null ? null : () => onTap!(event),
-  );
+  Widget _row(AppLocalizations l10n, GiftEvent event, Tally? tally) =>
+      AppListTile(
+        key: ValueKey(event.id),
+        title: Text(
+          eventLabel(
+            l10n,
+            event,
+            ledger.typeOf(event),
+            ledger.ownerOf(event)?.name,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: TallyLine(
+          tally: tally ?? tallyOf(const []),
+          wording: TallyWording.flow,
+          onlyPresent: true,
+          showPeople: true,
+          leading: Text(formatMonthDay(l10n, event.occurredOn)),
+        ),
+        onTap: onTap == null ? null : () => onTap!(event),
+      );
 }

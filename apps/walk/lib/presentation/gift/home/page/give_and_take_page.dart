@@ -29,6 +29,13 @@ class GiveAndTakePage extends StatefulWidget {
 
 class _GiveAndTakePageState extends State<GiveAndTakePage> {
   var _segment = _Segment.events;
+  final _peopleQuery = TextEditingController();
+
+  @override
+  void dispose() {
+    _peopleQuery.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -83,7 +90,10 @@ class _GiveAndTakePageState extends State<GiveAndTakePage> {
               showTotal: true,
             ),
             _Segment.people when ledger.people.isEmpty => const _Empty(),
-            _Segment.people => PeopleLedgerView(ledger: ledger),
+            _Segment.people => PeopleLedgerView(
+              ledger: ledger,
+              query: _peopleQuery,
+            ),
             // 기본 유형이 늘 있어 비지 않는다.
             _Segment.types => TypesView(ledger: ledger),
           },

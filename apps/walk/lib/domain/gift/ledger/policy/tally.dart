@@ -46,6 +46,18 @@ class Tally with _$Tally {
   const Tally({required this.given, required this.received});
 }
 
+/// 행사 · 사람 · 유형처럼 [keyOf] 로 묶은 합계. 기록이 없는 것은 들어 있지 않다.
+Map<String, Tally> talliesBy(
+  Iterable<GiftEntry> entries,
+  String Function(GiftEntry entry) keyOf,
+) {
+  final groups = <String, List<GiftEntry>>{};
+  for (final e in entries) {
+    (groups[keyOf(e)] ??= []).add(e);
+  }
+  return groups.map((key, list) => MapEntry(key, tallyOf(list)));
+}
+
 Tally tallyOf(Iterable<GiftEntry> entries) {
   Side side(Direction direction) {
     final list = [

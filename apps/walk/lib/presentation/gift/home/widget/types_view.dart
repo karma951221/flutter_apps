@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../../domain/gift/ledger/entity/event_type.dart';
-import '../../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/tally.dart';
 import '../../../common/row_actions_sheet.dart';
@@ -92,10 +91,7 @@ class _TypesViewState extends State<TypesView> {
     final l10n = AppLocalizations.of(context);
     final ledger = widget.ledger;
     final typeOfEvent = {for (final e in ledger.events) e.id: e.typeId};
-    final entries = <String, List<GiftEntry>>{};
-    for (final e in ledger.entries) {
-      (entries[typeOfEvent[e.eventId]!] ??= []).add(e);
-    }
+    final tallies = talliesBy(ledger.entries, (e) => typeOfEvent[e.eventId]!);
     return ListView(
       children: [
         for (final type in ledger.types)
@@ -107,7 +103,7 @@ class _TypesViewState extends State<TypesView> {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: TallyLine(
-              tally: tallyOf(entries[type.id] ?? const []),
+              tally: tallies[type.id] ?? tallyOf(const []),
               wording: TallyWording.flow,
             ),
             onTap: () => unawaited(TypeEventsPage.open(context, type.id)),

@@ -2,7 +2,6 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/tally.dart';
 import '../../../../domain/gift/person/entity/person.dart';
@@ -11,26 +10,21 @@ import '../../common/widget/gift_text_field.dart';
 import 'tally_line.dart';
 
 /// 사람마다 준 것과 받은 것. 이름 · 번호로 찾는다.
-class PeopleLedgerView extends StatefulWidget {
-  const PeopleLedgerView({required this.ledger, this.onTap, super.key});
+class PeopleLedgerView extends StatelessWidget {
+  const PeopleLedgerView({
+    required this.ledger,
+    required this.query,
+    this.onTap,
+    super.key,
+  });
 
   final Ledger ledger;
 
+  /// 찾는 말. 다른 칸에 갔다 와도 남도록 화면이 갖는다.
+  final TextEditingController query;
+
   /// 없으면 행을 누를 수 없다.
   final void Function(Person person)? onTap;
-
-  @override
-  State<PeopleLedgerView> createState() => _PeopleLedgerViewState();
-}
-
-class _PeopleLedgerViewState extends State<PeopleLedgerView> {
-  final _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,22 +37,26 @@ class _PeopleLedgerViewState extends State<PeopleLedgerView> {
             vertical: AppSpacing.sm,
           ),
           child: GiftTextField(
-            controller: _query,
+            controller: query,
             label: l10n.walkGiftSearchPeople,
             prefixIcon: Icons.search,
             textInputAction: TextInputAction.search,
-            onChanged: (_) => setState(() {}),
           ),
         ),
-        Expanded(child: _list(l10n)),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: query,
+            builder: (_, _) => _list(l10n),
+          ),
+        ),
       ],
     );
   }
 
   Widget _list(AppLocalizations l10n) {
     final people = [
-      for (final p in widget.ledger.people)
-        if (matchesPersonQuery(p.name, p.phone, _query.text)) p,
+      for (final p in ledger.people)
+        if (matchesPersonQuery(p.name, p.phone, query.text)) p,
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     if (people.isEmpty) {
       return Center(
@@ -70,11 +68,7 @@ class _PeopleLedgerViewState extends State<PeopleLedgerView> {
         ),
       );
     }
-    final entries = <String, List<GiftEntry>>{};
-    for (final e in widget.ledger.entries) {
-      (entries[e.personId] ??= []).add(e);
-    }
-    final onTap = widget.onTap;
+    final tallies = talliesBy(ledger.entries, (e) => e.personId);
     return ListView.builder(
       itemCount: people.length,
       itemBuilder: (context, index) {
@@ -87,10 +81,10 @@ class _PeopleLedgerViewState extends State<PeopleLedgerView> {
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: TallyLine(
-            tally: tallyOf(entries[person.id] ?? const []),
+            tally: tallies[person.id] ?? tallyOf(const []),
             wording: TallyWording.person,
           ),
-          onTap: onTap == null ? null : () => onTap(person),
+          onTap: onTap == null ? null : () => onTap!(person),
         );
       },
     );

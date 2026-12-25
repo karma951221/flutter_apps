@@ -201,6 +201,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('맞는 사람이 없어요'), findsOneWidget);
     });
+
+    testWidgets('다른 칸에 갔다 와도 찾던 말이 남는다', (tester) async {
+      await pumpGiveAndTake(tester, seed: seedBasic);
+      await tapText(tester, '사람');
+      await tester.enterText(field('이름 · 번호로 찾기'), '민수');
+      await tester.pumpAndSettle();
+      await tapText(tester, '유형');
+      await tapText(tester, '사람');
+      expect(find.widgetWithText(TextField, '민수'), findsOneWidget);
+      expect(rowOf('영희'), findsNothing);
+    });
   });
 
   group('유형', () {
@@ -389,13 +400,13 @@ void main() {
         await tester.tapAt(const Offset(5, 5));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-        find.text(l10n.walkGiveTypeWedding),
-        -100,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.walkGiveTypeWedding));
-      await tester.pumpAndSettle();
+          find.text(l10n.walkGiveTypeWedding),
+          -100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.walkGiveTypeWedding));
+        await tester.pumpAndSettle();
         expect(find.byType(TypeEventsPage), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
