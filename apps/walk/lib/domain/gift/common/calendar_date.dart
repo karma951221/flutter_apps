@@ -36,6 +36,13 @@ class CalendarDate implements Comparable<CalendarDate> {
   /// 기기 시각대의 자정. 날짜 고르기에 넘길 때 쓴다.
   DateTime toLocalDateTime() => DateTime(year, month, day);
 
+  /// [other] 가 뒤면 양수. UTC 로 센다 — 기기 시각으로 빼면 서머타임이 낀 구간에서 하루가 밀린다.
+  int daysTo(CalendarDate other) => DateTime.utc(
+    other.year,
+    other.month,
+    other.day,
+  ).difference(DateTime.utc(year, month, day)).inDays;
+
   String toIso() =>
       '${year.toString().padLeft(4, '0')}-'
       '${month.toString().padLeft(2, '0')}-'

@@ -20,4 +20,9 @@ void main() {
       ..sort();
     expect(dates.first, CalendarDate(2026, 12, 31));
   });
+
+  test('날수 차이는 뒤의 날짜면 양수다', () {
+    expect(CalendarDate(2026, 2, 28).daysTo(CalendarDate(2026, 3, 1)), 1);
+    expect(CalendarDate(2026, 3, 1).daysTo(CalendarDate(2026, 2, 28)), -1);
+  });
 }
