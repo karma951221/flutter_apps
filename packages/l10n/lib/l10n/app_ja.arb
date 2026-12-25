@@ -2627,7 +2627,7 @@
   "walkGiveEntryHint": "記録をタップすると編集できます",
   "walkGiveAddPerson": "人を追加",
   "walkGiveEventEmpty": "まだ誰も記録していません",
-  "walkGivePersonEmpty": "まだやり取りはありません",
+  "walkGivePersonEmpty": "まだやりとりはありません",
   "walkGiveEventNew": "行事を作る",
   "walkGiveEventEdit": "行事を編集",
   "walkGiveEventDeleteTitle": "「{name}」を削除しますか？",

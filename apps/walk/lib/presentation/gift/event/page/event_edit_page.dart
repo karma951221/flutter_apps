@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../../domain/gift/ledger/policy/ledger_validator.dart';
 import '../../common/event_label.dart';
@@ -15,6 +16,7 @@ import '../../common/widget/form_scaffold.dart';
 import '../../common/widget/gift_choice_chips.dart';
 import '../../common/widget/gift_text_field.dart';
 import '../../common/widget/loadable_view.dart';
+import '../../entry/widget/event_type_chips.dart';
 import '../../person/widget/person_ref_picker.dart';
 import '../cubit/event_edit_cubit.dart';
 
@@ -95,6 +97,16 @@ class _EventFormState extends State<_EventForm> {
     if (isAuto) _title.text = _autoTitle(_cubit.state);
   }
 
+  Future<Result<EventType>> _addType(
+    String name, {
+    required List<String> shownNames,
+  }) async {
+    final isAuto = _title.text == _autoTitle(_cubit.state);
+    final result = await _cubit.addType(name, shownNames: shownNames);
+    if (mounted && isAuto) _title.text = _autoTitle(_cubit.state);
+    return result;
+  }
+
   Future<void> _pickDate() async {
     final date = await pickCalendarDate(context, _cubit.state.date);
     if (date != null && mounted) _change(() => _cubit.selectDate(date));
@@ -169,12 +181,11 @@ class _EventFormState extends State<_EventForm> {
               padding: EdgeInsets.zero,
             ),
           Text(l10n.walkGiftType, style: labelStyle),
-          GiftChoiceChips<String>(
-            options: [
-              for (final t in state.types) (value: t.id, label: t.label(l10n)),
-            ],
+          EventTypeChips(
+            types: state.types,
             selected: state.typeId,
             onSelected: (id) => _change(() => _cubit.selectType(id)),
+            onAdd: _addType,
           ),
           if (state.needsOwner) ...[
             Text(l10n.walkGiveOwner, style: labelStyle),

@@ -301,14 +301,8 @@ class EntryEditCubit extends Cubit<EntryEditState>
     final result = await _ledger.addType(name, shownNames: shownNames);
     if (result case Ok(:final value) when !isClosed) {
       // 흐름이 알려 오기 전에도 고른 유형이 칩에 있어야 한다.
-      if (state.ledger case Loaded(
-        value: final ledger,
-      ) when !ledger.types.any((t) => t.id == value.id)) {
-        emit(
-          state.copyWith(
-            ledger: Loaded(ledger.copyWith(types: [...ledger.types, value])),
-          ),
-        );
+      if (state.ledger case Loaded(value: final ledger)) {
+        emit(state.copyWith(ledger: Loaded(ledger.withType(value))));
       }
       selectType(value.id);
     }

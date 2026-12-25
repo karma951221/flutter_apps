@@ -146,6 +146,27 @@ void main() {
       expectInRow('민수', '내가 받은 것(생일) 2025 선물2025\n2024 선물2024\n외 1건');
     });
 
+    testWidgets('긴 물건 이름은 줄이고 금액과 "외 1건"은 그대로 보인다', (tester) async {
+      await openDetail(tester, (app) async {
+        for (final year in [2023, 2024, 2025]) {
+          await app.addEntry(
+            '민수',
+            direction: received,
+            type: birthday,
+            item: '가' * 200,
+            amount: year,
+            on: CalendarDate(year, 3, 2),
+          );
+        }
+        return (await app.addEntry('민수', type: birthday, amount: 1)).eventId;
+      });
+      final short = '${'가' * 20}…';
+      expectInRow(
+        '민수',
+        '내가 받은 것(생일) 2025 $short · 2,025원\n2024 $short · 2,024원\n외 1건',
+      );
+    });
+
     testWidgets('명절은 연도를 붙이고, 주고받은 것이 섞이면 나눠 보인다', (tester) async {
       await openDetail(tester, (app) async {
         final on = CalendarDate(2026, 2, 17);
@@ -286,6 +307,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('새 유형을 만들면 바로 골라지고, 겹치면 까닭을 보인다', (tester) async {
+      final app = await openNew(tester);
+      await tapText(tester, '새 유형');
+      await tester.enterText(field('유형 이름'), '생일');
+      await tapText(tester, '만들기');
+      expect(field('유형 이름'), findsOneWidget);
+      await tester.enterText(field('유형 이름'), '환갑');
+      await tapText(tester, '만들기');
+      expect(field('유형 이름'), findsNothing);
+      expect(isSelected(tester, '환갑'), isTrue);
+      expect(titleIn(tester), '내 환갑');
+      await tapText(tester, '저장');
+      final ledger = await app.readLedger();
+      expect(ledger.typeOf(ledger.events.single).name, '환갑');
+    });
+
     testWidgets('이름은 50자까지 적힌다', (tester) async {
       await openNew(tester);
       await tester.enterText(field('행사 이름'), '가' * 60);
@@ -299,6 +336,17 @@ void main() {
       expect(find.text('적던 것을 버릴까요?'), findsOneWidget);
       await tapText(tester, '취소');
       await tapText(tester, '결혼');
+      await goBack(tester);
+      expect(form, findsNothing);
+    });
+
+    testWidgets('다른 사람을 골랐다가 내 행사로 돌아오면 바로 닫힌다', (tester) async {
+      await openNew(tester);
+      await tapText(tester, '다른 사람 행사');
+      await tester.enterText(field('이름 · 번호로 찾기'), '민수');
+      await tester.pumpAndSettle();
+      await tapText(tester, "'민수' 새로 추가");
+      await tapText(tester, '내 행사');
       await goBack(tester);
       expect(form, findsNothing);
     });

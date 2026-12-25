@@ -262,6 +262,20 @@ void main() {
       expect(right.right, lessThanOrEqualTo(360));
       await tester.scrollUntilVisible(find.text('가' * 12), 200);
       expect(tester.takeException(), isNull);
+      await tapMenu(tester, l10n.walkGiftDelete);
+      expect(tester.takeException(), isNull);
+      // 이름이 길면 제목도 본문과 함께 민다. 버튼은 늘 화면 안에 있다.
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(find.text(l10n.commonCancel)).bottom,
+        lessThan(640),
+      );
     });
   }
 }

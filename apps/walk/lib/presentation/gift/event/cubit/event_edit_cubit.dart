@@ -100,7 +100,9 @@ class EventEditCubit extends Cubit<EventEditState> {
   bool get hasChanges =>
       state.typeId != _opened.typeId ||
       state.owner != _opened.owner ||
-      state.ownerPerson != _opened.ownerPerson ||
+      // 내 행사로 돌아와도 고른 사람은 남겨 두지만 저장되지는 않는다.
+      (state.owner == EventOwner.person &&
+          state.ownerPerson != _opened.ownerPerson) ||
       state.date != _opened.date;
 
   Future<void> load() async {
@@ -144,6 +146,21 @@ class EventEditCubit extends Cubit<EventEditState> {
           ? next
           : next.copyWith(owner: EventOwner.none, ownerPerson: null),
     );
+  }
+
+  /// 새 유형을 만들고 바로 고른다. [shownNames] 는 기본 유형의 지금 언어 이름.
+  Future<Result<EventType>> addType(
+    String name, {
+    required List<String> shownNames,
+  }) async {
+    final result = await _ledger.addType(name, shownNames: shownNames);
+    if (result case Ok(:final value) when !isClosed) {
+      if (state.ledger case Loaded(value: final ledger)) {
+        emit(state.copyWith(ledger: Loaded(ledger.withType(value))));
+      }
+      selectType(value.id);
+    }
+    return result;
   }
 
   void selectOwner(EventOwner owner) => emit(state.copyWith(owner: owner));

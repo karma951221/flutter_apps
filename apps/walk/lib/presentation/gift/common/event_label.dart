@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
@@ -63,9 +64,13 @@ String sideLabel(AppLocalizations l10n, Side side) {
   ].join(' · ');
 }
 
+/// 한 줄에 여러 건을 적을 때 물건 이름을 줄이는 길이. 뒤의 금액과 "외 1건"이 밀려나지 않게 한다.
+const _itemMaxLength = 20;
+
 /// 한 건에 주고받은 것. "80,000원" · "핸드크림" · "핸드크림 · 50,000원".
 String entryLabel(AppLocalizations l10n, GiftEntry entry) => [
-  ?entry.item,
+  if (entry.item?.characters case final item?)
+    item.length > _itemMaxLength ? '${item.take(_itemMaxLength)}…' : '$item',
   if (entry.amount case final amount?) formatWon(l10n, amount),
 ].join(' · ');
 

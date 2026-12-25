@@ -20,7 +20,7 @@ import '../../person/widget/person_ref_picker.dart';
 import '../cubit/entry_edit_cubit.dart';
 import '../widget/counterpart_banner.dart';
 import '../widget/event_choice_sheet.dart';
-import '../widget/event_type_sheet.dart';
+import '../widget/event_type_chips.dart';
 
 /// 기록 적기([entryId] 가 null) · 고치기.
 class EntryEditPage extends StatelessWidget {
@@ -223,21 +223,11 @@ class _EntryFormState extends State<_EntryForm> {
     ),
     if (!state.isEventFixed) ...[
       Text(l10n.walkGiftType, style: Theme.of(context).textTheme.labelLarge),
-      GiftChoiceChips<String>(
-        options: [
-          for (final t in state.types) (value: t.id, label: t.label(l10n)),
-        ],
+      EventTypeChips(
+        types: state.types,
         selected: state.typeId,
         onSelected: _cubit.selectType,
-        trailing: ActionChip(
-          avatar: const Icon(Icons.add),
-          label: Text(l10n.walkGiftNewType),
-          onPressed: () => showEventTypeSheet(
-            context,
-            onSubmit: (name) =>
-                _cubit.addType(name, shownNames: shownBuiltinTypeNames(l10n)),
-          ),
-        ),
+        onAdd: _cubit.addType,
       ),
     ],
     GiftTextField(

@@ -41,6 +41,11 @@ class Ledger with _$Ledger {
     return null;
   }
 
+  /// 막 만든 [type] 을 넣는다. 다시 읽기 전에도 고를 수 있어야 한다.
+  Ledger withType(EventType type) => types.any((t) => t.id == type.id)
+      ? this
+      : copyWith(types: [...types, type]);
+
   List<GiftEntry> entriesOf(String eventId) => [
     for (final e in entries)
       if (e.eventId == eventId) e,

@@ -8617,7 +8617,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveEventEmpty => 'まだ誰も記録していません';
 
   @override
-  String get walkGivePersonEmpty => 'まだやり取りはありません';
+  String get walkGivePersonEmpty => 'まだやりとりはありません';
 
   @override
   String get walkGiveEventNew => '行事を作る';

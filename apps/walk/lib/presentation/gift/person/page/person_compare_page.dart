@@ -123,6 +123,7 @@ class PersonComparePage extends StatelessWidget {
           ? l10n.walkGiftIrreversible
           : l10n.walkGiftPersonDeleteBody(count),
       confirmLabel: l10n.walkGiftDelete,
+      scrollable: true,
     );
     if (!confirmed) return;
     final result = await cubit.deletePerson(
