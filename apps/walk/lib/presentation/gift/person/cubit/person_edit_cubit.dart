@@ -4,7 +4,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../domain/gift/person/entity/person.dart';
 import '../../../../domain/gift/person/entity/person_draft.dart';
-import '../../../../domain/gift/person/entity/relation.dart';
 import '../../../../domain/gift/person/usecase/person_use_case.dart';
 import '../../common/loadable.dart';
 
@@ -12,11 +11,9 @@ part 'person_edit_cubit.freezed.dart';
 
 @freezed
 class PersonEditState with _$PersonEditState {
-  /// 고칠 사람. 새 사람이면 null 을 읽은 것으로 둔다.
+  /// 고칠 사람.
   @override
-  final Loadable<Person?> initial;
-  @override
-  final Relation relation;
+  final Loadable<Person> initial;
   @override
   final bool isSaving;
 
@@ -26,36 +23,26 @@ class PersonEditState with _$PersonEditState {
 
   const PersonEditState({
     this.initial = const Loading(),
-    this.relation = Relation.other,
     this.isSaving = false,
     this.phoneOwner,
   });
 }
 
 class PersonEditCubit extends Cubit<PersonEditState> {
-  PersonEditCubit(this._people, {this.personId})
-    : super(
-        PersonEditState(
-          initial: personId == null ? const Loaded(null) : const Loading(),
-        ),
-      ) {
+  PersonEditCubit(this._people, {required this.personId})
+    : super(const PersonEditState()) {
     load();
   }
 
   final PersonUseCase _people;
-  final String? personId;
+  final String personId;
 
   Future<void> load() async {
-    final id = personId;
-    if (id == null) return;
     emit(state.copyWith(initial: const Loading()));
-    final result = await _people.get(id);
+    final result = await _people.get(personId);
     if (isClosed) return;
     emit(switch (result) {
-      Ok(:final value?) => state.copyWith(
-        initial: Loaded(value),
-        relation: value.relation,
-      ),
+      Ok(:final value?) => state.copyWith(initial: Loaded(value)),
       Ok() => state.copyWith(
         initial: const LoadFailed(
           Failure.notFound(failureCode: FailureCode.targetNotFound),
@@ -65,9 +52,6 @@ class PersonEditCubit extends Cubit<PersonEditState> {
     });
   }
 
-  void selectRelation(Relation relation) =>
-      emit(state.copyWith(relation: relation));
-
   void phoneChanged() {
     if (state.phoneOwner != null) emit(state.copyWith(phoneOwner: null));
   }
@@ -76,18 +60,11 @@ class PersonEditCubit extends Cubit<PersonEditState> {
   Future<Result<Person>?> save({
     required String name,
     required String phone,
-    required String memo,
   }) async {
     if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true, phoneOwner: null));
     final result = await _people.save(
-      PersonDraft(
-        id: personId,
-        name: name,
-        phone: phone,
-        relation: state.relation,
-        memo: memo,
-      ),
+      PersonDraft(id: personId, name: name, phone: phone),
     );
     Person? owner;
     if (result case Err(

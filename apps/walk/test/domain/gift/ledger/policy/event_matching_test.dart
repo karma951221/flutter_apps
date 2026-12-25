@@ -4,7 +4,7 @@ import 'package:walk/domain/gift/ledger/entity/event_choice.dart';
 import 'package:walk/domain/gift/ledger/entity/event_type.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
 import 'package:walk/domain/gift/ledger/policy/event_matching.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 import 'ledger_fixtures.dart';
 

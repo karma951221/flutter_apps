@@ -7,7 +7,7 @@ import 'package:walk/domain/gift/ledger/entity/ledger.dart';
 import 'package:walk/domain/gift/ledger/entity/person_ref.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 import 'gift_fakes.dart';
 

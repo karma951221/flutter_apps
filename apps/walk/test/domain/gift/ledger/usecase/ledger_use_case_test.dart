@@ -11,8 +11,7 @@ import 'package:walk/domain/gift/ledger/entity/ledger.dart';
 import 'package:walk/domain/gift/ledger/entity/person_ref.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/person/entity/relation.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 import '../../../../support/gift_fakes.dart';
 
@@ -72,10 +71,7 @@ void main() {
       expect(l.entries.single, e);
       expect((e.amount, e.item, e.memo), (100000, '화환', null));
       final who = l.people.single;
-      expect(
-        (who.name, who.phone, who.relation),
-        ('민수', '01012345678', Relation.other),
-      );
+      expect((who.name, who.phone), ('민수', '01012345678'));
       final event = l.eventOf(e);
       expect(
         (event.owner, event.ownerPersonId, event.title, event.occurredOn),
@@ -148,13 +144,7 @@ void main() {
     test('기록 쓰기가 실패하면 사람도 행사도 남지 않는다', () async {
       final now = app.clock.now();
       final result = await app.ledgerRepository.saveEntry((
-        newPerson: Person(
-          id: 'p',
-          name: '민수',
-          relation: Relation.other,
-          createdAt: now,
-          updatedAt: now,
-        ),
+        newPerson: Person(id: 'p', name: '민수', createdAt: now, updatedAt: now),
         updatedPerson: null,
         newEvent: GiftEvent(
           id: 'e',
@@ -188,7 +178,7 @@ void main() {
 
     test('고른 사람이나 고치던 기록이 그사이 지워졌으면 targetNotFound', () async {
       final gone = await person('민수');
-      okOf(await app.people.delete(gone.id));
+      okOf(await app.ledger.deletePerson(gone.id, titleOf: (_) => ''));
       for (final d in [
         draft(person: PersonRef.existing(gone), amount: 1),
         draft(person: contact('민수', '01012345678', fill: gone.id), amount: 1),

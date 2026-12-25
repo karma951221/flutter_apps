@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/gift/ledger/entity/event_type.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
 import 'package:walk/domain/gift/ledger/policy/comparison.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 import 'ledger_fixtures.dart';
 

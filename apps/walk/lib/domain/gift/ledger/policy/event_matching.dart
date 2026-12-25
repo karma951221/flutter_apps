@@ -1,5 +1,5 @@
 import '../../common/calendar_date.dart';
-import '../../record/entity/direction.dart';
+import '../entity/direction.dart';
 import '../entity/event_choice.dart';
 import '../entity/event_type.dart';
 import '../entity/gift_event.dart';

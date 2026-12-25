@@ -2498,12 +2498,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureRecordPersonRequired => '相手を選んでください';
 
   @override
-  String get failureRecordTitleLength => '名前は1〜200文字で入力してください';
-
-  @override
-  String get failureRecordAmountRequired => '金額を入力してください';
-
-  @override
   String get failureRecordTypeNameLength => '種類の名前は1〜12文字で入力してください';
 
   @override
@@ -2514,24 +2508,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
-
-  @override
-  String get failureRecordTypeLastVisible => '少なくとも1つの種類を表示してください';
-
-  @override
-  String get failureNoteBodyLength => 'メモは1〜200文字で入力してください';
-
-  @override
-  String get failureIdeaAlreadyRecorded => 'このアイデアは記録済みです';
-
-  @override
-  String get failureOccasionDateInvalid => '日付を確認してください';
-
-  @override
-  String get failureOccasionTitleRequired => '記念日の名前は1〜30文字で入力してください';
-
-  @override
-  String get failureOccasionBirthdayTaken => '誕生日は1人につき1つまでです';
 
   @override
   String get failureGiveEntryEmpty => '金額か品物の名前を入力してください';
@@ -8207,13 +8183,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkAiModeOpenChat => '会話履歴・全画面';
 
   @override
-  String get walkToolsTabGift => 'ギフト';
-
-  @override
-  String get walkGiftSegmentRecords => '記録';
-
-  @override
-  String get walkGiftSegmentPeople => '人';
+  String get walkToolsTabGift => 'やりとり';
 
   @override
   String get walkGiftNewRecord => '記録する';
@@ -8226,39 +8196,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkGiftReceived => 'もらった';
-
-  @override
-  String get walkGiftRelationFamily => '家族';
-
-  @override
-  String get walkGiftRelationPartner => '恋人';
-
-  @override
-  String get walkGiftRelationFriend => '友だち';
-
-  @override
-  String get walkGiftRelationWork => '職場';
-
-  @override
-  String get walkGiftRelationOther => 'その他';
-
-  @override
-  String get walkGiftTypeGift => '贈り物';
-
-  @override
-  String get walkGiftTypeCongratulation => 'ご祝儀';
-
-  @override
-  String get walkGiftTypeCondolence => '香典';
-
-  @override
-  String get walkGiftTypeAllowance => 'お小遣い';
-
-  @override
-  String get walkGiftAll => 'すべて';
-
-  @override
-  String get walkGiftAllTypes => 'すべての種類';
 
   @override
   String walkGiftWon(String amount) {
@@ -8274,42 +8211,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String walkGiftYear(String year) {
-    return '$year年';
-  }
-
-  @override
-  String get walkGiftRecordsEmpty => 'まだ記録がありません';
-
-  @override
-  String get walkGiftRecordsEmptyHint => 'あげた贈り物やもらったご祝儀を書いておきましょう。';
-
-  @override
-  String get walkGiftRecordsNoMatch => '該当する記録がありません';
-
-  @override
-  String get walkGiftPersonRecords => 'やり取りの記録';
-
-  @override
-  String get walkGiftPersonRecordsEmpty => 'まだ記録がありません。あげたもの・もらったものを書いてみましょう。';
-
-  @override
-  String get walkGiftPeopleEmpty => 'まだ誰も登録していません';
-
-  @override
-  String get walkGiftPeopleEmptyHint => '贈り物やご祝儀をやり取りした人から始めましょう。';
-
-  @override
   String get walkGiftPeopleNoMatch => '該当する人がいません';
-
-  @override
-  String get walkGiftImportContacts => '連絡先から取り込む';
-
-  @override
-  String get walkGiftCreatePerson => '自分で登録する';
-
-  @override
-  String get walkGiftPersonNew => '人を登録';
 
   @override
   String get walkGiftPersonEdit => '人を編集';
@@ -8321,31 +8223,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiftName => '名前';
 
   @override
-  String get walkGiftNameOptional => '名前（任意）';
-
-  @override
   String get walkGiftTitleHint => '例: ハンドドリップセット';
 
   @override
   String get walkGiftPhone => '電話番号（任意）';
 
   @override
-  String get walkGiftRelation => '関係';
-
-  @override
   String get walkGiftMemo => 'メモ（任意）';
 
   @override
   String get walkGiftAmount => '金額';
-
-  @override
-  String get walkGiftAmountOptional => '金額（任意）';
-
-  @override
-  String get walkGiftReason => 'きっかけ（任意）';
-
-  @override
-  String get walkGiftReasonHint => '例: 結婚式、誕生日、引っ越し祝い';
 
   @override
   String walkGiftPhoneTaken(String name) {
@@ -8386,9 +8273,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiftPickPerson => '人を選ぶ';
 
   @override
-  String get walkGiftPersonFixed => '人は変更できません';
-
-  @override
   String get walkGiftType => '種類';
 
   @override
@@ -8398,46 +8282,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiftSaveAndAdd => '保存して続けて追加';
 
   @override
-  String walkGiftSavedNotice(String name, int count) {
-    return '$nameさんを記録しました · 今回$count件';
-  }
-
-  @override
   String get walkGiftPickerTitle => '誰とのやり取りですか？';
-
-  @override
-  String get walkGiftTypeSheetHint => '品物かお金かは作った後に変更できません。';
 
   @override
   String get walkGiftTypeName => '種類の名前';
 
   @override
-  String get walkGiftTypeNameHint => '例: お見舞い、出産祝い';
-
-  @override
   String get walkGiftCreate => '作成';
-
-  @override
-  String get walkGiftThing => '品物';
-
-  @override
-  String get walkGiftThingHint => '名前は必須、金額は任意です';
-
-  @override
-  String get walkGiftCash => 'お金';
-
-  @override
-  String get walkGiftCashHint => '金額は必須、名前は任意です';
-
-  @override
-  String walkGiftImported(int count) {
-    return '$count人を取り込みました';
-  }
-
-  @override
-  String walkGiftImportedSkipped(int count, int skipped) {
-    return '$count人を取り込みました。$skipped人は登録済みか番号が重複したため飛ばしました';
-  }
 
   @override
   String get walkGiftContactsEmpty => '連絡先が空です';
@@ -8446,84 +8297,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiftContactsNoMatch => '該当する連絡先がありません';
 
   @override
-  String get walkGiftContactsDenied => '連絡先を表示できません';
-
-  @override
   String get walkGiftContactsDeniedHint => '選んだ人の名前と番号だけをこの端末に保存します。';
 
   @override
   String get walkGiftAllowInSettings => '設定で許可する';
 
   @override
-  String get walkGiftAllowAgain => 'もう一度許可する';
-
-  @override
-  String get walkGiftImportPick => '取り込む人を選んでください';
-
-  @override
-  String walkGiftImportCount(int count) {
-    return '$count人を取り込む';
-  }
-
-  @override
   String get walkGiftNoPhone => '番号なし';
 
   @override
-  String get walkGiftRegistered => '登録済み';
-
-  @override
-  String get walkGiftIdeas => 'アイデア';
-
-  @override
-  String get walkGiftIdeasEmpty => '思いついた贈り物を書いておくと、あげたときにそのまま記録になります。';
-
-  @override
-  String get walkGiftIdeaAdd => 'アイデアを追加';
-
-  @override
-  String get walkGiftIdeaEdit => 'アイデアを編集';
-
-  @override
-  String get walkGiftIdeaGave => 'あげました';
-
-  @override
-  String get walkGiftTastes => '好み';
-
-  @override
-  String get walkGiftTastesEmpty => '好きなもの・苦手なもの・サイズを一行ずつ書いておきましょう。';
-
-  @override
-  String get walkGiftTasteAdd => '好みを追加';
-
-  @override
-  String get walkGiftTasteEdit => '好みを編集';
-
-  @override
-  String get walkGiftNoteLike => '好き';
-
-  @override
-  String get walkGiftNoteDislike => '苦手';
-
-  @override
-  String get walkGiftNoteSize => 'サイズ';
-
-  @override
-  String get walkGiftNoteBody => '一行メモ';
-
-  @override
-  String get walkGiftNoteLikeHint => '例: 酸味のあるコーヒー豆';
-
-  @override
-  String get walkGiftNoteDislikeHint => '例: 香りの強いもの';
-
-  @override
-  String get walkGiftNoteSizeHint => '例: 靴 24cm';
-
-  @override
-  String get walkGiftNoteDeleteTitle => 'このメモを削除しますか？';
-
-  @override
-  String get walkBackupAreaGift => 'ギフト';
+  String get walkBackupAreaGift => 'やりとり';
 
   @override
   String walkBackupCountGift(int people, int records) {

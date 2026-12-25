@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../record/entity/direction.dart';
+import '../entity/direction.dart';
 import '../entity/gift_entry.dart';
 
 part 'tally.freezed.dart';

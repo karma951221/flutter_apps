@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../record/entity/direction.dart';
+import 'direction.dart';
 import 'event_choice.dart';
 import 'person_ref.dart';
 

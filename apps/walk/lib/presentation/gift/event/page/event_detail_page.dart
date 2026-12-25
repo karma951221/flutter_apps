@@ -12,7 +12,7 @@ import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/comparison.dart';
 import '../../../../domain/gift/ledger/policy/tally.dart';
 import '../../../../domain/gift/person/entity/person.dart';
-import '../../../../domain/gift/record/entity/direction.dart';
+import '../../../../domain/gift/ledger/entity/direction.dart';
 import '../../common/event_label.dart';
 import '../../common/format.dart';
 import '../../common/loadable.dart';

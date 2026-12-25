@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../record/entity/direction.dart';
+import '../entity/direction.dart';
 import '../entity/event_type.dart';
 import '../entity/gift_entry.dart';
 import '../entity/ledger.dart';

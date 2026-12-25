@@ -94,11 +94,8 @@ import '../../data/gift/database/gift_database.dart' as _i842;
 import '../../data/gift/gift_module.dart' as _i803;
 import '../../data/gift/ledger/drift_ledger_repository.dart' as _i542;
 import '../../data/gift/ledger/prefs_last_event_type_store.dart' as _i23;
-import '../../data/gift/note/drift_note_repository.dart' as _i0;
 import '../../data/gift/person/drift_person_repository.dart' as _i553;
 import '../../data/gift/person/flutter_contacts_source.dart' as _i951;
-import '../../data/gift/record/drift_record_repository.dart' as _i657;
-import '../../data/gift/record/drift_record_type_repository.dart' as _i290;
 import '../../data/location/background_location_access.dart' as _i159;
 import '../../data/location/channel_location_recorder.dart' as _i620;
 import '../../data/location/database/location_database.dart' as _i121;
@@ -237,15 +234,9 @@ import '../../domain/gift/ledger/repository/last_event_type_store.dart'
     as _i1009;
 import '../../domain/gift/ledger/repository/ledger_repository.dart' as _i352;
 import '../../domain/gift/ledger/usecase/ledger_use_case.dart' as _i754;
-import '../../domain/gift/note/repository/note_repository.dart' as _i918;
-import '../../domain/gift/note/usecase/note_use_case.dart' as _i711;
 import '../../domain/gift/person/repository/contact_source.dart' as _i606;
 import '../../domain/gift/person/repository/person_repository.dart' as _i793;
 import '../../domain/gift/person/usecase/person_use_case.dart' as _i217;
-import '../../domain/gift/record/repository/record_repository.dart' as _i87;
-import '../../domain/gift/record/repository/record_type_repository.dart'
-    as _i295;
-import '../../domain/gift/record/usecase/record_use_case.dart' as _i929;
 import '../../domain/life_review/life_ai.dart' as _i396;
 import '../../domain/life_review/life_facts_reader.dart' as _i1058;
 import '../../domain/location/recorder/location_recorder.dart' as _i993;
@@ -561,9 +552,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i872.ReviewStore>(
       () => _i115.PrefsReviewStore(gh<_i460.SharedPreferences>()),
     );
-    gh.lazySingleton<_i87.RecordRepository>(
-      () => _i657.DriftRecordRepository(gh<_i842.GiftDatabase>()),
-    );
     gh.lazySingleton<_i1004.ChatModelRegistry>(
       () => _i1037.VendorChatModelRegistry(
         gh<_i645.AnthropicChatModel>(),
@@ -594,9 +582,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i300.DiaryPreferences>(
       () => _i383.PrefsDiaryPreferences(gh<_i460.SharedPreferences>()),
-    );
-    gh.lazySingleton<_i918.NoteRepository>(
-      () => _i0.DriftNoteRepository(gh<_i842.GiftDatabase>()),
     );
     gh.lazySingleton<_i142.PlaceRepository>(
       () => _i265.PrefsPlaceRepository(gh<_i460.SharedPreferences>()),
@@ -698,12 +683,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceNamer>(),
       ),
     );
-    gh.lazySingleton<_i295.RecordTypeRepository>(
-      () => _i290.DriftRecordTypeRepository(
-        gh<_i842.GiftDatabase>(),
-        gh<_i494.Clock>(),
-      ),
-    );
     gh.lazySingleton<_i980.TodoRepository>(
       () => _i820.DriftTodoRepository(gh<_i444.ScheduleDatabase>()),
       dispose: _i820.disposeTodoRepository,
@@ -797,13 +776,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i659.AiFillSettings>(
       () => _i101.PrefsAiFillSettings(gh<_i460.SharedPreferences>()),
-    );
-    gh.lazySingleton<_i711.NoteUseCase>(
-      () => _i711.NoteUseCase(
-        gh<_i918.NoteRepository>(),
-        gh<_i494.IdGenerator>(),
-        gh<_i494.Clock>(),
-      ),
     );
     gh.lazySingleton<_i296.AlarmRepository>(
       () => _i1.PrefsAlarmRepository(gh<_i460.SharedPreferences>()),
@@ -1116,14 +1088,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i553.AlarmTools>(
       () => _i553.AlarmTools(gh<_i873.AlarmUseCase>()),
-    );
-    gh.lazySingleton<_i929.RecordUseCase>(
-      () => _i929.RecordUseCase(
-        gh<_i87.RecordRepository>(),
-        gh<_i295.RecordTypeRepository>(),
-        gh<_i494.IdGenerator>(),
-        gh<_i494.Clock>(),
-      ),
     );
     gh.lazySingleton<_i567.DiaryUseCase>(
       () => _i567.DiaryUseCase(

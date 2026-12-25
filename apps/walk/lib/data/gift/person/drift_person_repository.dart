@@ -41,10 +41,6 @@ class DriftPersonRepository implements PersonRepository {
       _byName().watch().toResults(_toPeople);
 
   @override
-  Stream<Result<Person?>> watchById(String id) =>
-      _byId(id).watchSingleOrNull().toResults(_toPerson);
-
-  @override
   Future<Result<List<Person>>> getAll() =>
       guardDb(() async => _toPeople(await _byName().get()));
 
@@ -62,12 +58,8 @@ class DriftPersonRepository implements PersonRepository {
   );
 
   @override
-  Future<Result<void>> insertAll(List<Person> people) => guardDb(
-    () => _db.transaction(() async {
-      for (final person in people) {
-        await _db.into(_db.people).insert(personToCompanion(person));
-      }
-    }),
+  Future<Result<void>> insert(Person person) => guardDb(
+    () => _db.into(_db.people).insert(personToCompanion(person)),
     onError: _phoneTaken,
   );
 
@@ -78,16 +70,5 @@ class DriftPersonRepository implements PersonRepository {
       _db.people,
     )..where((t) => t.id.equals(person.id))).write(personToCompanion(person)),
     onError: _phoneTaken,
-  );
-
-  @override
-  Future<Result<void>> delete(String id) => guardDb(
-    () => (_db.delete(_db.people)..where((t) => t.id.equals(id))).go(),
-  );
-
-  @override
-  Future<Result<int>> recordCount(String id) => guardDb(
-    () =>
-        _db.giftRecords.count(where: (t) => t.personId.equals(id)).getSingle(),
   );
 }

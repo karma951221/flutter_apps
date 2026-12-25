@@ -1,26 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
-import 'package:walk/domain/gift/record/entity/builtin_record_types.dart';
-import 'package:walk/domain/gift/record/entity/record_type.dart';
 import 'package:walk/presentation/gift/common/format.dart';
 
 void main() {
   final ko = lookupAppLocalizations(const Locale('ko'));
-  final en = lookupAppLocalizations(const Locale('en'));
-
-  test('기본 유형은 화면 언어로, 이름을 바꾼 유형은 그 이름으로', () {
-    const gift = RecordType(
-      id: BuiltinRecordTypes.gift,
-      name: '선물',
-      isCash: false,
-      isBuiltin: true,
-      sortOrder: 0,
-    );
-    expect(gift.label(ko), '선물');
-    expect(gift.label(en), 'Gift');
-    expect(gift.copyWith(name: '생일 선물').label(en), '생일 선물');
-  });
 
   test('세 자리마다 쉼표', () {
     expect(formatWon(ko, 0), '0원');

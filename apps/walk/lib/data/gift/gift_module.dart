@@ -11,7 +11,7 @@ import 'person/contacts_permission_source.dart';
 /// getIt.reset · 테스트 해제 때 DB 를 닫는다.
 FutureOr<void> disposeGiftDatabase(GiftDatabase db) => db.close();
 
-/// 선물장부(도구 › 선물)의 DB 와 권한.
+/// 도구 › 주고받기의 DB 와 권한.
 @module
 abstract class GiftModule {
   /// `gift.sqlite`. 기능별 DB — 백업 · 복원이 DB 단위다.

@@ -12,7 +12,7 @@ import 'package:walk/domain/gift/ledger/entity/ledger.dart';
 import 'package:walk/domain/gift/ledger/entity/person_ref.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
 import 'package:walk/presentation/gift/event/page/event_detail_page.dart';
 import 'package:walk/presentation/gift/event/page/type_events_page.dart';
@@ -117,7 +117,7 @@ void main() {
 
   group('행사', () {
     testWidgets('열면 행사가 먼저, 새 날짜순 · 연도별', (tester) async {
-      await pumpGiveAndTake(tester, seed: seedBasic);
+      await pumpGift(tester, seed: seedBasic);
       final tops = [
         for (final text in ['2026년', '민수 결혼', '지연 생일', '2025년', '내 결혼'])
           topOf(tester, text),
@@ -130,7 +130,7 @@ void main() {
     });
 
     testWidgets('맨 위 합계는 모든 기록의 나감 · 들어옴이고 사람 · 유형에는 없다', (tester) async {
-      await pumpGiveAndTake(tester, seed: seedBasic);
+      await pumpGift(tester, seed: seedBasic);
       expect(find.text('나간 것 100,000원 · 물건 1개'), findsOneWidget);
       expect(find.text('들어온 것 130,000원'), findsOneWidget);
       for (final segment in ['사람', '유형']) {
@@ -141,7 +141,7 @@ void main() {
     });
 
     testWidgets('나감과 들어옴이 섞인 명절은 둘 다 보인다', (tester) async {
-      await pumpGiveAndTake(
+      await pumpGift(
         tester,
         seed: (app) async {
           final on = CalendarDate(2026, 2, 17);
@@ -160,12 +160,12 @@ void main() {
     });
 
     testWidgets('물건 한 건이면 이름을 보인다', (tester) async {
-      await pumpGiveAndTake(tester, seed: seedBasic);
+      await pumpGift(tester, seed: seedBasic);
       expectInRow('지연 생일', ['나감 핸드크림']);
     });
 
     testWidgets('기록 없는 행사도 보인다', (tester) async {
-      await pumpGiveAndTake(
+      await pumpGift(
         tester,
         seed: (app) => addEvent(app, '집들이 잔치', CalendarDate(2026, 5, 1)),
       );
@@ -177,7 +177,7 @@ void main() {
 
   group('사람', () {
     testWidgets('이름순, 준 것 · 받은 것, 번호 일부로 찾기', (tester) async {
-      await pumpGiveAndTake(
+      await pumpGift(
         tester,
         seed: (app) async {
           await addPerson(app, '지연');
@@ -207,7 +207,7 @@ void main() {
     });
 
     testWidgets('다른 칸에 갔다 와도 찾던 말이 남는다', (tester) async {
-      await pumpGiveAndTake(tester, seed: seedBasic);
+      await pumpGift(tester, seed: seedBasic);
       await tapText(tester, '사람');
       await tester.enterText(field('이름 · 번호로 찾기'), '민수');
       await tester.pumpAndSettle();
@@ -220,7 +220,7 @@ void main() {
 
   group('유형', () {
     testWidgets('합계, 누르면 그 유형의 행사만', (tester) async {
-      await pumpGiveAndTake(tester, seed: seedBasic);
+      await pumpGift(tester, seed: seedBasic);
       await tapText(tester, '유형');
       expectInRow('결혼', ['나감 100,000원', '들어옴 130,000원']);
       expectInRow('생일', ['나감 핸드크림', '들어옴 –']);
@@ -238,14 +238,14 @@ void main() {
     });
 
     testWidgets('행사가 없는 유형은 빈 안내', (tester) async {
-      await pumpGiveAndTake(tester);
+      await pumpGift(tester);
       await tapText(tester, '유형');
       await tapText(tester, '장례');
       expect(find.text('아직 행사가 없어요'), findsOneWidget);
     });
 
     testWidgets('사용자 유형을 길게 누르면 이름 바꾸기 · 지우기, 기본 유형은 아무 일도 없다', (tester) async {
-      final app = await pumpGiveAndTake(
+      final app = await pumpGift(
         tester,
         seed: (app) async =>
             okOf(await app.ledger.addType('집들이', shownNames: [])),
@@ -282,7 +282,7 @@ void main() {
 
     testWidgets('행사가 있는 유형은 지울 수 없다고 알린다', (tester) async {
       late EventType type;
-      final app = await pumpGiveAndTake(
+      final app = await pumpGift(
         tester,
         seed: (app) async {
           type = okOf(await app.ledger.addType('집들이', shownNames: []));
@@ -308,7 +308,7 @@ void main() {
   });
 
   testWidgets('비었으면 "주고받은 것을 적어 보세요"와 [기록 적기]', (tester) async {
-    await pumpGiveAndTake(tester);
+    await pumpGift(tester);
     expect(find.text('주고받은 것을 적어 보세요'), findsOneWidget);
     await tapText(tester, '사람');
     expect(find.text('주고받은 것을 적어 보세요'), findsOneWidget);
@@ -319,7 +319,7 @@ void main() {
 
   testWidgets('민수를 민석으로 고치면 자동 행사는 "민석 결혼", 이름을 붙인 행사는 그대로', (tester) async {
     late Person minsu;
-    final app = await pumpGiveAndTake(
+    final app = await pumpGift(
       tester,
       seed: (app) async {
         minsu = await addPerson(app, '민수');
@@ -353,7 +353,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final l10n = lookupAppLocalizations(locale);
         final long = '긴이름' * 10;
-        await pumpGiveAndTake(
+        await pumpGift(
           tester,
           size: const Size(360, 640),
           locale: locale,
@@ -419,7 +419,7 @@ void main() {
 
   testWidgets('이름은 한 줄로 줄인다', (tester) async {
     final long = '긴이름' * 10;
-    await pumpGiveAndTake(
+    await pumpGift(
       tester,
       size: const Size(360, 640),
       seed: (app) =>

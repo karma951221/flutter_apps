@@ -7,7 +7,7 @@ import 'package:walk/domain/gift/ledger/entity/event_type.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_entry.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
 import 'package:walk/domain/gift/ledger/policy/tally.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 import 'package:walk/presentation/gift/common/event_label.dart';
 
 void main() {

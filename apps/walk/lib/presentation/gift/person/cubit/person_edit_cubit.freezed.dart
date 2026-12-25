@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PersonEditState {
 
- Loadable<Person?> get initial; Relation get relation; bool get isSaving; Person? get phoneOwner;
+ Loadable<Person> get initial; bool get isSaving; Person? get phoneOwner;
 /// Create a copy of PersonEditState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $PersonEditStateCopyWith<PersonEditState> get copyWith => _$PersonEditStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonEditState&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.relation, relation) || other.relation == relation)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.phoneOwner, phoneOwner) || other.phoneOwner == phoneOwner));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonEditState&&(identical(other.initial, initial) || other.initial == initial)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.phoneOwner, phoneOwner) || other.phoneOwner == phoneOwner));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,initial,relation,isSaving,phoneOwner);
+int get hashCode => Object.hash(runtimeType,initial,isSaving,phoneOwner);
 
 @override
 String toString() {
-  return 'PersonEditState(initial: $initial, relation: $relation, isSaving: $isSaving, phoneOwner: $phoneOwner)';
+  return 'PersonEditState(initial: $initial, isSaving: $isSaving, phoneOwner: $phoneOwner)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $PersonEditStateCopyWith<$Res>  {
   factory $PersonEditStateCopyWith(PersonEditState value, $Res Function(PersonEditState) _then) = _$PersonEditStateCopyWithImpl;
 @useResult
 $Res call({
- Loadable<Person?> initial, Relation relation, bool isSaving, Person? phoneOwner
+ Loadable<Person> initial, bool isSaving, Person? phoneOwner
 });
 
 
@@ -62,11 +62,10 @@ class _$PersonEditStateCopyWithImpl<$Res>
 
 /// Create a copy of PersonEditState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? initial = null,Object? relation = null,Object? isSaving = null,Object? phoneOwner = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? initial = null,Object? isSaving = null,Object? phoneOwner = freezed,}) {
   return _then(PersonEditState(
 initial: null == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
-as Loadable<Person?>,relation: null == relation ? _self.relation : relation // ignore: cast_nullable_to_non_nullable
-as Relation,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
+as Loadable<Person>,isSaving: null == isSaving ? _self.isSaving : isSaving // ignore: cast_nullable_to_non_nullable
 as bool,phoneOwner: freezed == phoneOwner ? _self.phoneOwner : phoneOwner // ignore: cast_nullable_to_non_nullable
 as Person?,
   ));

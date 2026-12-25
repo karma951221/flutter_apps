@@ -2,14 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/domain/gift/person/entity/contact_candidate.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
-import 'package:walk/domain/gift/person/entity/relation.dart';
 import 'package:walk/domain/gift/person/policy/contact_matching.dart';
 
 Person person(String id, String name, [String? phone]) => Person(
   id: id,
   name: name,
   phone: phone,
-  relation: Relation.other,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );
@@ -43,10 +41,7 @@ void main() {
     });
 
     test('번호 없는 연락처는 번호 없는 같은 이름이다', () {
-      final people = [
-        person('a', '고모', '01011112222'),
-        person('b', '이모'),
-      ];
+      final people = [person('a', '고모', '01011112222'), person('b', '이모')];
       expect(match(contact('고모'), people).registeredPersonId, isNull);
       expect(match(contact('이모'), people).registeredPersonId, 'b');
     });

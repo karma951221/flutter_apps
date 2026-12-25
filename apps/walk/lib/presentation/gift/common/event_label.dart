@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/gift/common/text.dart';
 import '../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../domain/gift/ledger/entity/gift_event.dart';
@@ -69,8 +69,10 @@ const _itemMaxLength = 20;
 
 /// 한 건에 주고받은 것. "80,000원" · "핸드크림" · "핸드크림 · 50,000원".
 String entryLabel(AppLocalizations l10n, GiftEntry entry) => [
-  if (entry.item?.characters case final item?)
-    item.length > _itemMaxLength ? '${item.take(_itemMaxLength)}…' : '$item',
+  if (entry.item case final item?)
+    textLength(item) > _itemMaxLength
+        ? '${truncateText(item, _itemMaxLength)}…'
+        : item,
   if (entry.amount case final amount?) formatWon(l10n, amount),
 ].join(' · ');
 

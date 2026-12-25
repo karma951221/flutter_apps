@@ -716,7 +716,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         ToolsSection.schedule => '일정',
         ToolsSection.weather => '날씨',
         ToolsSection.translate => '번역',
-        ToolsSection.gift => '선물',
+        ToolsSection.gift => '주고받기',
       }}',
     ShellTab.log =>
       '기록 › ${switch (_logSection) {
@@ -914,7 +914,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   );
                 },
               ),
-              // 알람 · 일기 · 일정 · 선물의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 알람 · 일기 · 일정 · 주고받기의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
               // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
               floatingActionButton: switch (_tab) {
                 ShellTab.tools when _toolsSection == ToolsSection.alarm =>

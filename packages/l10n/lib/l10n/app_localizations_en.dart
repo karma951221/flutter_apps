@@ -2698,12 +2698,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureRecordPersonRequired => 'Choose a person';
 
   @override
-  String get failureRecordTitleLength => 'Enter a name of 1 to 200 characters';
-
-  @override
-  String get failureRecordAmountRequired => 'Enter an amount';
-
-  @override
   String get failureRecordTypeNameLength =>
       'Enter a type name of 1 to 12 characters';
 
@@ -2716,27 +2710,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failureRecordTypeBuiltin =>
       'Built-in types can\'t be changed or deleted';
-
-  @override
-  String get failureRecordTypeLastVisible =>
-      'At least one type must stay visible';
-
-  @override
-  String get failureNoteBodyLength => 'Enter a note of 1 to 200 characters';
-
-  @override
-  String get failureIdeaAlreadyRecorded => 'This idea is already recorded';
-
-  @override
-  String get failureOccasionDateInvalid => 'Check the date';
-
-  @override
-  String get failureOccasionTitleRequired =>
-      'Enter a name of 1 to 30 characters';
-
-  @override
-  String get failureOccasionBirthdayTaken =>
-      'Each person can have only one birthday';
 
   @override
   String get failureGiveEntryEmpty => 'Enter an amount or an item name';
@@ -8943,12 +8916,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkToolsTabGift => 'Gifts';
 
   @override
-  String get walkGiftSegmentRecords => 'Records';
-
-  @override
-  String get walkGiftSegmentPeople => 'People';
-
-  @override
   String get walkGiftNewRecord => 'Add record';
 
   @override
@@ -8959,39 +8926,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkGiftReceived => 'Received';
-
-  @override
-  String get walkGiftRelationFamily => 'Family';
-
-  @override
-  String get walkGiftRelationPartner => 'Partner';
-
-  @override
-  String get walkGiftRelationFriend => 'Friend';
-
-  @override
-  String get walkGiftRelationWork => 'Work';
-
-  @override
-  String get walkGiftRelationOther => 'Other';
-
-  @override
-  String get walkGiftTypeGift => 'Gift';
-
-  @override
-  String get walkGiftTypeCongratulation => 'Congratulatory money';
-
-  @override
-  String get walkGiftTypeCondolence => 'Condolence money';
-
-  @override
-  String get walkGiftTypeAllowance => 'Pocket money';
-
-  @override
-  String get walkGiftAll => 'All';
-
-  @override
-  String get walkGiftAllTypes => 'All types';
 
   @override
   String walkGiftWon(String amount) {
@@ -9007,45 +8941,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String walkGiftYear(String year) {
-    return '$year';
-  }
-
-  @override
-  String get walkGiftRecordsEmpty => 'No records yet';
-
-  @override
-  String get walkGiftRecordsEmptyHint =>
-      'Note down gifts you gave or money you received.';
-
-  @override
-  String get walkGiftRecordsNoMatch => 'No matching records';
-
-  @override
-  String get walkGiftPersonRecords => 'Given and received';
-
-  @override
-  String get walkGiftPersonRecordsEmpty =>
-      'No records yet. Add something you gave or received.';
-
-  @override
-  String get walkGiftPeopleEmpty => 'No people yet';
-
-  @override
-  String get walkGiftPeopleEmptyHint =>
-      'Start with someone you exchanged a gift with.';
-
-  @override
   String get walkGiftPeopleNoMatch => 'No matching people';
-
-  @override
-  String get walkGiftImportContacts => 'Import from contacts';
-
-  @override
-  String get walkGiftCreatePerson => 'Add manually';
-
-  @override
-  String get walkGiftPersonNew => 'New person';
 
   @override
   String get walkGiftPersonEdit => 'Edit person';
@@ -9057,31 +8953,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiftName => 'Name';
 
   @override
-  String get walkGiftNameOptional => 'Name (optional)';
-
-  @override
   String get walkGiftTitleHint => 'e.g. pour-over set';
 
   @override
   String get walkGiftPhone => 'Phone (optional)';
 
   @override
-  String get walkGiftRelation => 'Relationship';
-
-  @override
   String get walkGiftMemo => 'Memo (optional)';
 
   @override
   String get walkGiftAmount => 'Amount';
-
-  @override
-  String get walkGiftAmountOptional => 'Amount (optional)';
-
-  @override
-  String get walkGiftReason => 'Occasion (optional)';
-
-  @override
-  String get walkGiftReasonHint => 'e.g. wedding, birthday';
 
   @override
   String walkGiftPhoneTaken(String name) {
@@ -9128,9 +9009,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiftPickPerson => 'Choose a person';
 
   @override
-  String get walkGiftPersonFixed => 'The person can\'t be changed';
-
-  @override
   String get walkGiftType => 'Type';
 
   @override
@@ -9140,62 +9018,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiftSaveAndAdd => 'Save and add another';
 
   @override
-  String walkGiftSavedNotice(String name, int count) {
-    return 'Saved $name · $count so far';
-  }
-
-  @override
   String get walkGiftPickerTitle => 'Who was it with?';
-
-  @override
-  String get walkGiftTypeSheetHint =>
-      'You can\'t switch between item and money later.';
 
   @override
   String get walkGiftTypeName => 'Type name';
 
   @override
-  String get walkGiftTypeNameHint => 'e.g. baby ring, hospital visit';
-
-  @override
   String get walkGiftCreate => 'Create';
-
-  @override
-  String get walkGiftThing => 'Item';
-
-  @override
-  String get walkGiftThingHint => 'Name is required, amount is optional';
-
-  @override
-  String get walkGiftCash => 'Money';
-
-  @override
-  String get walkGiftCashHint => 'Amount is required, name is optional';
-
-  @override
-  String walkGiftImported(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imported $count people',
-      one: 'Imported 1 person',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String walkGiftImportedSkipped(int count, int skipped) {
-    return 'Imported $count. Skipped $skipped already added or sharing a number';
-  }
 
   @override
   String get walkGiftContactsEmpty => 'Your contacts are empty';
 
   @override
   String get walkGiftContactsNoMatch => 'No matching contacts';
-
-  @override
-  String get walkGiftContactsDenied => 'Can\'t access contacts';
 
   @override
   String get walkGiftContactsDeniedHint =>
@@ -9205,83 +9040,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiftAllowInSettings => 'Allow in settings';
 
   @override
-  String get walkGiftAllowAgain => 'Allow access';
-
-  @override
-  String get walkGiftImportPick => 'Choose people to import';
-
-  @override
-  String walkGiftImportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Import $count people',
-      one: 'Import 1 person',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get walkGiftNoPhone => 'No number';
 
   @override
-  String get walkGiftRegistered => 'Added';
-
-  @override
-  String get walkGiftIdeas => 'Ideas';
-
-  @override
-  String get walkGiftIdeasEmpty =>
-      'Jot down gift ideas and turn them into records when you give them.';
-
-  @override
-  String get walkGiftIdeaAdd => 'Add idea';
-
-  @override
-  String get walkGiftIdeaEdit => 'Edit idea';
-
-  @override
-  String get walkGiftIdeaGave => 'I gave this';
-
-  @override
-  String get walkGiftTastes => 'Tastes';
-
-  @override
-  String get walkGiftTastesEmpty =>
-      'Note likes, dislikes and sizes, one line each.';
-
-  @override
-  String get walkGiftTasteAdd => 'Add taste';
-
-  @override
-  String get walkGiftTasteEdit => 'Edit taste';
-
-  @override
-  String get walkGiftNoteLike => 'Likes';
-
-  @override
-  String get walkGiftNoteDislike => 'Dislikes';
-
-  @override
-  String get walkGiftNoteSize => 'Size';
-
-  @override
-  String get walkGiftNoteBody => 'One-line note';
-
-  @override
-  String get walkGiftNoteLikeHint => 'e.g. bright, acidic coffee';
-
-  @override
-  String get walkGiftNoteDislikeHint => 'e.g. strong scents';
-
-  @override
-  String get walkGiftNoteSizeHint => 'e.g. shoes 240 mm';
-
-  @override
-  String get walkGiftNoteDeleteTitle => 'Delete this note?';
-
-  @override
-  String get walkBackupAreaGift => 'Gifts';
+  String get walkBackupAreaGift => 'Give & Take';
 
   @override
   String walkBackupCountGift(int people, int records) {

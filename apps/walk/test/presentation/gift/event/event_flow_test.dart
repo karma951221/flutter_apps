@@ -5,7 +5,7 @@ import 'package:walk/domain/gift/common/calendar_date.dart';
 import 'package:walk/domain/gift/ledger/entity/event_choice.dart';
 import 'package:walk/domain/gift/ledger/entity/event_type.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
 import 'package:walk/presentation/gift/event/page/event_detail_page.dart';
 import 'package:walk/presentation/gift/event/page/event_edit_page.dart';

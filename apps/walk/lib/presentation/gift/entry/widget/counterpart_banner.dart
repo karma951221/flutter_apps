@@ -5,7 +5,7 @@ import 'package:l10n/l10n.dart';
 import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/comparison.dart';
-import '../../../../domain/gift/record/entity/direction.dart';
+import '../../../../domain/gift/ledger/entity/direction.dart';
 import '../../common/event_label.dart';
 
 /// 같은 유형으로 반대쪽에서 오간 지난 기록. 차액이나 갚으라는 말은 하지 않는다.

@@ -21,9 +21,9 @@ import 'package:walk/domain/settings/repository/settings_repository.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/alarm/cubit/alarm_list_cubit.dart';
 import 'package:walk/presentation/alarm/page/alarm_list_page.dart';
-import 'package:walk/domain/gift/person/usecase/person_use_case.dart';
-import 'package:walk/domain/gift/record/usecase/record_use_case.dart';
-import 'package:walk/presentation/gift/home/page/gift_page.dart';
+import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
+import 'package:walk/presentation/gift/event/page/event_edit_page.dart';
+import 'package:walk/presentation/gift/home/page/give_and_take_page.dart';
 import 'package:walk/presentation/map/cubit/map_record_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
@@ -83,7 +83,7 @@ class _NoHolidays implements HolidayCalendar {
       const HolidaySource.bundled(firstYear: 2026, lastYear: 2027);
 }
 
-/// 상단 탭이 다섯(번역 2026-12-18 · 선물 2026-12-25)이라 en · 360dp · 1.3배에서 약 0.7배까지 준다. 사용자 결정으로
+/// 상단 탭이 다섯(번역 2026-12-18 · 주고받기 2026-12-25)이라 en · 360dp · 1.3배에서 약 0.7배까지 준다. 사용자 결정으로
 /// 도구 탭만 하한을 낮춘다(기록 탭은 기본 0.8 그대로).
 const toolsTabsMinScale = 0.65;
 
@@ -313,10 +313,10 @@ void main() {
   });
 
   testWidgets(
-    '도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 · 선물 — 지도 · 걷기는 기록 탭에 있다',
+    '도구 상단 탭은 앱바 제목 자리의 텍스트 알람 · 일정 · 날씨 · 번역 · 주고받기 — 지도 · 걷기는 기록 탭에 있다',
     (tester) async {
       await pump(tester);
-      expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역', '선물']);
+      expect(topTabLabels(tester), ['알람', '일정', '날씨', '번역', '주고받기']);
       // 기록 탭과 같은 모양 — 아이콘 · 탭바 없이 앱바 한 줄.
       expect(
         find.descendant(of: find.byType(TopTabs), matching: find.byType(Icon)),
@@ -352,9 +352,15 @@ void main() {
     expect(find.text('날씨'), findsOneWidget);
   });
 
-  for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
+  for (final (locale, name) in const [
+    (Locale('ko'), '주고받기'),
+    // Give & Take 는 이 폭에서 하한 아래로 줄어 탭에만 짧은 이름을 쓴다.
+    (Locale('en'), 'Gifts'),
+    (Locale('ja'), 'やりとり'),
+  ]) {
     testWidgets('360dp · 글자 1.3배에서 상단 탭 라벨이 잘리지 않는다($locale)', (tester) async {
       await pump(tester, locale: locale);
+      expect(topTabLabels(tester).last, name);
       await tester.binding.setSurfaceSize(const Size(360, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -511,29 +517,21 @@ void main() {
     }
   });
 
-  group('선물 상단 탭', () {
-    late TestApp gift;
-    setUp(() {
-      gift = TestApp();
-      getIt
-        ..registerSingleton<PersonUseCase>(gift.people)
-        ..registerSingleton<RecordUseCase>(gift.records);
-      addTearDown(gift.close);
-    });
+  testWidgets('주고받기를 누르면 첫 화면이, ⋮ 의 행사 만들기를 누르면 그 화면이 열린다', (tester) async {
+    final gift = TestApp();
+    getIt.registerSingleton<LedgerUseCase>(gift.ledger);
+    addTearDown(gift.close);
+    final shell = await pump(tester);
+    await tester.tap(find.text('주고받기'));
+    await tester.pumpAndSettle();
+    expect(shell.section.value, ToolsSection.gift);
+    expect(find.byType(GiveAndTakePage), findsOneWidget);
 
-    testWidgets('누르면 선물 화면과 사람을 등록하는 ⋮ 가 보인다', (tester) async {
-      final shell = await pump(tester);
-      await tester.tap(find.text('선물'));
-      await tester.pumpAndSettle();
-      expect(shell.section.value, ToolsSection.gift);
-      expect(find.byType(GiftPage), findsOneWidget);
-      expect(find.text('아직 등록한 사람이 없어요'), findsOneWidget);
-
-      await tester.tap(find.byIcon(Icons.more_vert));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('menu-gift-import')), findsOneWidget);
-      expect(find.byKey(const Key('menu-gift-create')), findsOneWidget);
-    });
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('행사 만들기'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EventEditPage), findsOneWidget);
   });
 
   group('일정 ⋮', () {

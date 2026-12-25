@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'relation.dart';
-
 part 'person.freezed.dart';
 
 @freezed
@@ -15,10 +13,6 @@ class Person with _$Person {
   @override
   final String? phone;
   @override
-  final Relation relation;
-  @override
-  final String? memo;
-  @override
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
@@ -27,8 +21,6 @@ class Person with _$Person {
     required this.id,
     required this.name,
     this.phone,
-    required this.relation,
-    this.memo,
     required this.createdAt,
     required this.updatedAt,
   });

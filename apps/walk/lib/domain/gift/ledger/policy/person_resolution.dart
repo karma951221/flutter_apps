@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 
 import '../../common/text.dart';
 import '../../person/entity/person.dart';
-import '../../person/entity/relation.dart';
 import '../../person/policy/person_validator.dart';
 import '../../person/policy/phone_number.dart';
 import '../entity/person_ref.dart';
@@ -41,7 +40,6 @@ Result<ResolvedPerson> resolvePerson(
       id: ids.newId(),
       name: name,
       phone: phone,
-      relation: Relation.other,
       createdAt: now,
       updatedAt: now,
     );

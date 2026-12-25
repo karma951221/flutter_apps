@@ -1,6 +1,5 @@
 import 'package:core/core.dart';
 
-import '../../../common/text.dart';
 import '../../entity/person.dart';
 import '../../entity/person_draft.dart';
 import '../../policy/person_validator.dart';
@@ -51,13 +50,11 @@ class SavePersonScenario {
       id: previous?.id ?? _ids.newId(),
       name: draft.name.trim(),
       phone: phone,
-      relation: draft.relation,
-      memo: blankToNull(draft.memo),
       createdAt: previous?.createdAt ?? now,
       updatedAt: now,
     );
     final saved = previous == null
-        ? await _people.insertAll([person])
+        ? await _people.insert(person)
         : await _people.update(person);
     return switch (saved) {
       Ok() => Ok(person),

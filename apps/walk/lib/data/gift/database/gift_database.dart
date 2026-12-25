@@ -2,27 +2,12 @@ import 'package:drift/drift.dart';
 
 import '../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../domain/gift/ledger/entity/gift_event.dart';
-import '../../../domain/gift/note/entity/note_kind.dart';
-import '../../../domain/gift/occasion/entity/occasion_kind.dart';
-import '../../../domain/gift/person/entity/relation.dart';
-import '../../../domain/gift/record/entity/builtin_record_types.dart';
-import '../../../domain/gift/record/entity/direction.dart';
+import '../../../domain/gift/ledger/entity/direction.dart';
 import 'tables.dart';
 
 part 'gift_database.g.dart';
 
-@DriftDatabase(
-  tables: [
-    People,
-    EventTypes,
-    GiftEvents,
-    GiftEntries,
-    RecordTypes,
-    GiftRecords,
-    Notes,
-    Occasions,
-  ],
-)
+@DriftDatabase(tables: [People, EventTypes, GiftEvents, GiftEntries])
 class GiftDatabase extends _$GiftDatabase {
   GiftDatabase(super.executor);
 
@@ -62,16 +47,6 @@ class GiftDatabase extends _$GiftDatabase {
           EventTypesCompanion.insert(
             id: seed.id,
             name: seed.name,
-            isBuiltin: const Value(true),
-            sortOrder: index,
-          ),
-      ]);
-      b.insertAll(recordTypes, [
-        for (final (index, seed) in BuiltinRecordTypes.seeds.indexed)
-          RecordTypesCompanion.insert(
-            id: seed.id,
-            name: seed.name,
-            isCash: seed.isCash,
             isBuiltin: const Value(true),
             sortOrder: index,
           ),

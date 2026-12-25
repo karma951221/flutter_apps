@@ -2501,12 +2501,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureRecordPersonRequired => '누구와 주고받았는지 골라 주세요';
 
   @override
-  String get failureRecordTitleLength => '이름을 1~200자로 적어 주세요';
-
-  @override
-  String get failureRecordAmountRequired => '금액을 적어 주세요';
-
-  @override
   String get failureRecordTypeNameLength => '유형 이름을 1~12자로 적어 주세요';
 
   @override
@@ -2517,24 +2511,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
-
-  @override
-  String get failureRecordTypeLastVisible => '유형이 하나는 보여야 해요';
-
-  @override
-  String get failureNoteBodyLength => '메모를 1~200자로 적어 주세요';
-
-  @override
-  String get failureIdeaAlreadyRecorded => '이미 기록한 아이디어예요';
-
-  @override
-  String get failureOccasionDateInvalid => '날짜를 확인해 주세요';
-
-  @override
-  String get failureOccasionTitleRequired => '기념일 이름을 1~30자로 적어 주세요';
-
-  @override
-  String get failureOccasionBirthdayTaken => '생일은 한 사람에 하나만 넣을 수 있어요';
 
   @override
   String get failureGiveEntryEmpty => '금액이나 물건 이름을 적어 주세요';
@@ -8223,13 +8199,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkAiModeOpenChat => '대화 기록 · 전체 화면';
 
   @override
-  String get walkToolsTabGift => '선물';
-
-  @override
-  String get walkGiftSegmentRecords => '기록';
-
-  @override
-  String get walkGiftSegmentPeople => '사람';
+  String get walkToolsTabGift => '주고받기';
 
   @override
   String get walkGiftNewRecord => '기록 적기';
@@ -8242,39 +8212,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkGiftReceived => '받았어요';
-
-  @override
-  String get walkGiftRelationFamily => '가족';
-
-  @override
-  String get walkGiftRelationPartner => '연인';
-
-  @override
-  String get walkGiftRelationFriend => '친구';
-
-  @override
-  String get walkGiftRelationWork => '직장';
-
-  @override
-  String get walkGiftRelationOther => '기타';
-
-  @override
-  String get walkGiftTypeGift => '선물';
-
-  @override
-  String get walkGiftTypeCongratulation => '축의금';
-
-  @override
-  String get walkGiftTypeCondolence => '부의금';
-
-  @override
-  String get walkGiftTypeAllowance => '용돈';
-
-  @override
-  String get walkGiftAll => '전체';
-
-  @override
-  String get walkGiftAllTypes => '모든 유형';
 
   @override
   String walkGiftWon(String amount) {
@@ -8290,42 +8227,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String walkGiftYear(String year) {
-    return '$year년';
-  }
-
-  @override
-  String get walkGiftRecordsEmpty => '아직 기록이 없어요';
-
-  @override
-  String get walkGiftRecordsEmptyHint => '준 선물, 받은 축의금처럼 기억해 둘 것을 적어 보세요.';
-
-  @override
-  String get walkGiftRecordsNoMatch => '맞는 기록이 없어요';
-
-  @override
-  String get walkGiftPersonRecords => '주고받은 기록';
-
-  @override
-  String get walkGiftPersonRecordsEmpty => '아직 기록이 없어요. 준 것이나 받은 것을 적어 보세요.';
-
-  @override
-  String get walkGiftPeopleEmpty => '아직 등록한 사람이 없어요';
-
-  @override
-  String get walkGiftPeopleEmptyHint => '선물이나 경조사비를 주고받은 사람부터 가져와 보세요.';
-
-  @override
   String get walkGiftPeopleNoMatch => '맞는 사람이 없어요';
-
-  @override
-  String get walkGiftImportContacts => '전화번호부에서 가져오기';
-
-  @override
-  String get walkGiftCreatePerson => '직접 등록하기';
-
-  @override
-  String get walkGiftPersonNew => '사람 등록';
 
   @override
   String get walkGiftPersonEdit => '사람 고치기';
@@ -8337,31 +8239,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiftName => '이름';
 
   @override
-  String get walkGiftNameOptional => '이름 (선택)';
-
-  @override
   String get walkGiftTitleHint => '예: 핸드드립 세트';
 
   @override
   String get walkGiftPhone => '전화번호 (선택)';
 
   @override
-  String get walkGiftRelation => '관계';
-
-  @override
   String get walkGiftMemo => '메모 (선택)';
 
   @override
   String get walkGiftAmount => '금액';
-
-  @override
-  String get walkGiftAmountOptional => '금액 (선택)';
-
-  @override
-  String get walkGiftReason => '계기 (선택)';
-
-  @override
-  String get walkGiftReasonHint => '예: 결혼식, 생일, 집들이';
 
   @override
   String walkGiftPhoneTaken(String name) {
@@ -8402,9 +8289,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiftPickPerson => '사람 고르기';
 
   @override
-  String get walkGiftPersonFixed => '사람은 바꿀 수 없어요';
-
-  @override
   String get walkGiftType => '유형';
 
   @override
@@ -8414,46 +8298,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiftSaveAndAdd => '저장하고 계속 추가';
 
   @override
-  String walkGiftSavedNotice(String name, int count) {
-    return '$name 님을 적었어요 · 이번에 $count건';
-  }
-
-  @override
   String get walkGiftPickerTitle => '누구와 주고받았나요?';
-
-  @override
-  String get walkGiftTypeSheetHint => '물건인지 돈인지는 만든 뒤 바꿀 수 없어요.';
 
   @override
   String get walkGiftTypeName => '유형 이름';
 
   @override
-  String get walkGiftTypeNameHint => '예: 돌반지, 병문안';
-
-  @override
   String get walkGiftCreate => '만들기';
-
-  @override
-  String get walkGiftThing => '물건';
-
-  @override
-  String get walkGiftThingHint => '이름을 꼭 적고 금액은 선택이에요';
-
-  @override
-  String get walkGiftCash => '돈';
-
-  @override
-  String get walkGiftCashHint => '금액을 꼭 적고 이름은 선택이에요';
-
-  @override
-  String walkGiftImported(int count) {
-    return '$count명을 가져왔어요';
-  }
-
-  @override
-  String walkGiftImportedSkipped(int count, int skipped) {
-    return '$count명을 가져왔어요. $skipped명은 이미 있거나 번호가 겹쳐 건너뛰었어요';
-  }
 
   @override
   String get walkGiftContactsEmpty => '전화번호부가 비어 있어요';
@@ -8462,84 +8313,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiftContactsNoMatch => '맞는 연락처가 없어요';
 
   @override
-  String get walkGiftContactsDenied => '연락처를 볼 수 없어요';
-
-  @override
   String get walkGiftContactsDeniedHint => '고른 사람의 이름과 번호만 이 폰에 저장해요.';
 
   @override
   String get walkGiftAllowInSettings => '설정에서 허용하기';
 
   @override
-  String get walkGiftAllowAgain => '다시 허용하기';
-
-  @override
-  String get walkGiftImportPick => '가져올 사람을 골라 주세요';
-
-  @override
-  String walkGiftImportCount(int count) {
-    return '$count명 가져오기';
-  }
-
-  @override
   String get walkGiftNoPhone => '번호 없음';
 
   @override
-  String get walkGiftRegistered => '등록됨';
-
-  @override
-  String get walkGiftIdeas => '아이디어';
-
-  @override
-  String get walkGiftIdeasEmpty => '떠오른 선물을 적어 두면 줄 때 바로 기록이 돼요.';
-
-  @override
-  String get walkGiftIdeaAdd => '아이디어 추가';
-
-  @override
-  String get walkGiftIdeaEdit => '아이디어 고치기';
-
-  @override
-  String get walkGiftIdeaGave => '선물했어요';
-
-  @override
-  String get walkGiftTastes => '취향';
-
-  @override
-  String get walkGiftTastesEmpty => '좋아하는 것, 싫어하는 것, 사이즈를 한 줄씩 적어 두세요.';
-
-  @override
-  String get walkGiftTasteAdd => '취향 추가';
-
-  @override
-  String get walkGiftTasteEdit => '취향 고치기';
-
-  @override
-  String get walkGiftNoteLike => '좋아함';
-
-  @override
-  String get walkGiftNoteDislike => '싫어함';
-
-  @override
-  String get walkGiftNoteSize => '사이즈';
-
-  @override
-  String get walkGiftNoteBody => '한 줄 메모';
-
-  @override
-  String get walkGiftNoteLikeHint => '예: 산미 있는 원두';
-
-  @override
-  String get walkGiftNoteDislikeHint => '예: 향이 센 것';
-
-  @override
-  String get walkGiftNoteSizeHint => '예: 신발 240';
-
-  @override
-  String get walkGiftNoteDeleteTitle => '메모를 지울까요?';
-
-  @override
-  String get walkBackupAreaGift => '선물';
+  String get walkBackupAreaGift => '주고받기';
 
   @override
   String walkBackupCountGift(int people, int records) {

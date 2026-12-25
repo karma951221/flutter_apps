@@ -3,12 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/gift/common/calendar_date.dart';
-import '../../../domain/gift/note/entity/note_kind.dart';
-import '../../../domain/gift/person/entity/relation.dart';
-import '../../../domain/gift/record/entity/builtin_record_types.dart';
-import '../../../domain/gift/record/entity/direction.dart';
-import '../../../domain/gift/record/entity/record_entry.dart';
-import '../../../domain/gift/record/entity/record_type.dart';
+import '../../../domain/gift/ledger/entity/direction.dart';
 
 String formatNumber(int value) =>
     value.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
@@ -24,59 +19,11 @@ String formatDate(AppLocalizations l10n, CalendarDate date) =>
 String formatMonthDay(AppLocalizations l10n, CalendarDate date) =>
     DateFormat.MMMd(l10n.localeName).format(date.toLocalDateTime());
 
-extension RelationLabel on Relation {
-  String label(AppLocalizations l10n) => switch (this) {
-    Relation.family => l10n.walkGiftRelationFamily,
-    Relation.partner => l10n.walkGiftRelationPartner,
-    Relation.friend => l10n.walkGiftRelationFriend,
-    Relation.work => l10n.walkGiftRelationWork,
-    Relation.other => l10n.walkGiftRelationOther,
-  };
-}
-
 extension DirectionLabel on Direction {
   String label(AppLocalizations l10n) => switch (this) {
     Direction.given => l10n.walkGiftGiven,
     Direction.received => l10n.walkGiftReceived,
   };
-}
-
-extension NoteKindLabel on NoteKind {
-  String label(AppLocalizations l10n) => switch (this) {
-    NoteKind.like => l10n.walkGiftNoteLike,
-    NoteKind.dislike => l10n.walkGiftNoteDislike,
-    NoteKind.size => l10n.walkGiftNoteSize,
-    NoteKind.idea => l10n.walkGiftIdeas,
-  };
-
-  String hint(AppLocalizations l10n) => switch (this) {
-    NoteKind.like => l10n.walkGiftNoteLikeHint,
-    NoteKind.dislike => l10n.walkGiftNoteDislikeHint,
-    NoteKind.size => l10n.walkGiftNoteSizeHint,
-    NoteKind.idea => l10n.walkGiftTitleHint,
-  };
-}
-
-extension RecordTypeLabel on RecordType {
-  /// 기본 유형은 DB 에 한국어 이름으로 들어 있다. 이름을 바꾸지 않았으면 화면 언어로 보인다.
-  String label(AppLocalizations l10n) {
-    final isOriginal = BuiltinRecordTypes.seeds.any(
-      (seed) => seed.id == id && seed.name == name,
-    );
-    if (!isOriginal) return name;
-    return switch (id) {
-      BuiltinRecordTypes.gift => l10n.walkGiftTypeGift,
-      BuiltinRecordTypes.congratulation => l10n.walkGiftTypeCongratulation,
-      BuiltinRecordTypes.condolence => l10n.walkGiftTypeCondolence,
-      BuiltinRecordTypes.allowance => l10n.walkGiftTypeAllowance,
-      _ => name,
-    };
-  }
-}
-
-extension RecordEntryLabel on RecordEntry {
-  /// 이름을 비운 돈 기록은 유형 이름으로 보인다.
-  String label(AppLocalizations l10n) => record.title ?? type.label(l10n);
 }
 
 /// 금액 칸. 숫자만 받고 세 자리마다 쉼표를 넣는다.

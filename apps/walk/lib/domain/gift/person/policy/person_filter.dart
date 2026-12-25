@@ -1,18 +1,4 @@
-import '../entity/person.dart';
-import '../entity/relation.dart';
-
 /// 이름(대소문자 무시) 또는 번호의 일부로 찾는다.
-List<Person> filterPeople(
-  List<Person> people, {
-  String query = '',
-  Relation? relation,
-}) => [
-  for (final person in people)
-    if ((relation == null || person.relation == relation) &&
-        matchesPersonQuery(person.name, person.phone, query))
-      person,
-];
-
 bool matchesPersonQuery(String name, String? phone, String query) {
   final text = query.trim().toLowerCase();
   if (text.isEmpty || name.toLowerCase().contains(text)) return true;

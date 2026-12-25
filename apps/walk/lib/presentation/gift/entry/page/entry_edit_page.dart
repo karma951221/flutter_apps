@@ -7,7 +7,7 @@ import 'package:l10n/l10n.dart';
 import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../../domain/gift/ledger/policy/ledger_validator.dart';
-import '../../../../domain/gift/record/entity/direction.dart';
+import '../../../../domain/gift/ledger/entity/direction.dart';
 import '../../common/event_label.dart';
 import '../../common/format.dart';
 import '../../common/loadable.dart';

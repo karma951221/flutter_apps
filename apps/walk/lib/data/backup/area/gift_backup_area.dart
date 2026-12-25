@@ -6,13 +6,11 @@ import '../../../domain/backup/backup_area_id.dart';
 import '../../../domain/backup/backup_area_source.dart';
 import '../../../domain/backup/backup_failure.dart';
 import '../../../domain/backup/restore_notice.dart';
-import '../../../domain/gift/common/calendar_date.dart';
-import '../../../domain/gift/note/entity/note_kind.dart';
-import '../../../domain/gift/occasion/entity/occasion_kind.dart';
-import '../../../domain/gift/person/entity/relation.dart';
-import '../../../domain/gift/record/entity/builtin_record_types.dart';
-import '../../../domain/gift/record/entity/direction.dart';
+import '../../../domain/gift/common/text.dart';
+import '../../../domain/gift/ledger/entity/event_type.dart';
+import '../../../domain/gift/ledger/entity/ledger.dart';
 import '../../gift/database/gift_database.dart';
+import '../../gift/database/mappers.dart';
 import 'area_io.dart';
 import 'drift_rows.dart';
 
@@ -21,7 +19,7 @@ const _dataFile = 'data.json';
 /// JSON 으로 옮긴 한 행의 대략 크기.
 const _bytesPerRow = 300;
 
-/// 선물장부 영역. `gift/data.json`(사람 · 유형 · 기록 · 메모 · 기념일 행)을 쓴다.
+/// 주고받기 영역. `gift/data.json`(사람 · 유형 · 행사 · 기록 행)을 쓴다.
 class GiftBackupArea implements BackupAreaSource {
   GiftBackupArea(this._db);
 
@@ -30,10 +28,9 @@ class GiftBackupArea implements BackupAreaSource {
   /// 가리키는 쪽이 뒤에 온다. 넣을 때는 이 순서로, 지울 때는 거꾸로.
   List<TableInfo<Table, dynamic>> get _tables => [
     _db.people,
-    _db.recordTypes,
-    _db.giftRecords,
-    _db.notes,
-    _db.occasions,
+    _db.eventTypes,
+    _db.giftEvents,
+    _db.giftEntries,
   ];
 
   Directory _areaDir(Directory root) => Directory('${root.path}/${id.name}');
@@ -47,7 +44,7 @@ class GiftBackupArea implements BackupAreaSource {
   @override
   Future<Map<String, int>> counts() async => {
     'people': await countRows(_db, _db.people),
-    'records': await countRows(_db, _db.giftRecords),
+    'records': await countRows(_db, _db.giftEntries),
   };
 
   @override
@@ -67,7 +64,7 @@ class GiftBackupArea implements BackupAreaSource {
     await writeAreaJson(out, _dataFile, data);
     return {
       'people': data[_db.people.actualTableName]!.length,
-      'records': data[_db.giftRecords.actualTableName]!.length,
+      'records': data[_db.giftEntries.actualTableName]!.length,
     };
   }
 
@@ -96,48 +93,53 @@ class GiftBackupArea implements BackupAreaSource {
     return data;
   }
 
-  /// 가리키는 행이 모두 있고, 이름으로 저장한 값과 날짜를 읽을 수 있는지.
+  /// 앱이 읽는 그대로 읽히고, 가리키는 행이 모두 있는지.
   bool _isSound(TableRows data) {
-    List<Map<String, Object?>> rows(TableInfo<Table, dynamic> table) =>
-        data[table.actualTableName]!;
-    Set<Object?> ids(TableInfo<Table, dynamic> table) => {
-      for (final r in rows(table)) r['id'],
-    };
-    bool named(List<Enum> values, Object? name) =>
-        values.any((v) => v.name == name);
-
-    final people = ids(_db.people);
-    final types = ids(_db.recordTypes);
-    final records = ids(_db.giftRecords);
-    return types.contains(BuiltinRecordTypes.gift) &&
-        rows(_db.people).every((r) => named(Relation.values, r['relation'])) &&
-        rows(_db.giftRecords).every(
-          (r) =>
-              people.contains(r['person_id']) &&
-              types.contains(r['type_id']) &&
-              named(Direction.values, r['direction']) &&
-              _isDate(r['occurred_on']),
+    final Ledger ledger;
+    try {
+      ledger = _read(data);
+    } on Object {
+      // 빠진 칸 · 모르는 이름 · 없는 날짜마다 던지는 것이 다르다.
+      return false;
+    }
+    final people = {for (final p in ledger.people) p.id};
+    final types = {for (final t in ledger.types) t.id};
+    final events = {for (final e in ledger.events) e.id};
+    return BuiltinEventTypes.seeds.every((seed) => types.contains(seed.id)) &&
+        ledger.events.every(
+          (e) =>
+              types.contains(e.typeId) &&
+              // 남의 행사인데 비어 있으면 주인을 지운 것이다.
+              (e.ownerPersonId == null || people.contains(e.ownerPersonId)),
         ) &&
-        rows(_db.notes).every(
-          (r) =>
-              people.contains(r['person_id']) &&
-              named(NoteKind.values, r['kind']) &&
-              (r['record_id'] == null || records.contains(r['record_id'])),
-        ) &&
-        rows(_db.occasions).every(
-          (r) =>
-              people.contains(r['person_id']) &&
-              named(OccasionKind.values, r['kind']),
+        ledger.entries.every(
+          (e) =>
+              events.contains(e.eventId) &&
+              people.contains(e.personId) &&
+              (e.amount != null || blankToNull(e.item ?? '') != null) &&
+              (e.amount == null || e.amount! > 0),
         );
   }
 
-  static bool _isDate(Object? value) {
-    if (value is! String) return false;
-    try {
-      CalendarDate.parse(value);
-      return true;
-    } on FormatException {
-      return false;
-    }
+  Ledger _read(TableRows data) {
+    List<Map<String, Object?>> rows(TableInfo<Table, dynamic> table) =>
+        data[table.actualTableName]!;
+    return Ledger(
+      people: [
+        for (final r in rows(_db.people)) personFromRow(_db.people.map(r)),
+      ],
+      types: [
+        for (final r in rows(_db.eventTypes))
+          eventTypeFromRow(_db.eventTypes.map(r)),
+      ],
+      events: [
+        for (final r in rows(_db.giftEvents))
+          eventFromRow(_db.giftEvents.map(r)),
+      ],
+      entries: [
+        for (final r in rows(_db.giftEntries))
+          entryFromRow(_db.giftEntries.map(r)),
+      ],
+    );
   }
 }

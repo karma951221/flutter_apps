@@ -14,7 +14,7 @@ import 'package:walk/domain/gift/ledger/entity/person_ref.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
 
 import '../../../support/gift_fakes.dart';

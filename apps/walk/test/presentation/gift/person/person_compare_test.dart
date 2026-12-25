@@ -4,7 +4,7 @@ import 'package:l10n/l10n.dart';
 import 'package:walk/domain/gift/common/calendar_date.dart';
 import 'package:walk/domain/gift/ledger/entity/event_choice.dart';
 import 'package:walk/domain/gift/ledger/entity/event_type.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
 import 'package:walk/presentation/gift/person/page/person_compare_page.dart';
 import 'package:walk/presentation/gift/person/page/person_edit_page.dart';

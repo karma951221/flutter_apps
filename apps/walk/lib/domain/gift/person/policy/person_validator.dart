@@ -6,7 +6,6 @@ import 'phone_number.dart';
 
 abstract final class PersonLimits {
   static const name = 30;
-  static const memo = 500;
 }
 
 /// 저장할 수 없으면 까닭을, 괜찮으면 null.

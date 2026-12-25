@@ -1,14 +1,11 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:walk/domain/gift/common/calendar_date.dart';
 import 'package:walk/domain/gift/person/entity/contact_candidate.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/person/entity/relation.dart';
-import 'package:walk/domain/gift/record/entity/builtin_record_types.dart';
-import 'package:walk/domain/gift/record/entity/record_draft.dart';
 
 import '../../../../support/gift_fakes.dart';
+import '../../../../support/ledger_seed.dart';
 
 void main() {
   late TestApp app;
@@ -16,15 +13,14 @@ void main() {
   tearDown(() => app.close());
 
   group('저장', () {
-    test('이름 · 번호를 다듬고 빈 칸은 null 로 둔다', () async {
+    test('이름 · 번호를 다듬는다', () async {
       final person = okOf(
         await app.people.save(
-          const PersonDraft(name: ' 민수 ', phone: '+82 10-1234-5678', memo: ' '),
+          const PersonDraft(name: ' 민수 ', phone: '+82 10-1234-5678'),
         ),
       );
       expect(person.name, '민수');
       expect(person.phone, '01012345678');
-      expect(person.memo, isNull);
       expect(okOf(await app.people.get(person.id)), person);
     });
 
@@ -76,32 +72,18 @@ void main() {
           const PersonDraft(name: '민수', phone: '010-1234-5678'),
         ),
       );
-      okOf(
-        await app.records.save(
-          RecordDraft(
-            personId: person.id,
-            typeId: BuiltinRecordTypes.congratulation,
-            amount: 100000,
-            occurredOn: CalendarDate(2026, 5, 2),
-          ),
-        ),
-      );
+      await app.addEntry('민수', amount: 100000);
       app.clock.value = app.clock.value.add(const Duration(days: 1));
 
       final edited = okOf(
         await app.people.save(
-          PersonDraft(
-            id: person.id,
-            name: '김민수',
-            phone: '010-1234-5678',
-            relation: Relation.friend,
-          ),
+          PersonDraft(id: person.id, name: '김민수', phone: '010-1234-5678'),
         ),
       );
 
       expect(edited.createdAt, person.createdAt);
       expect(edited.updatedAt, isNot(person.updatedAt));
-      expect(okOf(await app.people.recordCount(person.id)), 1);
+      expect((await app.readLedger()).entries.single.personId, person.id);
     });
 
     test('번호를 지우면 null 이 된다', () async {
@@ -183,37 +165,6 @@ void main() {
     test('이름 없는 연락처는 빼고 긴 이름은 자른다', () async {
       final list = await load([contact(' ', []), contact('긴' * 40, [])]);
       expect(list.single.name, '긴' * 30);
-    });
-  });
-
-  group('가져오기', () {
-    ContactCandidate pick(String name, String? phone) =>
-        ContactCandidate(contactId: name, name: name, phone: phone);
-
-    test('번호가 겹치면 먼저 고른 사람만 등록하고 나머지는 저장한다', () async {
-      final result = okOf(
-        await app.people.importContacts([
-          pick('엄마', '01011112222'),
-          pick('김영희', '01011112222'),
-          pick('민수', '01033334444'),
-        ]),
-      );
-      expect(result.people.map((p) => p.name), ['엄마', '민수']);
-      expect(result.skipped, 1);
-      expect(okOf(await app.personRepository.getAll()), hasLength(2));
-    });
-
-    test('목록을 띄운 사이 등록된 번호는 건너뛴다', () async {
-      okOf(
-        await app.people.save(
-          const PersonDraft(name: '민수', phone: '010-3333-4444'),
-        ),
-      );
-      final result = okOf(
-        await app.people.importContacts([pick('민수', '01033334444')]),
-      );
-      expect(result.people, isEmpty);
-      expect(result.skipped, 1);
     });
   });
 }

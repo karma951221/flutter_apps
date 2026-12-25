@@ -16,7 +16,7 @@ import '../../../../domain/gift/ledger/policy/comparison.dart';
 import '../../../../domain/gift/ledger/policy/event_matching.dart';
 import '../../../../domain/gift/ledger/repository/last_event_type_store.dart';
 import '../../../../domain/gift/ledger/usecase/ledger_use_case.dart';
-import '../../../../domain/gift/record/entity/direction.dart';
+import '../../../../domain/gift/ledger/entity/direction.dart';
 import '../../common/loadable.dart';
 import '../../common/person_ref_name.dart';
 

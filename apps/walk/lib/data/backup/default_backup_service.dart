@@ -61,7 +61,7 @@ class DefaultBackupService implements BackupService {
   final Future<int?> Function()? _freeBytes;
 
   /// 영역마다 읽을 수 있는 가장 낮은 스키마. 표를 갈아엎어 옛 데이터를 옮길 수 없는 영역만 든다 —
-  /// 그런 영역을 그대로 검증하면 백업 파일 전체가 거부된다. 선물장부는 2 에서 표가 바뀌었다.
+  /// 그런 영역을 그대로 검증하면 백업 파일 전체가 거부된다. 주고받기는 2 에서 표가 바뀌었다.
   final Map<BackupAreaId, int> _oldestReadable;
 
   /// 폴더를 통째로 지운다. 테스트가 도중 종료(반쯤 지운 폴더)를 흉내 내려고 바꾼다.

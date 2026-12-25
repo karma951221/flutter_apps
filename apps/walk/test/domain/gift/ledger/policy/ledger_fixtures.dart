@@ -4,18 +4,12 @@ import 'package:walk/domain/gift/ledger/entity/gift_entry.dart';
 import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
 import 'package:walk/domain/gift/ledger/entity/ledger.dart';
 import 'package:walk/domain/gift/person/entity/person.dart';
-import 'package:walk/domain/gift/person/entity/relation.dart';
-import 'package:walk/domain/gift/record/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 final _stamp = DateTime(2026, 1, 1);
 
-Person person(String id) => Person(
-  id: id,
-  name: id,
-  relation: Relation.other,
-  createdAt: _stamp,
-  updatedAt: _stamp,
-);
+Person person(String id) =>
+    Person(id: id, name: id, createdAt: _stamp, updatedAt: _stamp);
 
 GiftEvent event(
   String id,

@@ -6,13 +6,14 @@ import 'package:walk/data/backup/area/gift_backup_area.dart';
 import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_failure.dart';
 import 'package:walk/domain/gift/common/calendar_date.dart';
-import 'package:walk/domain/gift/note/entity/note_draft.dart';
-import 'package:walk/domain/gift/note/entity/note_kind.dart';
+import 'package:walk/domain/gift/ledger/entity/event_choice.dart';
+import 'package:walk/domain/gift/ledger/entity/event_type.dart';
+import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
 import 'package:walk/domain/gift/person/entity/person_draft.dart';
-import 'package:walk/domain/gift/record/entity/builtin_record_types.dart';
-import 'package:walk/domain/gift/record/entity/record_draft.dart';
+import 'package:walk/domain/gift/ledger/entity/direction.dart';
 
 import '../../../support/gift_fakes.dart';
+import '../../../support/ledger_seed.dart';
 
 Future<BackupFailure?> _failureOf(Future<void> Function() body) async {
   try {
@@ -27,45 +28,29 @@ void main() {
   late Directory root;
   late TestApp from;
   late TestApp to;
+  late GiftBackupArea area;
 
   setUp(() async {
     root = Directory.systemTemp.createTempSync('gift_backup_area_test');
     from = TestApp();
     to = TestApp();
+    area = GiftBackupArea(to.db);
 
-    // 사람 하나, 직접 만든 유형, 기록이 된 아이디어와 취향.
-    final person = okOf(
+    // 번호 있는 사람 · 직접 만든 유형 · 이름 붙인 행사 · 금액과 물건.
+    okOf(
       await from.people.save(
         const PersonDraft(name: '민수', phone: '010-1234-5678'),
       ),
     );
-    final type = okOf(await from.records.addType('병문안', isCash: true));
-    Future<String> note(NoteKind kind, String body) async => okOf(
-      await from.notes.save(
-        NoteDraft(personId: person.id, kind: kind, body: body),
-      ),
-    ).id;
-    final idea = await note(NoteKind.idea, '이어폰');
-    await note(NoteKind.like, '커피');
-    RecordDraft draft(String typeId, {String title = '', int? amount}) =>
-        RecordDraft(
-          personId: person.id,
-          typeId: typeId,
-          title: title,
-          amount: amount,
-          occurredOn: CalendarDate(2026, 5, 2),
-        );
-    okOf(await from.records.save(draft(type.id, amount: 50000)));
-    okOf(
-      await from.records.saveFromIdea(
-        idea,
-        draft(BuiltinRecordTypes.gift, title: '이어폰'),
-      ),
-    );
-    okOf(
-      await from.records.setTypeHidden(
-        BuiltinRecordTypes.allowance,
-        hidden: true,
+    final type = okOf(await from.ledger.addType('집들이', shownNames: []));
+    await from.addEntry('민수', type: type.id, item: '휴지');
+    await from.addEntry(
+      '지연',
+      direction: Direction.received,
+      amount: 80000,
+      event: EventChoice.create(
+        title: '우리 결혼식',
+        date: CalendarDate(2025, 10, 18),
       ),
     );
   });
@@ -77,68 +62,89 @@ void main() {
   });
 
   test('다른 기기로 복원하면 지금 것을 바꿔 넣고 연결까지 그대로다', () async {
-    okOf(await to.people.save(const PersonDraft(name: '옛 사람')));
-    final area = GiftBackupArea(from.db);
-    expect(area.id, BackupAreaId.gift);
-    expect(await area.counts(), {'people': 1, 'records': 2});
-    expect(await area.export(root), {'people': 1, 'records': 2});
+    await to.addEntry('옛 사람', amount: 1);
+    final source = GiftBackupArea(from.db);
+    expect(source.id, BackupAreaId.gift);
+    expect(source.schema, {'gift': 2});
+    expect(await source.counts(), {'people': 2, 'records': 2});
+    expect(await source.export(root), {'people': 2, 'records': 2});
 
-    final restore = GiftBackupArea(to.db);
-    await restore.validate(root);
-    await restore.replace(root);
+    await area.validate(root);
+    await area.replace(root);
 
-    expect(
-      okOf(await to.personRepository.getAll()),
-      okOf(await from.personRepository.getAll()),
-    );
-    expect(
-      okOf(await to.records.getEntries()),
-      okOf(await from.records.getEntries()),
-    );
-    expect(
-      okOf(await to.records.getTypes()),
-      okOf(await from.records.getTypes()),
-    );
-    expect(okOf(await to.notes.getAll()), okOf(await from.notes.getAll()));
-    expect(await restore.afterRestore(), isEmpty);
+    expect(await to.readLedger(), await from.readLedger());
+    expect(await area.afterRestore(), isEmpty);
   });
 
-  test('가리키는 것이 없거나 읽을 수 없는 값이면 integrity, 지금 것은 그대로', () async {
-    okOf(await to.people.save(const PersonDraft(name: '옛 사람')));
+  test('주인을 지운 남의 행사도 복원된다', () async {
+    final id = (await from.addEntry('민수', amount: 1)).eventId;
+    await from.addEntry('지연', amount: 1, event: EventChoice.existing(id));
+    final owner = await from.personNamed('민수');
+    okOf(await from.ledger.deletePerson(owner.id, titleOf: (_) => '민수 결혼'));
     await GiftBackupArea(from.db).export(root);
-    final file = File('${root.path}/gift/data.json');
-    final original = file.readAsStringSync();
-    final area = GiftBackupArea(to.db);
 
-    Future<void> broken(
-      String table,
-      void Function(List<Map<String, Object?>> rows) change,
-    ) async {
-      final data = jsonDecode(original) as Map<String, Object?>;
-      change((data[table]! as List).cast<Map<String, Object?>>());
-      file.writeAsStringSync(jsonEncode(data));
-      for (final body in [area.validate, area.replace]) {
-        expect(
-          await _failureOf(() => body(root)),
-          BackupFailure.integrity,
-          reason: table,
-        );
-      }
+    await area.validate(root);
+    await area.replace(root);
+
+    final event = (await to.readLedger()).events.firstWhere((e) => e.id == id);
+    expect((event.owner, event.ownerPersonId), (EventOwner.person, null));
+  });
+
+  group('integrity 로 막고 지금 것은 그대로 둔다', () {
+    Object? Function(List<Map<String, Object?>>) set(
+      String column,
+      Object? value,
+    ) =>
+        (rows) => rows.first[column] = value;
+
+    for (final (what, table, change) in [
+      ('없는 사람의 기록', 'entries', set('person_id', 'nope')),
+      ('없는 행사의 기록', 'entries', set('event_id', 'nope')),
+      ('모르는 방향', 'entries', set('direction', 'nope')),
+      (
+        '금액과 물건이 둘 다 빈 기록',
+        'entries',
+        (List<Map<String, Object?>> rows) => rows.first
+          ..['amount'] = null
+          ..['item'] = null,
+      ),
+      (
+        '금액 없이 물건이 빈 글인 기록',
+        'entries',
+        (List<Map<String, Object?>> rows) => rows.first
+          ..['amount'] = null
+          ..['item'] = ' ',
+      ),
+      ('0원', 'entries', set('amount', 0)),
+      ('숫자가 아닌 금액', 'entries', set('amount', '많이')),
+      ('읽을 수 없는 시각', 'entries', set('created_at', '언젠가')),
+      ('없는 유형의 행사', 'events', set('type_id', 'nope')),
+      ('모르는 주인', 'events', set('owner', 'nope')),
+      ('없는 사람이 주인인 행사', 'events', set('owner_person_id', 'nope')),
+      ('없는 날짜', 'events', set('occurred_on', '2026-02-30')),
+      ('이름 없는 사람', 'people', set('name', null)),
+      (
+        '기본 유형이 빠짐',
+        'event_types',
+        (List<Map<String, Object?>> rows) =>
+            rows.removeWhere((t) => t['id'] == BuiltinEventTypes.holiday),
+      ),
+    ]) {
+      test(what, () async {
+        await to.addEntry('옛 사람', amount: 1);
+        final before = await to.readLedger();
+        await GiftBackupArea(from.db).export(root);
+        final file = File('${root.path}/gift/data.json');
+        final data =
+            jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+        change((data[table]! as List).cast<Map<String, Object?>>());
+        file.writeAsStringSync(jsonEncode(data));
+
+        for (final body in [area.validate, area.replace]) {
+          expect(await _failureOf(() => body(root)), BackupFailure.integrity);
+        }
+        expect(await to.readLedger(), before);
+      });
     }
-
-    await broken('gift_records', (r) => r.first['person_id'] = 'nope');
-    await broken('gift_records', (r) => r.first['type_id'] = 'nope');
-    await broken('gift_records', (r) => r.first['direction'] = 'nope');
-    await broken('gift_records', (r) => r.first['occurred_on'] = '2026-02-30');
-    await broken('notes', (r) => r.first['kind'] = 'nope');
-    await broken('notes', (r) => r.first['record_id'] = 'nope');
-    await broken('people', (r) => r.first['relation'] = 'nope');
-    // "선물했어요"가 기대는 유형이다.
-    await broken(
-      'record_types',
-      (r) => r.removeWhere((t) => t['id'] == BuiltinRecordTypes.gift),
-    );
-
-    expect(okOf(await to.personRepository.getAll()).single.name, '옛 사람');
   });
 }

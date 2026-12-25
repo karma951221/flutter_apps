@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'contact_candidate.freezed.dart';
 
-/// 가져오기 목록의 한 줄.
+/// 사람을 고를 때 보이는 연락처 한 줄.
 @freezed
 class ContactCandidate with _$ContactCandidate {
   @override

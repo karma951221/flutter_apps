@@ -11,16 +11,14 @@ import 'package:walk/domain/backup/backup_area_id.dart';
 import 'package:walk/domain/backup/backup_area_source.dart';
 import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
 import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
-import 'package:walk/domain/gift/note/usecase/note_use_case.dart';
 import 'package:walk/domain/gift/person/contacts_permission.dart';
 import 'package:walk/domain/gift/person/usecase/person_use_case.dart';
-import 'package:walk/domain/gift/record/usecase/record_use_case.dart';
 
 /// 화면이 `getIt` 으로 꺼내는 것들이 실제 DI 그래프에서 풀리는지.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('선물 유스케이스 · 권한 · 백업 영역이 풀린다', () async {
+  test('주고받기 유스케이스 · 권한 · 백업 영역이 풀린다', () async {
     const paths = MethodChannel('plugins.flutter.io/path_provider');
     final messenger = TestWidgetsFlutterBinding.instance.defaultBinaryMessenger;
     final tmp = Directory.systemTemp.createTempSync('gift_di_test');
@@ -33,8 +31,6 @@ void main() {
     await configureDependencies();
 
     expect(getIt<PersonUseCase>(), isNotNull);
-    expect(getIt<RecordUseCase>(), isNotNull);
-    expect(getIt<NoteUseCase>(), isNotNull);
     expect(getIt<LedgerUseCase>(), isNotNull);
     expect(getIt<LastEventTypeStore>(), isNotNull);
     expect(

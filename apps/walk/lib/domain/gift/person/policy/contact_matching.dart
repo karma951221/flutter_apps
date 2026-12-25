@@ -5,7 +5,7 @@ import '../entity/person.dart';
 import 'person_validator.dart';
 import 'phone_number.dart';
 
-/// 연락처를 가져오기 목록으로 바꾼다. 이름이 없는 연락처는 뺀다.
+/// 연락처를 고를 목록으로 바꾼다. 이름이 없는 연락처는 뺀다.
 ///
 /// 번호 가운데 하나라도 등록돼 있으면 등록된 사람이다. 번호가 없으면 번호 없이 등록된
 /// 같은 이름을 같은 사람으로 본다.

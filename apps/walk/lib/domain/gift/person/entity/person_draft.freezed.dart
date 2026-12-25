@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PersonDraft {
 
- String? get id; String get name; String get phone; Relation get relation; String get memo;
+ String? get id; String get name; String get phone;
 /// Create a copy of PersonDraft
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $PersonDraftCopyWith<PersonDraft> get copyWith => _$PersonDraftCopyWithImpl<Pers
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDraft&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.relation, relation) || other.relation == relation)&&(identical(other.memo, memo) || other.memo == memo));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDraft&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,phone,relation,memo);
+int get hashCode => Object.hash(runtimeType,id,name,phone);
 
 @override
 String toString() {
-  return 'PersonDraft(id: $id, name: $name, phone: $phone, relation: $relation, memo: $memo)';
+  return 'PersonDraft(id: $id, name: $name, phone: $phone)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $PersonDraftCopyWith<$Res>  {
   factory $PersonDraftCopyWith(PersonDraft value, $Res Function(PersonDraft) _then) = _$PersonDraftCopyWithImpl;
 @useResult
 $Res call({
- String? id, String name, String phone, Relation relation, String memo
+ String? id, String name, String phone
 });
 
 
@@ -62,13 +62,11 @@ class _$PersonDraftCopyWithImpl<$Res>
 
 /// Create a copy of PersonDraft
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? phone = null,Object? relation = null,Object? memo = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? phone = null,}) {
   return _then(PersonDraft(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
-as String,relation: null == relation ? _self.relation : relation // ignore: cast_nullable_to_non_nullable
-as Relation,memo: null == memo ? _self.memo : memo // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
