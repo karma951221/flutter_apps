@@ -3,7 +3,7 @@
 > 2026-12-25 · 대상 앱 `apps/walk`(Life Log) 도구 탭 · [걷기 허브](../../../apps/walk/docs/README.md) ·
 > [UI 가이드](../../../apps/walk/docs/ui-guide.md)
 >
-> [선물장부 기획서 v0.3](../../../apps/gift/docs/overview.md)과 [3일 계획](../plans/2026-12-25-gift-mvp.md)을 대신한다. 부딪히면 이 문서가 이긴다.
+> 선물장부 기획서 v0.3(지움)과 [3일 계획](../plans/2026-12-25-gift-mvp.md)을 대신한다. 부딪히면 이 문서가 이긴다.
 > 진행 상태는 여기에 적지 않는다.
 >
 > **사용자 확정 2026-12-25.**
