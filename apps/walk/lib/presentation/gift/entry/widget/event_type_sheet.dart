@@ -6,27 +6,30 @@ import 'package:l10n/l10n.dart';
 import '../../../../domain/gift/ledger/policy/ledger_validator.dart';
 import '../../common/widget/gift_text_field.dart';
 
-/// 새 행사 유형의 이름을 받는다. 실패하면 닫지 않고 까닭을 보인다.
+/// 행사 유형의 이름을 받는다. [name] 이 있으면 그 이름을 바꾸고, 없으면 새로 만든다.
+/// 실패하면 닫지 않고 까닭을 보인다.
 Future<void> showEventTypeSheet(
   BuildContext context, {
-  required Future<Result<Object?>> Function(String name) onAdd,
+  required Future<Result<Object?>> Function(String name) onSubmit,
+  String? name,
 }) => showAppSheet<void>(
   context: context,
   useRootNavigator: true,
-  builder: (_) => _EventTypeSheet(onAdd: onAdd),
+  builder: (_) => _EventTypeSheet(onSubmit: onSubmit, name: name),
 );
 
 class _EventTypeSheet extends StatefulWidget {
-  const _EventTypeSheet({required this.onAdd});
+  const _EventTypeSheet({required this.onSubmit, this.name});
 
-  final Future<Result<Object?>> Function(String name) onAdd;
+  final Future<Result<Object?>> Function(String name) onSubmit;
+  final String? name;
 
   @override
   State<_EventTypeSheet> createState() => _EventTypeSheetState();
 }
 
 class _EventTypeSheetState extends State<_EventTypeSheet> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.name);
   bool _isSaving = false;
   Failure? _failure;
 
@@ -39,7 +42,7 @@ class _EventTypeSheetState extends State<_EventTypeSheet> {
   Future<void> _save() async {
     if (_isSaving) return;
     setState(() => _isSaving = true);
-    final result = await widget.onAdd(_name.text);
+    final result = await widget.onSubmit(_name.text);
     if (!mounted) return;
     switch (result) {
       case Ok():
@@ -55,11 +58,12 @@ class _EventTypeSheetState extends State<_EventTypeSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isNew = widget.name == null;
     return AppSheetScaffold(
-      title: l10n.walkGiftNewType,
+      title: isNew ? l10n.walkGiftNewType : l10n.walkGiveTypeRename,
       bodyPadding: AppSheetScaffold.contentPadding,
       primaryAction: AppButton.primary(
-        label: l10n.walkGiftCreate,
+        label: isNew ? l10n.walkGiftCreate : l10n.commonSave,
         isLoading: _isSaving,
         onPressed: _save,
       ),

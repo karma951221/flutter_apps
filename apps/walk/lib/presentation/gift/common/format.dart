@@ -20,6 +20,10 @@ String formatWon(AppLocalizations l10n, int amount) =>
 String formatDate(AppLocalizations l10n, CalendarDate date) =>
     DateFormat.yMd(l10n.localeName).format(date.toLocalDateTime());
 
+/// `6월 13일` — 연도별 묶음 안에서는 연도를 다시 적지 않는다.
+String formatMonthDay(AppLocalizations l10n, CalendarDate date) =>
+    DateFormat.MMMd(l10n.localeName).format(date.toLocalDateTime());
+
 extension RelationLabel on Relation {
   String label(AppLocalizations l10n) => switch (this) {
     Relation.family => l10n.walkGiftRelationFamily,

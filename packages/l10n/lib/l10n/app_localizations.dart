@@ -4709,7 +4709,7 @@ abstract class AppLocalizations {
   /// 쓰는 유형 삭제
   ///
   /// In ko, this message translates to:
-  /// **'기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요'**
+  /// **'행사가 있는 유형은 지울 수 없어요'**
   String get failureRecordTypeInUse;
 
   /// 기본 유형 이름 바꾸기 · 삭제
@@ -15094,6 +15094,96 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사람 {people}명 · 기록 {records}개'**
   String walkBackupCountGift(int people, int records);
+
+  /// 주고받기 첫 화면: 안의 탭
+  ///
+  /// In ko, this message translates to:
+  /// **'행사'**
+  String get walkGiveSegmentEvents;
+
+  /// 주고받기 첫 화면: 안의 탭
+  ///
+  /// In ko, this message translates to:
+  /// **'사람'**
+  String get walkGiveSegmentPeople;
+
+  /// 주고받기 첫 화면: 안의 탭
+  ///
+  /// In ko, this message translates to:
+  /// **'유형'**
+  String get walkGiveSegmentTypes;
+
+  /// 맨 위 합계: 준 것 전부
+  ///
+  /// In ko, this message translates to:
+  /// **'나간 것 {value}'**
+  String walkGiveTotalOut(String value);
+
+  /// 맨 위 합계: 받은 것 전부
+  ///
+  /// In ko, this message translates to:
+  /// **'들어온 것 {value}'**
+  String walkGiveTotalIn(String value);
+
+  /// 행사 · 유형 행: 준 것
+  ///
+  /// In ko, this message translates to:
+  /// **'나감 {value}'**
+  String walkGiveOut(String value);
+
+  /// 행사 · 유형 행: 받은 것
+  ///
+  /// In ko, this message translates to:
+  /// **'들어옴 {value}'**
+  String walkGiveIn(String value);
+
+  /// 사람 행: 내가 준 것
+  ///
+  /// In ko, this message translates to:
+  /// **'준 것 {value}'**
+  String walkGiveGiven(String value);
+
+  /// 사람 행: 내가 받은 것
+  ///
+  /// In ko, this message translates to:
+  /// **'받은 것 {value}'**
+  String walkGiveReceived(String value);
+
+  /// 행사 행: 주고받은 사람 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}명'**
+  String walkGivePeopleCount(int count);
+
+  /// 주고받기: 아직 아무것도 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받은 것을 적어 보세요'**
+  String get walkGiveEmpty;
+
+  /// 유형의 행사 목록이 비었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 행사가 없어요'**
+  String get walkGiveTypeEventsEmpty;
+
+  /// 유형 목록 아래 안내
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요'**
+  String get walkGiveTypeActionsHint;
+
+  /// 유형 행 동작 · 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get walkGiveTypeRename;
+
+  /// 유형 지우기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 유형을 지울까요?'**
+  String walkGiveTypeDeleteTitle(String name);
 }
 
 class _AppLocalizationsDelegate

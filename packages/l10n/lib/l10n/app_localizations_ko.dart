@@ -2513,7 +2513,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureRecordTypeNameTaken => '이미 있는 유형이에요';
 
   @override
-  String get failureRecordTypeInUse => '기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요';
+  String get failureRecordTypeInUse => '행사가 있는 유형은 지울 수 없어요';
 
   @override
   String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
@@ -8544,5 +8544,66 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String walkBackupCountGift(int people, int records) {
     return '사람 $people명 · 기록 $records개';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => '행사';
+
+  @override
+  String get walkGiveSegmentPeople => '사람';
+
+  @override
+  String get walkGiveSegmentTypes => '유형';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return '나간 것 $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return '들어온 것 $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return '나감 $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return '들어옴 $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return '준 것 $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return '받은 것 $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    return '$count명';
+  }
+
+  @override
+  String get walkGiveEmpty => '주고받은 것을 적어 보세요';
+
+  @override
+  String get walkGiveTypeEventsEmpty => '아직 행사가 없어요';
+
+  @override
+  String get walkGiveTypeActionsHint => '직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요';
+
+  @override
+  String get walkGiveTypeRename => '이름 바꾸기';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return '$name 유형을 지울까요?';
   }
 }

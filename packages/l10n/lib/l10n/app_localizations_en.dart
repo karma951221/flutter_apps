@@ -2711,8 +2711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureRecordTypeNameTaken => 'This type already exists';
 
   @override
-  String get failureRecordTypeInUse =>
-      'This type has records. You can hide it instead';
+  String get failureRecordTypeInUse => 'A type with events can\'t be deleted';
 
   @override
   String get failureRecordTypeBuiltin =>
@@ -9299,5 +9298,73 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 record',
     );
     return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => 'Events';
+
+  @override
+  String get walkGiveSegmentPeople => 'People';
+
+  @override
+  String get walkGiveSegmentTypes => 'Types';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return 'Total out $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return 'Total in $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return 'Out $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return 'In $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return 'Given $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return 'Received $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveEmpty => 'Write down what you give and receive';
+
+  @override
+  String get walkGiveTypeEventsEmpty => 'No events yet';
+
+  @override
+  String get walkGiveTypeActionsHint =>
+      'Long-press a type you added to rename or delete it';
+
+  @override
+  String get walkGiveTypeRename => 'Rename';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return 'Delete the type “$name”?';
   }
 }

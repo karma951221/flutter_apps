@@ -2510,7 +2510,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureRecordTypeNameTaken => 'この種類は既にあります';
 
   @override
-  String get failureRecordTypeInUse => '記録がある種類は削除できません。非表示にできます';
+  String get failureRecordTypeInUse => '行事がある種類は削除できません';
 
   @override
   String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
@@ -8528,5 +8528,66 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String walkBackupCountGift(int people, int records) {
     return '$people人 · 記録$records件';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => '行事';
+
+  @override
+  String get walkGiveSegmentPeople => '人';
+
+  @override
+  String get walkGiveSegmentTypes => '種類';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return '出した合計 $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return 'もらった合計 $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return '出 $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return '入 $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return 'あげた $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return 'もらった $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    return '$count人';
+  }
+
+  @override
+  String get walkGiveEmpty => 'やりとりを記録しましょう';
+
+  @override
+  String get walkGiveTypeEventsEmpty => 'まだ行事はありません';
+
+  @override
+  String get walkGiveTypeActionsHint => '自分で作った種類は長押しで名前の変更と削除ができます';
+
+  @override
+  String get walkGiveTypeRename => '名前を変更';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return '種類「$name」を削除しますか？';
   }
 }

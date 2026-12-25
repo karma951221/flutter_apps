@@ -251,7 +251,7 @@ class _EntryFormState extends State<_EntryForm> {
           label: Text(l10n.walkGiftNewType),
           onPressed: () => showEventTypeSheet(
             context,
-            onAdd: (name) =>
+            onSubmit: (name) =>
                 _cubit.addType(name, shownNames: shownBuiltinTypeNames(l10n)),
           ),
         ),

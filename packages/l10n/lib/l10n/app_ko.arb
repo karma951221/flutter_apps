@@ -3292,7 +3292,7 @@
   "@failureRecordTypeNameTaken": {
     "description": "숨긴 유형까지 통틀어 이름이 겹칠 때"
   },
-  "failureRecordTypeInUse": "기록이 있는 유형은 지울 수 없어요. 대신 숨길 수 있어요",
+  "failureRecordTypeInUse": "행사가 있는 유형은 지울 수 없어요",
   "@failureRecordTypeInUse": {
     "description": "쓰는 유형 삭제"
   },
@@ -7725,5 +7725,35 @@
   "walkBackupAreaGift": "선물",
   "@walkBackupAreaGift": {"description": "백업 영역 이름: 선물장부"},
   "walkBackupCountGift": "사람 {people}명 · 기록 {records}개",
-  "@walkBackupCountGift": {"description": "백업 영역 개수: 선물장부", "placeholders": {"people": {"type": "int"}, "records": {"type": "int"}}}
+  "@walkBackupCountGift": {"description": "백업 영역 개수: 선물장부", "placeholders": {"people": {"type": "int"}, "records": {"type": "int"}}},
+  "walkGiveSegmentEvents": "행사",
+  "@walkGiveSegmentEvents": {"description": "주고받기 첫 화면: 안의 탭"},
+  "walkGiveSegmentPeople": "사람",
+  "@walkGiveSegmentPeople": {"description": "주고받기 첫 화면: 안의 탭"},
+  "walkGiveSegmentTypes": "유형",
+  "@walkGiveSegmentTypes": {"description": "주고받기 첫 화면: 안의 탭"},
+  "walkGiveTotalOut": "나간 것 {value}",
+  "@walkGiveTotalOut": {"description": "맨 위 합계: 준 것 전부", "placeholders": {"value": {"type": "String"}}},
+  "walkGiveTotalIn": "들어온 것 {value}",
+  "@walkGiveTotalIn": {"description": "맨 위 합계: 받은 것 전부", "placeholders": {"value": {"type": "String"}}},
+  "walkGiveOut": "나감 {value}",
+  "@walkGiveOut": {"description": "행사 · 유형 행: 준 것", "placeholders": {"value": {"type": "String"}}},
+  "walkGiveIn": "들어옴 {value}",
+  "@walkGiveIn": {"description": "행사 · 유형 행: 받은 것", "placeholders": {"value": {"type": "String"}}},
+  "walkGiveGiven": "준 것 {value}",
+  "@walkGiveGiven": {"description": "사람 행: 내가 준 것", "placeholders": {"value": {"type": "String"}}},
+  "walkGiveReceived": "받은 것 {value}",
+  "@walkGiveReceived": {"description": "사람 행: 내가 받은 것", "placeholders": {"value": {"type": "String"}}},
+  "walkGivePeopleCount": "{count}명",
+  "@walkGivePeopleCount": {"description": "행사 행: 주고받은 사람 수", "placeholders": {"count": {"type": "int"}}},
+  "walkGiveEmpty": "주고받은 것을 적어 보세요",
+  "@walkGiveEmpty": {"description": "주고받기: 아직 아무것도 없을 때"},
+  "walkGiveTypeEventsEmpty": "아직 행사가 없어요",
+  "@walkGiveTypeEventsEmpty": {"description": "유형의 행사 목록이 비었을 때"},
+  "walkGiveTypeActionsHint": "직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요",
+  "@walkGiveTypeActionsHint": {"description": "유형 목록 아래 안내"},
+  "walkGiveTypeRename": "이름 바꾸기",
+  "@walkGiveTypeRename": {"description": "유형 행 동작 · 시트 제목"},
+  "walkGiveTypeDeleteTitle": "{name} 유형을 지울까요?",
+  "@walkGiveTypeDeleteTitle": {"description": "유형 지우기 확인 제목", "placeholders": {"name": {"type": "String"}}}
 }
