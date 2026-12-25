@@ -9199,4 +9199,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String walkGiveAutoTitleHint(String name) {
     return 'If left blank, it shows as: $name';
   }
+
+  @override
+  String get walkGiveName => 'Give & Take';
+
+  @override
+  String get walkGiveExport => 'Export';
+
+  @override
+  String get walkGiveExportTitle => 'Export as a CSV file?';
+
+  @override
+  String get walkGiveExportBody =>
+      'The file contains names, phone numbers and amounts. Only send it somewhere you trust.';
+
+  @override
+  String get walkGiveCsvDate => 'Date';
+
+  @override
+  String get walkGiveCsvEvent => 'Event';
+
+  @override
+  String get walkGiveCsvType => 'Type';
+
+  @override
+  String get walkGiveCsvPerson => 'Person';
+
+  @override
+  String get walkGiveCsvPhone => 'Phone';
+
+  @override
+  String get walkGiveCsvDirection => 'Direction';
+
+  @override
+  String get walkGiveCsvAmount => 'Amount';
+
+  @override
+  String get walkGiveCsvItem => 'Item';
+
+  @override
+  String get walkGiveCsvMemo => 'Memo';
 }

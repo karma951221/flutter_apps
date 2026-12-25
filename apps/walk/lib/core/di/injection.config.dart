@@ -230,6 +230,7 @@ import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
 import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
 import '../../domain/feed/feed_repository.dart' as _i540;
+import '../../domain/gift/ledger/export/ledger_csv.dart' as _i923;
 import '../../domain/gift/ledger/repository/last_event_type_store.dart'
     as _i1009;
 import '../../domain/gift/ledger/repository/ledger_repository.dart' as _i352;
@@ -915,6 +916,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i840.TodoActions>(
       () =>
           _i840.TodoActions(gh<_i171.TodoUseCase>(), gh<_i465.TodoFormTools>()),
+    );
+    gh.lazySingleton<_i923.LedgerExporter>(
+      () => registerModule.ledgerExporter(
+        gh<_i497.Directory>(instanceName: 'appCache'),
+        gh<_i835.WorkspaceShare>(),
+      ),
     );
     gh.lazySingleton<_i795.WikiContextPolicy>(
       () => _i795.IndexAndReadPolicy(

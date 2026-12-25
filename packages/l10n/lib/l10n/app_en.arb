@@ -2568,5 +2568,18 @@
   "walkGiveOwnerPerson": "Someone else’s",
   "walkGiveOwnerPick": "Whose event is it?",
   "walkGiveOwnerRequired": "Choose whose event it is",
-  "walkGiveAutoTitleHint": "If left blank, it shows as: {name}"
+  "walkGiveAutoTitleHint": "If left blank, it shows as: {name}",
+  "walkGiveName": "Give & Take",
+  "walkGiveExport": "Export",
+  "walkGiveExportTitle": "Export as a CSV file?",
+  "walkGiveExportBody": "The file contains names, phone numbers and amounts. Only send it somewhere you trust.",
+  "walkGiveCsvDate": "Date",
+  "walkGiveCsvEvent": "Event",
+  "walkGiveCsvType": "Type",
+  "walkGiveCsvPerson": "Person",
+  "walkGiveCsvPhone": "Phone",
+  "walkGiveCsvDirection": "Direction",
+  "walkGiveCsvAmount": "Amount",
+  "walkGiveCsvItem": "Item",
+  "walkGiveCsvMemo": "Memo"
 }

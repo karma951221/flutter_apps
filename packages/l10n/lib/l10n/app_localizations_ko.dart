@@ -8453,4 +8453,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String walkGiveAutoTitleHint(String name) {
     return '비워 두면 이렇게 보여요 · $name';
   }
+
+  @override
+  String get walkGiveName => '주고받기';
+
+  @override
+  String get walkGiveExport => '내보내기';
+
+  @override
+  String get walkGiveExportTitle => 'CSV 파일로 내보낼까요?';
+
+  @override
+  String get walkGiveExportBody => '파일에 이름, 전화번호, 금액이 담겨요. 믿을 수 있는 곳에만 보내세요.';
+
+  @override
+  String get walkGiveCsvDate => '날짜';
+
+  @override
+  String get walkGiveCsvEvent => '행사';
+
+  @override
+  String get walkGiveCsvType => '유형';
+
+  @override
+  String get walkGiveCsvPerson => '사람';
+
+  @override
+  String get walkGiveCsvPhone => '전화번호';
+
+  @override
+  String get walkGiveCsvDirection => '방향';
+
+  @override
+  String get walkGiveCsvAmount => '금액';
+
+  @override
+  String get walkGiveCsvItem => '물건';
+
+  @override
+  String get walkGiveCsvMemo => '메모';
 }

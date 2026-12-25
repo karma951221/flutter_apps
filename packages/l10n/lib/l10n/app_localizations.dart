@@ -14878,6 +14878,84 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'비워 두면 이렇게 보여요 · {name}'**
   String walkGiveAutoTitleHint(String name);
+
+  /// 주고받기 기능 이름. 내보낸 파일 이름에 쓴다
+  ///
+  /// In ko, this message translates to:
+  /// **'주고받기'**
+  String get walkGiveName;
+
+  /// 주고받기 ⋮ 메뉴와 확인 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'내보내기'**
+  String get walkGiveExport;
+
+  /// 내보내기 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'CSV 파일로 내보낼까요?'**
+  String get walkGiveExportTitle;
+
+  /// 내보내기 전에 알리는 말
+  ///
+  /// In ko, this message translates to:
+  /// **'파일에 이름, 전화번호, 금액이 담겨요. 믿을 수 있는 곳에만 보내세요.'**
+  String get walkGiveExportBody;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜'**
+  String get walkGiveCsvDate;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'행사'**
+  String get walkGiveCsvEvent;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'유형'**
+  String get walkGiveCsvType;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'사람'**
+  String get walkGiveCsvPerson;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호'**
+  String get walkGiveCsvPhone;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'방향'**
+  String get walkGiveCsvDirection;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'금액'**
+  String get walkGiveCsvAmount;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'물건'**
+  String get walkGiveCsvItem;
+
+  /// CSV 열 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get walkGiveCsvMemo;
 }
 
 class _AppLocalizationsDelegate

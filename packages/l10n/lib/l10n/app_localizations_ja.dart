@@ -8437,4 +8437,44 @@ class AppLocalizationsJa extends AppLocalizations {
   String walkGiveAutoTitleHint(String name) {
     return '空欄にするとこう表示されます · $name';
   }
+
+  @override
+  String get walkGiveName => 'やりとり';
+
+  @override
+  String get walkGiveExport => '書き出す';
+
+  @override
+  String get walkGiveExportTitle => 'CSVファイルに書き出しますか？';
+
+  @override
+  String get walkGiveExportBody =>
+      'ファイルには名前、電話番号、金額が含まれます。信頼できる相手や場所にだけ送ってください。';
+
+  @override
+  String get walkGiveCsvDate => '日付';
+
+  @override
+  String get walkGiveCsvEvent => '行事';
+
+  @override
+  String get walkGiveCsvType => '種類';
+
+  @override
+  String get walkGiveCsvPerson => '相手';
+
+  @override
+  String get walkGiveCsvPhone => '電話番号';
+
+  @override
+  String get walkGiveCsvDirection => '方向';
+
+  @override
+  String get walkGiveCsvAmount => '金額';
+
+  @override
+  String get walkGiveCsvItem => '品物';
+
+  @override
+  String get walkGiveCsvMemo => 'メモ';
 }

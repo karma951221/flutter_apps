@@ -2568,5 +2568,18 @@
   "walkGiveOwnerPerson": "ほかの人の行事",
   "walkGiveOwnerPick": "誰の行事ですか？",
   "walkGiveOwnerRequired": "誰の行事か選んでください",
-  "walkGiveAutoTitleHint": "空欄にするとこう表示されます · {name}"
+  "walkGiveAutoTitleHint": "空欄にするとこう表示されます · {name}",
+  "walkGiveName": "やりとり",
+  "walkGiveExport": "書き出す",
+  "walkGiveExportTitle": "CSVファイルに書き出しますか？",
+  "walkGiveExportBody": "ファイルには名前、電話番号、金額が含まれます。信頼できる相手や場所にだけ送ってください。",
+  "walkGiveCsvDate": "日付",
+  "walkGiveCsvEvent": "行事",
+  "walkGiveCsvType": "種類",
+  "walkGiveCsvPerson": "相手",
+  "walkGiveCsvPhone": "電話番号",
+  "walkGiveCsvDirection": "方向",
+  "walkGiveCsvAmount": "金額",
+  "walkGiveCsvItem": "品物",
+  "walkGiveCsvMemo": "メモ"
 }
