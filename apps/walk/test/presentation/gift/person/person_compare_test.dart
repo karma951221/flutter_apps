@@ -3,8 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:walk/domain/gift/common/calendar_date.dart';
 import 'package:walk/domain/gift/ledger/entity/event_choice.dart';
+import 'package:walk/domain/gift/ledger/entity/event_draft.dart';
 import 'package:walk/domain/gift/ledger/entity/event_type.dart';
+import 'package:walk/domain/gift/ledger/entity/gift_entry.dart';
+import 'package:walk/domain/gift/ledger/entity/gift_event.dart';
+import 'package:walk/domain/gift/ledger/entity/person_ref.dart';
 import 'package:walk/domain/gift/ledger/entity/direction.dart';
+import 'package:walk/domain/gift/ledger/policy/comparison.dart';
 import 'package:walk/presentation/gift/entry/page/entry_edit_page.dart';
 import 'package:walk/presentation/gift/person/page/person_compare_page.dart';
 import 'package:walk/presentation/gift/person/page/person_edit_page.dart';
@@ -162,13 +167,84 @@ void main() {
     );
     await tapMenu(tester, '지우기');
     expect(find.text('민수 님을 지울까요?'), findsOneWidget);
-    expect(find.textContaining('기록 5개도 함께 지워져요'), findsOneWidget);
+    // 남는 민수 결혼을 뺀, 민수뿐이던 행사 넷이 함께 지워진다.
+    expect(find.text('행사 4개와 주고받은 기록 5개도 함께 지워져요. 되돌릴 수 없어요.'), findsOneWidget);
+    final before = (await app.readLedger()).events.length;
     await tapText(tester, '지우기');
     expect(find.byType(PersonComparePage), findsNothing);
     final ledger = await app.readLedger();
     expect(ledger.people.single.name, '지연');
+    expect(before - ledger.events.length, 4);
     // 다른 사람의 기록이 있는 행사는 지금 보이던 이름으로 남는다.
     expect(ledger.events.map((e) => e.title), contains('민수 결혼'));
+  });
+
+  testWidgets('함께 지워지는 행사가 없으면 기록 수만 알린다', (tester) async {
+    await openCompare(
+      tester,
+      seed: (app) async {
+        final e = await app.addEntry('지연', amount: 1);
+        await app.addEntry(
+          '민수',
+          amount: 1,
+          event: EventChoice.existing(e.eventId),
+        );
+      },
+    );
+    await tapMenu(tester, '지우기');
+    expect(find.text('주고받은 기록 1개도 함께 지워져요. 되돌릴 수 없어요.'), findsOneWidget);
+  });
+
+  testWidgets('기록 없이 행사만 있으면 행사 수를, 둘 다 없으면 되돌릴 수 없다고만', (tester) async {
+    final app = await openCompare(
+      tester,
+      seed: (app) async {
+        final person = await app.personNamed('민수');
+        okOf(
+          await app.ledger.saveEvent(
+            EventDraft(
+              typeId: BuiltinEventTypes.wedding,
+              owner: EventOwner.person,
+              ownerPerson: PersonRef.existing(person),
+              title: '민수 장가가는 날',
+              date: CalendarDate(2026, 6, 13),
+            ),
+          ),
+        );
+      },
+    );
+    await tapMenu(tester, '지우기');
+    expect(find.text('행사 1개도 함께 지워져요. 되돌릴 수 없어요.'), findsOneWidget);
+    await tapText(tester, '취소');
+
+    okOf(
+      await app.ledger.deleteEvent((await app.readLedger()).events.single.id),
+    );
+    await tester.pumpAndSettle();
+    await tapMenu(tester, '지우기');
+    expect(find.text('되돌릴 수 없어요.'), findsOneWidget);
+  });
+
+  testWidgets('남는 장례는 그 집의 이름으로 굳힌다', (tester) async {
+    final app = await openCompare(
+      tester,
+      seed: (app) async {
+        final e = await app.addEntry(
+          '민수',
+          type: BuiltinEventTypes.funeral,
+          amount: 1,
+        );
+        await app.addEntry(
+          '지연',
+          type: BuiltinEventTypes.funeral,
+          amount: 1,
+          event: EventChoice.existing(e.eventId),
+        );
+      },
+    );
+    await tapMenu(tester, '지우기');
+    await tapText(tester, '지우기');
+    expect((await app.readLedger()).events.single.title, '민수네 장례');
   });
 
   testWidgets('지운 사람의 행사 이름은 지금 화면 언어로 굳힌다', (tester) async {
@@ -186,7 +262,7 @@ void main() {
     );
     await tapMenu(tester, 'Delete');
     await tapText(tester, 'Delete');
-    expect((await app.readLedger()).events.single.title, '민수’s Wedding');
+    expect((await app.readLedger()).events.single.title, '민수’s wedding');
   });
 
   testWidgets('보고 있는 사람이 지워지면 안내를 보인다', (tester) async {
@@ -211,6 +287,56 @@ void main() {
 
   testWidgets('360dp 보다 좁으면 유형이 두 칸 위로 올라간다', (tester) async {
     await openCompare(tester, seed: seedMinsu, size: const Size(340, 640));
+    expect(
+      tester.getBottomLeft(find.text('결혼')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('100,000원')).dy),
+    );
+  });
+
+  testWidgets('안드로이드의 1.3배(1.29999995)에서도 유형이 위로 올라간다', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final stamp = DateTime(2026);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ko'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.29999995)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: ComparisonTable(
+            rows: [
+              ComparisonRow(
+                type: const EventType(
+                  id: BuiltinEventTypes.wedding,
+                  name: '결혼',
+                  sortOrder: 0,
+                ),
+                given: [
+                  GiftEntry(
+                    id: 'g',
+                    eventId: 'e',
+                    personId: 'm',
+                    direction: Direction.given,
+                    amount: 100000,
+                    createdAt: stamp,
+                    updatedAt: stamp,
+                  ),
+                ],
+                received: const [],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(
       tester.getBottomLeft(find.text('결혼')).dy,
       lessThanOrEqualTo(tester.getTopLeft(find.text('100,000원')).dy),

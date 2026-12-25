@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:walk/domain/gift/ledger/entity/event_type.dart';
 import 'package:walk/domain/gift/ledger/export/ledger_csv.dart';
 
 import '../../../support/gift_fakes.dart';
@@ -87,7 +88,21 @@ void main() {
         '\uFEFFDate,Event,Type,Person,Phone,Direction,Amount,Item,Memo\r\n',
       ),
     );
-    expect(sent.csv, contains('민수’s Wedding,Wedding,민수,,Given,100000'));
+    expect(sent.csv, contains('민수’s wedding,Wedding,민수,,Given,100000'));
+  });
+
+  testWidgets('장례의 행사 이름은 화면처럼 그 집의 것이다', (tester) async {
+    final exporter = await open(
+      tester,
+      seed: (app) =>
+          app.addEntry('민수', type: BuiltinEventTypes.funeral, amount: 50000),
+    );
+    await openMenu(tester);
+    await tapText(tester, '내보내기');
+    await tester.tap(find.widgetWithText(TextButton, '내보내기'));
+    await tester.pumpAndSettle();
+
+    expect(exporter.shared.single.csv, contains(',민수네 장례,장례,민수,'));
   });
 
   testWidgets('실패하면 오류 스낵바', (tester) async {

@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PersonRefPickerState {
 
- Loadable<List<Person>> get people; PermissionStatus? get permission; Loadable<List<ContactCandidate>> get contacts; String get query;
+ Loadable<List<Person>> get people; PermissionStatus? get permission; bool get isRefused; Loadable<List<ContactCandidate>> get contacts; String get query;
 /// Create a copy of PersonRefPickerState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $PersonRefPickerStateCopyWith<PersonRefPickerState> get copyWith => _$PersonRefP
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonRefPickerState&&(identical(other.people, people) || other.people == people)&&(identical(other.permission, permission) || other.permission == permission)&&(identical(other.contacts, contacts) || other.contacts == contacts)&&(identical(other.query, query) || other.query == query));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonRefPickerState&&(identical(other.people, people) || other.people == people)&&(identical(other.permission, permission) || other.permission == permission)&&(identical(other.isRefused, isRefused) || other.isRefused == isRefused)&&(identical(other.contacts, contacts) || other.contacts == contacts)&&(identical(other.query, query) || other.query == query));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,people,permission,contacts,query);
+int get hashCode => Object.hash(runtimeType,people,permission,isRefused,contacts,query);
 
 @override
 String toString() {
-  return 'PersonRefPickerState(people: $people, permission: $permission, contacts: $contacts, query: $query)';
+  return 'PersonRefPickerState(people: $people, permission: $permission, isRefused: $isRefused, contacts: $contacts, query: $query)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $PersonRefPickerStateCopyWith<$Res>  {
   factory $PersonRefPickerStateCopyWith(PersonRefPickerState value, $Res Function(PersonRefPickerState) _then) = _$PersonRefPickerStateCopyWithImpl;
 @useResult
 $Res call({
- Loadable<List<Person>> people, PermissionStatus? permission, Loadable<List<ContactCandidate>> contacts, String query
+ Loadable<List<Person>> people, PermissionStatus? permission, bool isRefused, Loadable<List<ContactCandidate>> contacts, String query
 });
 
 
@@ -62,11 +62,12 @@ class _$PersonRefPickerStateCopyWithImpl<$Res>
 
 /// Create a copy of PersonRefPickerState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? people = null,Object? permission = freezed,Object? contacts = null,Object? query = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? people = null,Object? permission = freezed,Object? isRefused = null,Object? contacts = null,Object? query = null,}) {
   return _then(PersonRefPickerState(
 people: null == people ? _self.people : people // ignore: cast_nullable_to_non_nullable
 as Loadable<List<Person>>,permission: freezed == permission ? _self.permission : permission // ignore: cast_nullable_to_non_nullable
-as PermissionStatus?,contacts: null == contacts ? _self.contacts : contacts // ignore: cast_nullable_to_non_nullable
+as PermissionStatus?,isRefused: null == isRefused ? _self.isRefused : isRefused // ignore: cast_nullable_to_non_nullable
+as bool,contacts: null == contacts ? _self.contacts : contacts // ignore: cast_nullable_to_non_nullable
 as Loadable<List<ContactCandidate>>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,
   ));

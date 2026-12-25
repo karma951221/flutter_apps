@@ -5996,6 +5996,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiveFindInContacts => '전화번호부에서 찾기';
 
   @override
+  String get walkGiveContactsRefusedHint => '허용하지 않아도 위에 이름을 적어 추가할 수 있어요.';
+
+  @override
   String walkGiveAddName(String name) {
     return '\'$name\' 새로 추가';
   }
@@ -6041,6 +6044,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkGiveFuneralOf(String name) {
+    return '$name네 장례';
+  }
+
+  @override
+  String get walkGiveFuneralMine => '우리 집 장례';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return '$name네 돌잔치';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => '우리 집 돌잔치';
+
+  @override
   String walkGiveEventInMonth(String month, String type) {
     return '$month $type';
   }
@@ -6074,6 +6093,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkGiveBaseDateHint => '이 날짜로 행사를 찾고, 없으면 새로 만들어요';
+
+  @override
+  String get walkGiveSameEventFound => '같은 행사를 찾았어요. 행사 날짜는 행사 고치기에서 바꿔요.';
 
   @override
   String get walkGiveNewEvent => '새 행사로 만들기';
@@ -8283,6 +8305,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String walkGivePersonDeleteEvents(int events) {
+    return '행사 $events개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    return '행사 $events개와 주고받은 기록 $records개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
   String get walkGiftRecordDeleteTitle => '기록을 지울까요?';
 
   @override
@@ -8313,7 +8345,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiftContactsNoMatch => '맞는 연락처가 없어요';
 
   @override
-  String get walkGiftContactsDeniedHint => '고른 사람의 이름과 번호만 이 폰에 저장해요.';
+  String get walkGiftContactsDeniedHint => '고른 사람의 이름과 번호만 저장해요.';
 
   @override
   String get walkGiftAllowInSettings => '설정에서 허용하기';

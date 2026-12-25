@@ -8,6 +8,7 @@ import 'ledger_fixtures.dart';
 
 const _wedding = BuiltinEventTypes.wedding;
 const _birthday = BuiltinEventTypes.birthday;
+const _holiday = BuiltinEventTypes.holiday;
 
 void main() {
   test('민수에게 결혼 10만을 주고 내 결혼식에서 8만을 받으면 한 줄이다', () {
@@ -54,6 +55,28 @@ void main() {
     );
     final rows = compareWith(ledger, 'm');
     expect([for (final r in rows) r.year], [2026, 2025]);
+    expect(rows.last.received, isEmpty);
+  });
+
+  test('명절도 해마다 한 줄이고, 같은 해의 설과 추석은 한 줄에 쌓인다', () {
+    final ledger = ledgerOf(
+      [
+        event('s25', _holiday, '2025-01-29', owner: EventOwner.none),
+        event('s26', _holiday, '2026-02-17', owner: EventOwner.none),
+        event('c26', _holiday, '2026-09-25', owner: EventOwner.none),
+      ],
+      [
+        entry('old', eventId: 's25', item: '한과'),
+        entry('seol', eventId: 's26', item: '배'),
+        entry('chuseok', eventId: 'c26', item: '사과'),
+        entry('got', eventId: 'c26', direction: Direction.received, item: '김'),
+      ],
+    );
+    final rows = compareWith(ledger, 'm');
+    expect([for (final r in rows) r.year], [2026, 2025]);
+    expect([for (final e in rows.first.given) e.id], ['chuseok', 'seol']);
+    expect(rows.first.received.single.id, 'got');
+    expect(rows.last.given.single.id, 'old');
     expect(rows.last.received, isEmpty);
   });
 

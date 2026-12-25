@@ -10727,6 +10727,12 @@ abstract class AppLocalizations {
   /// **'전화번호부에서 찾기'**
   String get walkGiveFindInContacts;
 
+  /// 사람 고르기: 방금 연락처 권한을 거부했을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'허용하지 않아도 위에 이름을 적어 추가할 수 있어요.'**
+  String get walkGiveContactsRefusedHint;
+
   /// 사람 고르기: 적은 이름으로 새 사람
   ///
   /// In ko, this message translates to:
@@ -10799,6 +10805,30 @@ abstract class AppLocalizations {
   /// **'내 {type}'**
   String walkGiveEventMine(String type);
 
+  /// 이름 없는 남의 장례. name 은 고인이 아니라 주고받은 사람이라 그 집의 장례로 부른다
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}네 장례'**
+  String walkGiveFuneralOf(String name);
+
+  /// 이름 없는 내 쪽 장례. 고인은 내가 아니다
+  ///
+  /// In ko, this message translates to:
+  /// **'우리 집 장례'**
+  String get walkGiveFuneralMine;
+
+  /// 이름 없는 남의 돌잔치. name 은 아이가 아니라 주고받은 사람이다
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}네 돌잔치'**
+  String walkGiveFirstBirthdayOf(String name);
+
+  /// 이름 없는 내 쪽 돌잔치. 아이는 내가 아니다
+  ///
+  /// In ko, this message translates to:
+  /// **'우리 집 돌잔치'**
+  String get walkGiveFirstBirthdayMine;
+
   /// 주인 없는 행사(명절) — month 는 연도와 달
   ///
   /// In ko, this message translates to:
@@ -10852,6 +10882,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 날짜로 행사를 찾고, 없으면 새로 만들어요'**
   String get walkGiveBaseDateHint;
+
+  /// 기록 적기: 기준 날짜를 바꿨는데 붙어 있던 행사를 다시 찾아 화면이 그대로일 때
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 행사를 찾았어요. 행사 날짜는 행사 고치기에서 바꿔요.'**
+  String get walkGiveSameEventFound;
 
   /// 행사 고르기: 새 행사 줄 · 시트 제목
   ///
@@ -10907,19 +10943,19 @@ abstract class AppLocalizations {
   /// **'예: 집들이, 병문안'**
   String get walkGiveTypeNameHint;
 
-  /// 기록 적기: 저장하지 않고 닫을 때 확인 제목
+  /// 기록 · 행사 · 사람 폼: 저장하지 않고 닫을 때 확인 제목
   ///
   /// In ko, this message translates to:
   /// **'적던 것을 버릴까요?'**
   String get walkGiveDiscardTitle;
 
-  /// 기록 적기: 닫을 때 확인 본문
+  /// 기록 · 행사 · 사람 폼: 닫을 때 확인 본문
   ///
   /// In ko, this message translates to:
   /// **'적은 내용은 저장되지 않아요.'**
   String get walkGiveDiscardBody;
 
-  /// 기록 적기: 닫기 확인 버튼
+  /// 기록 · 행사 · 사람 폼: 닫기 확인 버튼
   ///
   /// In ko, this message translates to:
   /// **'버리기'**
@@ -14591,6 +14627,18 @@ abstract class AppLocalizations {
   /// **'주고받은 기록 {count}개도 함께 지워져요. 되돌릴 수 없어요.'**
   String walkGiftPersonDeleteBody(int count);
 
+  /// 사람 지우기 확인: 기록은 없고 행사만 함께 지워질 때
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 {events}개도 함께 지워져요. 되돌릴 수 없어요.'**
+  String walkGivePersonDeleteEvents(int events);
+
+  /// 사람 지우기 확인: 행사와 기록이 함께 지워질 때
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 {events}개와 주고받은 기록 {records}개도 함께 지워져요. 되돌릴 수 없어요.'**
+  String walkGivePersonDeleteBoth(int events, int records);
+
   /// 기록 지우기 확인 제목
   ///
   /// In ko, this message translates to:
@@ -14654,7 +14702,7 @@ abstract class AppLocalizations {
   /// 연락처 권한 없음 설명
   ///
   /// In ko, this message translates to:
-  /// **'고른 사람의 이름과 번호만 이 폰에 저장해요.'**
+  /// **'고른 사람의 이름과 번호만 저장해요.'**
   String get walkGiftContactsDeniedHint;
 
   /// 연락처 영구 거부 버튼

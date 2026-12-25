@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../../domain/gift/ledger/entity/event_choice.dart';
 import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../../domain/gift/ledger/policy/ledger_validator.dart';
@@ -121,7 +122,19 @@ class _EntryFormState extends State<_EntryForm> {
       state: _cubit.state,
       type: type,
     );
-    if (choice != null && mounted) _cubit.selectEvent(choice);
+    if (choice == null || !mounted) return;
+    final before = _cubit.state.savedEvent;
+    _cubit.selectEvent(choice);
+    // 행사 줄은 찾은 행사의 날짜를 보인다. 같은 행사를 또 찾으면 고른 날짜가 무시된 것처럼 보인다.
+    if (choice case AutoEvent(:final date)
+        when before != null &&
+            before.occurredOn != date &&
+            _cubit.state.savedEvent?.id == before.id) {
+      AppSnackBar.info(
+        context,
+        message: AppLocalizations.of(context).walkGiveSameEventFound,
+      );
+    }
   }
 
   Future<void> _save({bool keepAdding = false}) async {

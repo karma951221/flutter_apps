@@ -287,10 +287,12 @@ void main() {
       await tester.enterText(field('이름 · 번호로 찾기'), '민수');
       await tester.pumpAndSettle();
       await tapText(tester, "'민수' 새로 추가");
-      expect(titleIn(tester), '민수 돌잔치');
-      await tester.enterText(field('행사 이름'), '민수네');
+      expect(titleIn(tester), '민수네 돌잔치');
+      await tapText(tester, '장례');
+      expect(titleIn(tester), '민수네 장례');
+      await tester.enterText(field('행사 이름'), '민수 잔치');
       await tapText(tester, '결혼');
-      expect(titleIn(tester), '민수네');
+      expect(titleIn(tester), '민수 잔치');
       await tapText(tester, '저장');
       final ledger = await app.readLedger();
       expect(ledger.ownerOf(ledger.events.single)?.name, '민수');

@@ -11,6 +11,7 @@ import 'ledger_fixtures.dart';
 const _wedding = BuiltinEventTypes.wedding;
 const _funeral = BuiltinEventTypes.funeral;
 const _birthday = BuiltinEventTypes.birthday;
+const _firstBirthday = BuiltinEventTypes.firstBirthday;
 const _holiday = BuiltinEventTypes.holiday;
 const _other = BuiltinEventTypes.other;
 
@@ -40,6 +41,12 @@ void main() {
     test('결혼은 같은 해', () {
       final events = [event('e', _wedding, '2026-01-02')];
       expect(find(events, _wedding, '2026-12-30'), 'e');
+    });
+
+    test('돌잔치도 같은 해', () {
+      final events = [event('e', _firstBirthday, '2026-01-02')];
+      expect(find(events, _firstBirthday, '2026-12-30'), 'e');
+      expect(find(events, _firstBirthday, '2025-12-31'), isNull);
     });
 
     test('해가 다르면 아님', () {

@@ -6514,6 +6514,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveFindInContacts => 'Find in contacts';
 
   @override
+  String get walkGiveContactsRefusedHint =>
+      'You can still add someone by typing their name above.';
+
+  @override
   String walkGiveAddName(String name) {
     return 'Add “$name”';
   }
@@ -6558,6 +6562,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkGiveFuneralOf(String name) {
+    return 'Funeral ($name’s family)';
+  }
+
+  @override
+  String get walkGiveFuneralMine => 'Funeral (my family)';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return 'First birthday ($name’s family)';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => 'First birthday (my family)';
+
+  @override
   String walkGiveEventInMonth(String month, String type) {
     return '$type, $month';
   }
@@ -6598,6 +6618,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walkGiveBaseDateHint =>
       'Finds an event around this date, or adds a new one';
+
+  @override
+  String get walkGiveSameEventFound =>
+      'That’s still the same event. Change its date in Edit event.';
 
   @override
   String get walkGiveNewEvent => 'Make a new event';
@@ -6644,7 +6668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveTypeNameHint => 'e.g. housewarming, hospital visit';
 
   @override
-  String get walkGiveDiscardTitle => 'Discard this record?';
+  String get walkGiveDiscardTitle => 'Discard changes?';
 
   @override
   String get walkGiveDiscardBody => 'What you entered won’t be saved.';
@@ -9003,6 +9027,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String walkGivePersonDeleteEvents(int events) {
+    String _temp0 = intl.Intl.pluralLogic(
+      events,
+      locale: localeName,
+      other: '$events events',
+      one: '1 event',
+    );
+    return '$_temp0 will be deleted too. This can\'t be undone.';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    String _temp0 = intl.Intl.pluralLogic(
+      events,
+      locale: localeName,
+      other: '$events events',
+      one: '1 event',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      records,
+      locale: localeName,
+      other: '$records records',
+      one: '1 record',
+    );
+    return '$_temp0 and $_temp1 will be deleted too. This can\'t be undone.';
+  }
+
+  @override
   String get walkGiftRecordDeleteTitle => 'Delete this record?';
 
   @override
@@ -9034,7 +9086,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkGiftContactsDeniedHint =>
-      'Only the names and numbers you pick are saved, on this phone.';
+      'Only the name and number of the person you pick are saved.';
 
   @override
   String get walkGiftAllowInSettings => 'Allow in settings';

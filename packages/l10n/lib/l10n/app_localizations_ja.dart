@@ -5988,6 +5988,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveFindInContacts => '電話帳から探す';
 
   @override
+  String get walkGiveContactsRefusedHint => '許可しなくても、上に名前を入力して追加できます。';
+
+  @override
   String walkGiveAddName(String name) {
     return '「$name」を新しく追加';
   }
@@ -6032,6 +6035,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkGiveFuneralOf(String name) {
+    return '$nameさんのご家族の葬儀';
+  }
+
+  @override
+  String get walkGiveFuneralMine => '身内の葬儀';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return '$nameさんのご家族の1歳のお祝い';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => 'わが家の1歳のお祝い';
+
+  @override
   String walkGiveEventInMonth(String month, String type) {
     return '$monthの$type';
   }
@@ -6065,6 +6084,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkGiveBaseDateHint => 'この日付で行事を探し、なければ新しく作ります';
+
+  @override
+  String get walkGiveSameEventFound => '同じ行事が見つかりました。行事の日付は「行事を編集」で変更できます。';
 
   @override
   String get walkGiveNewEvent => '新しい行事にする';
@@ -8267,6 +8289,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String walkGivePersonDeleteEvents(int events) {
+    return '行事$events件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    return '行事$events件とやり取りの記録$records件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
   String get walkGiftRecordDeleteTitle => 'この記録を削除しますか？';
 
   @override
@@ -8297,7 +8329,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiftContactsNoMatch => '該当する連絡先がありません';
 
   @override
-  String get walkGiftContactsDeniedHint => '選んだ人の名前と番号だけをこの端末に保存します。';
+  String get walkGiftContactsDeniedHint => '選んだ人の名前と番号だけを保存します。';
 
   @override
   String get walkGiftAllowInSettings => '設定で許可する';

@@ -17,7 +17,9 @@ class ComparisonTable extends StatelessWidget {
   final List<ComparisonRow> rows;
 
   static const _narrowWidth = 360.0;
-  static const _largeText = 1.3;
+
+  /// 안드로이드는 1.3배를 32비트 소수로 넘겨 1.3 보다 조금 작다(1.29999995).
+  static const _largeText = 1.29;
 
   @override
   Widget build(BuildContext context) {

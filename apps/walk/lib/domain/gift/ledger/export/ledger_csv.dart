@@ -43,11 +43,7 @@ String buildLedgerCsv(Ledger ledger, CsvLabels labels) {
         _text(labels.eventTitle(event)),
         _text(labels.typeName(ledger.typeOf(event))),
         _text(ledger.personOf(entry).name),
-        // 하이픈이 있어야 엑셀이 맨 앞 0 을 지우지 않는다.
-        _text(switch (ledger.personOf(entry).phone) {
-          final phone? => formatPhone(phone),
-          null => '',
-        }),
+        _phone(ledger.personOf(entry).phone),
         _text(switch (entry.direction) {
           Direction.given => labels.given,
           Direction.received => labels.received,
@@ -71,6 +67,13 @@ String ledgerCsvFileName(String featureName, CalendarDate on) {
 /// 표 계산 프로그램이 수식으로 읽지 않게 앞에 `'` 를 붙인다. 글자 칸에만 쓴다.
 String _text(String value) =>
     value.startsWith(RegExp('[=+\\-@\t\r]')) ? "'$value" : value;
+
+/// 하이픈이 있어야 엑셀이 맨 앞 0 을 지우지 않는다. 하이픈 자리를 모르는 번호는 `'` 로 막는다.
+String _phone(String? phone) {
+  if (phone == null) return '';
+  final text = formatPhone(phone);
+  return text.startsWith('0') && !text.contains('-') ? "'$text" : _text(text);
+}
 
 String _line(List<String> cells) => '${cells.map(_quote).join(',')}\r\n';
 

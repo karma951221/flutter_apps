@@ -18,6 +18,10 @@ class PersonRefPickerState with _$PersonRefPickerState {
   /// 확인하기 전에는 null. 허용일 때만 [contacts] 를 본다.
   @override
   final PermissionStatus? permission;
+
+  /// 이 시트에서 묻고 거부당했다. 아무 말이 없으면 눌러도 안 된 것처럼 보인다.
+  @override
+  final bool isRefused;
   @override
   final Loadable<List<ContactCandidate>> contacts;
   @override
@@ -26,6 +30,7 @@ class PersonRefPickerState with _$PersonRefPickerState {
   const PersonRefPickerState({
     this.people = const Loading(),
     this.permission,
+    this.isRefused = false,
     this.contacts = const Loading(),
     this.query = '',
   });
@@ -51,6 +56,11 @@ class PersonRefPickerState with _$PersonRefPickerState {
     for (final c in all)
       if (!c.isRegistered && matchesPersonQuery(c.name, c.phone, query)) c,
   ];
+
+  /// 찾는 연락처가 있지만 이미 주고받은 사람이라 위에 보인다.
+  bool hasRegisteredMatch(List<ContactCandidate> all) => all.any(
+    (c) => c.isRegistered && matchesPersonQuery(c.name, c.phone, query),
+  );
 }
 
 class PersonRefPickerCubit extends Cubit<PersonRefPickerState>
@@ -82,6 +92,8 @@ class PersonRefPickerCubit extends Cubit<PersonRefPickerState>
     } finally {
       _isRequesting = false;
     }
+    if (isClosed) return;
+    emit(state.copyWith(isRefused: status != PermissionStatus.granted));
     await _apply(status);
   }
 

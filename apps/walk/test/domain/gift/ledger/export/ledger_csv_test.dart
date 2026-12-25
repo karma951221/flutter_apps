@@ -161,6 +161,20 @@ void main() {
     );
   });
 
+  test('0 으로 시작하는데 하이픈이 없는 번호는 엑셀이 0 을 지우지 않게 막는다', () {
+    String row(String phone) => buildLedgerCsv(
+      _ledger(
+        [_event('e', '2026-06-13')],
+        [_entry('1', amount: 1)],
+        people: [_person('m', '민수', phone)],
+      ),
+      _labels(),
+    );
+    expect(row('012345'), contains(",민수,'012345,줬어요,"));
+    expect(row('01012345678'), contains(',민수,010-1234-5678,줬어요,'));
+    expect(row('114'), contains(',민수,114,줬어요,'));
+  });
+
   group('파일 이름', () {
     final on = CalendarDate(2026, 12, 25);
 

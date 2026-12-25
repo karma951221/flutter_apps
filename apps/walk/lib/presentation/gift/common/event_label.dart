@@ -7,6 +7,7 @@ import '../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../domain/gift/ledger/policy/comparison.dart';
+import '../../../domain/gift/ledger/policy/ledger_validator.dart';
 import '../../../domain/gift/ledger/policy/tally.dart';
 import 'format.dart';
 
@@ -32,6 +33,8 @@ String? _builtinName(AppLocalizations l10n, String typeId) => switch (typeId) {
 
 /// 이름이 있으면 그대로, 없으면 "민수 결혼" · "내 결혼" · "2026년 2월 명절".
 ///
+/// 주인은 주고받은 사람이다. 장례 · 돌잔치에서는 고인도 아이도 아니므로
+/// "민수 장례" 대신 "민수네 장례"처럼 그 집의 행사로 부른다.
 /// [ownerName] 은 남의 행사일 때만 쓴다. 아직 모르면 유형만 보인다.
 String eventLabel(
   AppLocalizations l10n,
@@ -42,9 +45,9 @@ String eventLabel(
   if (event.title case final title?) return title;
   final typeName = type.label(l10n);
   return switch (event.owner) {
-    EventOwner.me => l10n.walkGiveEventMine(typeName),
+    EventOwner.me => _myEvent(l10n, type),
     EventOwner.person =>
-      ownerName == null ? typeName : l10n.walkGiveEventOf(ownerName, typeName),
+      ownerName == null ? typeName : _eventOf(l10n, type, ownerName),
     EventOwner.none => l10n.walkGiveEventInMonth(
       DateFormat.yMMMM(
         l10n.localeName,
@@ -54,10 +57,34 @@ String eventLabel(
   };
 }
 
+String _myEvent(AppLocalizations l10n, EventType type) => switch (type.id) {
+  BuiltinEventTypes.funeral => l10n.walkGiveFuneralMine,
+  BuiltinEventTypes.firstBirthday => l10n.walkGiveFirstBirthdayMine,
+  _ => l10n.walkGiveEventMine(_typeInPhrase(l10n, type)),
+};
+
+/// 미리 채우거나 굳힌 이름도 저장할 수 있게, 길이를 넘으면 [ownerName] 을 줄인다.
+String _eventOf(AppLocalizations l10n, EventType type, String ownerName) {
+  String build(String name) => switch (type.id) {
+    BuiltinEventTypes.funeral => l10n.walkGiveFuneralOf(name),
+    BuiltinEventTypes.firstBirthday => l10n.walkGiveFirstBirthdayOf(name),
+    _ => l10n.walkGiveEventOf(name, _typeInPhrase(l10n, type)),
+  };
+  final label = build(ownerName);
+  final over = textLength(label) - EntryLimits.eventTitle;
+  if (over <= 0) return label;
+  // 줄임표 한 글자까지 더 뺀다.
+  return build('${truncateText(ownerName, textLength(ownerName) - over - 1)}…');
+}
+
+/// 영어 "My wedding"처럼 사람 뒤에 오는 유형. 만든 유형은 고유 이름일 수 있어 적은 그대로 둔다.
+String _typeInPhrase(AppLocalizations l10n, EventType type) =>
+    _builtinName(l10n, type.id)?.toLowerCase() ?? type.name;
+
 /// "100,000원 · 물건 1개". 한 건뿐인 물건은 이름을, 비었으면 "–" 를 보인다.
 String sideLabel(AppLocalizations l10n, Side side) {
   if (side.isEmpty) return '–';
-  if (side.singleItem case final item?) return item;
+  if (side.singleItem case final item?) return _shortItem(item);
   return [
     if (side.amount > 0) formatWon(l10n, side.amount),
     if (side.items > 0) l10n.walkGiveItemCount(side.items),
@@ -67,12 +94,13 @@ String sideLabel(AppLocalizations l10n, Side side) {
 /// 한 줄에 여러 건을 적을 때 물건 이름을 줄이는 길이. 뒤의 금액과 "외 1건"이 밀려나지 않게 한다.
 const _itemMaxLength = 20;
 
+String _shortItem(String item) => textLength(item) > _itemMaxLength
+    ? '${truncateText(item, _itemMaxLength)}…'
+    : item;
+
 /// 한 건에 주고받은 것. "80,000원" · "핸드크림" · "핸드크림 · 50,000원".
 String entryLabel(AppLocalizations l10n, GiftEntry entry) => [
-  if (entry.item case final item?)
-    textLength(item) > _itemMaxLength
-        ? '${truncateText(item, _itemMaxLength)}…'
-        : item,
+  if (entry.item case final item?) _shortItem(item),
   if (entry.amount case final amount?) formatWon(l10n, amount),
 ].join(' · ');
 

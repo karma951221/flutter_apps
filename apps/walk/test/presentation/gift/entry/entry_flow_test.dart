@@ -97,6 +97,8 @@ void main() {
     await tapText(tester, name);
   }
 
+  const sameEvent = '같은 행사를 찾았어요. 행사 날짜는 행사 고치기에서 바꿔요.';
+
   final eventRow = find.ancestor(
     of: find.byIcon(Icons.event_outlined),
     matching: find.byType(ListTile),
@@ -336,6 +338,44 @@ void main() {
       expectEvent('민수 생일', '새 행사 · 2025. 3. 1.');
     });
 
+    testWidgets('기준 날짜를 바꿔도 같은 행사를 찾으면 까닭을 알린다', (tester) async {
+      await openNew(
+        tester,
+        seed: (app) async {
+          await addEntry(app, '민수', amount: 1, on: CalendarDate(2026, 6, 13));
+          await addEntry(app, '민수', amount: 1, on: CalendarDate(2025, 6, 13));
+        },
+      );
+      await pickPerson(tester, '민수');
+      await pickBaseDate(tester, '2026. 3. 1.');
+      expectEvent('민수 결혼', '2026. 6. 13.');
+      expect(find.text(sameEvent), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      // 다른 행사로 바뀌면 행사 줄이 보여 주므로 알리지 않는다.
+      await pickBaseDate(tester, '2025. 3. 1.');
+      expectEvent('민수 결혼', '2025. 6. 13.');
+      expect(find.text(sameEvent), findsNothing);
+    });
+
+    testWidgets('기준 날짜로 새 행사가 되면 알리지 않는다', (tester) async {
+      await openNew(tester);
+      await pickPerson(tester, '민수');
+      await pickBaseDate(tester, '2026. 3. 1.');
+      expectEvent('민수 결혼', '새 행사 · 2026. 3. 1.');
+      expect(find.text(sameEvent), findsNothing);
+    });
+
+    testWidgets('새 행사로 만들기에 채운 장례 이름은 그 집의 것이다', (tester) async {
+      await openNew(tester);
+      await pickPerson(tester, '민수');
+      await tapText(tester, '장례');
+      await openEventSheet(tester);
+      await tapText(tester, '새 행사로 만들기');
+      expect(find.widgetWithText(TextField, '민수네 장례'), findsOneWidget);
+    });
+
     testWidgets('고른 행사는 유형을 바꾸면 풀린다', (tester) async {
       await openNew(
         tester,
@@ -349,7 +389,7 @@ void main() {
       await tapText(tester, '결혼');
       expectEvent('영희 결혼', '2025. 6. 13.');
       await tapText(tester, '장례');
-      expectEvent('민수 장례', '새 행사 · 2025. 6. 13.');
+      expectEvent('민수네 장례', '새 행사 · 2025. 6. 13.');
     });
 
     testWidgets('준 것의 새 행사는 사람을 바꾸면 풀린다', (tester) async {

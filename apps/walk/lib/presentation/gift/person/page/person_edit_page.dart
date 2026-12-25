@@ -10,6 +10,7 @@ import '../../../../domain/gift/person/entity/person.dart';
 import '../../../../domain/gift/person/policy/person_validator.dart';
 import '../../../../domain/gift/person/policy/phone_number.dart';
 import '../../common/loadable.dart';
+import '../../common/widget/discard_guard.dart';
 import '../../common/widget/form_scaffold.dart';
 import '../../common/widget/gift_text_field.dart';
 import '../../common/widget/loadable_view.dart';
@@ -60,12 +61,12 @@ class _PersonForm extends StatefulWidget {
 
 class _PersonFormState extends State<_PersonForm> {
   late final _name = TextEditingController(text: widget.initial.name);
-  late final _phone = TextEditingController(
-    text: switch (widget.initial.phone) {
-      final phone? => formatPhone(phone),
-      null => '',
-    },
-  );
+  late final _openedPhone = switch (widget.initial.phone) {
+    final phone? => formatPhone(phone),
+    null => '',
+  };
+  late final _phone = TextEditingController(text: _openedPhone);
+  late final _texts = Listenable.merge([_name, _phone]);
 
   @override
   void dispose() {
@@ -93,32 +94,38 @@ class _PersonFormState extends State<_PersonForm> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<PersonEditCubit>();
     final state = context.watch<PersonEditCubit>().state;
-    return FormScaffold(
-      title: l10n.walkGiftPersonEdit,
-      onSave: _save,
+    return DiscardGuard(
+      texts: _texts,
+      hasChanges: () =>
+          _name.text != widget.initial.name || _phone.text != _openedPhone,
       isSaving: state.isSaving,
-      children: [
-        GiftTextField(
-          controller: _name,
-          label: l10n.walkGiftName,
-          maxLength: PersonLimits.name,
-        ),
-        GiftTextField(
-          controller: _phone,
-          label: l10n.walkGiftPhone,
-          keyboardType: TextInputType.phone,
-          onChanged: (_) => cubit.phoneChanged(),
-        ),
-        if (state.phoneOwner case final owner?)
-          AppBanner(
-            tone: AppBannerTone.warning,
-            margin: EdgeInsets.zero,
-            message: l10n.walkGiftPhoneTaken(owner.name),
-            actionLabel: l10n.walkGiftOpenPerson(owner.name),
-            onAction: () =>
-                unawaited(PersonComparePage.open(context, owner.id)),
+      child: FormScaffold(
+        title: l10n.walkGiftPersonEdit,
+        onSave: _save,
+        isSaving: state.isSaving,
+        children: [
+          GiftTextField(
+            controller: _name,
+            label: l10n.walkGiftName,
+            maxLength: PersonLimits.name,
           ),
-      ],
+          GiftTextField(
+            controller: _phone,
+            label: l10n.walkGiftPhone,
+            keyboardType: TextInputType.phone,
+            onChanged: (_) => cubit.phoneChanged(),
+          ),
+          if (state.phoneOwner case final owner?)
+            AppBanner(
+              tone: AppBannerTone.warning,
+              margin: EdgeInsets.zero,
+              message: l10n.walkGiftPhoneTaken(owner.name),
+              actionLabel: l10n.walkGiftOpenPerson(owner.name),
+              onAction: () =>
+                  unawaited(PersonComparePage.open(context, owner.id)),
+            ),
+        ],
+      ),
     );
   }
 }

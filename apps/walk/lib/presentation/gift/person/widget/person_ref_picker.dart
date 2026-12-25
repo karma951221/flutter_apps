@@ -196,11 +196,13 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
         return [
           action(l10n.walkGiveFindInContacts, cubit.request),
           AppFootnote(l10n.walkGiftContactsDeniedHint),
+          if (state.isRefused) AppFootnote(l10n.walkGiveContactsRefusedHint),
         ];
       case PermissionStatus.permanentlyDenied:
         return [
           action(l10n.walkGiftAllowInSettings, cubit.openSettings),
           AppFootnote(l10n.walkGiftContactsDeniedHint),
+          if (state.isRefused) AppFootnote(l10n.walkGiveContactsRefusedHint),
         ];
       case PermissionStatus.granted:
         break;
@@ -217,9 +219,9 @@ class _PersonRefPickerSheetState extends State<_PersonRefPickerSheet> {
         if (value.isEmpty) return [AppFootnote(l10n.walkGiftContactsEmpty)];
         final visible = state.visibleContacts(value);
         if (visible.isEmpty) {
-          // 검색어 없이 비었으면 모두 위의 주고받은 사람이다. 머리도 두지 않는다.
+          // 찾은 연락처가 모두 위의 주고받은 사람이면 머리도 두지 않는다.
           return [
-            if (state.query.trim().isNotEmpty)
+            if (!state.hasRegisteredMatch(value))
               AppFootnote(l10n.walkGiftContactsNoMatch),
           ];
         }

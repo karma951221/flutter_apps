@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../../entity/gift_event.dart';
 import '../../entity/ledger.dart';
+import '../../policy/person_removal.dart';
 import '../../repository/ledger_repository.dart';
 
 /// 사람과 그 기록을 지운다. 그 사람의 행사는 다른 사람의 기록이 있을 때만 남긴다.
@@ -25,26 +26,18 @@ class DeletePersonScenario {
     }
 
     final now = _clock.now();
-    final kept = <GiftEvent>[];
-    final deleted = <String>[];
-    for (final event in ledger.events) {
-      if (event.ownerPersonId != id) continue;
-      if (ledger.entriesOf(event.id).any((e) => e.personId != id)) {
-        kept.add(
+    final (:kept, :deleted) = eventsOnPersonRemoval(ledger, id);
+    return _repository.deletePerson((
+      personId: id,
+      keptEvents: [
+        for (final event in kept)
           event.copyWith(
             ownerPersonId: null,
             title: event.title ?? titleOf(event),
             updatedAt: now,
           ),
-        );
-      } else {
-        deleted.add(event.id);
-      }
-    }
-    return _repository.deletePerson((
-      personId: id,
-      keptEvents: kept,
-      deletedEventIds: deleted,
+      ],
+      deletedEventIds: [for (final event in deleted) event.id],
     ));
   }
 }

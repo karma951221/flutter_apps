@@ -8,6 +8,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/policy/comparison.dart';
+import '../../../../domain/gift/ledger/policy/person_removal.dart';
 import '../../../../domain/gift/person/entity/person.dart';
 import '../../common/event_label.dart';
 import '../../common/loadable.dart';
@@ -115,13 +116,17 @@ class PersonComparePage extends StatelessWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<LedgerCubit>();
-    final count = ledger.entries.where((e) => e.personId == person.id).length;
+    final events = eventsOnPersonRemoval(ledger, person.id).deleted.length;
+    final records = ledger.entries.where((e) => e.personId == person.id).length;
     final confirmed = await AppConfirmDialog.show(
       context,
       title: l10n.walkGiftPersonDeleteTitle(person.name),
-      content: count == 0
-          ? l10n.walkGiftIrreversible
-          : l10n.walkGiftPersonDeleteBody(count),
+      content: switch ((events, records)) {
+        (0, 0) => l10n.walkGiftIrreversible,
+        (0, _) => l10n.walkGiftPersonDeleteBody(records),
+        (_, 0) => l10n.walkGivePersonDeleteEvents(events),
+        _ => l10n.walkGivePersonDeleteBoth(events, records),
+      },
       confirmLabel: l10n.walkGiftDelete,
       scrollable: true,
     );

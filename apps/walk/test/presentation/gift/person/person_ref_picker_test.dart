@@ -229,6 +229,40 @@ void main() {
     expect(find.text('맞는 연락처가 없어요'), findsOneWidget);
   });
 
+  testWidgets('찾은 연락처가 모두 위에 있는 사람이면 없다고 하지 않는다', (tester) async {
+    await openPicker(
+      tester,
+      people: [minsu],
+      contacts: [contact('김대리', '010-1234-5678'), contact('영희', '010-1')],
+    );
+    for (final query in ['김대리', '1234']) {
+      await search(tester, query);
+      expect(find.text('민수'), findsOneWidget);
+      expect(find.text('맞는 연락처가 없어요'), findsNothing);
+      expect(find.text('전화번호부'), findsNothing);
+    }
+  });
+
+  testWidgets('권한을 거부하면 이름을 적어도 된다고 알린다', (tester) async {
+    const hint = '허용하지 않아도 위에 이름을 적어 추가할 수 있어요.';
+    final permission = FakePermissionSource(PermissionStatus.denied);
+    await openPicker(
+      tester,
+      contacts: [contact('영희', '010-1111-2222')],
+      permission: permission,
+    );
+    expect(find.text('고른 사람의 이름과 번호만 저장해요.'), findsOneWidget);
+    expect(find.text(hint), findsNothing);
+
+    await tapText(tester, '전화번호부에서 찾기');
+    expect(find.text(hint), findsOneWidget);
+
+    permission.status = PermissionStatus.granted;
+    await tapText(tester, '전화번호부에서 찾기');
+    expect(find.text('영희'), findsOneWidget);
+    expect(find.text(hint), findsNothing);
+  });
+
   testWidgets('연락처를 고르기만 해서는 저장하지 않는다', (tester) async {
     final app = await openPicker(
       tester,
