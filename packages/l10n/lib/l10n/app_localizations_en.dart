@@ -2683,6 +2683,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t prepare the photo. Please choose another one';
 
   @override
+  String get failureContactsLoadFailed => 'Couldn\'t read your contacts';
+
+  @override
+  String get failurePersonNameLength => 'Enter a name of 1 to 30 characters';
+
+  @override
+  String get failurePersonPhoneTaken => 'This number is already registered';
+
+  @override
+  String get failurePersonPhoneInvalid => 'Check the phone number';
+
+  @override
+  String get failureRecordPersonRequired => 'Choose a person';
+
+  @override
+  String get failureRecordTypeNameLength =>
+      'Enter a type name of 1 to 12 characters';
+
+  @override
+  String get failureRecordTypeNameTaken => 'This type already exists';
+
+  @override
+  String get failureRecordTypeInUse => 'A type with events can\'t be deleted';
+
+  @override
+  String get failureRecordTypeBuiltin =>
+      'Built-in types can\'t be changed or deleted';
+
+  @override
+  String get failureGiveEntryEmpty => 'Enter an amount or an item name';
+
+  @override
+  String get failureGiveEventTitleLength =>
+      'Enter an event name of 1 to 50 characters';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override
@@ -6466,6 +6502,181 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => 'Update the app to restore this';
 
   @override
+  String get walkGiveBackupOlder => 'Old format — can\'t be restored';
+
+  @override
+  String get walkGivePeopleSection => 'People you’ve exchanged with';
+
+  @override
+  String get walkGiveContactsSection => 'Phone contacts';
+
+  @override
+  String get walkGiveFindInContacts => 'Find in contacts';
+
+  @override
+  String get walkGiveContactsRefusedHint =>
+      'You can still add someone by typing their name above.';
+
+  @override
+  String walkGiveAddName(String name) {
+    return 'Add “$name”';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    return 'Is this the same person as $name, already saved?';
+  }
+
+  @override
+  String get walkGiveSamePerson => 'Same person';
+
+  @override
+  String get walkGiveOtherPerson => 'Someone else';
+
+  @override
+  String get walkGiveTypeWedding => 'Wedding';
+
+  @override
+  String get walkGiveTypeFuneral => 'Funeral';
+
+  @override
+  String get walkGiveTypeBirthday => 'Birthday';
+
+  @override
+  String get walkGiveTypeFirstBirthday => 'First birthday';
+
+  @override
+  String get walkGiveTypeHoliday => 'Holiday';
+
+  @override
+  String get walkGiveTypeOther => 'Other';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$name’s $type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return 'My $type';
+  }
+
+  @override
+  String walkGiveFuneralOf(String name) {
+    return 'Funeral ($name’s family)';
+  }
+
+  @override
+  String get walkGiveFuneralMine => 'Funeral (my family)';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return 'First birthday ($name’s family)';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => 'First birthday (my family)';
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$type, $month';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveItem => 'Item (optional)';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return 'New event · $when';
+  }
+
+  @override
+  String get walkGiveToday => 'today';
+
+  @override
+  String get walkGiveEventGone => 'This event was deleted';
+
+  @override
+  String get walkGiveEventSheetTitle => 'Which event?';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return 'Date · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint =>
+      'Finds an event around this date, or adds a new one';
+
+  @override
+  String get walkGiveSameEventFound =>
+      'That’s still the same event. Change its date in Edit event.';
+
+  @override
+  String get walkGiveNewEvent => 'Make a new event';
+
+  @override
+  String get walkGiveNewEventHint =>
+      'Kept separate even if a similar event exists';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$type events';
+  }
+
+  @override
+  String get walkGiveEventTitle => 'Event name';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return 'Given to $name ($type)';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return 'Received from $name ($type)';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $name · $count people so far',
+      one: 'Saved $name · 1 person so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => 'e.g. housewarming, hospital visit';
+
+  @override
+  String get walkGiveDiscardTitle => 'Discard changes?';
+
+  @override
+  String get walkGiveDiscardBody => 'What you entered won’t be saved.';
+
+  @override
+  String get walkGiveDiscard => 'Discard';
+
+  @override
   String get walkBackupRestoreAction => 'Restore';
 
   @override
@@ -8724,4 +8935,360 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkAiModeOpenChat => 'Full screen · history';
+
+  @override
+  String get walkToolsTabGift => 'Gifts';
+
+  @override
+  String get walkGiftNewRecord => 'Add record';
+
+  @override
+  String get walkGiftEditRecord => 'Edit record';
+
+  @override
+  String get walkGiftGiven => 'Given';
+
+  @override
+  String get walkGiftReceived => 'Received';
+
+  @override
+  String walkGiftWon(String amount) {
+    return '₩$amount';
+  }
+
+  @override
+  String get walkGiftWonUnit => 'KRW';
+
+  @override
+  String walkGiftQuickAmount(int man, String amount) {
+    return '₩$amount';
+  }
+
+  @override
+  String get walkGiftPeopleNoMatch => 'No matching people';
+
+  @override
+  String get walkGiftPersonEdit => 'Edit person';
+
+  @override
+  String get walkGiftSearchPeople => 'Search name or number';
+
+  @override
+  String get walkGiftName => 'Name';
+
+  @override
+  String get walkGiftTitleHint => 'e.g. pour-over set';
+
+  @override
+  String get walkGiftPhone => 'Phone (optional)';
+
+  @override
+  String get walkGiftMemo => 'Memo (optional)';
+
+  @override
+  String get walkGiftAmount => 'Amount';
+
+  @override
+  String walkGiftPhoneTaken(String name) {
+    return 'Number already registered · $name';
+  }
+
+  @override
+  String walkGiftOpenPerson(String name) {
+    return 'View $name';
+  }
+
+  @override
+  String get walkGiftPersonGone => 'This person was deleted';
+
+  @override
+  String get walkGiftEdit => 'Edit';
+
+  @override
+  String get walkGiftDelete => 'Delete';
+
+  @override
+  String get walkGiftIrreversible => 'This can\'t be undone.';
+
+  @override
+  String walkGiftPersonDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String walkGiftPersonDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records will be deleted too.',
+      one: '1 record will be deleted too.',
+    );
+    return '$_temp0 This can\'t be undone.';
+  }
+
+  @override
+  String walkGivePersonDeleteEvents(int events) {
+    String _temp0 = intl.Intl.pluralLogic(
+      events,
+      locale: localeName,
+      other: '$events events',
+      one: '1 event',
+    );
+    return '$_temp0 will be deleted too. This can\'t be undone.';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    String _temp0 = intl.Intl.pluralLogic(
+      events,
+      locale: localeName,
+      other: '$events events',
+      one: '1 event',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      records,
+      locale: localeName,
+      other: '$records records',
+      one: '1 record',
+    );
+    return '$_temp0 and $_temp1 will be deleted too. This can\'t be undone.';
+  }
+
+  @override
+  String get walkGiftRecordDeleteTitle => 'Delete this record?';
+
+  @override
+  String get walkGiftPickPerson => 'Choose a person';
+
+  @override
+  String get walkGiftType => 'Type';
+
+  @override
+  String get walkGiftNewType => 'New type';
+
+  @override
+  String get walkGiftSaveAndAdd => 'Save and add another';
+
+  @override
+  String get walkGiftPickerTitle => 'Who was it with?';
+
+  @override
+  String get walkGiftTypeName => 'Type name';
+
+  @override
+  String get walkGiftCreate => 'Create';
+
+  @override
+  String get walkGiftContactsEmpty => 'Your contacts are empty';
+
+  @override
+  String get walkGiftContactsNoMatch => 'No matching contacts';
+
+  @override
+  String get walkGiftContactsDeniedHint =>
+      'Only the name and number of the person you pick are saved.';
+
+  @override
+  String get walkGiftAllowInSettings => 'Allow in settings';
+
+  @override
+  String get walkGiftNoPhone => 'No number';
+
+  @override
+  String get walkBackupAreaGift => 'Give & Take';
+
+  @override
+  String walkBackupCountGift(int people, int records) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$people people',
+      one: '1 person',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      records,
+      locale: localeName,
+      other: '$records records',
+      one: '1 record',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => 'Events';
+
+  @override
+  String get walkGiveSegmentPeople => 'People';
+
+  @override
+  String get walkGiveSegmentTypes => 'Types';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return 'Total out $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return 'Total in $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return 'Out $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return 'In $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return 'Given $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return 'Received $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walkGiveEmpty => 'Write down what you give and receive';
+
+  @override
+  String get walkGiveTypeEventsEmpty => 'No events yet';
+
+  @override
+  String get walkGiveTypeActionsHint =>
+      'Long-press a type you added to rename or delete it';
+
+  @override
+  String get walkGiveTypeRename => 'Rename';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return 'Delete the type “$name”?';
+  }
+
+  @override
+  String get walkGiveColumnGiven => 'I gave';
+
+  @override
+  String get walkGiveColumnReceived => 'I received';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return 'I gave ($type): $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return 'I received ($type): $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => 'Tap a record to edit it';
+
+  @override
+  String get walkGiveAddPerson => 'Add person';
+
+  @override
+  String get walkGiveEventEmpty => 'No one added yet';
+
+  @override
+  String get walkGivePersonEmpty => 'Nothing given or received yet';
+
+  @override
+  String get walkGiveEventNew => 'New event';
+
+  @override
+  String get walkGiveEventEdit => 'Edit event';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records will be deleted too.',
+      one: '1 record will be deleted too.',
+    );
+    return '$_temp0 This can\'t be undone.';
+  }
+
+  @override
+  String get walkGiveOwner => 'Whose event';
+
+  @override
+  String get walkGiveOwnerMe => 'Mine';
+
+  @override
+  String get walkGiveOwnerPerson => 'Someone else’s';
+
+  @override
+  String get walkGiveOwnerPick => 'Whose event is it?';
+
+  @override
+  String get walkGiveOwnerRequired => 'Choose whose event it is';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return 'If left blank, it shows as: $name';
+  }
+
+  @override
+  String get walkGiveName => 'Give & Take';
+
+  @override
+  String get walkGiveExport => 'Export';
+
+  @override
+  String get walkGiveExportTitle => 'Export as a CSV file?';
+
+  @override
+  String get walkGiveExportBody =>
+      'The file contains names, phone numbers and amounts. Only send it somewhere you trust.';
+
+  @override
+  String get walkGiveCsvDate => 'Date';
+
+  @override
+  String get walkGiveCsvEvent => 'Event';
+
+  @override
+  String get walkGiveCsvType => 'Type';
+
+  @override
+  String get walkGiveCsvPerson => 'Person';
+
+  @override
+  String get walkGiveCsvPhone => 'Phone';
+
+  @override
+  String get walkGiveCsvDirection => 'Direction';
+
+  @override
+  String get walkGiveCsvAmount => 'Amount';
+
+  @override
+  String get walkGiveCsvItem => 'Item';
+
+  @override
+  String get walkGiveCsvMemo => 'Memo';
 }

@@ -98,4 +98,7 @@ enum AreaAvailability {
 
   /// 영역 스키마가 이 앱보다 새것이다 — 앱을 업데이트해야 한다.
   newerSchema,
+
+  /// 영역 스키마가 이 앱이 읽을 수 있는 것보다 옛것이다 — 이 영역만 빼고 복원한다.
+  olderSchema,
 }

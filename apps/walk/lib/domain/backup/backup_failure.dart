@@ -5,6 +5,7 @@ enum BackupFailure {
   notBackup,
   newerFormat,
   newerAreaSchema,
+  olderAreaSchema,
   wrongPasswordOrCorrupt,
   integrity,
   noSpace,

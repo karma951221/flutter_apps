@@ -23,6 +23,7 @@ import '../../data/backup/area/diary_backup_area.dart';
 import '../../data/backup/area/location_backup_area.dart';
 import '../../data/backup/area/schedule_backup_area.dart';
 import '../../data/backup/area/translate_backup_area.dart';
+import '../../data/backup/area/gift_backup_area.dart';
 import '../../data/backup/area/settings_backup_area.dart';
 import '../../data/backup/area/wiki_backup_area.dart';
 import '../../data/backup/default_backup_service.dart';
@@ -35,6 +36,8 @@ import '../../data/feed/feed_config.dart';
 import '../../data/location/database/location_database.dart';
 import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
+import '../../data/gift/database/gift_database.dart';
+import '../../data/gift/ledger/ledger_exporter.dart';
 import '../../data/translate/database/translate_database.dart';
 import '../../domain/alarm/permission/alarm_permissions.dart';
 import '../../domain/alarm/usecase/alarm_use_case.dart';
@@ -45,10 +48,12 @@ import '../../domain/backup/backup_service.dart';
 import '../../domain/chat/chat_settings.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/diary/location/place_source.dart';
+import '../../domain/gift/ledger/export/ledger_csv.dart';
 import '../../domain/profile/profile_repository.dart';
 import '../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../domain/transit/repository/transit_key_store.dart';
 import '../../domain/transit/usecase/transit_api_key.dart';
+import '../../presentation/chat/workspace/workspace_share.dart';
 
 /// getIt.reset · 테스트 해제 때 DB 를 닫는다.
 FutureOr<void> disposeDiaryDatabase(DiaryDatabase db) => db.close();
@@ -192,6 +197,16 @@ abstract class RegisterModule {
     @Named('appDocs') Directory docs,
   ) => TranslateBackupArea(db, prefs, docs);
 
+  @lazySingleton
+  GiftBackupArea giftBackupArea(GiftDatabase db) => GiftBackupArea(db);
+
+  /// 공유 시트는 작업 폴더의 것을 함께 쓴다 — 나가 있는 동안 일기가 잠기지 않는다.
+  @lazySingleton
+  LedgerExporter ledgerExporter(
+    @Named('appCache') Directory cache,
+    WorkspaceShare share,
+  ) => FileLedgerExporter(cache, share.share);
+
   /// 백업 영역 전부, `BackupAreaId` 순서(대화가 위키보다 먼저).
   @lazySingleton
   List<BackupAreaSource> backupAreas(
@@ -203,7 +218,18 @@ abstract class RegisterModule {
     LocationBackupArea location,
     ScheduleBackupArea schedule,
     TranslateBackupArea translate,
-  ) => [diary, chat, wiki, alarm, settings, location, schedule, translate];
+    GiftBackupArea gift,
+  ) => [
+    diary,
+    chat,
+    wiki,
+    alarm,
+    settings,
+    location,
+    schedule,
+    translate,
+    gift,
+  ];
 
   /// 여유 공간은 백업 채널이 앱 캐시 저장소(문서 폴더와 같은 데이터 파티션)에서 읽는다.
   @lazySingleton

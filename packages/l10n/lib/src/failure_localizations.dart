@@ -157,5 +157,16 @@ extension on FailureCode {
     FailureCode.reportDetailRequired => l10n.failureReportDetailRequired,
     FailureCode.groupCoverUploadFailed => l10n.failureGroupCoverUploadFailed,
     FailureCode.imagePrepareFailed => l10n.failureImagePrepareFailed,
+    FailureCode.contactsLoadFailed => l10n.failureContactsLoadFailed,
+    FailureCode.personNameLength => l10n.failurePersonNameLength,
+    FailureCode.personPhoneTaken => l10n.failurePersonPhoneTaken,
+    FailureCode.personPhoneInvalid => l10n.failurePersonPhoneInvalid,
+    FailureCode.recordPersonRequired => l10n.failureRecordPersonRequired,
+    FailureCode.recordTypeNameLength => l10n.failureRecordTypeNameLength,
+    FailureCode.recordTypeNameTaken => l10n.failureRecordTypeNameTaken,
+    FailureCode.recordTypeInUse => l10n.failureRecordTypeInUse,
+    FailureCode.recordTypeBuiltin => l10n.failureRecordTypeBuiltin,
+    FailureCode.giveEntryEmpty => l10n.failureGiveEntryEmpty,
+    FailureCode.giveEventTitleLength => l10n.failureGiveEventTitleLength,
   };
 }

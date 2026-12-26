@@ -54,6 +54,7 @@ import '../../chat/page/chat_tab.dart';
 import '../../chat/wiki/memory_notice_presenter.dart';
 import '../../chat/wiki/open_wiki.dart';
 import '../../diary/page/diary_tab.dart';
+import '../../gift/home/widget/gift_new_record_button.dart';
 import '../../feed/page/feed_tab.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
@@ -715,6 +716,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         ToolsSection.schedule => '일정',
         ToolsSection.weather => '날씨',
         ToolsSection.translate => '번역',
+        ToolsSection.gift => '주고받기',
       }}',
     ShellTab.log =>
       '기록 › ${switch (_logSection) {
@@ -912,7 +914,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   );
                 },
               ),
-              // 알람 · 일기 · 일정의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 알람 · 일기 · 일정 · 주고받기의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
               // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
               floatingActionButton: switch (_tab) {
                 ShellTab.tools when _toolsSection == ToolsSection.alarm =>
@@ -921,6 +923,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   const DiaryNewEntryButton(),
                 ShellTab.tools when _toolsSection == ToolsSection.schedule =>
                   const ScheduleNewEventButton(),
+                ShellTab.tools when _toolsSection == ToolsSection.gift =>
+                  const GiftNewRecordButton(),
                 _ => null,
               },
               // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.

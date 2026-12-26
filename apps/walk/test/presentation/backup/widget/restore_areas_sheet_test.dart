@@ -29,6 +29,10 @@ void main() {
           schema: {'alarms': 1},
           counts: {'alarms': 4},
         ),
+        BackupAreaId.gift: AreaManifest(
+          schema: {'gift': 1},
+          counts: {'people': 3, 'records': 5},
+        ),
       },
       files: const [],
     ),
@@ -37,6 +41,7 @@ void main() {
       BackupAreaId.diary: AreaAvailability.ok,
       BackupAreaId.wiki: AreaAvailability.newerSchema,
       BackupAreaId.alarm: AreaAvailability.ok,
+      BackupAreaId.gift: AreaAvailability.olderSchema,
     },
   );
 
@@ -86,6 +91,17 @@ void main() {
 
     expect(find.text('기록 120 · 사진·영상 210'), findsOneWidget);
     expect(find.text('지금 데이터를 바꿉니다'), findsNWidgets(2));
+  });
+
+  testWidgets('옛 형식 영역은 꺼져 있고 복원할 수 없다고 알린다', (tester) async {
+    await open(tester);
+    await tester.ensureVisible(area(BackupAreaId.gift));
+
+    final gift = tester.widget<CheckboxListTile>(area(BackupAreaId.gift));
+    expect(gift.value, isFalse);
+    expect(gift.enabled, isFalse);
+    expect(gift.onChanged, isNull);
+    expect(find.text('예전 형식이라 복원할 수 없어요'), findsOneWidget);
   });
 
   testWidgets('복원을 누르면 체크한 영역을 돌려준다 · 모두 풀면 누를 수 없다', (tester) async {

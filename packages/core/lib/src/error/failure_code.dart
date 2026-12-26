@@ -123,4 +123,16 @@ enum FailureCode {
   reportDetailRequired,
   groupCoverUploadFailed,
   imagePrepareFailed,
+  // 주고받기(walk)
+  contactsLoadFailed,
+  personNameLength,
+  personPhoneTaken,
+  personPhoneInvalid,
+  recordPersonRequired,
+  recordTypeNameLength,
+  recordTypeNameTaken,
+  recordTypeInUse,
+  recordTypeBuiltin,
+  giveEntryEmpty,
+  giveEventTitleLength,
 }

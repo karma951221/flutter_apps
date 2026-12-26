@@ -2486,6 +2486,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureImagePrepareFailed => '사진을 준비하지 못했어요. 다른 사진을 골라 주세요';
 
   @override
+  String get failureContactsLoadFailed => '연락처를 읽지 못했어요';
+
+  @override
+  String get failurePersonNameLength => '이름을 1~30자로 적어 주세요';
+
+  @override
+  String get failurePersonPhoneTaken => '이미 등록된 번호예요';
+
+  @override
+  String get failurePersonPhoneInvalid => '전화번호를 확인해 주세요';
+
+  @override
+  String get failureRecordPersonRequired => '누구와 주고받았는지 골라 주세요';
+
+  @override
+  String get failureRecordTypeNameLength => '유형 이름을 1~12자로 적어 주세요';
+
+  @override
+  String get failureRecordTypeNameTaken => '이미 있는 유형이에요';
+
+  @override
+  String get failureRecordTypeInUse => '행사가 있는 유형은 지울 수 없어요';
+
+  @override
+  String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
+
+  @override
+  String get failureGiveEntryEmpty => '금액이나 물건 이름을 적어 주세요';
+
+  @override
+  String get failureGiveEventTitleLength => '행사 이름을 1~50자로 적어 주세요';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override
@@ -5951,6 +5984,166 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => '앱을 업데이트해야 복원할 수 있어요';
 
   @override
+  String get walkGiveBackupOlder => '예전 형식이라 복원할 수 없어요';
+
+  @override
+  String get walkGivePeopleSection => '주고받은 사람';
+
+  @override
+  String get walkGiveContactsSection => '전화번호부';
+
+  @override
+  String get walkGiveFindInContacts => '전화번호부에서 찾기';
+
+  @override
+  String get walkGiveContactsRefusedHint => '허용하지 않아도 위에 이름을 적어 추가할 수 있어요.';
+
+  @override
+  String walkGiveAddName(String name) {
+    return '\'$name\' 새로 추가';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    String _temp0 = intl.Intl.selectLogic(josa, {'gwa': '과', 'other': '와'});
+    return '이미 있는 $name$_temp0 같은 사람인가요?';
+  }
+
+  @override
+  String get walkGiveSamePerson => '같은 사람';
+
+  @override
+  String get walkGiveOtherPerson => '다른 사람';
+
+  @override
+  String get walkGiveTypeWedding => '결혼';
+
+  @override
+  String get walkGiveTypeFuneral => '장례';
+
+  @override
+  String get walkGiveTypeBirthday => '생일';
+
+  @override
+  String get walkGiveTypeFirstBirthday => '돌잔치';
+
+  @override
+  String get walkGiveTypeHoliday => '명절';
+
+  @override
+  String get walkGiveTypeOther => '기타';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$name $type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return '내 $type';
+  }
+
+  @override
+  String walkGiveFuneralOf(String name) {
+    return '$name네 장례';
+  }
+
+  @override
+  String get walkGiveFuneralMine => '우리 집 장례';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return '$name네 돌잔치';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => '우리 집 돌잔치';
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$month $type';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    return '물건 $count개';
+  }
+
+  @override
+  String get walkGiveItem => '물건 (선택)';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return '새 행사 · $when';
+  }
+
+  @override
+  String get walkGiveToday => '오늘';
+
+  @override
+  String get walkGiveEventGone => '지워진 행사예요';
+
+  @override
+  String get walkGiveEventSheetTitle => '어느 행사인가요?';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return '기준 날짜 · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint => '이 날짜로 행사를 찾고, 없으면 새로 만들어요';
+
+  @override
+  String get walkGiveSameEventFound => '같은 행사를 찾았어요. 행사 날짜는 행사 고치기에서 바꿔요.';
+
+  @override
+  String get walkGiveNewEvent => '새 행사로 만들기';
+
+  @override
+  String get walkGiveNewEventHint => '비슷한 행사가 있어도 따로 적어요';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$type 행사';
+  }
+
+  @override
+  String get walkGiveEventTitle => '행사 이름';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return '$name에게 준 것 ($type)';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return '$name에게 받은 것 ($type)';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return '외 $count건';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    return '$name 님을 적었어요 · 이번에 $count명';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => '예: 집들이, 병문안';
+
+  @override
+  String get walkGiveDiscardTitle => '적던 것을 버릴까요?';
+
+  @override
+  String get walkGiveDiscardBody => '적은 내용은 저장되지 않아요.';
+
+  @override
+  String get walkGiveDiscard => '버리기';
+
+  @override
   String get walkBackupRestoreAction => '복원';
 
   @override
@@ -8026,4 +8219,309 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkAiModeOpenChat => '대화 기록 · 전체 화면';
+
+  @override
+  String get walkToolsTabGift => '주고받기';
+
+  @override
+  String get walkGiftNewRecord => '기록 적기';
+
+  @override
+  String get walkGiftEditRecord => '기록 고치기';
+
+  @override
+  String get walkGiftGiven => '줬어요';
+
+  @override
+  String get walkGiftReceived => '받았어요';
+
+  @override
+  String walkGiftWon(String amount) {
+    return '$amount원';
+  }
+
+  @override
+  String get walkGiftWonUnit => '원';
+
+  @override
+  String walkGiftQuickAmount(int man, String amount) {
+    return '$man만';
+  }
+
+  @override
+  String get walkGiftPeopleNoMatch => '맞는 사람이 없어요';
+
+  @override
+  String get walkGiftPersonEdit => '사람 고치기';
+
+  @override
+  String get walkGiftSearchPeople => '이름 · 번호로 찾기';
+
+  @override
+  String get walkGiftName => '이름';
+
+  @override
+  String get walkGiftTitleHint => '예: 핸드드립 세트';
+
+  @override
+  String get walkGiftPhone => '전화번호 (선택)';
+
+  @override
+  String get walkGiftMemo => '메모 (선택)';
+
+  @override
+  String get walkGiftAmount => '금액';
+
+  @override
+  String walkGiftPhoneTaken(String name) {
+    return '이미 등록된 번호예요 · $name';
+  }
+
+  @override
+  String walkGiftOpenPerson(String name) {
+    return '$name 보기';
+  }
+
+  @override
+  String get walkGiftPersonGone => '지워진 사람이에요';
+
+  @override
+  String get walkGiftEdit => '고치기';
+
+  @override
+  String get walkGiftDelete => '지우기';
+
+  @override
+  String get walkGiftIrreversible => '되돌릴 수 없어요.';
+
+  @override
+  String walkGiftPersonDeleteTitle(String name) {
+    return '$name 님을 지울까요?';
+  }
+
+  @override
+  String walkGiftPersonDeleteBody(int count) {
+    return '주고받은 기록 $count개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String walkGivePersonDeleteEvents(int events) {
+    return '행사 $events개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    return '행사 $events개와 주고받은 기록 $records개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String get walkGiftRecordDeleteTitle => '기록을 지울까요?';
+
+  @override
+  String get walkGiftPickPerson => '사람 고르기';
+
+  @override
+  String get walkGiftType => '유형';
+
+  @override
+  String get walkGiftNewType => '새 유형';
+
+  @override
+  String get walkGiftSaveAndAdd => '저장하고 계속 추가';
+
+  @override
+  String get walkGiftPickerTitle => '누구와 주고받았나요?';
+
+  @override
+  String get walkGiftTypeName => '유형 이름';
+
+  @override
+  String get walkGiftCreate => '만들기';
+
+  @override
+  String get walkGiftContactsEmpty => '전화번호부가 비어 있어요';
+
+  @override
+  String get walkGiftContactsNoMatch => '맞는 연락처가 없어요';
+
+  @override
+  String get walkGiftContactsDeniedHint => '고른 사람의 이름과 번호만 저장해요.';
+
+  @override
+  String get walkGiftAllowInSettings => '설정에서 허용하기';
+
+  @override
+  String get walkGiftNoPhone => '번호 없음';
+
+  @override
+  String get walkBackupAreaGift => '주고받기';
+
+  @override
+  String walkBackupCountGift(int people, int records) {
+    return '사람 $people명 · 기록 $records개';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => '행사';
+
+  @override
+  String get walkGiveSegmentPeople => '사람';
+
+  @override
+  String get walkGiveSegmentTypes => '유형';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return '나간 것 $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return '들어온 것 $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return '나감 $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return '들어옴 $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return '준 것 $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return '받은 것 $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    return '$count명';
+  }
+
+  @override
+  String get walkGiveEmpty => '주고받은 것을 적어 보세요';
+
+  @override
+  String get walkGiveTypeEventsEmpty => '아직 행사가 없어요';
+
+  @override
+  String get walkGiveTypeActionsHint => '직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요';
+
+  @override
+  String get walkGiveTypeRename => '이름 바꾸기';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return '$name 유형을 지울까요?';
+  }
+
+  @override
+  String get walkGiveColumnGiven => '내가 준 것';
+
+  @override
+  String get walkGiveColumnReceived => '내가 받은 것';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return '내가 준 것($type) $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return '내가 받은 것($type) $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => '기록을 누르면 고칠 수 있어요';
+
+  @override
+  String get walkGiveAddPerson => '사람 추가';
+
+  @override
+  String get walkGiveEventEmpty => '아직 적은 사람이 없어요';
+
+  @override
+  String get walkGivePersonEmpty => '아직 주고받은 것이 없어요';
+
+  @override
+  String get walkGiveEventNew => '행사 만들기';
+
+  @override
+  String get walkGiveEventEdit => '행사 고치기';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return '$name 행사를 지울까요?';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    return '기록 $count개도 함께 지워져요. 되돌릴 수 없어요.';
+  }
+
+  @override
+  String get walkGiveOwner => '누구의 행사';
+
+  @override
+  String get walkGiveOwnerMe => '내 행사';
+
+  @override
+  String get walkGiveOwnerPerson => '다른 사람 행사';
+
+  @override
+  String get walkGiveOwnerPick => '누구의 행사인가요?';
+
+  @override
+  String get walkGiveOwnerRequired => '누구의 행사인지 골라 주세요';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return '비워 두면 이렇게 보여요 · $name';
+  }
+
+  @override
+  String get walkGiveName => '주고받기';
+
+  @override
+  String get walkGiveExport => '내보내기';
+
+  @override
+  String get walkGiveExportTitle => 'CSV 파일로 내보낼까요?';
+
+  @override
+  String get walkGiveExportBody => '파일에 이름, 전화번호, 금액이 담겨요. 믿을 수 있는 곳에만 보내세요.';
+
+  @override
+  String get walkGiveCsvDate => '날짜';
+
+  @override
+  String get walkGiveCsvEvent => '행사';
+
+  @override
+  String get walkGiveCsvType => '유형';
+
+  @override
+  String get walkGiveCsvPerson => '사람';
+
+  @override
+  String get walkGiveCsvPhone => '전화번호';
+
+  @override
+  String get walkGiveCsvDirection => '방향';
+
+  @override
+  String get walkGiveCsvAmount => '금액';
+
+  @override
+  String get walkGiveCsvItem => '물건';
+
+  @override
+  String get walkGiveCsvMemo => '메모';
 }

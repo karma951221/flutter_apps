@@ -17,6 +17,7 @@ extension BackupLabels on AppLocalizations {
     BackupAreaId.location => walkBackupAreaLocation,
     BackupAreaId.schedule => walkBackupAreaSchedule,
     BackupAreaId.translate => walkBackupAreaTranslate,
+    BackupAreaId.gift => walkBackupAreaGift,
   };
 
   /// 영역 개수 한 줄(영역 `counts()` · manifest `counts` 의 키). 개수가 없는 영역(앱 설정)은 null.
@@ -50,6 +51,10 @@ extension BackupLabels on AppLocalizations {
       ),
       BackupAreaId.translate when counts.isNotEmpty =>
         walkBackupCountTranslations(n('translations')),
+      BackupAreaId.gift when counts.isNotEmpty => walkBackupCountGift(
+        n('people'),
+        n('records'),
+      ),
       _ => null,
     };
     if (text == null || bytes == null || bytes < 1024 * 1024) return text;
@@ -60,6 +65,7 @@ extension BackupLabels on AppLocalizations {
     BackupFailure.notBackup => walkBackupFailNotBackup,
     BackupFailure.newerFormat ||
     BackupFailure.newerAreaSchema => walkBackupFailNewer,
+    BackupFailure.olderAreaSchema => walkGiveBackupOlder,
     BackupFailure.wrongPasswordOrCorrupt => walkBackupFailPassword,
     BackupFailure.integrity => walkBackupFailIntegrity,
     BackupFailure.noSpace => walkBackupFailNoSpace,

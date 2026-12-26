@@ -2483,6 +2483,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureImagePrepareFailed => '写真を準備できませんでした。別の写真を選んでください';
 
   @override
+  String get failureContactsLoadFailed => '連絡先を読み込めませんでした';
+
+  @override
+  String get failurePersonNameLength => '名前は1〜30文字で入力してください';
+
+  @override
+  String get failurePersonPhoneTaken => 'この番号は登録済みです';
+
+  @override
+  String get failurePersonPhoneInvalid => '電話番号を確認してください';
+
+  @override
+  String get failureRecordPersonRequired => '相手を選んでください';
+
+  @override
+  String get failureRecordTypeNameLength => '種類の名前は1〜12文字で入力してください';
+
+  @override
+  String get failureRecordTypeNameTaken => 'この種類は既にあります';
+
+  @override
+  String get failureRecordTypeInUse => '行事がある種類は削除できません';
+
+  @override
+  String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
+
+  @override
+  String get failureGiveEntryEmpty => '金額か品物の名前を入力してください';
+
+  @override
+  String get failureGiveEventTitleLength => '行事の名前は1〜50文字で入力してください';
+
+  @override
   String get pawlogAppTitle => 'pawlog';
 
   @override
@@ -5943,6 +5976,165 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkBackupRestoreSheetNewer => 'アプリを更新すると復元できます';
 
   @override
+  String get walkGiveBackupOlder => '古い形式のため復元できません';
+
+  @override
+  String get walkGivePeopleSection => 'やりとりした人';
+
+  @override
+  String get walkGiveContactsSection => '電話帳';
+
+  @override
+  String get walkGiveFindInContacts => '電話帳から探す';
+
+  @override
+  String get walkGiveContactsRefusedHint => '許可しなくても、上に名前を入力して追加できます。';
+
+  @override
+  String walkGiveAddName(String name) {
+    return '「$name」を新しく追加';
+  }
+
+  @override
+  String walkGiveSamePersonAsk(String name, String josa) {
+    return '登録済みの$nameさんと同じ人ですか？';
+  }
+
+  @override
+  String get walkGiveSamePerson => '同じ人';
+
+  @override
+  String get walkGiveOtherPerson => '別の人';
+
+  @override
+  String get walkGiveTypeWedding => '結婚';
+
+  @override
+  String get walkGiveTypeFuneral => '葬儀';
+
+  @override
+  String get walkGiveTypeBirthday => '誕生日';
+
+  @override
+  String get walkGiveTypeFirstBirthday => '1歳のお祝い';
+
+  @override
+  String get walkGiveTypeHoliday => '季節の行事';
+
+  @override
+  String get walkGiveTypeOther => 'その他';
+
+  @override
+  String walkGiveEventOf(String name, String type) {
+    return '$nameさんの$type';
+  }
+
+  @override
+  String walkGiveEventMine(String type) {
+    return '自分の$type';
+  }
+
+  @override
+  String walkGiveFuneralOf(String name) {
+    return '$nameさんのご家族の葬儀';
+  }
+
+  @override
+  String get walkGiveFuneralMine => '身内の葬儀';
+
+  @override
+  String walkGiveFirstBirthdayOf(String name) {
+    return '$nameさんのご家族の1歳のお祝い';
+  }
+
+  @override
+  String get walkGiveFirstBirthdayMine => 'わが家の1歳のお祝い';
+
+  @override
+  String walkGiveEventInMonth(String month, String type) {
+    return '$monthの$type';
+  }
+
+  @override
+  String walkGiveItemCount(int count) {
+    return '品物$count点';
+  }
+
+  @override
+  String get walkGiveItem => '品物（任意）';
+
+  @override
+  String walkGiveNewEventOn(String when) {
+    return '新しい行事 · $when';
+  }
+
+  @override
+  String get walkGiveToday => '今日';
+
+  @override
+  String get walkGiveEventGone => '削除された行事です';
+
+  @override
+  String get walkGiveEventSheetTitle => 'どの行事ですか？';
+
+  @override
+  String walkGiveBaseDate(String date) {
+    return '基準日 · $date';
+  }
+
+  @override
+  String get walkGiveBaseDateHint => 'この日付で行事を探し、なければ新しく作ります';
+
+  @override
+  String get walkGiveSameEventFound => '同じ行事が見つかりました。行事の日付は「行事を編集」で変更できます。';
+
+  @override
+  String get walkGiveNewEvent => '新しい行事にする';
+
+  @override
+  String get walkGiveNewEventHint => '似た行事があっても別に記録します';
+
+  @override
+  String walkGiveTypeEvents(String type) {
+    return '$typeの行事';
+  }
+
+  @override
+  String get walkGiveEventTitle => '行事の名前';
+
+  @override
+  String walkGiveGivenTo(String name, String type) {
+    return '$nameさんにあげたもの（$type）';
+  }
+
+  @override
+  String walkGiveReceivedFrom(String name, String type) {
+    return '$nameさんからもらったもの（$type）';
+  }
+
+  @override
+  String walkGiveMoreEntries(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String walkGiveSavedNotice(String name, int count) {
+    return '$nameさんを記録しました · 今回$count人';
+  }
+
+  @override
+  String get walkGiveTypeNameHint => '例: 引っ越し祝い、お見舞い';
+
+  @override
+  String get walkGiveDiscardTitle => '入力中の内容を破棄しますか？';
+
+  @override
+  String get walkGiveDiscardBody => '入力した内容は保存されません。';
+
+  @override
+  String get walkGiveDiscard => '破棄';
+
+  @override
   String get walkBackupRestoreAction => '復元';
 
   @override
@@ -8011,4 +8203,310 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkAiModeOpenChat => '会話履歴・全画面';
+
+  @override
+  String get walkToolsTabGift => 'やりとり';
+
+  @override
+  String get walkGiftNewRecord => '記録する';
+
+  @override
+  String get walkGiftEditRecord => '記録を編集';
+
+  @override
+  String get walkGiftGiven => 'あげた';
+
+  @override
+  String get walkGiftReceived => 'もらった';
+
+  @override
+  String walkGiftWon(String amount) {
+    return '$amountウォン';
+  }
+
+  @override
+  String get walkGiftWonUnit => 'ウォン';
+
+  @override
+  String walkGiftQuickAmount(int man, String amount) {
+    return '$man万';
+  }
+
+  @override
+  String get walkGiftPeopleNoMatch => '該当する人がいません';
+
+  @override
+  String get walkGiftPersonEdit => '人を編集';
+
+  @override
+  String get walkGiftSearchPeople => '名前・番号で検索';
+
+  @override
+  String get walkGiftName => '名前';
+
+  @override
+  String get walkGiftTitleHint => '例: ハンドドリップセット';
+
+  @override
+  String get walkGiftPhone => '電話番号（任意）';
+
+  @override
+  String get walkGiftMemo => 'メモ（任意）';
+
+  @override
+  String get walkGiftAmount => '金額';
+
+  @override
+  String walkGiftPhoneTaken(String name) {
+    return '登録済みの番号です · $name';
+  }
+
+  @override
+  String walkGiftOpenPerson(String name) {
+    return '$nameを見る';
+  }
+
+  @override
+  String get walkGiftPersonGone => '削除された人です';
+
+  @override
+  String get walkGiftEdit => '編集';
+
+  @override
+  String get walkGiftDelete => '削除';
+
+  @override
+  String get walkGiftIrreversible => '元に戻せません。';
+
+  @override
+  String walkGiftPersonDeleteTitle(String name) {
+    return '$nameさんを削除しますか？';
+  }
+
+  @override
+  String walkGiftPersonDeleteBody(int count) {
+    return 'やり取りの記録$count件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String walkGivePersonDeleteEvents(int events) {
+    return '行事$events件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String walkGivePersonDeleteBoth(int events, int records) {
+    return '行事$events件とやり取りの記録$records件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String get walkGiftRecordDeleteTitle => 'この記録を削除しますか？';
+
+  @override
+  String get walkGiftPickPerson => '人を選ぶ';
+
+  @override
+  String get walkGiftType => '種類';
+
+  @override
+  String get walkGiftNewType => '新しい種類';
+
+  @override
+  String get walkGiftSaveAndAdd => '保存して続けて追加';
+
+  @override
+  String get walkGiftPickerTitle => '誰とのやり取りですか？';
+
+  @override
+  String get walkGiftTypeName => '種類の名前';
+
+  @override
+  String get walkGiftCreate => '作成';
+
+  @override
+  String get walkGiftContactsEmpty => '連絡先が空です';
+
+  @override
+  String get walkGiftContactsNoMatch => '該当する連絡先がありません';
+
+  @override
+  String get walkGiftContactsDeniedHint => '選んだ人の名前と番号だけを保存します。';
+
+  @override
+  String get walkGiftAllowInSettings => '設定で許可する';
+
+  @override
+  String get walkGiftNoPhone => '番号なし';
+
+  @override
+  String get walkBackupAreaGift => 'やりとり';
+
+  @override
+  String walkBackupCountGift(int people, int records) {
+    return '$people人 · 記録$records件';
+  }
+
+  @override
+  String get walkGiveSegmentEvents => '行事';
+
+  @override
+  String get walkGiveSegmentPeople => '人';
+
+  @override
+  String get walkGiveSegmentTypes => '種類';
+
+  @override
+  String walkGiveTotalOut(String value) {
+    return '出した合計 $value';
+  }
+
+  @override
+  String walkGiveTotalIn(String value) {
+    return 'もらった合計 $value';
+  }
+
+  @override
+  String walkGiveOut(String value) {
+    return '出 $value';
+  }
+
+  @override
+  String walkGiveIn(String value) {
+    return '入 $value';
+  }
+
+  @override
+  String walkGiveGiven(String value) {
+    return 'あげた $value';
+  }
+
+  @override
+  String walkGiveReceived(String value) {
+    return 'もらった $value';
+  }
+
+  @override
+  String walkGivePeopleCount(int count) {
+    return '$count人';
+  }
+
+  @override
+  String get walkGiveEmpty => 'やりとりを記録しましょう';
+
+  @override
+  String get walkGiveTypeEventsEmpty => 'まだ行事はありません';
+
+  @override
+  String get walkGiveTypeActionsHint => '自分で作った種類は長押しで名前の変更と削除ができます';
+
+  @override
+  String get walkGiveTypeRename => '名前を変更';
+
+  @override
+  String walkGiveTypeDeleteTitle(String name) {
+    return '種類「$name」を削除しますか？';
+  }
+
+  @override
+  String get walkGiveColumnGiven => 'あげたもの';
+
+  @override
+  String get walkGiveColumnReceived => 'もらったもの';
+
+  @override
+  String walkGiveCounterGiven(String type, String value) {
+    return 'あげたもの（$type） $value';
+  }
+
+  @override
+  String walkGiveCounterReceived(String type, String value) {
+    return 'もらったもの（$type） $value';
+  }
+
+  @override
+  String get walkGiveEntryHint => '記録をタップすると編集できます';
+
+  @override
+  String get walkGiveAddPerson => '人を追加';
+
+  @override
+  String get walkGiveEventEmpty => 'まだ誰も記録していません';
+
+  @override
+  String get walkGivePersonEmpty => 'まだやりとりはありません';
+
+  @override
+  String get walkGiveEventNew => '行事を作る';
+
+  @override
+  String get walkGiveEventEdit => '行事を編集';
+
+  @override
+  String walkGiveEventDeleteTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String walkGiveEventDeleteBody(int count) {
+    return '記録$count件も一緒に削除されます。元に戻せません。';
+  }
+
+  @override
+  String get walkGiveOwner => '誰の行事';
+
+  @override
+  String get walkGiveOwnerMe => '自分の行事';
+
+  @override
+  String get walkGiveOwnerPerson => 'ほかの人の行事';
+
+  @override
+  String get walkGiveOwnerPick => '誰の行事ですか？';
+
+  @override
+  String get walkGiveOwnerRequired => '誰の行事か選んでください';
+
+  @override
+  String walkGiveAutoTitleHint(String name) {
+    return '空欄にするとこう表示されます · $name';
+  }
+
+  @override
+  String get walkGiveName => 'やりとり';
+
+  @override
+  String get walkGiveExport => '書き出す';
+
+  @override
+  String get walkGiveExportTitle => 'CSVファイルに書き出しますか？';
+
+  @override
+  String get walkGiveExportBody =>
+      'ファイルには名前、電話番号、金額が含まれます。信頼できる相手や場所にだけ送ってください。';
+
+  @override
+  String get walkGiveCsvDate => '日付';
+
+  @override
+  String get walkGiveCsvEvent => '行事';
+
+  @override
+  String get walkGiveCsvType => '種類';
+
+  @override
+  String get walkGiveCsvPerson => '相手';
+
+  @override
+  String get walkGiveCsvPhone => '電話番号';
+
+  @override
+  String get walkGiveCsvDirection => '方向';
+
+  @override
+  String get walkGiveCsvAmount => '金額';
+
+  @override
+  String get walkGiveCsvItem => '品物';
+
+  @override
+  String get walkGiveCsvMemo => 'メモ';
 }

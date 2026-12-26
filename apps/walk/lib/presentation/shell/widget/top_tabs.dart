@@ -31,6 +31,10 @@ class TopTabs extends StatelessWidget {
             _Segment(
               label: labels[i],
               selected: controller.index == i,
+              // 칸이 많으면 글자를 줄이기 전에 칸 여백부터 좁힌다.
+              padding: labels.length > 4
+                  ? AppSpacing.sm
+                  : AppSpacing.sm + AppSpacing.xs,
               onTap: () => controller.animateTo(i),
             ),
         ],
@@ -43,11 +47,13 @@ class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.selected,
+    required this.padding,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
+  final double padding;
   final VoidCallback onTap;
 
   @override
@@ -72,8 +78,8 @@ class _Segment extends StatelessWidget {
             child: AnimatedContainer(
               duration: animate ? AppMotion.short : Duration.zero,
               curve: AppMotion.standard,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm + AppSpacing.xs,
+              padding: EdgeInsets.symmetric(
+                horizontal: padding,
                 vertical: AppSpacing.xs + AppSpacing.xs / 2,
               ),
               decoration: ShapeDecoration(
