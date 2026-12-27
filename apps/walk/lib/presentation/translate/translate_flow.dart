@@ -7,6 +7,7 @@ import '../../domain/diary/entity/entry_media.dart';
 import '../../domain/translate/translator.dart';
 import '../chat/widget/chat_vendor_icon.dart';
 import '../diary/media_picker.dart';
+import '../gallery/gallery_picker_page.dart';
 import 'page/translate_crop_page.dart';
 import 'page/translation_result_page.dart';
 
@@ -42,7 +43,13 @@ Future<void> startTranslate(
       break;
   }
 
-  final path = await picker.pickTranslatePhoto(camera: camera);
+  if (!context.mounted) return;
+  final path = await (camera
+      ? picker.pickTranslatePhoto(camera: true)
+      : pickPhotoFromGallery(
+          context,
+          system: () => picker.pickTranslatePhoto(camera: false),
+        ));
   if (path == null || !context.mounted) return;
   try {
     final rect = await TranslateCropPage.open(context, path);

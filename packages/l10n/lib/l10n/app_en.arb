@@ -2574,5 +2574,22 @@
   "walkGiveCsvDirection": "Direction",
   "walkGiveCsvAmount": "Amount",
   "walkGiveCsvItem": "Item",
-  "walkGiveCsvMemo": "Memo"
+  "walkGiveCsvMemo": "Memo",
+  "walkGalleryClose": "Close",
+  "walkGalleryRecent": "Recents",
+  "walkGalleryAlbums": "Albums",
+  "walkGalleryDone": "Done",
+  "walkGalleryDoneCount": "Done {count}",
+  "walkGalleryLimit": "You can pick up to {count}",
+  "walkGalleryOpenFailed": "Couldn't get the photos",
+  "walkGalleryLoadFailed": "Couldn't read your albums",
+  "walkGalleryEmpty": "No photos",
+  "walkGalleryLimitedAccess": "Showing only the photos you allowed",
+  "walkGalleryAllowMore": "Allow more",
+  "walkGalleryDenied": "Can't access your photos",
+  "walkGalleryDeniedHint": "Turn on photo access in Settings to see your albums here.",
+  "walkGalleryOpenSettings": "Open settings",
+  "walkGalleryUseSystem": "Pick with another app",
+  "walkGalleryPhoto": "Photo",
+  "walkGalleryVideo": "Video"
 }

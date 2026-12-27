@@ -37,6 +37,7 @@ import '../cubit/entry_editor_state.dart';
 import '../draft/draft_cubit.dart';
 import '../draft/draft_state.dart';
 import '../format/diary_format.dart';
+import '../../gallery/gallery_picker_page.dart';
 import '../media_picker.dart';
 import '../widget/composer_media_strip.dart';
 import '../widget/composer_toolbar.dart';
@@ -471,7 +472,11 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
       final left = MediaLimits.maxItems - _cubit.state.draft.media.length;
       if (left <= 0) return;
       final picked = await switch (source) {
-        MediaSource.gallery => _picker.pickGallery(limit: left),
+        MediaSource.gallery => pickFromGallery(
+          context,
+          limit: left,
+          system: () => _picker.pickGallery(limit: left),
+        ),
         MediaSource.photo => _picker.takePhoto(),
         MediaSource.video => _picker.recordVideo(),
       };

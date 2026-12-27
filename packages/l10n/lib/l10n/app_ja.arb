@@ -2574,5 +2574,22 @@
   "walkGiveCsvDirection": "方向",
   "walkGiveCsvAmount": "金額",
   "walkGiveCsvItem": "品物",
-  "walkGiveCsvMemo": "メモ"
+  "walkGiveCsvMemo": "メモ",
+  "walkGalleryClose": "閉じる",
+  "walkGalleryRecent": "最近の項目",
+  "walkGalleryAlbums": "アルバム",
+  "walkGalleryDone": "完了",
+  "walkGalleryDoneCount": "完了 {count}",
+  "walkGalleryLimit": "{count}件まで選べます",
+  "walkGalleryOpenFailed": "写真を取得できませんでした",
+  "walkGalleryLoadFailed": "アルバムを読み込めませんでした",
+  "walkGalleryEmpty": "写真がありません",
+  "walkGalleryLimitedAccess": "許可した写真だけ表示しています",
+  "walkGalleryAllowMore": "さらに許可",
+  "walkGalleryDenied": "写真を表示できません",
+  "walkGalleryDeniedHint": "設定で写真の権限をオンにすると、ここにアルバムが表示されます。",
+  "walkGalleryOpenSettings": "設定を開く",
+  "walkGalleryUseSystem": "他のアプリで選ぶ",
+  "walkGalleryPhoto": "写真",
+  "walkGalleryVideo": "動画"
 }

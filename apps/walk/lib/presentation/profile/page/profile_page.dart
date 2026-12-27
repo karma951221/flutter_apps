@@ -9,6 +9,7 @@ import 'package:l10n/l10n.dart';
 import '../../../domain/diary/entity/entry_media.dart';
 import '../../../domain/profile/profile.dart';
 import '../../diary/media_picker.dart';
+import '../../gallery/gallery_picker_page.dart';
 import '../cubit/profile_cubit.dart';
 import '../widget/profile_avatar.dart';
 
@@ -138,9 +139,12 @@ class _ProfilePageState extends State<ProfilePage> {
     }
     final String? path;
     try {
-      path = await widget.picker.pickProfilePhoto(
-        camera: choice == _PhotoChoice.camera,
-      );
+      path = choice == _PhotoChoice.camera
+          ? await widget.picker.pickProfilePhoto(camera: true)
+          : await pickPhotoFromGallery(
+              context,
+              system: () => widget.picker.pickProfilePhoto(camera: false),
+            );
     } on Object {
       if (mounted) {
         AppSnackBar.error(context, message: l10n.walkProfilePhotoFailed);

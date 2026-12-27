@@ -8478,4 +8478,59 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => '메모';
+
+  @override
+  String get walkGalleryClose => '닫기';
+
+  @override
+  String get walkGalleryRecent => '최근 항목';
+
+  @override
+  String get walkGalleryAlbums => '앨범';
+
+  @override
+  String get walkGalleryDone => '완료';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return '완료 $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return '$count개까지 고를 수 있어요';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => '사진을 가져오지 못했어요';
+
+  @override
+  String get walkGalleryLoadFailed => '앨범을 읽지 못했어요';
+
+  @override
+  String get walkGalleryEmpty => '사진이 없어요';
+
+  @override
+  String get walkGalleryLimitedAccess => '허용한 사진만 보여요';
+
+  @override
+  String get walkGalleryAllowMore => '더 허용';
+
+  @override
+  String get walkGalleryDenied => '사진을 볼 수 없어요';
+
+  @override
+  String get walkGalleryDeniedHint => '설정에서 사진 권한을 켜면 앨범이 여기에 보여요.';
+
+  @override
+  String get walkGalleryOpenSettings => '설정 열기';
+
+  @override
+  String get walkGalleryUseSystem => '다른 앱으로 고르기';
+
+  @override
+  String get walkGalleryPhoto => '사진';
+
+  @override
+  String get walkGalleryVideo => '영상';
 }

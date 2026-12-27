@@ -8463,4 +8463,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => 'メモ';
+
+  @override
+  String get walkGalleryClose => '閉じる';
+
+  @override
+  String get walkGalleryRecent => '最近の項目';
+
+  @override
+  String get walkGalleryAlbums => 'アルバム';
+
+  @override
+  String get walkGalleryDone => '完了';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return '完了 $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return '$count件まで選べます';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => '写真を取得できませんでした';
+
+  @override
+  String get walkGalleryLoadFailed => 'アルバムを読み込めませんでした';
+
+  @override
+  String get walkGalleryEmpty => '写真がありません';
+
+  @override
+  String get walkGalleryLimitedAccess => '許可した写真だけ表示しています';
+
+  @override
+  String get walkGalleryAllowMore => 'さらに許可';
+
+  @override
+  String get walkGalleryDenied => '写真を表示できません';
+
+  @override
+  String get walkGalleryDeniedHint => '設定で写真の権限をオンにすると、ここにアルバムが表示されます。';
+
+  @override
+  String get walkGalleryOpenSettings => '設定を開く';
+
+  @override
+  String get walkGalleryUseSystem => '他のアプリで選ぶ';
+
+  @override
+  String get walkGalleryPhoto => '写真';
+
+  @override
+  String get walkGalleryVideo => '動画';
 }

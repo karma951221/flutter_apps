@@ -14914,6 +14914,108 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'메모'**
   String get walkGiveCsvMemo;
+
+  /// 사진 고르기: 닫기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkGalleryClose;
+
+  /// 사진 고르기: 모든 사진을 담은 앨범 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 항목'**
+  String get walkGalleryRecent;
+
+  /// 사진 고르기: 앨범 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범'**
+  String get walkGalleryAlbums;
+
+  /// 사진 고르기: 고르기를 끝내는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get walkGalleryDone;
+
+  /// 사진 고르기: 고르기를 끝내는 버튼 — 고른 개수
+  ///
+  /// In ko, this message translates to:
+  /// **'완료 {count}'**
+  String walkGalleryDoneCount(int count);
+
+  /// 사진 고르기: 한도를 넘게 고르려 할 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개까지 고를 수 있어요'**
+  String walkGalleryLimit(int count);
+
+  /// 사진 고르기: 고른 사진의 원본을 못 읽었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 가져오지 못했어요'**
+  String get walkGalleryOpenFailed;
+
+  /// 사진 고르기: 앨범 목록을 못 읽었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범을 읽지 못했어요'**
+  String get walkGalleryLoadFailed;
+
+  /// 사진 고르기: 빈 앨범
+  ///
+  /// In ko, this message translates to:
+  /// **'사진이 없어요'**
+  String get walkGalleryEmpty;
+
+  /// 사진 고르기: 사진 일부만 허용했을 때 위쪽 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'허용한 사진만 보여요'**
+  String get walkGalleryLimitedAccess;
+
+  /// 사진 고르기: 볼 사진을 더 고르는 띠 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'더 허용'**
+  String get walkGalleryAllowMore;
+
+  /// 사진 고르기: 사진 권한이 없을 때 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 볼 수 없어요'**
+  String get walkGalleryDenied;
+
+  /// 사진 고르기: 사진 권한이 없을 때 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에서 사진 권한을 켜면 앨범이 여기에 보여요.'**
+  String get walkGalleryDeniedHint;
+
+  /// 사진 고르기: 앱 권한 설정으로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get walkGalleryOpenSettings;
+
+  /// 사진 고르기: 권한 없이 시스템 창에서 고르는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 앱으로 고르기'**
+  String get walkGalleryUseSystem;
+
+  /// 사진 고르기: 격자 칸의 스크린리더 이름(사진)
+  ///
+  /// In ko, this message translates to:
+  /// **'사진'**
+  String get walkGalleryPhoto;
+
+  /// 사진 고르기: 격자 칸의 스크린리더 이름(영상)
+  ///
+  /// In ko, this message translates to:
+  /// **'영상'**
+  String get walkGalleryVideo;
 }
 
 class _AppLocalizationsDelegate

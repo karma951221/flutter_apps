@@ -88,6 +88,7 @@ import '../../data/diary/media/file_media_store.dart' as _i928;
 import '../../data/diary/media/plugin_media_processor.dart' as _i17;
 import '../../data/diary/prefs_diary_preferences.dart' as _i383;
 import '../../data/diary/prefs_diary_view_preferences.dart' as _i478;
+import '../../data/gallery/photo_manager_gallery.dart' as _i967;
 import '../../data/gift/database/gift_database.dart' as _i842;
 import '../../data/gift/gift_module.dart' as _i803;
 import '../../data/gift/ledger/drift_ledger_repository.dart' as _i542;
@@ -228,6 +229,7 @@ import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
+import '../../domain/gallery/gallery_library.dart' as _i76;
 import '../../domain/gift/ai_action/gift_actions.dart' as _i1027;
 import '../../domain/gift/ledger/export/ledger_csv.dart' as _i923;
 import '../../domain/gift/ledger/repository/event_type_store.dart' as _i949;
@@ -435,6 +437,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i733.PhotoMetaReader>(
       () => const _i797.ExifPhotoMetaReader(),
     );
+    gh.lazySingleton<_i76.GalleryLibrary>(() => _i967.PhotoManagerGallery());
     gh.lazySingleton<_i910.TransitKeyStore>(
       () => _i258.SecureTransitKeyStore(
         gh<_i558.FlutterSecureStorage>(),

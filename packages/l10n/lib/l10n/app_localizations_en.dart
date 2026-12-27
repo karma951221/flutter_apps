@@ -9251,4 +9251,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => 'Memo';
+
+  @override
+  String get walkGalleryClose => 'Close';
+
+  @override
+  String get walkGalleryRecent => 'Recents';
+
+  @override
+  String get walkGalleryAlbums => 'Albums';
+
+  @override
+  String get walkGalleryDone => 'Done';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return 'Done $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return 'You can pick up to $count';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => 'Couldn\'t get the photos';
+
+  @override
+  String get walkGalleryLoadFailed => 'Couldn\'t read your albums';
+
+  @override
+  String get walkGalleryEmpty => 'No photos';
+
+  @override
+  String get walkGalleryLimitedAccess => 'Showing only the photos you allowed';
+
+  @override
+  String get walkGalleryAllowMore => 'Allow more';
+
+  @override
+  String get walkGalleryDenied => 'Can\'t access your photos';
+
+  @override
+  String get walkGalleryDeniedHint =>
+      'Turn on photo access in Settings to see your albums here.';
+
+  @override
+  String get walkGalleryOpenSettings => 'Open settings';
+
+  @override
+  String get walkGalleryUseSystem => 'Pick with another app';
+
+  @override
+  String get walkGalleryPhoto => 'Photo';
+
+  @override
+  String get walkGalleryVideo => 'Video';
 }
