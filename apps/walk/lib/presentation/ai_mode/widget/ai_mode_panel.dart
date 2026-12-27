@@ -71,7 +71,11 @@ class _AiModePanelState extends State<AiModePanel> {
     final started = await speech.start(
       onWords: (words, _) {
         if (!mounted) return;
-        final text = _beforeSpeech.isEmpty ? words : '$_beforeSpeech $words';
+        final spoken = _beforeSpeech.isEmpty ? words : '$_beforeSpeech $words';
+        // 칸에 직접 넣는 값은 maxLength 를 거치지 않는다.
+        final text = spoken.characters
+            .take(AiModeCubit.maxQuestionLength)
+            .toString();
         _input.value = TextEditingValue(
           text: text,
           selection: TextSelection.collapsed(offset: text.length),
@@ -437,6 +441,25 @@ class _InputRow extends StatelessWidget {
   final bool listening;
   final VoidCallback? onSpeech;
 
+  /// 글자 수는 상한의 90% 부터만 보인다 — 짧게 쓸 때는 줄이 높아지지 않는다.
+  static Widget? _counter(
+    BuildContext context, {
+    required int currentLength,
+    required int? maxLength,
+    required bool isFocused,
+  }) {
+    if (maxLength == null || currentLength < maxLength * 0.9) return null;
+    final theme = Theme.of(context);
+    return Text(
+      '$currentLength/$maxLength',
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: currentLength >= maxLength
+            ? theme.colorScheme.error
+            : theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -450,8 +473,11 @@ class _InputRow extends StatelessWidget {
             autofocus: true,
             minLines: 1,
             maxLines: 4,
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => onSend(),
+            // 엔터는 줄바꿈, 보내기는 옆 버튼으로만(물어보기 입력 칸과 같다).
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            maxLength: AiModeCubit.maxQuestionLength,
+            buildCounter: _counter,
             decoration: InputDecoration(hintText: hint),
           ),
         ),

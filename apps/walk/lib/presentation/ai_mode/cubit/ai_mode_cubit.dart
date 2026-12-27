@@ -28,6 +28,9 @@ class AiModeCubit extends Cubit<AiModeState> {
        _shared = sharedChanges,
        super(const AiModeState());
 
+  /// 질문 하나의 최대 글자 수(보이는 글자 기준). 입력 칸과 말로 하기가 여기서 자른다.
+  static const maxQuestionLength = 2000;
+
   final ChatSession _session;
   final ChatSettings _settings;
   final ChatModelChoice _choice;

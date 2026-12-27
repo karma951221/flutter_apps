@@ -212,6 +212,39 @@ void main() {
     verify(() => session.decide('d1', true)).called(1);
   });
 
+  testWidgets('키보드 엔터는 줄바꿈 — 보내지 않고, 여러 줄을 그대로 보낸다', (tester) async {
+    await pump(tester);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.textInputAction, TextInputAction.newline);
+    expect(field.keyboardType, TextInputType.multiline);
+
+    await tester.enterText(find.byType(TextField), '하나\n둘');
+    await tester.testTextInput.receiveAction(TextInputAction.newline);
+    await tester.pump();
+    expect(asked, isEmpty);
+
+    await tester.tap(find.byIcon(Icons.arrow_upward));
+    await tester.pump();
+    expect(asked.single, endsWith('\n하나\n둘'));
+  });
+
+  testWidgets('글은 2000자까지 — 넘으면 자르고, 글자 수는 가까워질 때만 보인다', (tester) async {
+    const max = AiModeCubit.maxQuestionLength;
+    await pump(tester);
+    String text() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    await tester.enterText(find.byType(TextField), '가' * 100);
+    await tester.pump();
+    expect(find.text('100/$max'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '가' * (max + 50));
+    await tester.pump();
+    expect(text().length, max);
+    expect(find.text('$max/$max'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('답하는 중에는 멈추기 버튼', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), '하나');
@@ -308,6 +341,19 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_upward));
       await tester.pump();
       expect(asked.single, endsWith('내일 세 시 치과 넣어 줘'));
+    });
+
+    testWidgets('들은 말도 상한에서 자른다', (tester) async {
+      await pumpWithSpeech(tester);
+      await tester.tap(find.byIcon(Icons.mic_none_outlined));
+      await tester.pump();
+      speech.onWords!('가' * (AiModeCubit.maxQuestionLength + 1), true);
+      speech.onEnd!();
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text.length,
+        AiModeCubit.maxQuestionLength,
+      );
     });
 
     testWidgets('듣는 중에 마이크를 다시 누르면 멈춘다', (tester) async {
