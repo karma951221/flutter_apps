@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../../domain/ai_action/speech_input.dart';
+import '../../../domain/ai_action/speech_restorer.dart';
 import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/chat/attachment/attachment_loader.dart';
 import '../chat_back_controller.dart';
@@ -1021,6 +1022,9 @@ class _InputArea extends StatelessWidget {
       canAttach: block == null,
       attachBlockedReason: block == null ? null : attachBlockText(l10n, block),
       speech: getIt.isRegistered<SpeechInput>() ? getIt<SpeechInput>() : null,
+      restoreSpeech: getIt.isRegistered<SpeechRestorer>()
+          ? getIt<SpeechRestorer>().restore
+          : null,
     );
   }
 

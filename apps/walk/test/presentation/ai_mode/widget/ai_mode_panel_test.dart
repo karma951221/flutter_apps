@@ -75,6 +75,7 @@ void main() {
   /// 옮긴 일정 카드 · 할 일 지우기 확인 카드가 있는 답.
   Future<void> answerWithCards(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), '팀 회의 3시로 옮기고 끝낸 할 일 지워 줘');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
     events
@@ -132,6 +133,7 @@ void main() {
   testWidgets('보내면 화면 한 줄을 붙여 묻고, 결과 카드 · 확인 카드를 그린다', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), '팀 회의 3시로 옮겨 줘');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
     events
@@ -221,6 +223,7 @@ void main() {
   testWidgets('답하는 중에는 멈추기 버튼', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), '하나');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
 
@@ -292,10 +295,9 @@ void main() {
 
     setUp(() => speech = FakeSpeechInput());
 
-    testWidgets('칸이 비면 마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
+    testWidgets('마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
       await pumpWithSpeech(tester);
       expect(find.byTooltip('말로 하기'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_upward), findsNothing);
 
       await tester.tap(find.byTooltip('말로 하기'));
       await tester.pump();
@@ -347,12 +349,16 @@ void main() {
       expect(find.textContaining('음성 인식을 쓸 수 없어요'), findsOneWidget);
     });
 
-    testWidgets('글을 적으면 마이크 대신 보내기', (tester) async {
+    testWidgets('글을 적어도 마이크가 남고, 보내기는 글이 있을 때만 켜진다', (tester) async {
       await pumpWithSpeech(tester);
+      IconButton send() => tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.arrow_upward),
+      );
+      expect(send().onPressed, isNull);
       await tester.enterText(find.byType(TextField), '하나');
       await tester.pump();
-      expect(find.byTooltip('말로 하기'), findsNothing);
-      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      expect(find.byTooltip('말로 하기'), findsOneWidget);
+      expect(send().onPressed, isNotNull);
     });
   });
 }

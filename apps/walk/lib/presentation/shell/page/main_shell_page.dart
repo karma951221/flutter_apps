@@ -23,6 +23,7 @@ import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/ai_action/ai_screen.dart';
 import '../../../domain/ai_action/speech_input.dart';
+import '../../../domain/ai_action/speech_restorer.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/memory/auto_memory.dart';
 import '../../../domain/chat/memory/memory_notices.dart';
@@ -972,6 +973,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                             onOpenChat: _openChat,
                             speech: getIt.isRegistered<SpeechInput>()
                                 ? getIt<SpeechInput>()
+                                : null,
+                            restoreSpeech: getIt.isRegistered<SpeechRestorer>()
+                                ? getIt<SpeechRestorer>().restore
                                 : null,
                             onOpenSettings: () => unawaited(_openAiSettings()),
                           )

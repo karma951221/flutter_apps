@@ -7905,6 +7905,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get walkSpeechRestoring => '話した内容を整えています…';
+
+  @override
+  String get walkSpeechRestored => 'AIが聞き間違いを直しました。確認して送ってください';
+
+  @override
+  String get walkSpeechRevert => '元に戻す';
+
+  @override
   String get walkAiModeSpeak => '話して入力';
 
   @override

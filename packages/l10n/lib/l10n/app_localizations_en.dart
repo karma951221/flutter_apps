@@ -8585,6 +8585,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get walkSpeechRestoring => 'Cleaning up what you said…';
+
+  @override
+  String get walkSpeechRestored =>
+      'AI fixed misheard words. Check before sending';
+
+  @override
+  String get walkSpeechRevert => 'Undo';
+
+  @override
   String get walkAiModeSpeak => 'Speak';
 
   @override

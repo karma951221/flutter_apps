@@ -132,6 +132,7 @@ import '../../domain/ai_action/ai_actions.dart' as _i286;
 import '../../domain/ai_action/ai_screen.dart' as _i354;
 import '../../domain/ai_action/app_actions.dart' as _i569;
 import '../../domain/ai_action/speech_input.dart' as _i780;
+import '../../domain/ai_action/speech_restorer.dart' as _i546;
 import '../../domain/ai_fill/ai_fill_forms.dart' as _i1056;
 import '../../domain/ai_fill/ai_fill_settings.dart' as _i659;
 import '../../domain/ai_fill/ai_filler.dart' as _i787;
@@ -1373,6 +1374,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i465.TodoFormTools>(),
         gh<_i198.AlarmFormTools>(),
         gh<_i239.DiaryFormTools>(),
+      ),
+    );
+    gh.lazySingleton<_i546.SpeechRestorer>(
+      () => _i546.SpeechRestorer(
+        gh<_i396.LifeAi>(),
+        gh<_i111.ChatSettings>(),
+        gh<_i754.LedgerUseCase>(),
       ),
     );
     gh.lazySingleton<_i983.TasteProfiler>(

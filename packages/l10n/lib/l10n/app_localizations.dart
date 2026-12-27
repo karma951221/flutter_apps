@@ -13937,6 +13937,24 @@ abstract class AppLocalizations {
   /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} gift{예: 민수 결혼식에 10만 원 냈어 · 엄마한테 생일 선물로 신발 받았어} other{시킬 일을 적어 주세요}}'**
   String walkAiModeEntryExample(String entry);
 
+  /// 입력 칸 아래: 받아 적은 글을 AI 가 바로잡는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'말로 한 글을 다듬는 중…'**
+  String get walkSpeechRestoring;
+
+  /// 입력 칸 아래: 바로잡은 글을 넣었다
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 잘못 들은 말을 고쳤어요. 보고 보내세요'**
+  String get walkSpeechRestored;
+
+  /// 바로잡기 전 글로 되돌리는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'원래대로'**
+  String get walkSpeechRevert;
+
   /// AI 모드: 마이크 버튼 툴팁
   ///
   /// In ko, this message translates to:

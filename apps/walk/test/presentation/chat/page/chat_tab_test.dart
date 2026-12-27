@@ -627,13 +627,14 @@ void main() {
     await pump(tester);
 
     await tester.enterText(find.byType(TextField), '지난 주말?');
+    await tester.pump();
     await tester.tap(find.byTooltip('보내기'));
     await tester.pump();
     events.add(const ChatEvent.toolStarted(callId: 't1', name: 'search_diary'));
     await tester.pump();
 
     expect(find.byTooltip('답 멈추기'), findsOneWidget);
-    expect(find.byIcon(Icons.send), findsNothing);
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
 
     events.add(const ChatEvent.finished(citedEntryIds: []));
     await events.close();
@@ -673,6 +674,7 @@ void main() {
     when(() => session.stop()).thenReturn(const ChatStopResult.dropped());
     await pump(tester);
     await tester.enterText(find.byType(TextField), '지난 주말?');
+    await tester.pump();
     await tester.tap(find.byTooltip('보내기'));
     await tester.pump();
     expect(
@@ -1765,6 +1767,7 @@ void main() {
     /// 질문을 보내고 한 프레임. 진행 줄의 스피너가 돌아 pumpAndSettle 은 쓰지 않는다.
     Future<void> ask(WidgetTester tester) async {
       await tester.enterText(find.byType(TextField), '지난 주말?');
+      await tester.pump();
       await tester.tap(find.byTooltip('보내기'));
       await tester.pump();
     }

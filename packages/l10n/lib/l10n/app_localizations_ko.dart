@@ -7920,6 +7920,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get walkSpeechRestoring => '말로 한 글을 다듬는 중…';
+
+  @override
+  String get walkSpeechRestored => 'AI가 잘못 들은 말을 고쳤어요. 보고 보내세요';
+
+  @override
+  String get walkSpeechRevert => '원래대로';
+
+  @override
   String get walkAiModeSpeak => '말로 하기';
 
   @override
