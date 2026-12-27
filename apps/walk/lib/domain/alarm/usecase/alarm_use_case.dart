@@ -594,9 +594,17 @@ class DefaultAlarmUseCase implements AlarmUseCase {
     // 울릴 시각이 막 됐지만 아직 울림으로 잡히지 않은 회차도 남은 예약으로 본다 — 예약
     // 정리가 지우지 않고 두는 [dueGrace] 창과 같다. 여기서 끄면 울리는 동안 스위치가 꺼지고,
     // 스누즈한 뒤 다음 울림에서도 빠진다.
+    // 단, 그 회차가 이미 울리고 꺼졌으면(울림 기록) 남은 예약이 아니다 — 앱이 꺼진 채 알림으로 끄면
+    // 패키지의 Dart 저장소에는 예약이 남아 있어, 바로 앱을 열면 여유 창 안이라 지워지지 않았다.
+    final due = {
+      for (final MapEntry(key: id, value: (:at, signature: _)) in scheduled.entries)
+        if (!at.isAfter(now) && at.isAfter(now.subtract(dueGrace)) && !ringing.contains(id)) id: at,
+    };
+    final stopped = due.isEmpty ? const <int>{} : await _stoppedOf(due);
     final pending = {
       for (final MapEntry(key: id, value: (:at, signature: _)) in scheduled.entries)
-        if (at.isAfter(now.subtract(dueGrace)) || ringing.contains(id)) alarmIdOf(id),
+        if (ringing.contains(id) || (at.isAfter(now.subtract(dueGrace)) && !stopped.contains(id)))
+          alarmIdOf(id),
     };
     bool expired(Alarm a) =>
         a.enabled &&
@@ -615,6 +623,26 @@ class DefaultAlarmUseCase implements AlarmUseCase {
     ];
     await _repository.save(updated);
     return updated;
+  }
+
+  /// [due](패키지 id → 울릴 시각) 중 그 시각 뒤 마지막 울림 기록이 끔 · 자동 멈춤인 것. 읽지 못하면
+  /// 비어 있다 — 모르면 곧 울릴 회차로 보고 둔다.
+  Future<Set<int>> _stoppedOf(Map<int, DateTime> due) async {
+    try {
+      final last = <int, RingLogEntry>{};
+      for (final e in await _ringLog.read(since: DateTime(0))) {
+        final at = due[e.packageId];
+        if (at == null || e.at.isBefore(at)) continue;
+        final known = last[e.packageId];
+        if (known == null || !e.at.isBefore(known.at)) last[e.packageId] = e;
+      }
+      return {
+        for (final MapEntry(key: id, value: e) in last.entries)
+          if (e.kind == RingLogKind.stopped || e.kind == RingLogKind.autoStopped) id,
+      };
+    } on Object {
+      return const {};
+    }
   }
 
   /// 지울 [alarms] 의 울림 기록을 라벨 · 시각과 함께 보관함에 옮긴다(이미 옮긴 줄은 보관함이
