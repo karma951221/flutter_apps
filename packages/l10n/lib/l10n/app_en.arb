@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "walkDiaryViewTooltip": "View",
   "walkDiaryViewFeed": "Feed",
   "@walkDiaryViewFeed": {"description": "일기 보기 전환: 피드"},
   "walkDiaryViewCalendar": "Calendar",

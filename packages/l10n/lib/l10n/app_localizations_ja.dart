@@ -9,6 +9,9 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get walkDiaryViewTooltip => '表示方法';
+
+  @override
   String get walkDiaryViewFeed => 'フィード';
 
   @override

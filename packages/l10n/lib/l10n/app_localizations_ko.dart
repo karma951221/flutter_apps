@@ -9,6 +9,9 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get walkDiaryViewTooltip => '보기 방식';
+
+  @override
   String get walkDiaryViewFeed => '피드';
 
   @override

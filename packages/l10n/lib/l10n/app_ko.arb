@@ -1,5 +1,7 @@
 {
   "@@locale": "ko",
+  "walkDiaryViewTooltip": "보기 방식",
+  "@walkDiaryViewTooltip": {"description": "기록 탭 앱바: 일기 보기(피드 · 달력 · 폴더)를 고르는 버튼의 툴팁"},
   "walkDiaryViewFeed": "피드",
   "@walkDiaryViewFeed": {"description": "일기 보기 전환: 피드"},
   "walkDiaryViewCalendar": "달력",

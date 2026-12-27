@@ -5,15 +5,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:walk/domain/diary/entity/diary_entry.dart';
 import 'package:walk/domain/diary/entity/entry_filter.dart';
 import 'package:walk/domain/diary/entity/story.dart';
 import 'package:walk/domain/diary/repository/diary_repository.dart';
 import 'package:walk/domain/diary/usecase/diary_use_case.dart';
+import 'package:walk/domain/diary/view/diary_view_mode.dart';
+import 'package:walk/domain/diary/view/diary_view_preferences.dart';
 import 'package:walk/domain/location/entity/map_period.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
 import 'package:walk/domain/settings/repository/settings_repository.dart';
 import 'package:walk/domain/walk/usecase/walk_use_case.dart';
 import 'package:walk/presentation/diary/page/diary_tab.dart';
+import 'package:walk/presentation/diary/view/diary_calendar_view.dart';
+import 'package:walk/presentation/diary/view/diary_folder_view.dart';
+import 'package:walk/presentation/diary/widget/diary_feed.dart';
 import 'package:walk/presentation/map/cubit/map_record_cubit.dart';
 import 'package:walk/presentation/map/cubit/map_record_state.dart';
 import 'package:walk/presentation/map/cubit/map_view_cubit.dart';
@@ -32,6 +38,18 @@ class _MockRecord extends MockCubit<MapRecordState> implements MapRecordCubit {}
 class _MockView extends MockCubit<MapViewState> implements MapViewCubit {}
 
 class _MockDiaryUseCase extends Mock implements DiaryUseCase {}
+
+class _FakeViewPrefs implements DiaryViewPreferences {
+  @override
+  DiaryViewMode mode = DiaryViewMode.feed;
+  @override
+  DiaryFolderGroup folderGroup = DiaryFolderGroup.month;
+  @override
+  Future<void> setMode(DiaryViewMode mode) async => this.mode = mode;
+  @override
+  Future<void> setFolderGroup(DiaryFolderGroup group) async =>
+      folderGroup = group;
+}
 
 void main() {
   final h = SettingsHarness();
@@ -155,6 +173,67 @@ void main() {
     expect(find.text('휴지통'), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-diary')), findsOneWidget);
     expect(find.byKey(const Key('menu-settings-app')), findsNothing);
+  });
+
+  group('일기 보기 모드(앱바)', () {
+    Finder viewButton(IconData icon) =>
+        find.descendant(of: find.byType(AppBar), matching: find.byIcon(icon));
+
+    void entries(List<DiaryEntry> list) => when(
+      () => h.diaryRepo.watchEntries(any()),
+    ).thenAnswer((_) => Stream.value(list));
+
+    DiaryEntry entry() => DiaryEntry(
+      id: 'e1',
+      storyId: Story.dailyId,
+      body: '산책',
+      occurredAt: DateTime(2026, 10, 10, 9),
+      createdAt: DateTime(2026, 10, 10, 9),
+      updatedAt: DateTime(2026, 10, 10, 9),
+      media: const [],
+      tags: const [],
+    );
+
+    testWidgets('본문에는 보기 전환 줄이 없고, 앱바 버튼으로 고르면 바뀌고 기억한다', (tester) async {
+      final prefs = _FakeViewPrefs();
+      getIt.registerSingleton<DiaryViewPreferences>(prefs);
+      entries([entry()]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(SegmentedButton<DiaryViewMode>), findsNothing);
+      expect(find.byType(DiaryFeed), findsOneWidget);
+
+      await tester.tap(find.byTooltip('보기 방식'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('달력'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DiaryCalendarView), findsOneWidget);
+      expect(prefs.mode, DiaryViewMode.calendar);
+      // 버튼 아이콘이 지금 보기를 말한다.
+      expect(viewButton(Icons.calendar_month_outlined), findsOneWidget);
+    });
+
+    testWidgets('마지막에 고른 보기로 연다', (tester) async {
+      getIt.registerSingleton<DiaryViewPreferences>(
+        _FakeViewPrefs()..mode = DiaryViewMode.folders,
+      );
+      entries([entry()]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(DiaryFolderView), findsOneWidget);
+      expect(viewButton(Icons.folder_outlined), findsOneWidget);
+    });
+
+    testWidgets('지도 · 걷기와 잠긴 일기에는 없다', (tester) async {
+      final shell = await pump(tester);
+      shell.section.value = LogSection.map;
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('보기 방식'), findsNothing);
+
+      await h.lockWithPin();
+      await pump(tester);
+      expect(find.byTooltip('보기 방식'), findsNothing);
+    });
   });
 
   testWidgets('잠긴 동안 일기 상단 탭은 🔍 도 ⋮ 도 없다', (tester) async {
@@ -286,7 +365,8 @@ void main() {
 
   for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
     testWidgets('360dp · 글자 1.3배에서 상단 탭 라벨이 잘리지 않는다($locale)', (tester) async {
-      await pump(tester, initial: LogSection.walk, locale: locale);
+      // 앱바 버튼이 가장 많은 일기(보기 · 🔍 · ⋮)로 본다.
+      await pump(tester, locale: locale);
       await tester.binding.setSurfaceSize(const Size(360, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;

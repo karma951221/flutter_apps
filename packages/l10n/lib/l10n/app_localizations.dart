@@ -100,6 +100,12 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// 기록 탭 앱바: 일기 보기(피드 · 달력 · 폴더)를 고르는 버튼의 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'보기 방식'**
+  String get walkDiaryViewTooltip;
+
   /// 일기 보기 전환: 피드
   ///
   /// In ko, this message translates to:
