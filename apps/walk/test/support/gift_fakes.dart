@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -5,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:walk/data/gift/database/gift_database.dart';
 import 'package:walk/data/gift/ledger/drift_ledger_repository.dart';
 import 'package:walk/data/gift/person/drift_person_repository.dart';
+import 'package:walk/domain/gift/ledger/entity/event_type.dart';
+import 'package:walk/domain/gift/ledger/repository/event_type_store.dart';
 import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
 import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
 import 'package:walk/domain/gift/person/entity/device_contact.dart';
@@ -71,6 +75,25 @@ class FakeLastEventTypeStore implements LastEventTypeStore {
   Future<void> setLastTypeId(String typeId) async => lastTypeId = typeId;
 }
 
+class FakeEventTypeStore implements EventTypeStore {
+  FakeEventTypeStore([this.types]);
+
+  List<EventType>? types;
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  @override
+  List<EventType> load() => types ?? EventType.presets;
+
+  @override
+  Future<void> save(List<EventType> types) async {
+    this.types = types;
+    _changes.add(null);
+  }
+
+  @override
+  Stream<void> get changes => _changes.stream;
+}
+
 /// 메모리 DB 위에 진짜 저장소와 유스케이스를 얹은 것.
 class TestApp {
   TestApp()
@@ -80,6 +103,7 @@ class TestApp {
           NativeDatabase.memory(),
           closeStreamsSynchronously: true,
         ),
+        saveLegacyTypes: (_) async {},
       ) {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   }
@@ -89,11 +113,12 @@ class TestApp {
   final ids = SequentialIds();
   final contacts = FakeContactSource();
   final lastEventType = FakeLastEventTypeStore();
+  final eventTypes = FakeEventTypeStore();
 
   late final personRepository = DriftPersonRepository(db);
   late final people = PersonUseCase(personRepository, contacts, ids, clock);
 
-  late final ledgerRepository = DriftLedgerRepository(db, clock);
+  late final ledgerRepository = DriftLedgerRepository(db, eventTypes);
   late final ledger = LedgerUseCase(ledgerRepository, ids, clock);
 
   Future<void> close() => db.close();

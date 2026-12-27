@@ -4700,10 +4700,16 @@ abstract class AppLocalizations {
   /// **'행사가 있는 유형은 지울 수 없어요'**
   String get failureRecordTypeInUse;
 
+  /// 마지막 유형 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'유형은 하나 이상 있어야 해요'**
+  String get failureRecordTypeLast;
+
   /// 기본 유형 이름 바꾸기 · 삭제
   ///
   /// In ko, this message translates to:
-  /// **'기본 유형은 바꾸거나 지울 수 없어요'**
+  /// **'기본 유형은 이름을 바꿀 수 없어요'**
   String get failureRecordTypeBuiltin;
 
   /// 주고받기 기록에 금액도 물건도 없을 때
@@ -14651,11 +14657,35 @@ abstract class AppLocalizations {
   /// **'아직 행사가 없어요'**
   String get walkGiveTypeEventsEmpty;
 
-  /// 유형 목록 아래 안내
+  /// 유형 칸의 설정 버튼 툴팁 · 시트 제목
   ///
   /// In ko, this message translates to:
-  /// **'직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요'**
-  String get walkGiveTypeActionsHint;
+  /// **'유형 관리'**
+  String get walkGiveTypeManage;
+
+  /// 유형 칸 목록의 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'유형별 합계'**
+  String get walkGiveTypesHeader;
+
+  /// 유형 칸: 행사가 하나도 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 적으면 유형별로 모아 보여요'**
+  String get walkGiveTypesEmpty;
+
+  /// 유형 지우기 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름으로 다시 만들 수 있어요.'**
+  String get walkGiveTypeDeleteBody;
+
+  /// 유형 관리: 쓰는 유형 행의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 {count}개에서 쓰는 중'**
+  String walkGiveTypeInUse(int count);
 
   /// 유형 행 동작 · 시트 제목
   ///

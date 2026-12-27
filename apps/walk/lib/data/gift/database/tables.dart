@@ -17,28 +17,14 @@ class People extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DataClassName('EventTypeRow')
-class EventTypes extends Table {
-  TextColumn get id => text()();
-  TextColumn get name => text().unique()();
-  BoolColumn get isBuiltin => boolean().withDefault(const Constant(false))();
-  IntColumn get sortOrder => integer()();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
 @DataClassName('GiftEventRow')
 @TableIndex(name: 'events_type_id', columns: {#typeId})
 @TableIndex(name: 'events_occurred_on', columns: {#occurredOn})
 class GiftEvents extends Table {
   TextColumn get id => text()();
 
-  /// 행사가 있는 유형은 지울 수 없다.
-  TextColumn get typeId =>
-      text().references(EventTypes, #id, onDelete: KeyAction.restrict)();
+  /// `EventTypeStore` 의 유형 id. 유형은 DB 밖에 있어 외래 키가 없다.
+  TextColumn get typeId => text()();
 
   /// 주인을 지워 [ownerPersonId] 가 비어도 내 행사로 바뀌지 않게 따로 둔다.
   TextColumn get owner => textEnum<EventOwner>()();

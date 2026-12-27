@@ -2708,8 +2708,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureRecordTypeInUse => 'A type with events can\'t be deleted';
 
   @override
-  String get failureRecordTypeBuiltin =>
-      'Built-in types can\'t be changed or deleted';
+  String get failureRecordTypeLast => 'Keep at least one type';
+
+  @override
+  String get failureRecordTypeBuiltin => 'Built-in types can\'t be renamed';
 
   @override
   String get failureGiveEntryEmpty => 'Enter an amount or an item name';
@@ -9095,8 +9097,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => 'No events yet';
 
   @override
-  String get walkGiveTypeActionsHint =>
-      'Long-press a type you added to rename or delete it';
+  String get walkGiveTypeManage => 'Manage types';
+
+  @override
+  String get walkGiveTypesHeader => 'Totals by type';
+
+  @override
+  String get walkGiveTypesEmpty => 'Your records will be grouped by type here';
+
+  @override
+  String get walkGiveTypeDeleteBody =>
+      'You can create it again with the same name.';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used by $count events',
+      one: 'Used by 1 event',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get walkGiveTypeRename => 'Rename';

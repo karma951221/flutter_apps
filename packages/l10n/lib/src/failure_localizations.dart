@@ -166,6 +166,7 @@ extension on FailureCode {
     FailureCode.recordTypeNameTaken => l10n.failureRecordTypeNameTaken,
     FailureCode.recordTypeInUse => l10n.failureRecordTypeInUse,
     FailureCode.recordTypeBuiltin => l10n.failureRecordTypeBuiltin,
+    FailureCode.recordTypeLast => l10n.failureRecordTypeLast,
     FailureCode.giveEntryEmpty => l10n.failureGiveEntryEmpty,
     FailureCode.giveEventTitleLength => l10n.failureGiveEventTitleLength,
   };

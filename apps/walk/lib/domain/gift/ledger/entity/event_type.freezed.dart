@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EventType {
 
- String get id; String get name; bool get isBuiltin; int get sortOrder;
+ String get id; String get name; int get sortOrder;
 /// Create a copy of EventType
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EventTypeCopyWith<EventType> get copyWith => _$EventTypeCopyWithImpl<EventType>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventType&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.isBuiltin, isBuiltin) || other.isBuiltin == isBuiltin)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventType&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,isBuiltin,sortOrder);
+int get hashCode => Object.hash(runtimeType,id,name,sortOrder);
 
 @override
 String toString() {
-  return 'EventType(id: $id, name: $name, isBuiltin: $isBuiltin, sortOrder: $sortOrder)';
+  return 'EventType(id: $id, name: $name, sortOrder: $sortOrder)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EventTypeCopyWith<$Res>  {
   factory $EventTypeCopyWith(EventType value, $Res Function(EventType) _then) = _$EventTypeCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, bool isBuiltin, int sortOrder
+ String id, String name, int sortOrder
 });
 
 
@@ -62,12 +62,11 @@ class _$EventTypeCopyWithImpl<$Res>
 
 /// Create a copy of EventType
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? isBuiltin = null,Object? sortOrder = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sortOrder = null,}) {
   return _then(EventType(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,isBuiltin: null == isBuiltin ? _self.isBuiltin : isBuiltin // ignore: cast_nullable_to_non_nullable
-as bool,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

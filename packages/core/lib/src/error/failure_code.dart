@@ -133,6 +133,7 @@ enum FailureCode {
   recordTypeNameTaken,
   recordTypeInUse,
   recordTypeBuiltin,
+  recordTypeLast,
   giveEntryEmpty,
   giveEventTitleLength,
 }

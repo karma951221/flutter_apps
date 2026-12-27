@@ -119,7 +119,17 @@ class EventEditCubit extends Cubit<EventEditState> {
   EventEditState _open(Ledger ledger) {
     final base = state.copyWith(ledger: Loaded(ledger));
     final id = eventId;
-    if (id == null) return base;
+    if (id == null) {
+      // 처음 고른 유형(결혼)을 지웠으면 맨 앞 유형으로 시작한다.
+      if (base.type != null) return base;
+      final first = ledger.types.first.id;
+      return base.copyWith(
+        typeId: first,
+        owner: BuiltinEventTypes.isOwnerless(first)
+            ? EventOwner.none
+            : base.owner,
+      );
+    }
     final event = ledger.events.where((e) => e.id == id).firstOrNull;
     if (event == null) {
       return state.copyWith(

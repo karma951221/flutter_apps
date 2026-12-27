@@ -2507,7 +2507,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureRecordTypeInUse => '行事がある種類は削除できません';
 
   @override
-  String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
+  String get failureRecordTypeLast => '種類は1つ以上必要です';
+
+  @override
+  String get failureRecordTypeBuiltin => '基本の種類は名前を変更できません';
 
   @override
   String get failureGiveEntryEmpty => '金額か品物の名前を入力してください';
@@ -8320,7 +8323,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => 'まだ行事はありません';
 
   @override
-  String get walkGiveTypeActionsHint => '自分で作った種類は長押しで名前の変更と削除ができます';
+  String get walkGiveTypeManage => '種類の管理';
+
+  @override
+  String get walkGiveTypesHeader => '種類ごとの合計';
+
+  @override
+  String get walkGiveTypesEmpty => '記録をつけると種類ごとにまとめて表示されます';
+
+  @override
+  String get walkGiveTypeDeleteBody => '同じ名前でもう一度作れます。';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    return '$count件の行事で使用中';
+  }
 
   @override
   String get walkGiveTypeRename => '名前を変更';

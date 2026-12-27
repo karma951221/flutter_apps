@@ -594,16 +594,44 @@ void main() {
       );
     });
 
-    test('기본 유형은 바꾸거나 지울 수 없다', () async {
+    test('기본 유형은 이름을 바꿀 수 없지만 지울 수 있다', () async {
       const id = BuiltinEventTypes.other;
       expect(
         codeOf(await app.ledger.renameType(id, '그 밖', shownNames: shown)),
         FailureCode.recordTypeBuiltin,
       );
+      okOf(await app.ledger.deleteType(id));
+      expect((await ledger()).types, hasLength(5));
+    });
+
+    test('지운 기본 유형은 한국어 · 지금 언어 이름으로 되살아난다', () async {
+      for (final name in ['장례', 'funeral']) {
+        okOf(await app.ledger.deleteType(BuiltinEventTypes.funeral));
+        final type = okOf(await app.ledger.addType(name, shownNames: shown));
+        expect((type.id, type.name), (BuiltinEventTypes.funeral, '장례'));
+      }
+      expect((await ledger()).types, hasLength(6));
+    });
+
+    test('마지막 하나는 지울 수 없다', () async {
+      final ids = [for (final t in (await ledger()).types) t.id];
+      for (final id in ids.skip(1)) {
+        okOf(await app.ledger.deleteType(id));
+      }
       expect(
-        codeOf(await app.ledger.deleteType(id)),
-        FailureCode.recordTypeBuiltin,
+        codeOf(await app.ledger.deleteType(ids.first)),
+        FailureCode.recordTypeLast,
       );
+    });
+
+    test('목록을 잃어도 행사가 쓰는 유형은 되살려 읽고, 이름을 바꾸면 저장된다', () async {
+      final type = okOf(await app.ledger.addType('병문안', shownNames: shown));
+      await saved(draft(typeId: type.id, amount: 1));
+      app.eventTypes.types = null;
+      final lost = (await ledger()).types.last;
+      expect((lost.id, lost.name), (type.id, '?'));
+      okOf(await app.ledger.renameType(type.id, '병문안', shownNames: shown));
+      expect(app.eventTypes.load().last.name, '병문안');
     });
 
     test('행사가 있는 유형은 지울 수 없다', () async {
@@ -617,6 +645,16 @@ void main() {
       okOf(await app.ledger.deleteType(type.id));
       expect((await ledger()).types, hasLength(6));
     });
+  });
+
+  test('watch 는 유형만 바꿔도 알린다', () async {
+    final seen = <int>[];
+    final sub = app.ledger.watch().listen((r) => seen.add(okOf(r).types.length));
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    okOf(await app.ledger.addType('병문안', shownNames: const []));
+    await pumpEventQueue();
+    expect(seen, [6, 7]);
   });
 
   test('watch 는 쓰기마다 짝이 맞는 스냅샷을 낸다', () async {

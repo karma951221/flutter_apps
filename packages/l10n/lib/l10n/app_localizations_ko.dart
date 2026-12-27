@@ -2510,7 +2510,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureRecordTypeInUse => '행사가 있는 유형은 지울 수 없어요';
 
   @override
-  String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
+  String get failureRecordTypeLast => '유형은 하나 이상 있어야 해요';
+
+  @override
+  String get failureRecordTypeBuiltin => '기본 유형은 이름을 바꿀 수 없어요';
 
   @override
   String get failureGiveEntryEmpty => '금액이나 물건 이름을 적어 주세요';
@@ -8336,7 +8339,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => '아직 행사가 없어요';
 
   @override
-  String get walkGiveTypeActionsHint => '직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요';
+  String get walkGiveTypeManage => '유형 관리';
+
+  @override
+  String get walkGiveTypesHeader => '유형별 합계';
+
+  @override
+  String get walkGiveTypesEmpty => '기록을 적으면 유형별로 모아 보여요';
+
+  @override
+  String get walkGiveTypeDeleteBody => '같은 이름으로 다시 만들 수 있어요.';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    return '행사 $count개에서 쓰는 중';
+  }
 
   @override
   String get walkGiveTypeRename => '이름 바꾸기';

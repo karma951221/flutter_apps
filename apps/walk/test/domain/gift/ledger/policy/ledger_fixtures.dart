@@ -52,7 +52,7 @@ Ledger ledgerOf(List<GiftEvent> events, List<GiftEntry> entries) => Ledger(
   people: [person('m'), person('j')],
   types: [
     for (final (i, seed) in BuiltinEventTypes.seeds.indexed)
-      EventType(id: seed.id, name: seed.name, isBuiltin: true, sortOrder: i),
+      EventType(id: seed.id, name: seed.name, sortOrder: i),
   ],
   events: events,
   entries: entries,

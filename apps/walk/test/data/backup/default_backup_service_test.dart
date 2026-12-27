@@ -48,6 +48,7 @@ import 'package:walk/domain/location/entity/record_mode.dart';
 import 'package:walk/domain/location/recorder/location_recorder.dart';
 import 'package:walk/domain/location/recorder/recorder_status.dart';
 
+import '../../support/gift_fakes.dart' show FakeEventTypeStore;
 import '../../support/chat_db_seed.dart';
 import '../../support/diary_fixtures.dart';
 
@@ -131,7 +132,10 @@ class _Device {
   final location = LocationDatabase(NativeDatabase.memory());
   final schedule = ScheduleDatabase(NativeDatabase.memory());
   final translate = TranslateDatabase(NativeDatabase.memory());
-  final gift = GiftDatabase(NativeDatabase.memory());
+  final gift = GiftDatabase(
+    NativeDatabase.memory(),
+    saveLegacyTypes: (_) async {},
+  );
   final alarms = _MockAlarmUseCase();
   final permissions = _MockAlarmPermissions();
   final chatSettings = _MockChatSettings();
@@ -157,7 +161,7 @@ class _Device {
     LocationBackupArea(location, recorder),
     ScheduleBackupArea(schedule, prefs, () async {}),
     TranslateBackupArea(translate, prefs, docs),
-    GiftBackupArea(gift),
+    GiftBackupArea(gift, FakeEventTypeStore()),
   ];
 
   DefaultBackupService service({

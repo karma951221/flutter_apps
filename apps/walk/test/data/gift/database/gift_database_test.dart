@@ -65,14 +65,6 @@ void main() {
           ),
         );
 
-    test('기본 유형 여섯으로 시작한다', () async {
-      final types = await (db.select(
-        db.eventTypes,
-      )..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
-      expect(types.map((t) => t.name), ['결혼', '장례', '생일', '돌잔치', '명절', '기타']);
-      expect(types.every((t) => t.isBuiltin), isTrue);
-    });
-
     test('SQL 이름은 events · entries 다', () {
       expect(db.giftEvents.actualTableName, 'events');
       expect(db.giftEntries.actualTableName, 'entries');
@@ -85,14 +77,6 @@ void main() {
       await entry('2', item: '커피');
       await expectLater(entry('3'), throwsA(anything));
       await expectLater(entry('4', amount: 0), throwsA(anything));
-    });
-
-    test('행사가 있는 유형은 지워지지 않는다', () async {
-      await event('e');
-      Future<int> remove(String id) =>
-          (db.delete(db.eventTypes)..where((t) => t.id.equals(id))).go();
-      await expectLater(remove(BuiltinEventTypes.wedding), throwsA(anything));
-      expect(await remove(BuiltinEventTypes.funeral), 1);
     });
 
     test('주인을 지워도 내 행사가 되지 않고, 행사를 지우면 기록도 지워진다', () async {
@@ -110,7 +94,7 @@ void main() {
     });
   });
 
-  test('스키마 1 → 2: 옛 데이터를 비우고 새 표와 기본 유형으로 시작한다', () async {
+  test('스키마 1 → 3: 옛 데이터를 비우고 새 표로 시작한다', () async {
     final dir = Directory.systemTemp.createTempSync('gift_migration');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/gift.sqlite');
@@ -132,20 +116,21 @@ void main() {
         PRAGMA user_version = 1;
       '''),
     );
-    await v1.ensureOpen(_NoMigration());
+    await v1.ensureOpen(_NoMigration(1));
     await v1.close();
 
-    final upgraded = GiftDatabase(NativeDatabase(file));
+    final upgraded = GiftDatabase(
+      NativeDatabase(file),
+      saveLegacyTypes: (_) async => fail('옮길 유형이 없다'),
+    );
     addTearDown(upgraded.close);
 
     expect(await upgraded.select(upgraded.people).get(), isEmpty);
-    expect(await upgraded.select(upgraded.eventTypes).get(), hasLength(6));
     final tables = await upgraded
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
         .get();
     expect(tables.map((t) => t.read<String>('name')).toSet(), {
       'people',
-      'event_types',
       'events',
       'entries',
     });
@@ -161,12 +146,123 @@ void main() {
           ),
         );
   });
+
+  group('스키마 2 → 3', () {
+    late File file;
+
+    setUp(() async {
+      final dir = Directory.systemTemp.createTempSync('gift_migration');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      file = File('${dir.path}/gift.sqlite');
+      final v2 = NativeDatabase(
+        file,
+        setup: (raw) => raw.execute('''
+          CREATE TABLE people (id TEXT NOT NULL, name TEXT NOT NULL,
+            phone TEXT NULL UNIQUE, created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL, PRIMARY KEY (id));
+          CREATE TABLE event_types (id TEXT NOT NULL, name TEXT NOT NULL UNIQUE,
+            is_builtin INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id));
+          CREATE TABLE events (id TEXT NOT NULL,
+            type_id TEXT NOT NULL REFERENCES event_types (id) ON DELETE RESTRICT,
+            owner TEXT NOT NULL,
+            owner_person_id TEXT NULL REFERENCES people (id) ON DELETE SET NULL,
+            title TEXT NULL, occurred_on TEXT NOT NULL,
+            created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            PRIMARY KEY (id));
+          CREATE TABLE entries (id TEXT NOT NULL,
+            event_id TEXT NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+            person_id TEXT NOT NULL REFERENCES people (id) ON DELETE CASCADE,
+            direction TEXT NOT NULL, amount INTEGER NULL CHECK (amount > 0),
+            item TEXT NULL, memo TEXT NULL, created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL, PRIMARY KEY (id),
+            CHECK (amount IS NOT NULL OR item IS NOT NULL));
+          CREATE INDEX events_type_id ON events (type_id);
+          CREATE INDEX events_occurred_on ON events (occurred_on);
+          CREATE INDEX entries_event_id ON entries (event_id);
+          CREATE INDEX entries_person_id ON entries (person_id);
+          INSERT INTO people VALUES ('p', '민수', NULL,
+            '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+          INSERT INTO event_types (id, name, is_builtin, sort_order) VALUES
+            ('mine', '집들이', 0, 6), ('builtin.wedding', '결혼', 1, 0);
+          INSERT INTO events VALUES ('e', 'mine', 'person', 'p', '새집',
+            '2026-12-01', '2026-12-01T00:00:00.000Z',
+            '2026-12-01T00:00:00.000Z');
+          INSERT INTO entries VALUES ('r', 'e', 'p', 'given', 50000, NULL, '메모',
+            '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+          PRAGMA user_version = 2;
+        '''),
+      );
+      await v2.ensureOpen(_NoMigration(2));
+      await v2.close();
+    });
+
+    test('유형은 순서대로 옮겨 적고, 사람 · 행사 · 기록은 그대로다', () async {
+      var moved = <EventType>[];
+      final upgraded = GiftDatabase(
+        NativeDatabase(file),
+        saveLegacyTypes: (types) async => moved = types,
+      );
+      addTearDown(upgraded.close);
+
+      final event = await upgraded.select(upgraded.giftEvents).getSingle();
+      expect(moved.map((t) => (t.id, t.name)), [
+        ('builtin.wedding', '결혼'),
+        ('mine', '집들이'),
+      ]);
+      expect((event.typeId, event.ownerPersonId, event.title), (
+        'mine',
+        'p',
+        '새집',
+      ));
+      final entry = await upgraded.select(upgraded.giftEntries).getSingle();
+      expect((entry.amount, entry.memo), (50000, '메모'));
+      final names = {
+        for (final r
+            in await upgraded
+                .customSelect('SELECT name FROM sqlite_master')
+                .get())
+          r.read<String>('name'),
+      };
+      expect(names, isNot(contains('event_types')));
+      expect(names, containsAll(['events_type_id', 'events_occurred_on']));
+
+      // 남은 외래 키는 그대로 동작한다.
+      await upgraded.delete(upgraded.giftEvents).go();
+      expect(await upgraded.select(upgraded.giftEntries).get(), isEmpty);
+    });
+
+    test('옮겨 적지 못하면 아무것도 지우지 않고, 다음에 다시 한다', () async {
+      final failing = GiftDatabase(
+        NativeDatabase(file),
+        saveLegacyTypes: (_) async => throw StateError('쓰기 실패'),
+      );
+      await expectLater(
+        failing.select(failing.giftEvents).get(),
+        throwsA(anything),
+      );
+      await failing.close();
+
+      var moved = 0;
+      final again = GiftDatabase(
+        NativeDatabase(file),
+        saveLegacyTypes: (types) async => moved = types.length,
+      );
+      addTearDown(again.close);
+      expect(await again.select(again.giftEntries).get(), hasLength(1));
+      expect(moved, 2);
+    });
+  });
 }
 
-/// 만든 파일에 버전 1 을 그대로 둔다.
+/// 만든 파일에 버전을 그대로 둔다.
 class _NoMigration extends QueryExecutorUser {
+  _NoMigration(this.schemaVersion);
+
   @override
-  int get schemaVersion => 1;
+  final int schemaVersion;
 
   @override
   Future<void> beforeOpen(
