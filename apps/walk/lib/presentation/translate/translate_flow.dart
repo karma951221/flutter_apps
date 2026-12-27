@@ -13,7 +13,7 @@ import 'page/translation_result_page.dart';
 /// 찍기(또는 앨범) → 영역 고르기 → 번역 시작 → 결과 화면(설계 §3 · D1).
 ///
 /// 처음이면 사진을 보낼지 먼저 묻는다(자체 동의, 설계 §5). 키가 없으면 아무것도 하지 않는다 —
-/// 화면이 버튼 대신 키 안내를 보인다.
+/// 화면이 키 안내를 보인다.
 Future<void> startTranslate(
   BuildContext context, {
   required bool camera,

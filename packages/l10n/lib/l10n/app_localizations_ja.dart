@@ -7539,15 +7539,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkTranslatePickPhoto => 'アルバムから';
 
   @override
-  String walkTranslateTarget(String language) {
-    return '$languageに翻訳';
-  }
-
-  @override
   String get walkTranslateEmpty => 'メニューや案内を撮ると、翻訳して説明します';
-
-  @override
-  String get walkTranslateRecent => '最近の翻訳';
 
   @override
   String get walkTranslateNoKey => '翻訳するには「質問」でAIキーを接続してください';
@@ -7724,7 +7716,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => '翻訳を検索';
+  String get walkTranslateAllPairs => 'すべて';
+
+  @override
+  String get walkTranslateSearchClear => '消去';
+
+  @override
+  String get walkTranslateAutoDetect => '自動検出';
+
+  @override
+  String get walkTranslateNew => '新しい翻訳';
 
   @override
   String get walkTranslateSearchHint => '原文・翻訳・説明で検索';

@@ -22,6 +22,22 @@ enum TranslateLanguage {
 
   static const fallback = ko;
 
+  /// 모델이 준 코드의 변형(`zh-TW` · `en-US` · `ZH`)을 한 코드로 모은다. 고를 수 없는 언어면
+  /// 지역을 뺀 소문자 코드(`it-IT` → `it`).
+  static String normalize(String code) {
+    final parts = code.trim().toLowerCase().split(RegExp('[-_]'));
+    if (parts.first == 'zh') {
+      final traditional = parts.any(
+        const {'hant', 'tw', 'hk', 'mo'}.contains,
+      );
+      // 간체라고 적었으면 지역(zh-Hans-HK)보다 글자가 먼저다.
+      return traditional && !parts.contains('hans')
+          ? zhHant.code
+          : zhHans.code;
+    }
+    return parts.first;
+  }
+
   /// 저장된 코드 → 언어. 모르면 null.
   static TranslateLanguage? ofCode(String? code) {
     for (final l in values) {

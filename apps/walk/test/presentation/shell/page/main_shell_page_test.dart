@@ -16,6 +16,7 @@ import 'package:walk/domain/translate/translation_repository.dart';
 import 'package:walk/domain/translate/translator.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/translate/page/translate_page.dart';
+import 'package:walk/presentation/translate/widget/translate_add_sheet.dart';
 import 'package:walk/core/di/ai_mode_module.dart';
 import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
 import 'dart:async';
@@ -1132,6 +1133,9 @@ void main() {
       expect(toolsSection(tester), ToolsSection.translate);
       expect(onstage(TranslatePage), isTrue);
       expect(find.text('번역하려면 물어보기에 AI 키를 연결해 주세요'), findsOneWidget);
+      expect(find.byType(TranslateNewButton), findsOneWidget);
+      await tapToolsTab(tester, '날씨');
+      expect(find.byType(TranslateNewButton), findsNothing);
     });
 
     testWidgets('다른 탭 · 얹힌 화면에서 바로가기로 복귀하면 위 화면을 닫고 번역으로', (tester) async {

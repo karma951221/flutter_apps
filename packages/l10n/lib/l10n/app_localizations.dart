@@ -13367,23 +13367,11 @@ abstract class AppLocalizations {
   /// **'앨범에서'**
   String get walkTranslatePickPhoto;
 
-  /// 번역 탭: 대상 언어 칩. 누르면 언어 고르기
-  ///
-  /// In ko, this message translates to:
-  /// **'{language}로 번역'**
-  String walkTranslateTarget(String language);
-
   /// 번역 탭: 기록이 없을 때
   ///
   /// In ko, this message translates to:
   /// **'메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요'**
   String get walkTranslateEmpty;
-
-  /// 번역 탭: 기록 섹션 머리
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 번역'**
-  String get walkTranslateRecent;
 
   /// 번역 탭: 키 없음 안내
   ///
@@ -13697,11 +13685,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{번역 {count}개}}'**
   String walkBackupCountTranslations(int count);
 
-  /// 도구 › 번역 앱바: 찾기 tooltip
+  /// 번역 탭: 언어 조합 칩의 전체. 뒤에 개수가 붙는다
   ///
   /// In ko, this message translates to:
-  /// **'번역 찾기'**
-  String get walkTranslateSearch;
+  /// **'전체'**
+  String get walkTranslateAllPairs;
+
+  /// 번역 탭: 찾기 칸 비우기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkTranslateSearchClear;
+
+  /// 새 번역 시트 언어 줄의 원문 쪽: 원문 언어는 AI 가 알아낸다
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 감지'**
+  String get walkTranslateAutoDetect;
+
+  /// 번역 탭 ＋ 툴팁 · 새 번역 시트 제목 · 빈 화면 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'새 번역'**
+  String get walkTranslateNew;
 
   /// 번역 찾기 입력 칸 안내
   ///

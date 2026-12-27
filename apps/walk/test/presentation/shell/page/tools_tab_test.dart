@@ -11,7 +11,6 @@ import 'package:walk/domain/translate/translate_photo_store.dart';
 import 'package:walk/domain/translate/translate_settings.dart';
 import 'package:walk/domain/translate/translation_repository.dart';
 import 'package:walk/domain/translate/translator.dart';
-import 'package:walk/presentation/translate/page/translate_search_page.dart';
 import 'package:walk/domain/alarm/holiday/holiday_calendar.dart';
 import 'package:walk/domain/alarm/permission/alarm_permissions.dart';
 import 'package:walk/domain/alarm/usecase/alarm_use_case.dart';
@@ -478,13 +477,8 @@ void main() {
         );
     });
 
-    testWidgets('🔍 는 번역 찾기, ⋮ 는 번역 설정', (tester) async {
+    testWidgets('⋮ 는 번역 설정', (tester) async {
       await pump(tester, initial: ToolsSection.translate);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('translate-search')));
-      await tester.pumpAndSettle();
-      expect(find.byType(TranslateSearchPage), findsOneWidget);
-      Navigator.of(tester.element(find.byType(TranslateSearchPage))).pop();
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.more_vert));
@@ -499,7 +493,7 @@ void main() {
     });
 
     for (final locale in const [Locale('ko'), Locale('en'), Locale('ja')]) {
-      testWidgets('360dp · 글자 1.3배에서 🔍 · ⋮ 가 들어간다($locale)', (tester) async {
+      testWidgets('360dp · 글자 1.3배에서 ⋮ 가 들어간다($locale)', (tester) async {
         await tester.binding.setSurfaceSize(const Size(360, 640));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -508,10 +502,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(
-          tester.getRect(find.byIcon(Icons.search)).right,
-          lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.more_vert)).left),
-        );
+        expect(find.byIcon(Icons.more_vert), findsOneWidget);
         expectTopTabsFit(tester, minScale: toolsTabsMinScale);
       });
     }

@@ -14,7 +14,7 @@ Future<void> showTranslateSettingsSheet(BuildContext context) => showAppSheet(
   builder: (_) => const _TranslateSettingsSheet(),
 );
 
-/// 대상 언어만 고르는 시트(번역 탭의 언어 칩).
+/// 대상 언어만 고르는 시트(새 번역 시트의 언어 줄).
 Future<void> showTranslateLanguageSheet(BuildContext context) => showAppSheet(
   context: context,
   builder: (_) => const _TranslateSettingsSheet(languageOnly: true),

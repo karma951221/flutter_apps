@@ -8211,16 +8211,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkTranslatePickPhoto => 'From gallery';
 
   @override
-  String walkTranslateTarget(String language) {
-    return 'Translate to $language';
-  }
-
-  @override
   String get walkTranslateEmpty =>
       'Take a photo of a menu or sign to translate and explain it';
-
-  @override
-  String get walkTranslateRecent => 'Recent';
 
   @override
   String get walkTranslateNoKey => 'Connect an AI key in Ask to translate';
@@ -8402,7 +8394,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => 'Search translations';
+  String get walkTranslateAllPairs => 'All';
+
+  @override
+  String get walkTranslateSearchClear => 'Clear';
+
+  @override
+  String get walkTranslateAutoDetect => 'Auto-detect';
+
+  @override
+  String get walkTranslateNew => 'New translation';
 
   @override
   String get walkTranslateSearchHint => 'Search original, translation, notes';

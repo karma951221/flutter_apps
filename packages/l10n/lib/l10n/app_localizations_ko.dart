@@ -7553,15 +7553,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkTranslatePickPhoto => '앨범에서';
 
   @override
-  String walkTranslateTarget(String language) {
-    return '$language로 번역';
-  }
-
-  @override
   String get walkTranslateEmpty => '메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요';
-
-  @override
-  String get walkTranslateRecent => '최근 번역';
 
   @override
   String get walkTranslateNoKey => '번역하려면 물어보기에 AI 키를 연결해 주세요';
@@ -7739,7 +7731,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => '번역 찾기';
+  String get walkTranslateAllPairs => '전체';
+
+  @override
+  String get walkTranslateSearchClear => '지우기';
+
+  @override
+  String get walkTranslateAutoDetect => '자동 감지';
+
+  @override
+  String get walkTranslateNew => '새 번역';
 
   @override
   String get walkTranslateSearchHint => '원문 · 번역 · 설명으로 찾기';

@@ -68,6 +68,7 @@ import '../../settings/cubit/holiday_settings_cubit.dart';
 import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
 import '../../translate/translate_flow.dart';
+import '../../translate/widget/translate_add_sheet.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/cubit/theme_cubit.dart';
 import '../../settings/page/settings_tab.dart';
@@ -908,7 +909,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   );
                 },
               ),
-              // 알람 · 일기 · 일정 · 주고받기의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 알람 · 일기 · 일정 · 주고받기 · 번역의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
               // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
               floatingActionButton: switch (_tab) {
                 ShellTab.tools when _toolsSection == ToolsSection.alarm =>
@@ -919,6 +920,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   const ScheduleNewEventButton(),
                 ShellTab.tools when _toolsSection == ToolsSection.gift =>
                   const GiftNewRecordButton(),
+                ShellTab.tools when _toolsSection == ToolsSection.translate =>
+                  const TranslateNewButton(),
                 _ => null,
               },
               // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.

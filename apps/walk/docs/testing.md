@@ -517,14 +517,13 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `domain/translate/translate_prompt_test.dart` | 지시문이 `tool/translate_spike/system_prompt.md` 와 같음 · 한국어면 한글 발음 · 끄면 read 뺌 |
 | `domain/translate/translate_rect_test.dart` | 뒤집힌 변 · 최소 크기 · encode/decode |
 | `domain/translate/translator_test.dart` | 키 · 자체 동의 · 요청 모양(초안 모델 · 생각 끔 · 이미지 첨부 · 사용량 translate) · 데이터 절약 · 정확하게 · partial · failed · none · 첫 조각 시간 초과 · 취소 · 다시 · 받는 중 다시 · 사진 실패 · 끊긴 건 정리 |
-| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 |
+| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 · 맞은 줄 · 언어 조합 세기 · 코드 변형 모으기 |
 | `data/translate/drift_translation_repository_test.dart` | 만들기 · 메타 · 줄 · 끝 · watchAll 순서 · restart · 지우기 · 되돌리기 · 대화 잇기 |
 | `data/backup/area/translate_backup_area_test.dart` | 다른 기기 폴더로 복원(사진 경로 고침) · 바꿔 넣기 · 동의 제외 · 무결성 |
 | `data/shortcut/channel_app_shortcuts_test.dart` | `take` · 모르는 이름 · 오류 · 채널 없음 |
-| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · 버튼 · GPT 미검증 줄 · 기록 순서 · 언어 칩 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
+| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · ＋ 시트(언어 · 찍기 · 앨범 · GPT 미검증 줄) · 기록 순서 · 언어 조합 칩으로 거르기 · 찾기(맞은 줄 · 조합 안에서) · 키 없어도 기록 보기 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
 | `presentation/translate/page/translate_crop_page_test.dart` | 모서리 끌기 → 0~1 영역 |
 | `presentation/translate/page/translation_result_page_test.dart` | 섹션 · 항목 · 글 · 고르기 · 수량 · 보여주기 · 복사 · 부분/받는 중/글자 없음 · 이어서 묻기 · 대화 열기 |
-| `presentation/translate/page/translate_search_page_test.dart` | 검색 결과 · 없음 |
 | `presentation/chat/chat_open_requests_test.dart` · `chat/page/chat_tab_test.dart`(ChatSeed) | 시드 남기기 · 탭 전환 · 첨부 · 사진 칩 한 번 · 첫 답에 대화 id · 다른 대화 열면 버림 |
 | `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 상단 탭 넷 · 🔍 · ⋮ · 360dp 1.3배 ko/en/ja(하한 0.65) · 시드 · 바로가기로 번역 탭 |
 | `android/app/.../ShortcutRulesTest.kt` | 바로가기 인텐트 → 이름 · 최근 앱 인텐트 제외(JUnit) |
@@ -632,6 +631,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | TR-8 | 앱 아이콘 길게 눌러 "번역"(앱 꺼짐 · 다른 탭 · 위 화면) · 최근 앱에서 다시 열기 | 번역 탭 + 카메라, 최근 앱에선 카메라 안 뜸 | 대기 |
 | TR-9 | 백업 → 지우기 → 복원(다른 폰 포함) | 기록 · 사진 · 설정 돌아옴, 처음 번역 때 동의 다시 묻기 | 대기 |
 | TR-10 | 360dp · 큰 글씨 · 다크 · TalkBack 으로 탭 · 영역 · 결과 · 보여주기 | 잘림 없음, 버튼 이름 읽힘 | 대기 |
+| TR-11 | 두 언어 이상 번역한 뒤 기록의 언어 조합 칩 · 찾기 칸 | 개수가 맞고, 고른 조합 안에서 찾은 말이 든 줄이 보인다. 키보드가 결과를 다 가리지 않는다 | 대기 |
 
 ## 날씨 기기 시나리오 — 대기
 
