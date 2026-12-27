@@ -9,6 +9,9 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get walkDiaryViewTooltip => '表示方法';
+
+  @override
   String get walkDiaryViewFeed => 'フィード';
 
   @override
@@ -2507,7 +2510,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get failureRecordTypeInUse => '行事がある種類は削除できません';
 
   @override
-  String get failureRecordTypeBuiltin => '基本の種類は変更・削除できません';
+  String get failureRecordTypeLast => '種類は1つ以上必要です';
+
+  @override
+  String get failureRecordTypeBuiltin => '基本の種類は名前を変更できません';
 
   @override
   String get failureGiveEntryEmpty => '金額か品物の名前を入力してください';
@@ -3689,7 +3695,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。';
+    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録・やりとりの記録（名前・金額）が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。';
   }
 
   @override
@@ -7484,86 +7490,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get walkShellTabFeed => 'フィード';
-
-  @override
-  String get walkFunFeedNotConfigured => 'フィードサーバーが設定されていません';
-
-  @override
-  String get walkFunFeedNotConfiguredHint =>
-      'config/feed.json にURLとキーを入れ、--dart-define-from-file=config/feed.json でビルドしてください';
-
-  @override
-  String get walkFunFeedUnreachable => 'MacでSupabaseは起動していますか?';
-
-  @override
-  String get walkFunFeedUnreachableHint => 'フィードサーバーに接続できませんでした';
-
-  @override
-  String walkFunFeedServerError(int status) {
-    return 'フィードを読み込めませんでした ($status)';
-  }
-
-  @override
-  String get walkFunFeedEmpty => '新しい投稿はありません';
-
-  @override
-  String get walkFunFeedEmptyHint => '新しい投稿が集まるとここに表示されます';
-
-  @override
-  String get walkFunFeedBookmarks => 'ブックマーク';
-
-  @override
-  String get walkFunFeedLike => 'いいね';
-
-  @override
-  String get walkFunFeedBookmark => 'ブックマーク';
-
-  @override
-  String get walkFunFeedOpenOriginal => '元の投稿を開く';
-
-  @override
-  String get walkFunFeedBestComments => 'ベストコメント';
-
-  @override
-  String walkFunFeedReplies(int count) {
-    return '返信 $count';
-  }
-
-  @override
-  String get walkFunFeedLikeFailed => 'いいねを保存できませんでした';
-
-  @override
-  String get walkFunFeedBookmarkFailed => 'ブックマークを保存できませんでした';
-
-  @override
-  String get walkFunFeedOpenFailed => '元の投稿を開けませんでした';
-
-  @override
-  String get walkFunFeedImageFailed => '画像を読み込めませんでした';
-
-  @override
-  String get walkFunFeedBookmarksEmpty => 'ブックマークした投稿はありません';
-
-  @override
-  String get walkFunFeedBookmarksLoadFailed => 'ブックマークを読み込めませんでした';
-
-  @override
-  String get walkFunFeedBookmarkRemove => 'ブックマークを解除';
-
-  @override
-  String get walkFunFeedBookmarksFootnote => '長押しでブックマークを解除できます';
-
-  @override
-  String get walkFunFeedEnd => '新しい投稿はすべて見ました';
-
-  @override
-  String get walkFunFeedEndHint => '再読み込みするとその間に集まった投稿を表示します';
-
-  @override
-  String get walkFunFeedReload => '再読み込み';
-
-  @override
   String get walkChatUsageDiaryMemory => '日記の自動記憶';
 
   @override
@@ -7616,15 +7542,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkTranslatePickPhoto => 'アルバムから';
 
   @override
-  String walkTranslateTarget(String language) {
-    return '$languageに翻訳';
-  }
-
-  @override
   String get walkTranslateEmpty => 'メニューや案内を撮ると、翻訳して説明します';
-
-  @override
-  String get walkTranslateRecent => '最近の翻訳';
 
   @override
   String get walkTranslateNoKey => '翻訳するには「質問」でAIキーを接続してください';
@@ -7801,7 +7719,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => '翻訳を検索';
+  String get walkTranslateAllPairs => 'すべて';
+
+  @override
+  String get walkTranslateSearchClear => '消去';
+
+  @override
+  String get walkTranslateAutoDetect => '自動検出';
+
+  @override
+  String get walkTranslateNew => '新しい翻訳';
 
   @override
   String get walkTranslateSearchHint => '原文・翻訳・説明で検索';
@@ -7872,7 +7799,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AIが予定・ToDoを読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
+    return 'AIが予定・ToDoとやりとりの記録（名前・金額）を読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
   }
 
   @override
@@ -7931,12 +7858,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'diary_created': '日記を投稿',
       'diary_deleted': '日記をゴミ箱へ',
       'walk_updated': '歩数目標を変更',
-      'feed_turnedOn': 'ブックマーク',
-      'feed_turnedOff': 'ブックマーク解除',
       'settings_updated': '画面テーマを変更',
       'alarm_paused': 'アラームを休止',
       'alarm_resumed': 'アラーム休止を終了',
       'diary_updated': '日記を修正',
+      'gift_given': 'あげたものを記録',
+      'gift_received': 'もらったものを記録',
+      'gift_updated': 'やりとりを変更',
+      'gift_deleted': 'やりとりを削除',
       'other': '変更',
     });
     return '$_temp0';
@@ -7952,6 +7881,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'alarm_deleted': 'アラームを削除',
       'diary_deleted': '日記をゴミ箱へ移動',
       'diary_updated': '日記を修正',
+      'gift_deleted': 'やりとりの記録を$count件削除',
       'other': '確認',
     });
     return '$_temp0';
@@ -7971,10 +7901,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'event': '例: 明日15時に歯医者・毎週金曜19時にヨガ',
       'alarm': '例: 平日7時に起床・30分後に起こして',
       'diary': '例: 今日は川沿いを歩いた、夕焼けがきれいだった',
+      'gift': '例: ミンスの結婚式に10万ウォン包んだ・母から誕生日に靴をもらった',
       'other': 'してほしいことを入力',
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkSpeechRestoring => '話した内容を整えています…';
+
+  @override
+  String get walkSpeechRestored => 'AIが聞き間違いを直しました。確認して送ってください';
+
+  @override
+  String get walkSpeechRevert => '元に戻す';
 
   @override
   String get walkAiModeSpeak => '話して入力';
@@ -8396,7 +8336,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => 'まだ行事はありません';
 
   @override
-  String get walkGiveTypeActionsHint => '自分で作った種類は長押しで名前の変更と削除ができます';
+  String get walkGiveTypeManage => '種類の管理';
+
+  @override
+  String get walkGiveTypesHeader => '種類ごとの合計';
+
+  @override
+  String get walkGiveTypesEmpty => '記録をつけると種類ごとにまとめて表示されます';
+
+  @override
+  String get walkGiveTypeDeleteBody => '同じ名前でもう一度作れます。';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    return '$count件の行事で使用中';
+  }
 
   @override
   String get walkGiveTypeRename => '名前を変更';
@@ -8509,4 +8463,86 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => 'メモ';
+
+  @override
+  String get walkGalleryClose => '閉じる';
+
+  @override
+  String get walkGalleryRecent => '最近の項目';
+
+  @override
+  String get walkGalleryAlbums => 'アルバム';
+
+  @override
+  String get walkGalleryDone => '完了';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return '完了 $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return '$count件まで選べます';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => '写真を取得できませんでした';
+
+  @override
+  String get walkGalleryLoadFailed => 'アルバムを読み込めませんでした';
+
+  @override
+  String get walkGalleryEmpty => '写真がありません';
+
+  @override
+  String get walkGalleryLimitedAccess => '許可した写真だけ表示しています';
+
+  @override
+  String get walkGalleryAllowMore => 'さらに許可';
+
+  @override
+  String get walkGalleryDenied => '写真を表示できません';
+
+  @override
+  String get walkGalleryDeniedHint => '設定で写真の権限をオンにすると、ここにアルバムが表示されます。';
+
+  @override
+  String get walkGalleryOpenSettings => '設定を開く';
+
+  @override
+  String get walkGalleryUseSystem => '他のアプリで選ぶ';
+
+  @override
+  String get walkGalleryPhoto => '写真';
+
+  @override
+  String get walkGalleryVideo => '動画';
+
+  @override
+  String get walkSettingsPalette => 'アプリの色';
+
+  @override
+  String get walkPaletteGreen => 'グリーン';
+
+  @override
+  String get walkPaletteBlue => 'ブルー';
+
+  @override
+  String get walkPaletteIndigo => 'インディゴ';
+
+  @override
+  String get walkPaletteViolet => 'バイオレット';
+
+  @override
+  String get walkPalettePink => 'ピンク';
+
+  @override
+  String get walkPaletteRed => 'レッド';
+
+  @override
+  String get walkPaletteOrange => 'オレンジ';
+
+  @override
+  String get walkPaletteGraphite => 'グラファイト';
 }

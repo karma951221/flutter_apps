@@ -12,6 +12,7 @@ import 'package:walk/domain/backup/backup_failure.dart';
 /// 앱 설정 영역의 허용 목록 전부(저장소가 쓰는 타입 그대로).
 const _settings = <String, Object>{
   'walk.themeMode': 'dark',
+  'walk.palette': 'violet',
   'walk.stepGoal': 8000,
   'walk.map.style': 'satellite',
   'walk.location.retention': 'days90',

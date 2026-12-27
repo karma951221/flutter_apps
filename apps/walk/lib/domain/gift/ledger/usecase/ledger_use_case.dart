@@ -33,6 +33,19 @@ class LedgerUseCase {
   /// 새 사람과 새 행사도 함께 저장한다.
   Future<Result<GiftEntry>> saveEntry(EntryDraft draft) => _saveEntry(draft);
   Future<Result<void>> deleteEntry(String id) => _repository.deleteEntry(id);
+
+  /// 고치거나 지운 기록을 [entry] 그대로 되돌린다. 함께 지워진 [event] 도 되살린다.
+  /// 그사이 사람이 지워졌으면 `targetNotFound`.
+  Future<Result<void>> restoreEntry(GiftEntry entry, GiftEvent event) async =>
+      switch (await _repository.get()) {
+        Err(:final failure) => Err(failure),
+        Ok(value: final ledger) => _repository.saveEntry((
+          newPerson: null,
+          updatedPerson: null,
+          newEvent: ledger.events.any((e) => e.id == event.id) ? null : event,
+          entry: entry,
+        )),
+      };
   Future<Result<GiftEvent>> saveEvent(EventDraft draft) => _saveEvent(draft);
 
   /// 기록도 함께 지운다.

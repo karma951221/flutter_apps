@@ -66,7 +66,7 @@ class _PlayBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 어두운 테마의 글자색이 늘 밝다 — 뷰어처럼 어두운 바탕 위 표시라 그 색을 쓴다.
-    final onDark = WalkTheme.dark().colorScheme.onSurface;
+    final onDark = WalkTheme.darkOf(context).colorScheme.onSurface;
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -104,6 +104,9 @@ class _Missing extends StatelessWidget {
 /// 한 기록의 미디어를 좌우로 넘긴다. 두 장 이상이면 `2/3` 처럼 순번을 보인다.
 class MediaPager extends StatefulWidget {
   const MediaPager({required this.media, this.fit = BoxFit.cover, super.key});
+
+  /// 피드 카드 · 상세에서 미디어 칸의 가로세로 비(인스타 세로 사진).
+  static const feedAspect = 4 / 5;
 
   final List<EntryMedia> media;
   final BoxFit fit;

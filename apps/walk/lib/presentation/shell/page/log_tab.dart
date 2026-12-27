@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/diary/view/diary_view_mode.dart';
+import '../../../domain/diary/view/diary_view_preferences.dart';
 import '../../diary/page/diary_tab.dart';
+import '../../diary/widget/diary_view_action.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../map/page/map_tab.dart';
@@ -21,7 +27,7 @@ enum LogSection { diary, map, walk }
 ///
 /// 상단 탭은 눌러서만 바꾼다(밀기 없음 — 지도는 끌어 움직인다).
 ///
-/// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 일기면 🔍([DiarySearchAction]) 와
+/// 앱바는 하나라 actions 와 ⋮ 가 [section] 에 따라 바뀐다 — 일기면 보기([DiaryViewAction]) · 🔍([DiarySearchAction]) 와
 /// [DiaryMenu], 지도면 [MapMenu]. 둘 다 일기 잠금 아래라 잠긴 동안은 🔍 없이 앱 설정만 둔다.
 /// 걷기는 일기 잠금 밖이다 — 잠겨 있어도 보이고, 🔍 없이 ⋮ 에 걷기 설정.
 /// 고른 상단 탭은 셸이 쥐고([section]) 사용자가 바꾸면 [onSectionChanged] 로 알린다. 셸이 바꾸면
@@ -59,6 +65,19 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
     initialIndex: widget.section.index,
     vsync: this,
   )..addListener(_onTabChanged);
+
+  DiaryViewPreferences? get _viewPrefs =>
+      getIt.isRegistered<DiaryViewPreferences>()
+      ? getIt<DiaryViewPreferences>()
+      : null;
+
+  /// 일기 보기(피드 · 달력 · 폴더). 마지막에 고른 것으로 시작한다.
+  late DiaryViewMode _diaryView = _viewPrefs?.mode ?? DiaryViewMode.feed;
+
+  void _setDiaryView(DiaryViewMode mode) {
+    setState(() => _diaryView = mode);
+    unawaited(_viewPrefs?.setMode(mode));
+  }
 
   /// 사용자가 상단 탭을 눌렀다. 셸이 바꾼 것([didUpdateWidget])이면 이미 같다.
   void _onTabChanged() {
@@ -102,7 +121,10 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
         ),
         actions: switch (widget.section) {
           LogSection.diary => [
-            if (unlocked) const DiarySearchAction(),
+            if (unlocked) ...[
+              DiaryViewAction(mode: _diaryView, onChanged: _setDiaryView),
+              const DiarySearchAction(),
+            ],
             DiaryMenu(unlocked: unlocked),
           ],
           LogSection.map => [MapMenu(unlocked: unlocked)],
@@ -116,6 +138,7 @@ class _LogTabState extends State<LogTab> with SingleTickerProviderStateMixin {
           TabKeepAlive(
             child: DiaryTab(
               active: widget.selected && widget.section == LogSection.diary,
+              viewMode: _diaryView,
             ),
           ),
           TabKeepAlive(

@@ -25,6 +25,8 @@ class AppOverflowMenu<T> extends StatelessWidget {
     required this.onSelected,
     this.tooltip,
     this.enabled = true,
+    this.icon = Icons.more_vert,
+    this.selected,
     super.key,
   });
 
@@ -36,6 +38,12 @@ class AppOverflowMenu<T> extends StatelessWidget {
   final String? tooltip;
   final bool enabled;
 
+  /// 메뉴를 여는 아이콘. 보기 고르기처럼 '더보기' 가 아닌 메뉴만 바꾼다.
+  final IconData icon;
+
+  /// 지금 고른 값. 있으면 그 항목 끝에 체크를 단다(하나를 고르는 메뉴).
+  final T? selected;
+
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
@@ -46,7 +54,7 @@ class AppOverflowMenu<T> extends StatelessWidget {
 
     return PopupMenuButton<T>(
       tooltip: tooltip ?? AppLocalizations.of(context).commonMoreActions,
-      icon: const Icon(Icons.more_vert),
+      icon: Icon(icon),
       style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
       enabled: enabled,
       onSelected: onSelected,
@@ -71,6 +79,10 @@ class AppOverflowMenu<T> extends StatelessWidget {
                       ? TextStyle(color: scheme.error)
                       : null,
                 ),
+                if (selected != null && item.value == selected) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Icon(Icons.check, color: scheme.primary),
+                ],
               ],
             ),
           ),

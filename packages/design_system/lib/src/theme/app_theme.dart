@@ -4,15 +4,24 @@ import 'app_colors.dart';
 import 'app_status_colors.dart';
 
 abstract final class AppTheme {
-  static ThemeData light({Color seedColor = AppColors.seed}) =>
-      _base(Brightness.light, seedColor);
-  static ThemeData dark({Color seedColor = AppColors.seed}) =>
-      _base(Brightness.dark, seedColor);
+  static ThemeData light({
+    Color seedColor = AppColors.seed,
+    DynamicSchemeVariant variant = DynamicSchemeVariant.tonalSpot,
+  }) => _base(Brightness.light, seedColor, variant);
+  static ThemeData dark({
+    Color seedColor = AppColors.seed,
+    DynamicSchemeVariant variant = DynamicSchemeVariant.tonalSpot,
+  }) => _base(Brightness.dark, seedColor, variant);
 
-  static ThemeData _base(Brightness brightness, Color seedColor) {
+  static ThemeData _base(
+    Brightness brightness,
+    Color seedColor,
+    DynamicSchemeVariant variant,
+  ) {
     final scheme = ColorScheme.fromSeed(
       seedColor: seedColor,
       brightness: brightness,
+      dynamicSchemeVariant: variant,
     );
     return ThemeData(
       colorScheme: scheme,

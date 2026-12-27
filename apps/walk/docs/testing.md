@@ -116,7 +116,7 @@ skip 1건은 서머타임 테스트다. 기기 시간대에 3월 서머타임 �
 | `presentation/alarm/widget/alarm_sound_sheet_test.dart` | `AlarmSoundSheet` | **(12-16) 끌기형 바텀시트로 열림 · 바깥을 눌러 닫으면 null · 실패는 스낵바 대신 시트 위 오류 안내 띠, 다른 줄을 고르면 걷힘** · 세 구역(시스템 · 앱 소리 3줄 · 기기 목록) · 복사해 둔 소리는 같은 제목 줄에 표시 · 목록 실패/빈 목록은 그 구역만 안내 · 탭 → 표시 이동 · 미리 듣기 → 선택하면 그 소리로 닫힘 · 복사 중 버튼 로딩 · 복사 실패 스낵바 · 뒤로 가면 null · 미리 듣기 멈춤 · **앱이 가려지면(홈 · 잠금) 미리 듣기 멈춤** · **(11-16) 앱 소리 5줄 · `내 파일` 구역과 "파일에서 고르기" 줄 · 내 파일 줄 선택 표시 · 실패 스낵바** |
 | `presentation/alarm/page/alarm_ringing_page_test.dart` | `AlarmRingingPage` | 시각 · 라벨 · 뒤로가기 막힘 · 기본 제목 · 끄기 · N분 뒤(알람의 스누즈 간격) 후 닫힘 · **스누즈 한도를 다 쓰면 스누즈 버튼 없이 끄기만 전체 폭** · 리스너가 먼저 걷어도 아래 화면 유지 · 320dp 버튼 문구(ko/en/ja) |
 | `presentation/settings/cubit/*_test.dart` | 테마 · 권한 · 공휴일 cubit | 저장된 테마로 동기 시작 · 선택 즉시 반영/저장 · 네 권한 읽기 · 알림 다시 묻기/설정 · 정확한 알람 · 전체 화면 · Health Connect 요청/설정/스토어 · **공휴일**(`HolidaySettingsCubit`: 저장된 설정 · 출처 · 캘린더 권한 읽기 · 권한 실패여도 출처 · 시스템 설정에서 허용하고 돌아오면 다시 읽고 알람 맞추기(처음 확인은 안 읽음) · 끄면 저장 · 맞추기 · 안 물음 · 켜면 저장 → 권한 → 맞추기 → 출처 · 실패해도 설정은 바뀜 · 거부면 다시 묻고 영구 거부 · 허용이면 앱 설정 · **캐시 갱신(`refreshed`)이면 확인 없이 출처를 다시 읽음 · 닫으면 구독 해제**) |
-| `presentation/theme/walk_theme_test.dart` | `WalkTheme` · `WalkMotion` | 초록 시드 · 애니메이션 끄기 읽기 |
+| `presentation/theme/walk_theme_test.dart` | `WalkTheme` · `WalkMotion` | 초록 시드 · 앱 색마다 다른 색 · 글자 대비 · 애니메이션 끄기 읽기 |
 | `presentation/alarm/widget/alarm_summary_card_test.dart` | `AlarmSummaryCard` | 초록 컨테이너 색 · 남은 시간 색 · 시간이 바뀌면 `AnimatedSwitcher` |
 | `presentation/alarm/widget/alarm_tile_test.dart` | `AlarmTile` | 둥근 카드 행 · 반복(시각 · 제목 · 요약 · 요일 점) · 한 번(모래시계 · N 뒤) · 꺼진 알람 흐림 · 꺼져도 행 탭 동작 · 스위치 햅틱 후 `onToggle` · 320dp 긴 제목 · 건너뛴 반복 알람은 "건너뜀" 칩(꺼지면 없음) · 공휴일 칩 → `onHolidayTap` · 길게 누르기 → `onLongPress` · 320dp 칩 둘 · **쉬는 기간 때문에 예약이 없으면 한 번은 `한 번 · 쉬는 중`, 반복은 "쉬는 중" 칩(꺼지면 없음)** |
 | `presentation/alarm/widget/alarm_kind_sheet_test.dart` | `AlarmKindSheet` | 손잡이 · 제목 · 두 행 · 한 번/반복을 고르면 그 종류로 닫힘 · 그냥 닫으면 null · 320dp(ko/en/ja) |
@@ -217,7 +217,7 @@ DB 는 `NativeDatabase.memory()`(진짜 SQLite — 제약 · 트랜잭션 · FK 
 | `presentation/diary/viewer/viewer_model_test.dart` (9) | `buildViewerGroup` · `startPos` · `nextPos` · `prevPos` · `nextEntryPos` · `prevEntryPos` · `dayNumber` | 날짜별 묶음 · 기록 안 미디어마다 조각 · 휴지통 기록 제외 · 진행 중은 마지막 날 · 닫힘은 첫날 · entryId 시작 · 날 · 그룹 넘김 · 끝에서 null · 빈 그룹 건너뜀 · n일차 · 기록 단위 이동(같은 기록 다른 미디어 건너뜀 · 그룹 넘음 · 이전은 그 기록 첫 조각 · 맨 앞 · 끝 null) |
 | `presentation/diary/viewer/story_viewer_page_test.dart` (37) | `StoryViewerPage` | 머리(이름 · n일차 · 날짜) · 5초 자동 넘김(글 6초 · 영상은 끝에서) · 마지막이면 닫힘 · 영상 실패 · 길이 0 · 탭 이전 · 다음 · 길게 눌러 멈춤 · 가로 스와이프로 다음 스토리 · **그룹이 하나(지도 · 모아보기)면 좌우 스와이프가 앞뒤 기록, 끝에서 그대로** · **위로 넘기면 다음 기록** · **머리 ⋮ · ✕ 는 오른쪽 끝(✕ 끝 = 화면 폭 − sm = 진행 막대 끝), 글자 1.6배 · 긴 날짜에도 넘침 없음** · 아래로 끌어 닫기 · ✕ · ⋮ 휴지통 · 위에 화면이 얹히면 멈춤 · **다시 잠겼다 풀리면 이어 감** · 일상 · 모아보기 소스 · 머리 이름 → 스토리 페이지 · 기록이 모두 사라지면 닫힘 · 날이 바뀌면 새 날에서 찾음 · 읽기 실패 · 처음 영상에서 이전이면 다시 틂 · `autoAdvance: false` 면 기다려도 안 넘어가고 진행 막대 없음 · 영상이 끝나도 그대로 · 손으로 넘기기는 됨 |
 | `presentation/diary/widget/entry_grid_test.dart` (5) | `EntryGrid` | 최신 위 3열 · 영상 ▶ · 글 타일 · 탭 · 슬리버로도 사용 · 칸에 미디어 3장까지: 2장 좌우 반반 · 3장 왼쪽 큰 칸 + 오른쪽 위아래(작은 칸 영상 ▶) · 4장 이상 앞 3장 + 겹침 아이콘 |
-| `presentation/diary/widget/feed_view_test.dart` (13) | `FeedView` | 머리(날짜 · 시각 + 장소 + 작은 스토리 이름, 일상은 이름 숨김) · 4:5 미디어 · 1/n · 영상은 자동재생 없이 ▶ · 사진 탭만 `onOpen` · 글 · 날짜 · 긴 글 탭은 뷰어 아님 · 태그 탭 · ⋮ · 3줄 접기 · 더 보기 · 모르는 스토리 |
+| `presentation/diary/widget/feed_view_test.dart` (13) | `FeedView` | 머리(날짜 · 시각 + 장소 + 작은 스토리 이름, 일상은 이름 숨김) · 4:5 미디어 · 1/n · 영상은 자동재생 없이 ▶ · 카드 어디를 눌러도 `onOpen` · 해시태그 · 수정 버튼 없음 · 길게 누르기 시트 · 3줄 접기 · 더 보기 · 모르는 스토리 |
 | `presentation/diary/widget/composer_toolbar_test.dart` (10) | `ComposerToolbar` | 앨범 · 사진 · 영상 · 한도 · 가져오는 중 꺼짐 · ✨ / 다시 쓰기 / ■ 멈추기 툴팁 · 재료 없으면 꺼짐과 안내 툴팁 · 사진 보여 주기 토글(사진 있을 때만) · 못 보는 모델이면 꺼짐과 이유 |
 | `presentation/diary/widget/time_row_test.dart` (3) | `TimeRow` | 찍은 시각 칩이 뜨는 조건 · 누르면 그 시각 |
 | `presentation/diary/widget/composer_media_strip_test.dart` (4) | `ComposerMediaStrip` | 썸네일과 ✕ 빼기 · 순서 바꾸기 인덱스 · 진행 표시 |
@@ -517,14 +517,13 @@ ODsay · 위치 · 시계 · 보안 저장소는 모두 가짜다. 픽스처(`te
 | `domain/translate/translate_prompt_test.dart` | 지시문이 `tool/translate_spike/system_prompt.md` 와 같음 · 한국어면 한글 발음 · 끄면 read 뺌 |
 | `domain/translate/translate_rect_test.dart` | 뒤집힌 변 · 최소 크기 · encode/decode |
 | `domain/translate/translator_test.dart` | 키 · 자체 동의 · 요청 모양(초안 모델 · 생각 끔 · 이미지 첨부 · 사용량 translate) · 데이터 절약 · 정확하게 · partial · failed · none · 첫 조각 시간 초과 · 취소 · 다시 · 받는 중 다시 · 사진 실패 · 끊긴 건 정리 |
-| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 |
+| `domain/translate/translation_digest_test.dart` · `translation_search_test.dart` | 이어서 묻기 글 · 검색 범위 · 맞은 줄 · 언어 조합 세기 · 코드 변형 모으기 |
 | `data/translate/drift_translation_repository_test.dart` | 만들기 · 메타 · 줄 · 끝 · watchAll 순서 · restart · 지우기 · 되돌리기 · 대화 잇기 |
 | `data/backup/area/translate_backup_area_test.dart` | 다른 기기 폴더로 복원(사진 경로 고침) · 바꿔 넣기 · 동의 제외 · 무결성 |
 | `data/shortcut/channel_app_shortcuts_test.dart` | `take` · 모르는 이름 · 오류 · 채널 없음 |
-| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · 버튼 · GPT 미검증 줄 · 기록 순서 · 언어 칩 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
+| `presentation/translate/page/translate_page_test.dart` | 키 없음 안내 · ＋ 시트(언어 · 찍기 · 앨범 · GPT 미검증 줄) · 기록 순서 · 언어 조합 칩으로 거르기 · 찾기(맞은 줄 · 조합 안에서) · 키 없어도 기록 보기 · 길게 눌러 지우기 · 되돌리기 · 사진 지우기 |
 | `presentation/translate/page/translate_crop_page_test.dart` | 모서리 끌기 → 0~1 영역 |
 | `presentation/translate/page/translation_result_page_test.dart` | 섹션 · 항목 · 글 · 고르기 · 수량 · 보여주기 · 복사 · 부분/받는 중/글자 없음 · 이어서 묻기 · 대화 열기 |
-| `presentation/translate/page/translate_search_page_test.dart` | 검색 결과 · 없음 |
 | `presentation/chat/chat_open_requests_test.dart` · `chat/page/chat_tab_test.dart`(ChatSeed) | 시드 남기기 · 탭 전환 · 첨부 · 사진 칩 한 번 · 첫 답에 대화 id · 다른 대화 열면 버림 |
 | `presentation/shell/page/tools_tab_test.dart` · `main_shell_page_test.dart` | 상단 탭 넷 · 🔍 · ⋮ · 360dp 1.3배 ko/en/ja(하한 0.65) · 시드 · 바로가기로 번역 탭 |
 | `android/app/.../ShortcutRulesTest.kt` | 바로가기 인텐트 → 이름 · 최근 앱 인텐트 제외(JUnit) |
@@ -632,6 +631,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | TR-8 | 앱 아이콘 길게 눌러 "번역"(앱 꺼짐 · 다른 탭 · 위 화면) · 최근 앱에서 다시 열기 | 번역 탭 + 카메라, 최근 앱에선 카메라 안 뜸 | 대기 |
 | TR-9 | 백업 → 지우기 → 복원(다른 폰 포함) | 기록 · 사진 · 설정 돌아옴, 처음 번역 때 동의 다시 묻기 | 대기 |
 | TR-10 | 360dp · 큰 글씨 · 다크 · TalkBack 으로 탭 · 영역 · 결과 · 보여주기 | 잘림 없음, 버튼 이름 읽힘 | 대기 |
+| TR-11 | 두 언어 이상 번역한 뒤 기록의 언어 조합 칩 · 찾기 칸 | 개수가 맞고, 고른 조합 안에서 찾은 말이 든 줄이 보인다. 키보드가 결과를 다 가리지 않는다 | 대기 |
 
 ## 날씨 기기 시나리오 — 대기
 
@@ -1139,7 +1139,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
 `test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
-`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/domain/feed/ai_action/feed_actions_test.dart` · `test/presentation/chat/cubit/chat_cubit_ai_action_test.dart`(물어보기 말풍선 카드) · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/domain/gift/ai_action/gift_actions_test.dart` · `test/presentation/chat/cubit/chat_cubit_ai_action_test.dart`(물어보기 말풍선 카드) · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
 
 | # | 할 일 | 기대 |
 |---|---|---|
@@ -1161,13 +1161,20 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM-16 | "하루 목표 12000보로" · 키가 있을 때 일기 ＋ | 걷기 화면 목표 링이 12000 으로. 일기 ＋ 는 AI 줄(일기 예시) · [직접 쓰기]면 작성 화면 |
 | AM-17 | "지도 보여 줘" · "위치 기록 켜 줘" · "API 키 바꾸고 싶어" | 기록 › 지도로 옮김 · 지도 설정이 열리고 거기서 켜라고 안내 · 물어보기 설정이 열림. 돌아오면 AI 줄이 그대로 |
 | AM-18 | "어두운 화면으로 바꿔 줘" | 앱이 곧바로 다크, 카드 "화면 테마 바꿈 · 다크" [되돌리기]면 원래대로 |
-| AM-19 | "북마크한 글 뭐 있어?" → "첫 번째 북마크 빼 줘" | 목록을 말로 답하고 북마크를 뺀 카드. 피드 북마크 화면을 다시 열면 빠져 있다 |
 | AM-20 | 물어보기 탭에서 "내일 7시 알람 맞춰 주고 우유 사기 할 일 넣어 줘" → "할 일은 지워 줘" | 답 말풍선 아래 결과 카드 둘, 알람 탭 목록에 곧바로 보임. 확인 카드 → [지우기]. 대화를 다시 열면 카드는 없다 |
 | AM-21 | 이전 판에서 물어보기 동의를 한 채 이 판으로 업데이트 → 물어보기 탭 · ✨ | 한 번 다시 동의를 묻고, 안내에 "AI 가 바로 만들고 바꿔요 · 되돌릴 수 있어요 · 지우기는 확인 뒤" 가 있다. 동의하면 이어서 쓴다 |
 | AM-22 | "어제 일기에 '바람이 셌다' 한 줄 더해 줘" | 확인 카드(고친 글 첫 줄) → [적용]이면 일기 글이 바뀌고 사진 · 스토리는 그대로. [되돌리기]면 원래 글 |
 | AM-23 | "이번 주말 알람 다 쉬어 줘" → "쉬는 거 취소해" | 알람 탭에 쉬는 기간 띠가 곧바로 보이고 그 날 울림이 빠진다. 취소하면 띠가 사라진다 |
 | AM-24 | ✨ → 빈 칸의 마이크 → 처음엔 마이크 권한 → "내일 세 시 치과 넣어 줘" | 듣는 중 안내, 말을 멈추면 칸에 적힘(자동 전송 없음) → 보내면 일정 추가 카드. 권한 거절 · 음성 인식 앱 없음이면 안내 한 줄 |
 | AM-25 | 기록 탭에서 탭바 가운데 ✨ → 줄의 [대화 기록 · 전체 화면] → 뒤로가기 | 줄이 열려도 기록 탭 그대로. 전체 화면(물어보기)에선 ✨ 칸이 채워지고 대화 기록 · 위키 메뉴가 있다. 뒤로가기면 기록 탭 |
+| AM-26 | 도구 › 주고받기 ＋ → "민수 결혼식에 10만 원 냈어" | AI 모드가 주고받기 예시로 열림 → "준 것 적음 · 민수 · ₩100,000" 카드 · 목록에 바로 보임 → [되돌리기]면 기록과 새 사람이 사라짐 |
+| AM-27 | "김민수"가 있을 때 "민수한테 5만 원 받았어" | 같은 사람인지 묻고, 답하면 그 사람에게 적힘(새 사람을 만들지 않음) |
+| AM-28 | "올해 경조사비 얼마 냈어?" · "엄마한테 받은 거 뭐야?" | 앱 화면의 합계와 같은 금액 · 기록을 말함 |
+| AM-29 | "아까 민수 거 15만 원으로 고쳐 줘" → "그거 지워 줘" | 고침 카드 → 확인 카드에서 [지우기]를 눌러야 지워짐 |
+| AM-30 | 이전 판에서 동의한 채 업데이트 → ✨ | 주고받기 기록이 적힌 동의를 한 번 다시 물음 |
+| AM-31 | 물어보기 · AI 모드에서 마이크 → "내일 세 시 치과 예약 넣어 줘"를 빠르게 · 시끄러운 곳에서 | 받아 적은 글이 잠시 뒤 바로잡힌 글로 바뀌고 [원래대로]가 보임. 자동 전송 없음. 걸린 시간도 본다 |
+| AM-32 | 바로잡은 글을 손으로 고치기 · 마이크를 다시 눌러 이어 말하기 | 안내가 걷히고 고친 글이 남음 · 이어 말한 부분만 뒤에 붙어 바로잡힘 |
+| AM-33 | 비행기 모드에서 말하기 · 주고받기에 저장한 이름 말하기 | 들은 그대로 남고 보낼 수 있음(폰 인식기가 오프라인을 지원할 때) · 저장한 이름으로 적힘 |
 
 ## 할 일 기기 시나리오 — 대기
 
@@ -1295,7 +1302,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | UI-2 | 알람 목록 · 길게 누르기 · + · 쉬기 | 권한 띠(error) · 쉬는 중 띠(info) 모양, 카드 색이 테마 바탕, 목록 아래 안내 한 줄, 시트 넷이 같은 머리(손잡이 · 왼쪽 큰 제목) | 대기 |
 | UI-3 | 알람 편집 · 알람음 · 알람 기록 | 무음 스위치 행 · 미리 알림 스위치 행이 행 전체로 눌림, 알람음 머리(기본 · 앱 소리 · 기기 · 내 파일) · primary 체크, 기록 날짜 머리 | 대기 |
 | UI-4 | 걷기 오늘 · 기록, 날씨, 길찾기 결과 · 상세 · 장소 고르기 | 목표 카드 색(primaryContainer 아님) · 링 트랙 대비, 날씨 머리 정렬, 길찾기 총시간 같은 크기, 실패 띠 글자 고르기 | 대기 |
-| UI-5 | 일기 피드 카드 길게 누르기 · ✎ · 휴지통 행 누르기 | 카드에 ⋮ 없음, ✎ 툴팁 '수정', 시트 제목이 날짜 · 시각 / 본문 첫 줄, 휴지통 · 영구 삭제 빨강 | 대기 |
+| UI-5 | 일기 피드 카드 길게 누르기 · 휴지통 행 누르기 | 카드에 ⋮ · ✎ 없음, 시트 제목이 날짜 · 시각 / 본문 첫 줄, 휴지통 · 영구 삭제 빨강 | 대기 |
 | UI-6 | 작성 화면 · 스토리 고르기 · 시각 휠 · AI 추천 · 모든 스토리 · 스토리 페이지 | 상단 저장 버튼 크기, StoryRow(표지 · 기간 · 개수 · 체크), 휠 시트는 제목 없이 손잡이, 추천 버튼 가로 둘, 섹션 머리 | 대기 |
 | UI-7 | 지도 아래 시트 · 지도 종류 · 기록 주기 · 스토리 고르기 · 기록 버튼 | 손잡이가 모달 시트와 같은 모양, 제목 크기, 기록 버튼 아이콘(점 / 타이머)과 툴팁 | 대기 |
 | UI-8 | 물어보기 앱바 · 대화 설정 · 모델 · 대화 목록 · 작업 폴더 · 이름 바꾸기 | [새 대화] 글자 버튼, 벤더 아이콘, 모델 체크 primary, 행 길게 누르기 시트 · 안내 한 줄, 다이얼로그 저장이 채운 버튼 | 대기 |
@@ -1327,3 +1334,30 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | CO2 | GPT 키로 물어보기 · 그림 만들기 | 금액 "—", 토큰 · 요청 수는 보이고 가격 모름 각주 |
 | CO3 | 360dp · 글자 크게 · 다크 모드 | 막대 · 범례 색이 구분되고 글자가 잘리지 않는다. TalkBack 이 그래프 요약과 막대 금액을 읽는다 |
 
+## 알람 QA (2026-12-27)
+
+자동: `domain/alarm/usecase/alarm_use_case_test.dart` 의 "앱이 꺼진 채 알림으로 끈 1회성" 그룹(끔 · 자동 멈춤이면 지움 · 울림 · 스누즈 ·
+옛 기록 · 읽기 실패면 둠). 잠금 화면 표시는 안드로이드 액티비티 동작이라 기기에서만 확인할 수 있다.
+
+| # | 시나리오 | 기대 | 결과 |
+|---|---|---|---|
+| QA-1 | PIN 잠금 폰 · 앱을 띄워 둔 채 화면 끄기 → 알람 | 잠금을 풀지 않고 울림 화면이 뜨고 [알람 끄기] 뒤 잠금 화면으로 돌아간다 | 대기 |
+| QA-2 | PIN 잠금 폰 · 최근 앱에서 앱을 밀어 없앤 뒤 화면 끄기 → 알람 | QA-1 과 같다 | 대기 |
+| QA-3 | 앱을 밀어 없앤 뒤 한 번 알람이 울리면 알림에서 끄고 1분 안에 앱 열기 | 목록에 그 알람이 없다 | 대기 |
+
+## 일기 보기 · 사진 고르기 · 앱 색 (2026-12-27)
+
+자동: `presentation/shell/page/log_tab_test.dart`(보기 버튼) · `presentation/diary/page/entry_detail_page_test.dart`(상세) ·
+`presentation/gallery/`(고른 순서 · 한도 · 앨범 · 권한 · 시스템 창 대체) · `presentation/settings/cubit/app_palette_cubit_test.dart` ·
+`presentation/theme/walk_theme_test.dart`(색마다 글자 대비 4.5:1) · `core/app_test.dart`(전환 중간 색). 앨범 읽기
+(`PhotoManagerGallery`)는 플러그인이라 기기에서만 본다.
+
+| # | 시나리오 | 기대 | 결과 |
+|---|---|---|---|
+| PK-1 | 새 기록 › 앨범(처음) → 모두 허용 | 권한을 한 번 묻고 최근 사진 격자가 뜬다. 다녀와도 일기가 잠기지 않는다 | 대기 |
+| PK-2 | 앨범을 바꿔 가며 사진 3 · 영상 1 고르기 → 완료 | 번호 순서대로 붙고, 크게 보기가 따라 바뀌고, 수백 장을 빠르게 내려도 끊기지 않는다 | 대기 |
+| PK-3 | 위치 정보가 있는 사진으로 새 기록 | 찍은 시각 칩과 기록 위치가 예전처럼 채워진다 | 대기 |
+| PK-4 | Android 14 에서 "일부 사진만" · 권한 거부 뒤 설정에서 켜고 돌아오기 | [더 허용]으로 늘릴 수 있고, 돌아오면 바로 앨범이 뜬다 | 대기 |
+| PK-5 | 프로필 · 번역의 앨범에서 고르기 | 사진만 보이고 한 장만 골라진다 | 대기 |
+| PL-1 | 설정 › 화면에서 앱 색 여러 개 · 라이트 ↔ 다크를 이어 누르기 | 번쩍임 없이 서서히 바뀌고 끊기지 않는다 | 대기 |
+| PL-2 | 앱을 껐다 켜기 | 고른 색으로 첫 화면부터 뜬다 | 대기 |

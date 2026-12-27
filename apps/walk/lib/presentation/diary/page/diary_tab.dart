@@ -15,7 +15,6 @@ import '../../ai_mode/cubit/ai_mode_state.dart';
 import '../../../domain/diary/repository/diary_repository.dart';
 import '../../../domain/diary/usecase/diary_use_case.dart';
 import '../../../domain/diary/view/diary_view_mode.dart';
-import '../../../domain/diary/view/diary_view_preferences.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../lock/widget/diary_lock_gate.dart';
@@ -26,7 +25,6 @@ import '../cubit/diary_timeline_state.dart';
 import '../view/diary_calendar_view.dart';
 import '../view/diary_folder_view.dart';
 import '../widget/diary_feed.dart';
-import '../widget/diary_view_switch.dart';
 import 'all_stories_page.dart';
 import 'diary_search_page.dart';
 import 'entry_editor_page.dart';
@@ -43,10 +41,17 @@ import 'trash_page.dart';
 /// 부른다 — 기다리지 않고 실패는 삼킨다. 잠긴 동안 부르지 않는 것은 PIN 없이 휴지통 기한이 지난
 /// 기록을 영구 삭제시키지 못하게 하기 위해서다.
 class DiaryTab extends StatefulWidget {
-  const DiaryTab({required this.active, super.key});
+  const DiaryTab({
+    required this.active,
+    this.viewMode = DiaryViewMode.feed,
+    super.key,
+  });
 
   /// 하단 탭이 기록이고 상단 탭이 일기인지.
   final bool active;
+
+  /// 기록 탭 앱바에서 고른 보기.
+  final DiaryViewMode viewMode;
 
   @override
   State<DiaryTab> createState() => _DiaryTabState();
@@ -91,7 +96,7 @@ class _DiaryTabState extends State<DiaryTab> {
           // 다시 잠기면 이 탭에서 띄운 팝업(카드 ⋮ 등)을 닫는다 — 가려진 탭이면 위의 팝업은 다른 탭의 것.
           child: DiaryLockGate(
             dismissPopups: widget.active,
-            child: const _Timeline(),
+            child: _Timeline(viewMode: widget.viewMode),
           ),
         ),
       );
@@ -187,26 +192,12 @@ class DiaryMenu extends StatelessWidget {
   }
 }
 
-/// 피드 · 달력 · 폴더 보기. 고른 보기는 기억한다([DiaryViewPreferences]).
+/// 피드 · 달력 · 폴더 보기. 고르는 버튼은 기록 탭 앱바([DiaryViewAction])에 있다.
 /// 카드의 사진은 그 기록만 전체 화면 뷰어로 연다.
-class _Timeline extends StatefulWidget {
-  const _Timeline();
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.viewMode});
 
-  @override
-  State<_Timeline> createState() => _TimelineState();
-}
-
-class _TimelineState extends State<_Timeline> {
-  DiaryViewPreferences? get _prefs => getIt.isRegistered<DiaryViewPreferences>()
-      ? getIt<DiaryViewPreferences>()
-      : null;
-
-  late DiaryViewMode _mode = _prefs?.mode ?? DiaryViewMode.feed;
-
-  void _setMode(DiaryViewMode mode) {
-    setState(() => _mode = mode);
-    unawaited(_prefs?.setMode(mode));
-  }
+  final DiaryViewMode viewMode;
 
   @override
   Widget build(BuildContext context) =>
@@ -217,33 +208,26 @@ class _TimelineState extends State<_Timeline> {
           final stories = {
             for (final s in [...state.openStories, ...state.archived]) s.id: s,
           };
-          return Column(
-            children: [
-              DiaryViewSwitch(mode: _mode, onChanged: _setMode),
-              Expanded(
-                child: switch (_mode) {
-                  DiaryViewMode.feed => DiaryFeed(
-                    entries: state.entries,
-                    stories: stories,
-                    header: Column(
-                      children: [
-                        const ReviewCard(),
-                        DayRecapCard(entries: state.entries),
-                      ],
-                    ),
-                  ),
-                  DiaryViewMode.calendar => DiaryCalendarView(
-                    entries: state.entries,
-                    stories: stories,
-                  ),
-                  DiaryViewMode.folders => DiaryFolderView(
-                    entries: state.entries,
-                    stories: stories,
-                  ),
-                },
+          return switch (viewMode) {
+            DiaryViewMode.feed => DiaryFeed(
+              entries: state.entries,
+              stories: stories,
+              header: Column(
+                children: [
+                  const ReviewCard(),
+                  DayRecapCard(entries: state.entries),
+                ],
               ),
-            ],
-          );
+            ),
+            DiaryViewMode.calendar => DiaryCalendarView(
+              entries: state.entries,
+              stories: stories,
+            ),
+            DiaryViewMode.folders => DiaryFolderView(
+              entries: state.entries,
+              stories: stories,
+            ),
+          };
         },
       );
 

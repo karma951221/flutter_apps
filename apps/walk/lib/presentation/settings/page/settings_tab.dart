@@ -21,6 +21,7 @@ import '../cubit/diary_settings_cubit.dart';
 import '../cubit/theme_cubit.dart';
 import '../open_settings.dart';
 import '../widget/lock_settings_section.dart';
+import '../widget/palette_picker.dart';
 
 /// 하단 다섯째 탭 — 앱 전역 설정. 잠금 밖이다(잠겨 있어도 열린다).
 ///
@@ -93,6 +94,7 @@ class _SettingsTabState extends State<SettingsTab> {
           _ProfileHeader(onTap: () => unawaited(_openProfile())),
           AppSectionHeader(l10n.walkAppSettingsDisplay),
           const _ThemeSettingsChoices(),
+          const PalettePicker(),
           AppSectionHeader(l10n.walkAppSettingsLock),
           const LockSettingsSection(),
           AppSectionHeader(l10n.walkSettingsData),

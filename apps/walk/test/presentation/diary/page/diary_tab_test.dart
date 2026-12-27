@@ -25,12 +25,11 @@ import 'package:walk/domain/lock/lock_repository.dart';
 import 'package:walk/presentation/diary/page/all_stories_page.dart';
 import 'package:walk/presentation/diary/page/diary_search_page.dart';
 import 'package:walk/presentation/diary/page/diary_tab.dart';
+import 'package:walk/presentation/diary/page/entry_detail_page.dart';
 import 'package:walk/presentation/diary/page/entry_editor_page.dart';
 import 'package:walk/presentation/diary/page/story_page.dart';
 import 'package:walk/presentation/diary/page/trash_page.dart';
-import 'package:walk/presentation/diary/viewer/story_viewer_page.dart';
 import 'package:walk/presentation/diary/widget/feed_view.dart';
-import 'package:walk/presentation/diary/widget/entry_media_view.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/lock/cubit/diary_lock_cubit.dart';
 import 'package:walk/presentation/lock/cubit/diary_lock_state.dart';
@@ -166,15 +165,6 @@ void main() {
     of: find.byType(AppBar),
     matching: find.byIcon(Icons.more_vert),
   );
-
-  /// 뷰어가 열린 뒤 페이드가 끝날 만큼 흘린다(뷰어는 계속 돌아 pumpAndSettle 하지 않는다).
-  Future<void> settleViewer(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-  }
-
-  StoryViewerPage viewer(WidgetTester tester) =>
-      tester.widget<StoryViewerPage>(find.byType(StoryViewerPage));
 
   testWidgets('잠긴 동안 타임라인 위젯 · ＋ 가 트리에 없고, 풀면 피드가 보인다', (tester) async {
     await lockRepo.setSecret(LockMethod.pin, '1234');
@@ -364,36 +354,16 @@ void main() {
       ];
     });
 
-    testWidgets('카드 사진 탭 → 그 기록만 전체 화면 뷰어', (tester) async {
-      entries[const EntryFilter.all()] = [
-        _entry('출근', at: diaryT0).copyWith(media: [photoMedia('p1')]),
-        _entry('어제 출근', at: diaryT0.subtract(const Duration(days: 1))),
-      ];
-      await pump(tester);
-
-      final photo = find.descendant(
-        of: find.byType(Card),
-        matching: find.byType(MediaPager),
-      );
-      // 맨 위 보기 전환 줄 아래로 밀려 800×600 테스트 화면에서는 조금 내려야 보인다.
-      await tester.ensureVisible(photo);
-      await tester.pumpAndSettle();
-      await tester.tap(photo);
-      await settleViewer(tester);
-
-      expect(viewer(tester).source, const ViewerSource.entries(['출근'], '일상'));
-      expect(viewer(tester).entryId, '출근');
-      // 한 기록만 보는 뷰어는 저절로 넘어가지 않는다.
-      expect(viewer(tester).autoAdvance, isFalse);
-    });
-
-    testWidgets('카드 글 탭은 뷰어를 열지 않는다', (tester) async {
+    testWidgets('카드를 누르면 그 기록의 상세', (tester) async {
       await pump(tester);
 
       await tester.tap(inFeed('어제 출근'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(StoryViewerPage), findsNothing);
+      expect(
+        tester.widget<EntryDetailPage>(find.byType(EntryDetailPage)).entryId,
+        '어제 출근',
+      );
     });
 
     testWidgets('카드 머리 스토리 이름 탭 → 스토리 페이지', (tester) async {

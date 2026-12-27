@@ -1071,6 +1071,65 @@ void main() {
     });
   });
 
+  group('앱이 꺼진 채 알림으로 끈 1회성(패키지 예약이 남아 있다)', () {
+    final at = DateTime(2026, 9, 28, 12);
+    late int ringId;
+
+    setUp(() {
+      ringId = pid(1, at);
+      repository.alarms = [Alarm(id: 1, hour: 12, minute: 0, oneShotAt: at)];
+      scheduler.entries[ringId] = at;
+      clock.current = at.add(const Duration(seconds: 20));
+    });
+
+    void log(int seconds, RingLogKind kind) => ringLog.entries.add(
+      RingLogEntry(at: at.add(Duration(seconds: seconds)), packageId: ringId, kind: kind),
+    );
+
+    for (final kind in [RingLogKind.stopped, RingLogKind.autoStopped]) {
+      test('울림 기록이 ${kind.name} 로 끝났으면 1분이 안 지났어도 지운다', () async {
+        log(0, RingLogKind.rang);
+        log(10, kind);
+
+        await useCase.sync();
+
+        expect(repository.alarms, isEmpty);
+        expect(scheduler.entries, isEmpty);
+      });
+    }
+
+    test('울리기 시작했거나 스누즈한 기록이 마지막이면 둔다', () async {
+      for (final kind in [RingLogKind.rang, RingLogKind.snoozed]) {
+        ringLog.entries.clear();
+        log(0, RingLogKind.rang);
+        log(5, kind);
+
+        await useCase.sync();
+
+        expect(repository.alarms, hasLength(1), reason: kind.name);
+        expect(scheduler.entries, {ringId: at}, reason: kind.name);
+      }
+    });
+
+    test('그 회차 전에 끈 기록은 세지 않는다', () async {
+      log(-300, RingLogKind.stopped);
+
+      await useCase.sync();
+
+      expect(repository.alarms, hasLength(1));
+      expect(scheduler.entries, {ringId: at});
+    });
+
+    test('기록을 읽지 못하면 곧 울릴 회차로 보고 둔다', () async {
+      ringLog.failRead = true;
+
+      await useCase.sync();
+
+      expect(repository.alarms, hasLength(1));
+      expect(scheduler.entries, {ringId: at});
+    });
+  });
+
   group('sync 경계', () {
     test('울릴 시각이 막 됐지만 아직 울림으로 잡히기 전이면 1회성을 끄지 않는다', () async {
       final at = DateTime(2026, 9, 28, 12);

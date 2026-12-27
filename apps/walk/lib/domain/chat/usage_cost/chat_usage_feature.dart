@@ -21,7 +21,9 @@ enum ChatUsageFeature {
   other;
 
   static ChatUsageFeature of(ChatUsagePurpose purpose) => switch (purpose) {
-    ChatUsagePurpose.chat || ChatUsagePurpose.chatSuggest => chat,
+    ChatUsagePurpose.chat ||
+    ChatUsagePurpose.chatSuggest ||
+    ChatUsagePurpose.speechRestore => chat,
     ChatUsagePurpose.diaryDraft ||
     ChatUsagePurpose.storyClassify ||
     ChatUsagePurpose.aiFill ||

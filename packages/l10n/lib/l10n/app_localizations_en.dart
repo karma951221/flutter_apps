@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get walkDiaryViewTooltip => 'View';
+
+  @override
   String get walkDiaryViewFeed => 'Feed';
 
   @override
@@ -2708,8 +2711,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureRecordTypeInUse => 'A type with events can\'t be deleted';
 
   @override
-  String get failureRecordTypeBuiltin =>
-      'Built-in types can\'t be changed or deleted';
+  String get failureRecordTypeLast => 'Keep at least one type';
+
+  @override
+  String get failureRecordTypeBuiltin => 'Built-in types can\'t be renamed';
 
   @override
   String get failureGiveEntryEmpty => 'Enter an amount or an item name';
@@ -4013,7 +4018,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms and wake-up records needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question. When you ask, the AI adds or changes your schedule, to-dos, alarms, diary and more right away — each change shows as a card you can undo, and nothing is deleted until you confirm.';
+    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms, wake-up records and Give & Take records (names and amounts) needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question. When you ask, the AI adds or changes your schedule, to-dos, alarms, diary and more right away — each change shows as a card you can undo, and nothing is deleted until you confirm.';
   }
 
   @override
@@ -8149,87 +8154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get walkShellTabFeed => 'Feed';
-
-  @override
-  String get walkFunFeedNotConfigured => 'No feed server is set up';
-
-  @override
-  String get walkFunFeedNotConfiguredHint =>
-      'Put the URL and key in config/feed.json and build with --dart-define-from-file=config/feed.json';
-
-  @override
-  String get walkFunFeedUnreachable => 'Is Supabase running on your Mac?';
-
-  @override
-  String get walkFunFeedUnreachableHint => 'Couldn\'t reach the feed server';
-
-  @override
-  String walkFunFeedServerError(int status) {
-    return 'Couldn\'t load the feed ($status)';
-  }
-
-  @override
-  String get walkFunFeedEmpty => 'No new posts';
-
-  @override
-  String get walkFunFeedEmptyHint => 'New posts will show up here';
-
-  @override
-  String get walkFunFeedBookmarks => 'Bookmarks';
-
-  @override
-  String get walkFunFeedLike => 'Like';
-
-  @override
-  String get walkFunFeedBookmark => 'Bookmark';
-
-  @override
-  String get walkFunFeedOpenOriginal => 'Open original';
-
-  @override
-  String get walkFunFeedBestComments => 'Top comments';
-
-  @override
-  String walkFunFeedReplies(int count) {
-    return '$count replies';
-  }
-
-  @override
-  String get walkFunFeedLikeFailed => 'Couldn\'t save your like';
-
-  @override
-  String get walkFunFeedBookmarkFailed => 'Couldn\'t save the bookmark';
-
-  @override
-  String get walkFunFeedOpenFailed => 'Couldn\'t open the original post';
-
-  @override
-  String get walkFunFeedImageFailed => 'Couldn\'t load the image';
-
-  @override
-  String get walkFunFeedBookmarksEmpty => 'No bookmarks yet';
-
-  @override
-  String get walkFunFeedBookmarksLoadFailed => 'Couldn\'t load bookmarks';
-
-  @override
-  String get walkFunFeedBookmarkRemove => 'Remove bookmark';
-
-  @override
-  String get walkFunFeedBookmarksFootnote =>
-      'Long-press a post to remove its bookmark';
-
-  @override
-  String get walkFunFeedEnd => 'You\'re all caught up';
-
-  @override
-  String get walkFunFeedEndHint => 'Reload to see posts collected since';
-
-  @override
-  String get walkFunFeedReload => 'Reload';
-
-  @override
   String get walkChatUsageDiaryMemory => 'Diary auto memory';
 
   @override
@@ -8290,16 +8214,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkTranslatePickPhoto => 'From gallery';
 
   @override
-  String walkTranslateTarget(String language) {
-    return 'Translate to $language';
-  }
-
-  @override
   String get walkTranslateEmpty =>
       'Take a photo of a menu or sign to translate and explain it';
-
-  @override
-  String get walkTranslateRecent => 'Recent';
 
   @override
   String get walkTranslateNoKey => 'Connect an AI key in Ask to translate';
@@ -8481,7 +8397,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => 'Search translations';
+  String get walkTranslateAllPairs => 'All';
+
+  @override
+  String get walkTranslateSearchClear => 'Clear';
+
+  @override
+  String get walkTranslateAutoDetect => 'Auto-detect';
+
+  @override
+  String get walkTranslateNew => 'New translation';
 
   @override
   String get walkTranslateSearchHint => 'Search original, translation, notes';
@@ -8553,7 +8478,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AI reads your schedule and to-dos and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
+    return 'AI reads your schedule, to-dos and Give & Take records (names and amounts) and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
   }
 
   @override
@@ -8612,12 +8537,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'diary_created': 'Diary posted',
       'diary_deleted': 'Diary moved to trash',
       'walk_updated': 'Step goal changed',
-      'feed_turnedOn': 'Bookmarked',
-      'feed_turnedOff': 'Bookmark removed',
       'settings_updated': 'Theme changed',
       'alarm_paused': 'Alarms paused',
       'alarm_resumed': 'Alarm pause ended',
       'diary_updated': 'Diary edited',
+      'gift_given': 'Given recorded',
+      'gift_received': 'Received recorded',
+      'gift_updated': 'Give & Take changed',
+      'gift_deleted': 'Give & Take deleted',
       'other': 'Changed',
     });
     return '$_temp0';
@@ -8633,6 +8560,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'alarm_deleted': 'Delete alarm',
       'diary_deleted': 'Move diary to trash',
       'diary_updated': 'Edit diary',
+      'gift_deleted': 'Delete $count Give & Take records',
       'other': 'Confirm',
     });
     return '$_temp0';
@@ -8652,10 +8580,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'event': 'e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm',
       'alarm': 'e.g. Weekdays at 7 · Wake me in 30 minutes',
       'diary': 'e.g. Walked by the river today, the sunset was lovely',
+      'gift':
+          'e.g. Gave Minsu 100,000 won for his wedding · Got shoes from Mom for my birthday',
       'other': 'Tell me what to do',
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkSpeechRestoring => 'Cleaning up what you said…';
+
+  @override
+  String get walkSpeechRestored =>
+      'AI fixed misheard words. Check before sending';
+
+  @override
+  String get walkSpeechRevert => 'Undo';
 
   @override
   String get walkAiModeSpeak => 'Speak';
@@ -9171,8 +9111,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => 'No events yet';
 
   @override
-  String get walkGiveTypeActionsHint =>
-      'Long-press a type you added to rename or delete it';
+  String get walkGiveTypeManage => 'Manage types';
+
+  @override
+  String get walkGiveTypesHeader => 'Totals by type';
+
+  @override
+  String get walkGiveTypesEmpty => 'Your records will be grouped by type here';
+
+  @override
+  String get walkGiveTypeDeleteBody =>
+      'You can create it again with the same name.';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used by $count events',
+      one: 'Used by 1 event',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get walkGiveTypeRename => 'Rename';
@@ -9291,4 +9251,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => 'Memo';
+
+  @override
+  String get walkGalleryClose => 'Close';
+
+  @override
+  String get walkGalleryRecent => 'Recents';
+
+  @override
+  String get walkGalleryAlbums => 'Albums';
+
+  @override
+  String get walkGalleryDone => 'Done';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return 'Done $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return 'You can pick up to $count';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => 'Couldn\'t get the photos';
+
+  @override
+  String get walkGalleryLoadFailed => 'Couldn\'t read your albums';
+
+  @override
+  String get walkGalleryEmpty => 'No photos';
+
+  @override
+  String get walkGalleryLimitedAccess => 'Showing only the photos you allowed';
+
+  @override
+  String get walkGalleryAllowMore => 'Allow more';
+
+  @override
+  String get walkGalleryDenied => 'Can\'t access your photos';
+
+  @override
+  String get walkGalleryDeniedHint =>
+      'Turn on photo access in Settings to see your albums here.';
+
+  @override
+  String get walkGalleryOpenSettings => 'Open settings';
+
+  @override
+  String get walkGalleryUseSystem => 'Pick with another app';
+
+  @override
+  String get walkGalleryPhoto => 'Photo';
+
+  @override
+  String get walkGalleryVideo => 'Video';
+
+  @override
+  String get walkSettingsPalette => 'App color';
+
+  @override
+  String get walkPaletteGreen => 'Green';
+
+  @override
+  String get walkPaletteBlue => 'Blue';
+
+  @override
+  String get walkPaletteIndigo => 'Indigo';
+
+  @override
+  String get walkPaletteViolet => 'Violet';
+
+  @override
+  String get walkPalettePink => 'Pink';
+
+  @override
+  String get walkPaletteRed => 'Red';
+
+  @override
+  String get walkPaletteOrange => 'Orange';
+
+  @override
+  String get walkPaletteGraphite => 'Graphite';
 }

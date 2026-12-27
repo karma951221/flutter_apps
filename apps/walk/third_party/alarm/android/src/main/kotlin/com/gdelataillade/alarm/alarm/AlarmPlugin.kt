@@ -6,7 +6,6 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.os.Build
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.gdelataillade.alarm.api.AlarmApiImpl
 import com.gdelataillade.alarm.services.AlarmRingingLiveData
@@ -45,10 +44,12 @@ class AlarmPlugin : FlutterPlugin, ActivityAware {
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding.activity
-        AlarmRingingLiveData.instance.observe(
-            binding.activity as LifecycleOwner,
-            notificationObserver
-        )
+        // Fork: 액티비티 lifecycle 에 묶지 않는다. 묶으면 STARTED 일 때만 값이 오는데, 잠긴 폰에서는
+        // 액티비티가 잠금 화면 뒤에 멈춰 있어 setShowWhenLocked 가 불리지 않고, 그래서 잠금을 풀기
+        // 전에는 STARTED 가 되지 못한다. observeForever 는 멈춘 액티비티에도, 울리는 중에 새로 뜬
+        // 액티비티의 onCreate 에서도(지금 값으로 바로) 부른다.
+        AlarmRingingLiveData.instance.removeObserver(notificationObserver)
+        AlarmRingingLiveData.instance.observeForever(notificationObserver)
     }
 
     override fun onDetachedFromActivity() {

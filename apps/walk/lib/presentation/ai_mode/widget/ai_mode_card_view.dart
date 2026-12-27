@@ -46,8 +46,8 @@ IconData _iconOf(AiActionArea area) => switch (area) {
   AiActionArea.alarm => Icons.alarm_outlined,
   AiActionArea.diary => Icons.auto_stories_outlined,
   AiActionArea.walk => Icons.directions_walk_outlined,
-  AiActionArea.feed => Icons.bookmark_outline,
   AiActionArea.settings => Icons.palette_outlined,
+  AiActionArea.gift => Icons.card_giftcard_outlined,
 };
 
 /// 결과 카드에 보일 제목. 설정은 도메인이 값 이름(`dark`)을 주므로 화면 말로 바꾼다.
@@ -63,7 +63,10 @@ String _receiptTitle(AppLocalizations l10n, AiActionReceipt r) =>
 String? aiReceiptWhen(String locale, AiActionReceipt r) {
   final when = r.when;
   if (when == null) return null;
-  final date = DateFormat.MMMEd(locale);
+  // 주고받은 날은 몇 해 전일 수 있어 연도까지 보인다.
+  final date = r.area == AiActionArea.gift
+      ? DateFormat.yMMMEd(locale)
+      : DateFormat.MMMEd(locale);
   final time = DateFormat.Hm(locale);
   String full(DateTime t) =>
       r.allDay ? date.format(t) : '${date.format(t)} ${time.format(t)}';

@@ -32,7 +32,6 @@ import '../../data/chat/dev_chat_trace.dart';
 import '../../data/diary/database/diary_database.dart';
 import '../../data/diary/location/current_place_source.dart';
 import '../../data/diary/location/geocoding_place_namer.dart';
-import '../../data/feed/feed_config.dart';
 import '../../data/location/database/location_database.dart';
 import '../../data/schedule/database/schedule_connection.dart';
 import '../../data/schedule/database/schedule_database.dart';
@@ -49,6 +48,7 @@ import '../../domain/chat/chat_settings.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/diary/location/place_source.dart';
 import '../../domain/gift/ledger/export/ledger_csv.dart';
+import '../../domain/gift/ledger/repository/event_type_store.dart';
 import '../../domain/profile/profile_repository.dart';
 import '../../domain/schedule/usecase/schedule_use_case.dart';
 import '../../domain/transit/repository/transit_key_store.dart';
@@ -198,7 +198,8 @@ abstract class RegisterModule {
   ) => TranslateBackupArea(db, prefs, docs);
 
   @lazySingleton
-  GiftBackupArea giftBackupArea(GiftDatabase db) => GiftBackupArea(db);
+  GiftBackupArea giftBackupArea(GiftDatabase db, EventTypeStore types) =>
+      GiftBackupArea(db, types);
 
   /// 공유 시트는 작업 폴더의 것을 함께 쓴다 — 나가 있는 동안 일기가 잠기지 않는다.
   @lazySingleton
@@ -292,10 +293,6 @@ abstract class RegisterModule {
   /// `--dart-define-from-file=config/commute_keys.json` 으로 주입한 키. 비면 "키 없음".
   @lazySingleton
   CommuteApiKeys get commuteApiKeys => CommuteApiKeys.fromEnvironment();
-
-  /// `--dart-define-from-file=config/feed.json` 으로 주입한 피드 서버 접속 설정.
-  @lazySingleton
-  FeedConfig get feedConfig => FeedConfig.fromEnvironment();
 
   /// 채팅용 Anthropic API 키를 두는 보안 저장소.
   @lazySingleton

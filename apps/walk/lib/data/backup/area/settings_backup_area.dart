@@ -29,6 +29,7 @@ const _profileDir = 'profile';
 /// API 키를 따라가는 값인데 키는 담지 않으므로, 벤더만 바뀌면 지금 기기의 키를 다른 벤더로 보낸다.
 const _prefKeys = {
   PrefsSettingsRepository.themeModeKey,
+  PrefsSettingsRepository.paletteKey,
   PrefsSettingsRepository.stepGoalKey,
   PrefsMapStylePreferences.styleKey,
   PrefsLocationPreferences.retentionKey,

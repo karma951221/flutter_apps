@@ -100,6 +100,12 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
+  /// 기록 탭 앱바: 일기 보기(피드 · 달력 · 폴더)를 고르는 버튼의 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'보기 방식'**
+  String get walkDiaryViewTooltip;
+
   /// 일기 보기 전환: 피드
   ///
   /// In ko, this message translates to:
@@ -4700,10 +4706,16 @@ abstract class AppLocalizations {
   /// **'행사가 있는 유형은 지울 수 없어요'**
   String get failureRecordTypeInUse;
 
+  /// 마지막 유형 삭제
+  ///
+  /// In ko, this message translates to:
+  /// **'유형은 하나 이상 있어야 해요'**
+  String get failureRecordTypeLast;
+
   /// 기본 유형 이름 바꾸기 · 삭제
   ///
   /// In ko, this message translates to:
-  /// **'기본 유형은 바꾸거나 지울 수 없어요'**
+  /// **'기본 유형은 이름을 바꿀 수 없어요'**
   String get failureRecordTypeBuiltin;
 
   /// 주고받기 기록에 금액도 물건도 없을 때
@@ -6827,7 +6839,7 @@ abstract class AppLocalizations {
   /// 채팅 탭: 전송 동의 안내 — 연결한 벤더 이름
   ///
   /// In ko, this message translates to:
-  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.'**
+  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록 · 주고받기 기록(사람 이름 · 금액)이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.'**
   String walkChatConsentNotice(String vendor);
 
   /// 채팅 탭: 전송 안내 동의 버튼
@@ -13265,156 +13277,6 @@ abstract class AppLocalizations {
   /// **'넣음 — 할 일 {count}개'**
   String walkChatTodoFormSaved(int count);
 
-  /// 하단 탭: 웃긴 글을 세로로 넘겨 보는 피드
-  ///
-  /// In ko, this message translates to:
-  /// **'피드'**
-  String get walkShellTabFeed;
-
-  /// 피드 탭: 접속 주소 · 키 없이 빌드됐을 때
-  ///
-  /// In ko, this message translates to:
-  /// **'피드 서버 설정이 없어요'**
-  String get walkFunFeedNotConfigured;
-
-  /// 피드 탭: 설정 없음 안내의 보조 설명
-  ///
-  /// In ko, this message translates to:
-  /// **'config/feed.json 에 주소와 키를 넣고 --dart-define-from-file=config/feed.json 으로 빌드해 주세요'**
-  String get walkFunFeedNotConfiguredHint;
-
-  /// 피드 탭: 피드 서버에 닿지 못했을 때
-  ///
-  /// In ko, this message translates to:
-  /// **'맥에서 Supabase 가 켜져 있나요?'**
-  String get walkFunFeedUnreachable;
-
-  /// 피드 탭: 서버에 닿지 못함 안내의 보조 설명
-  ///
-  /// In ko, this message translates to:
-  /// **'피드 서버에 닿지 못했어요'**
-  String get walkFunFeedUnreachableHint;
-
-  /// 피드 탭: 서버가 오류 코드로 답했을 때
-  ///
-  /// In ko, this message translates to:
-  /// **'피드를 불러오지 못했어요 ({status})'**
-  String walkFunFeedServerError(int status);
-
-  /// 피드 탭: 볼 글이 하나도 없을 때
-  ///
-  /// In ko, this message translates to:
-  /// **'새 글이 없어요'**
-  String get walkFunFeedEmpty;
-
-  /// 피드 탭: 빈 상태 보조 설명
-  ///
-  /// In ko, this message translates to:
-  /// **'새 글이 모이면 여기에 보여요'**
-  String get walkFunFeedEmptyHint;
-
-  /// 피드 탭 ⋮ 항목 · 북마크 목록 화면 제목
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크'**
-  String get walkFunFeedBookmarks;
-
-  /// 피드 카드: 좋아요 버튼 툴팁
-  ///
-  /// In ko, this message translates to:
-  /// **'좋아요'**
-  String get walkFunFeedLike;
-
-  /// 피드 카드: 북마크 버튼 툴팁
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크'**
-  String get walkFunFeedBookmark;
-
-  /// 피드 카드: 원문을 브라우저로 여는 버튼 툴팁
-  ///
-  /// In ko, this message translates to:
-  /// **'원문 보기'**
-  String get walkFunFeedOpenOriginal;
-
-  /// 피드 카드: 베스트 댓글 묶음 머리
-  ///
-  /// In ko, this message translates to:
-  /// **'베스트 댓글'**
-  String get walkFunFeedBestComments;
-
-  /// 피드 카드: 베스트 댓글 옆 답글 수
-  ///
-  /// In ko, this message translates to:
-  /// **'답글 {count}'**
-  String walkFunFeedReplies(int count);
-
-  /// 피드: 좋아요 저장 실패 스낵바
-  ///
-  /// In ko, this message translates to:
-  /// **'좋아요를 저장하지 못했어요'**
-  String get walkFunFeedLikeFailed;
-
-  /// 피드: 북마크 저장 · 해제 실패 스낵바
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크를 저장하지 못했어요'**
-  String get walkFunFeedBookmarkFailed;
-
-  /// 피드: 원문 링크를 열지 못했을 때 스낵바
-  ///
-  /// In ko, this message translates to:
-  /// **'원문을 열지 못했어요'**
-  String get walkFunFeedOpenFailed;
-
-  /// 피드 카드: 이미지 오류 자리의 접근성 라벨
-  ///
-  /// In ko, this message translates to:
-  /// **'이미지를 불러오지 못했어요'**
-  String get walkFunFeedImageFailed;
-
-  /// 북마크 목록: 빈 상태
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크한 글이 없어요'**
-  String get walkFunFeedBookmarksEmpty;
-
-  /// 북마크 목록: 읽기 실패
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크를 불러오지 못했어요'**
-  String get walkFunFeedBookmarksLoadFailed;
-
-  /// 북마크 목록: 길게 누르기 시트의 해제 동작
-  ///
-  /// In ko, this message translates to:
-  /// **'북마크 해제'**
-  String get walkFunFeedBookmarkRemove;
-
-  /// 북마크 목록 아래 안내
-  ///
-  /// In ko, this message translates to:
-  /// **'길게 누르면 북마크를 해제해요'**
-  String get walkFunFeedBookmarksFootnote;
-
-  /// 피드 탭: 마지막 글 다음의 끝 카드
-  ///
-  /// In ko, this message translates to:
-  /// **'새 글을 다 봤어요'**
-  String get walkFunFeedEnd;
-
-  /// 피드 끝 카드: 보조 설명
-  ///
-  /// In ko, this message translates to:
-  /// **'다시 불러오면 그 사이 모인 글을 보여 줘요'**
-  String get walkFunFeedEndHint;
-
-  /// 피드 끝 카드: 처음부터 다시 읽는 버튼
-  ///
-  /// In ko, this message translates to:
-  /// **'다시 불러오기'**
-  String get walkFunFeedReload;
-
   /// 사용량 화면: 일기 자동 기억 쓰임 줄 꼬리표
   ///
   /// In ko, this message translates to:
@@ -13511,23 +13373,11 @@ abstract class AppLocalizations {
   /// **'앨범에서'**
   String get walkTranslatePickPhoto;
 
-  /// 번역 탭: 대상 언어 칩. 누르면 언어 고르기
-  ///
-  /// In ko, this message translates to:
-  /// **'{language}로 번역'**
-  String walkTranslateTarget(String language);
-
   /// 번역 탭: 기록이 없을 때
   ///
   /// In ko, this message translates to:
   /// **'메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요'**
   String get walkTranslateEmpty;
-
-  /// 번역 탭: 기록 섹션 머리
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 번역'**
-  String get walkTranslateRecent;
 
   /// 번역 탭: 키 없음 안내
   ///
@@ -13841,11 +13691,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{번역 {count}개}}'**
   String walkBackupCountTranslations(int count);
 
-  /// 도구 › 번역 앱바: 찾기 tooltip
+  /// 번역 탭: 언어 조합 칩의 전체. 뒤에 개수가 붙는다
   ///
   /// In ko, this message translates to:
-  /// **'번역 찾기'**
-  String get walkTranslateSearch;
+  /// **'전체'**
+  String get walkTranslateAllPairs;
+
+  /// 번역 탭: 찾기 칸 비우기 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get walkTranslateSearchClear;
+
+  /// 새 번역 시트 언어 줄의 원문 쪽: 원문 언어는 AI 가 알아낸다
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 감지'**
+  String get walkTranslateAutoDetect;
+
+  /// 번역 탭 ＋ 툴팁 · 새 번역 시트 제목 · 빈 화면 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'새 번역'**
+  String get walkTranslateNew;
 
   /// 번역 찾기 입력 칸 안내
   ///
@@ -13976,7 +13844,7 @@ abstract class AppLocalizations {
   /// AI 모드: 처음 켤 때 동의 안내
   ///
   /// In ko, this message translates to:
-  /// **'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
+  /// **'AI 가 일정 · 할 일과 주고받기 기록(사람 이름 · 금액)을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
   String walkAiModeConsent(String vendor);
 
   /// AI 모드: 동의 버튼
@@ -14048,13 +13916,13 @@ abstract class AppLocalizations {
   /// AI 모드 결과 카드: 기능_동사 라벨
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} feed_turnedOn{북마크함} feed_turnedOff{북마크 뺌} settings_updated{화면 테마 바꿈} alarm_paused{알람 쉬기} alarm_resumed{알람 쉬기 끝} diary_updated{일기 고침} other{바꿈}}'**
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} settings_updated{화면 테마 바꿈} alarm_paused{알람 쉬기} alarm_resumed{알람 쉬기 끝} diary_updated{일기 고침} gift_given{준 것 적음} gift_received{받은 것 적음} gift_updated{주고받기 고침} gift_deleted{주고받기 지움} other{바꿈}}'**
   String walkAiModeAction(String action);
 
   /// AI 모드 확인 카드: 머리
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} diary_deleted{일기 휴지통으로 보내기} diary_updated{일기 고치기} other{확인}}'**
+  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} diary_deleted{일기 휴지통으로 보내기} diary_updated{일기 고치기} gift_deleted{주고받기 기록 {count}개 지우기} other{확인}}'**
   String walkAiModeConfirmTitle(String action, int count);
 
   /// AI 모드 결과 카드: 여러 개를 한 번에 넣었을 때
@@ -14072,8 +13940,26 @@ abstract class AppLocalizations {
   /// AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄
   ///
   /// In ko, this message translates to:
-  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} other{시킬 일을 적어 주세요}}'**
+  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} gift{예: 민수 결혼식에 10만 원 냈어 · 엄마한테 생일 선물로 신발 받았어} other{시킬 일을 적어 주세요}}'**
   String walkAiModeEntryExample(String entry);
+
+  /// 입력 칸 아래: 받아 적은 글을 AI 가 바로잡는 중
+  ///
+  /// In ko, this message translates to:
+  /// **'말로 한 글을 다듬는 중…'**
+  String get walkSpeechRestoring;
+
+  /// 입력 칸 아래: 바로잡은 글을 넣었다
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 잘못 들은 말을 고쳤어요. 보고 보내세요'**
+  String get walkSpeechRestored;
+
+  /// 바로잡기 전 글로 되돌리는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'원래대로'**
+  String get walkSpeechRevert;
 
   /// AI 모드: 마이크 버튼 툴팁
   ///
@@ -14801,11 +14687,35 @@ abstract class AppLocalizations {
   /// **'아직 행사가 없어요'**
   String get walkGiveTypeEventsEmpty;
 
-  /// 유형 목록 아래 안내
+  /// 유형 칸의 설정 버튼 툴팁 · 시트 제목
   ///
   /// In ko, this message translates to:
-  /// **'직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요'**
-  String get walkGiveTypeActionsHint;
+  /// **'유형 관리'**
+  String get walkGiveTypeManage;
+
+  /// 유형 칸 목록의 머리
+  ///
+  /// In ko, this message translates to:
+  /// **'유형별 합계'**
+  String get walkGiveTypesHeader;
+
+  /// 유형 칸: 행사가 하나도 없을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 적으면 유형별로 모아 보여요'**
+  String get walkGiveTypesEmpty;
+
+  /// 유형 지우기 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름으로 다시 만들 수 있어요.'**
+  String get walkGiveTypeDeleteBody;
+
+  /// 유형 관리: 쓰는 유형 행의 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'행사 {count}개에서 쓰는 중'**
+  String walkGiveTypeInUse(int count);
 
   /// 유형 행 동작 · 시트 제목
   ///
@@ -15004,6 +14914,162 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'메모'**
   String get walkGiveCsvMemo;
+
+  /// 사진 고르기: 닫기 버튼 툴팁
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get walkGalleryClose;
+
+  /// 사진 고르기: 모든 사진을 담은 앨범 이름
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 항목'**
+  String get walkGalleryRecent;
+
+  /// 사진 고르기: 앨범 고르기 시트 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범'**
+  String get walkGalleryAlbums;
+
+  /// 사진 고르기: 고르기를 끝내는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get walkGalleryDone;
+
+  /// 사진 고르기: 고르기를 끝내는 버튼 — 고른 개수
+  ///
+  /// In ko, this message translates to:
+  /// **'완료 {count}'**
+  String walkGalleryDoneCount(int count);
+
+  /// 사진 고르기: 한도를 넘게 고르려 할 때
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개까지 고를 수 있어요'**
+  String walkGalleryLimit(int count);
+
+  /// 사진 고르기: 고른 사진의 원본을 못 읽었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 가져오지 못했어요'**
+  String get walkGalleryOpenFailed;
+
+  /// 사진 고르기: 앨범 목록을 못 읽었을 때
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범을 읽지 못했어요'**
+  String get walkGalleryLoadFailed;
+
+  /// 사진 고르기: 빈 앨범
+  ///
+  /// In ko, this message translates to:
+  /// **'사진이 없어요'**
+  String get walkGalleryEmpty;
+
+  /// 사진 고르기: 사진 일부만 허용했을 때 위쪽 띠
+  ///
+  /// In ko, this message translates to:
+  /// **'허용한 사진만 보여요'**
+  String get walkGalleryLimitedAccess;
+
+  /// 사진 고르기: 볼 사진을 더 고르는 띠 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'더 허용'**
+  String get walkGalleryAllowMore;
+
+  /// 사진 고르기: 사진 권한이 없을 때 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 볼 수 없어요'**
+  String get walkGalleryDenied;
+
+  /// 사진 고르기: 사진 권한이 없을 때 설명
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에서 사진 권한을 켜면 앨범이 여기에 보여요.'**
+  String get walkGalleryDeniedHint;
+
+  /// 사진 고르기: 앱 권한 설정으로 가는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get walkGalleryOpenSettings;
+
+  /// 사진 고르기: 권한 없이 시스템 창에서 고르는 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 앱으로 고르기'**
+  String get walkGalleryUseSystem;
+
+  /// 사진 고르기: 격자 칸의 스크린리더 이름(사진)
+  ///
+  /// In ko, this message translates to:
+  /// **'사진'**
+  String get walkGalleryPhoto;
+
+  /// 사진 고르기: 격자 칸의 스크린리더 이름(영상)
+  ///
+  /// In ko, this message translates to:
+  /// **'영상'**
+  String get walkGalleryVideo;
+
+  /// 설정 › 화면: 앱 색(primary) 고르기 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 색'**
+  String get walkSettingsPalette;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'초록'**
+  String get walkPaletteGreen;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'파랑'**
+  String get walkPaletteBlue;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'남색'**
+  String get walkPaletteIndigo;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'보라'**
+  String get walkPaletteViolet;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'분홍'**
+  String get walkPalettePink;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'빨강'**
+  String get walkPaletteRed;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'주황'**
+  String get walkPaletteOrange;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'먹색'**
+  String get walkPaletteGraphite;
 }
 
 class _AppLocalizationsDelegate

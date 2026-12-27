@@ -42,10 +42,6 @@ abstract interface class LedgerRepository {
   Future<Result<void>> deleteEvent(String id);
   Future<Result<void>> deletePerson(PersonRemoval removal);
 
-  /// 이름이 겹치면 `recordTypeNameTaken`.
-  Future<Result<void>> insertType(EventType type);
-  Future<Result<void>> renameType(String id, String name);
-
-  /// 행사가 있으면 `recordTypeInUse`.
-  Future<Result<void>> deleteType(String id);
+  /// 유형 목록을 통째로 바꾼다. 행사가 쓰는 유형을 빼지 않는 것은 부르는 쪽이 지킨다.
+  Future<Result<void>> saveTypes(List<EventType> types);
 }

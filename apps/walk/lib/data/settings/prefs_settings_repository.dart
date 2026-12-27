@@ -13,6 +13,7 @@ class PrefsSettingsRepository implements SettingsRepository {
   final SharedPreferences _prefs;
 
   static const themeModeKey = 'walk.themeMode';
+  static const paletteKey = 'walk.palette';
   static const stepGoalKey = 'walk.stepGoal';
   static const goalCelebratedOnKey = 'walk.goalCelebratedOn';
   static const holidayReminderKey = 'walk.holidayReminder';
@@ -32,6 +33,9 @@ class PrefsSettingsRepository implements SettingsRepository {
     final holidayReminder = _prefs.get(holidayReminderKey);
     return AppSettings(
       themeMode: themeMode,
+      palette:
+          AppPalette.values.asNameMap()[_prefs.get(paletteKey)] ??
+          AppPalette.green,
       stepGoal: goal is int ? StepGoal.clamp(goal) : StepGoal.defaultSteps,
       goalCelebratedOn: celebrated is String
           ? DateTime.tryParse(celebrated)
@@ -60,6 +64,7 @@ class PrefsSettingsRepository implements SettingsRepository {
     // 저장 도중 다른 쪽이 load() 해도 반쯤 쓴 스냅샷(새 테마 + 옛 목표)을 읽지 않는다.
     await Future.wait([
       _prefs.setString(themeModeKey, settings.themeMode.name),
+      _prefs.setString(paletteKey, settings.palette.name),
       _prefs.setInt(stepGoalKey, settings.stepGoal),
       _prefs.setBool(holidayReminderKey, settings.holidayReminder),
       if (celebrated == null)

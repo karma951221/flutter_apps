@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
 import '../../../domain/gift/common/calendar_date.dart';
-import '../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../domain/gift/ledger/entity/gift_entry.dart';
 import '../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../domain/gift/person/entity/person.dart';
@@ -21,13 +20,6 @@ PeopleCompanion personToCompanion(Person person) => PeopleCompanion.insert(
   phone: Value(person.phone),
   createdAt: person.createdAt,
   updatedAt: person.updatedAt,
-);
-
-EventType eventTypeFromRow(EventTypeRow row) => EventType(
-  id: row.id,
-  name: row.name,
-  isBuiltin: row.isBuiltin,
-  sortOrder: row.sortOrder,
 );
 
 GiftEvent eventFromRow(GiftEventRow row) => GiftEvent(

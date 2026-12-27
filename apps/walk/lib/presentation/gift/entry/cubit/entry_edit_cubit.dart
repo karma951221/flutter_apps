@@ -255,7 +255,7 @@ class EntryEditCubit extends Cubit<EntryEditState>
       person: person,
       typeId: ledger.types.any((t) => t.id == last)
           ? last!
-          : BuiltinEventTypes.wedding,
+          : ledger.types.first.id,
     );
   }
 

@@ -94,7 +94,6 @@ class _GiveAndTakePageState extends State<GiveAndTakePage> {
               ledger: ledger,
               query: _peopleQuery,
             ),
-            // 기본 유형이 늘 있어 비지 않는다.
             _Segment.types => TypesView(ledger: ledger),
           },
         ),

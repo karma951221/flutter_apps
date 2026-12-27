@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:walk/domain/ai_action/ai_action.dart';
-import 'package:walk/domain/ai_action/speech_input.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
@@ -14,38 +13,12 @@ import 'package:walk/presentation/ai_mode/cubit/ai_mode_state.dart';
 import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
 
 import '../../../support/fake_chat_settings.dart';
+import '../../../support/fake_speech_input.dart';
 import '../../schedule/schedule_test_app.dart';
 
 class _Session extends Mock implements ChatSession {}
 
 class _Choice extends Mock implements ChatModelChoice {}
-
-/// 정해 둔 말을 돌려주는 말로 하기.
-class _Speech implements SpeechInput {
-  bool available = true;
-  int starts = 0;
-  int stops = 0;
-  void Function(String, bool)? onWords;
-  void Function()? onEnd;
-
-  @override
-  Future<bool> start({
-    required void Function(String words, bool done) onWords,
-    required void Function() onEnd,
-  }) async {
-    starts++;
-    if (!available) return false;
-    this.onWords = onWords;
-    this.onEnd = onEnd;
-    return true;
-  }
-
-  @override
-  Future<void> stop() async {
-    stops++;
-    onEnd?.call();
-  }
-}
 
 void main() {
   late _Session session;
@@ -102,6 +75,7 @@ void main() {
   /// 옮긴 일정 카드 · 할 일 지우기 확인 카드가 있는 답.
   Future<void> answerWithCards(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), '팀 회의 3시로 옮기고 끝낸 할 일 지워 줘');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
     events
@@ -159,6 +133,7 @@ void main() {
   testWidgets('보내면 화면 한 줄을 붙여 묻고, 결과 카드 · 확인 카드를 그린다', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), '팀 회의 3시로 옮겨 줘');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
     events
@@ -212,9 +187,43 @@ void main() {
     verify(() => session.decide('d1', true)).called(1);
   });
 
+  testWidgets('키보드 엔터는 줄바꿈 — 보내지 않고, 여러 줄을 그대로 보낸다', (tester) async {
+    await pump(tester);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.textInputAction, TextInputAction.newline);
+    expect(field.keyboardType, TextInputType.multiline);
+
+    await tester.enterText(find.byType(TextField), '하나\n둘');
+    await tester.testTextInput.receiveAction(TextInputAction.newline);
+    await tester.pump();
+    expect(asked, isEmpty);
+
+    await tester.tap(find.byIcon(Icons.arrow_upward));
+    await tester.pump();
+    expect(asked.single, endsWith('\n하나\n둘'));
+  });
+
+  testWidgets('글은 2000자까지 — 넘으면 자르고, 글자 수는 가까워질 때만 보인다', (tester) async {
+    const max = AiModeCubit.maxQuestionLength;
+    await pump(tester);
+    String text() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    await tester.enterText(find.byType(TextField), '가' * 100);
+    await tester.pump();
+    expect(find.text('100/$max'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '가' * (max + 50));
+    await tester.pump();
+    expect(text().length, max);
+    expect(find.text('$max/$max'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('답하는 중에는 멈추기 버튼', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField), '하나');
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.arrow_upward));
     await tester.pump();
 
@@ -264,7 +273,7 @@ void main() {
   });
 
   group('말로 하기', () {
-    late _Speech speech;
+    late FakeSpeechInput speech;
 
     Future<void> pumpWithSpeech(WidgetTester tester) async {
       await cubit.open();
@@ -284,12 +293,11 @@ void main() {
       );
     }
 
-    setUp(() => speech = _Speech());
+    setUp(() => speech = FakeSpeechInput());
 
-    testWidgets('칸이 비면 마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
+    testWidgets('마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
       await pumpWithSpeech(tester);
       expect(find.byTooltip('말로 하기'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_upward), findsNothing);
 
       await tester.tap(find.byTooltip('말로 하기'));
       await tester.pump();
@@ -310,6 +318,19 @@ void main() {
       expect(asked.single, endsWith('내일 세 시 치과 넣어 줘'));
     });
 
+    testWidgets('들은 말도 상한에서 자른다', (tester) async {
+      await pumpWithSpeech(tester);
+      await tester.tap(find.byIcon(Icons.mic_none_outlined));
+      await tester.pump();
+      speech.onWords!('가' * (AiModeCubit.maxQuestionLength + 1), true);
+      speech.onEnd!();
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text.length,
+        AiModeCubit.maxQuestionLength,
+      );
+    });
+
     testWidgets('듣는 중에 마이크를 다시 누르면 멈춘다', (tester) async {
       await pumpWithSpeech(tester);
       await tester.tap(find.byTooltip('말로 하기'));
@@ -328,12 +349,16 @@ void main() {
       expect(find.textContaining('음성 인식을 쓸 수 없어요'), findsOneWidget);
     });
 
-    testWidgets('글을 적으면 마이크 대신 보내기', (tester) async {
+    testWidgets('글을 적어도 마이크가 남고, 보내기는 글이 있을 때만 켜진다', (tester) async {
       await pumpWithSpeech(tester);
+      IconButton send() => tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.arrow_upward),
+      );
+      expect(send().onPressed, isNull);
       await tester.enterText(find.byType(TextField), '하나');
       await tester.pump();
-      expect(find.byTooltip('말로 하기'), findsNothing);
-      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      expect(find.byTooltip('말로 하기'), findsOneWidget);
+      expect(send().onPressed, isNotNull);
     });
   });
 }

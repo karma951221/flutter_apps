@@ -92,9 +92,9 @@ void main() {
 
   test('기존 상태 색 확장도 그대로 남는다', () {
     expect(WalkTheme.light().extension<ScheduleColors>(), isNotNull);
-    // 공유 테마의 상태 색 + 일정 색 + 벤더 색(비용 그래프).
+    // 공유 테마의 상태 색 + 일정 색 + 벤더 색(비용 그래프) + 앱 색.
     expect(WalkTheme.light().extension<AppStatusColors>(), isNotNull);
-    expect(WalkTheme.light().extensions.length, 3);
+    expect(WalkTheme.light().extensions.length, 4);
   });
 
   test('lerp · copyWith', () {

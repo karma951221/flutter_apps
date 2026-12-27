@@ -237,73 +237,85 @@ void main() {
       expect(find.textContaining('나간 것'), findsNothing);
     });
 
-    testWidgets('행사가 없는 유형은 빈 안내', (tester) async {
-      await pumpGift(tester);
+    testWidgets('행사가 있는 유형만 보이고, 하나도 없으면 안내', (tester) async {
+      await pumpGift(tester, seed: seedBasic);
       await tapText(tester, '유형');
-      await tapText(tester, '장례');
-      expect(find.text('아직 행사가 없어요'), findsOneWidget);
+      expect(find.text('장례'), findsNothing);
     });
 
-    testWidgets('사용자 유형을 길게 누르면 이름 바꾸기 · 지우기, 기본 유형은 아무 일도 없다', (tester) async {
-      final app = await pumpGift(
-        tester,
-        seed: (app) async =>
-            okOf(await app.ledger.addType('집들이', shownNames: [])),
-      );
+    testWidgets('빈 안내', (tester) async {
+      await pumpGift(tester);
       await tapText(tester, '유형');
-      await tester.longPress(find.text('결혼'));
+      expect(find.text('기록을 적으면 유형별로 모아 보여요'), findsOneWidget);
+      expect(find.byType(AppListTile), findsNothing);
+    });
+
+    Future<void> openManage(WidgetTester tester) async {
+      await tapText(tester, '유형');
+      await tester.tap(find.byTooltip('유형 관리'));
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byType(TypeEventsPage), findsNothing);
+      expect(find.byType(BottomSheet), findsOneWidget);
+    }
 
-      Future<void> act(String type, String action) async {
-        await tester.ensureVisible(find.text(type));
-        await tester.longPress(find.text(type));
-        await tester.pumpAndSettle();
-        await tapText(tester, action);
-      }
+    Finder button(String type, String tooltip) =>
+        find.descendant(of: rowOf(type), matching: find.byTooltip(tooltip));
 
-      await act('집들이', '이름 바꾸기');
-      expect(find.widgetWithText(TextField, '집들이'), findsOneWidget);
+    Future<void> press(WidgetTester tester, String type, String tooltip) async {
+      await tester.ensureVisible(find.text(type));
+      await tester.tap(button(type, tooltip));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('설정 버튼 시트에서 더하고 · 이름을 바꾸고 · 지운다', (tester) async {
+      final app = await pumpGift(tester);
+      await openManage(tester);
+      expect(button('결혼', '이름 바꾸기'), findsNothing);
+
+      await tapText(tester, '새 유형');
+      await tester.enterText(field('유형 이름'), '집들이');
+      await tapText(tester, '만들기');
+      expect(rowOf('집들이'), findsOneWidget);
+
+      await press(tester, '집들이', '이름 바꾸기');
       await tester.enterText(field('유형 이름'), '생일');
       await tapText(tester, '저장');
       expect(find.text('이미 있는 유형이에요'), findsOneWidget);
       await tester.enterText(field('유형 이름'), '병문안');
       await tapText(tester, '저장');
-      expect(find.text('병문안'), findsOneWidget);
-      expect(find.text('집들이'), findsNothing);
+      expect(rowOf('병문안'), findsOneWidget);
 
-      await act('병문안', '지우기');
-      expect(find.text('병문안 유형을 지울까요?'), findsOneWidget);
-      await tapText(tester, '지우기');
-      expect(find.text('병문안'), findsNothing);
-      expect((await ledgerOf(app)).types, hasLength(6));
+      for (final type in ['병문안', '장례']) {
+        await press(tester, type, '지우기');
+        expect(find.text('$type 유형을 지울까요?'), findsOneWidget);
+        await tapText(tester, '지우기');
+        expect(find.text(type), findsNothing);
+      }
+      expect((await ledgerOf(app)).types.map((t) => t.name), [
+        '결혼',
+        '생일',
+        '돌잔치',
+        '명절',
+        '기타',
+      ]);
     });
 
-    testWidgets('행사가 있는 유형은 지울 수 없다고 알린다', (tester) async {
-      late EventType type;
-      final app = await pumpGift(
-        tester,
-        seed: (app) async {
-          type = okOf(await app.ledger.addType('집들이', shownNames: []));
-          await addEntry(
-            app,
-            '민수',
-            type: type.id,
-            amount: 1,
-            on: CalendarDate(2026, 1, 1),
-          );
-        },
+    testWidgets('행사가 있는 유형은 까닭을 보이고 지우기를 끈다', (tester) async {
+      await pumpGift(tester, seed: seedBasic);
+      await openManage(tester);
+      final sheet = find.byType(BottomSheet);
+      final row = find.descendant(of: sheet, matching: rowOf('결혼'));
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('행사 2개에서 쓰는 중'),
+        ),
+        findsOneWidget,
       );
-      await tapText(tester, '유형');
-      await tester.ensureVisible(find.text('집들이'));
-      await tester.longPress(find.text('집들이'));
-      await tester.pumpAndSettle();
-      await tapText(tester, '지우기');
-      // 지워지지 않을 것을 되묻지 않는다.
-      expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('행사가 있는 유형은 지울 수 없어요'), findsOneWidget);
-      expect((await ledgerOf(app)).types.map((t) => t.id), contains(type.id));
+      final delete = tester.widget<IconButton>(
+        find.descendant(of: row, matching: find.byType(IconButton)),
+      );
+      expect(delete.onPressed, isNull);
     });
   });
 
@@ -393,21 +405,13 @@ void main() {
           await tapText(tester, segment);
           expect(tester.takeException(), isNull);
         }
-        await tester.scrollUntilVisible(
-          find.text('가' * 12),
-          100,
-          scrollable: find.byType(Scrollable).last,
-        );
-        await tester.longPress(find.text('가' * 12));
+        await tester.tap(find.byTooltip(l10n.walkGiveTypeManage));
         await tester.pumpAndSettle();
+        expect(find.text('가' * 12), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.tapAt(const Offset(5, 5));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.text(l10n.walkGiveTypeWedding),
-          -100,
-          scrollable: find.byType(Scrollable).last,
-        );
+        await tester.ensureVisible(find.text(l10n.walkGiveTypeWedding));
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.walkGiveTypeWedding));
         await tester.pumpAndSettle();

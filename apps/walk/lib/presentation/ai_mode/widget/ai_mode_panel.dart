@@ -9,6 +9,8 @@ import '../../../domain/ai_action/speech_input.dart';
 import '../../ai_fill/ai_fill_openers.dart';
 import '../../chat/widget/chat_failure_text.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
+import '../../common/ai_composer.dart';
+import '../../common/speech_typing.dart';
 import '../cubit/ai_mode_cubit.dart';
 import '../cubit/ai_mode_state.dart';
 import 'ai_mode_card_view.dart';
@@ -23,6 +25,7 @@ class AiModePanel extends StatefulWidget {
     required this.onOpenSettings,
     this.onOpenChat,
     this.speech,
+    this.restoreSpeech,
     super.key,
   });
 
@@ -31,6 +34,9 @@ class AiModePanel extends StatefulWidget {
 
   /// 말로 하기. null 이면 마이크 버튼이 없다.
   final SpeechInput? speech;
+
+  /// 받아 적은 글을 바로잡는다(`SpeechRestorer`). null 이면 들은 그대로.
+  final Future<String?> Function(String heard)? restoreSpeech;
 
   /// 지금 보는 화면 한 줄(모델에 보낸다). 보낼 때마다 읽는다.
   final String Function() screen;
@@ -47,51 +53,20 @@ class _AiModePanelState extends State<AiModePanel> {
   final _focus = FocusNode();
   final _scroll = ScrollController();
 
-  /// 듣는 중인가.
-  bool _listening = false;
-
-  /// 말로 하기를 시작하지 못했다(권한 거절 · 인식기 없음) — 입력 줄 아래 한 줄로 알린다.
-  bool _speechFailed = false;
-
-  /// 듣기를 시작하기 전 입력 칸의 글 — 알아들은 말을 그 뒤에 붙인다.
-  String _beforeSpeech = '';
-
-  Future<void> _toggleSpeech() async {
-    final speech = widget.speech;
-    if (speech == null) return;
-    if (_listening) {
-      await speech.stop();
-      return;
-    }
-    _beforeSpeech = _input.text.trim();
-    setState(() {
-      _listening = true;
-      _speechFailed = false;
-    });
-    final started = await speech.start(
-      onWords: (words, _) {
-        if (!mounted) return;
-        final text = _beforeSpeech.isEmpty ? words : '$_beforeSpeech $words';
-        _input.value = TextEditingValue(
-          text: text,
-          selection: TextSelection.collapsed(offset: text.length),
-        );
-      },
-      onEnd: () {
-        if (mounted) setState(() => _listening = false);
-      },
-    );
-    if (!started && mounted) {
-      setState(() {
-        _listening = false;
-        _speechFailed = true;
-      });
-    }
-  }
+  /// 말로 하기. [AiModePanel.speech] 가 없으면 null.
+  late final SpeechTyping? _speech = switch (widget.speech) {
+    final speech? => SpeechTyping(
+      speech,
+      _input,
+      maxLength: AiModeCubit.maxQuestionLength,
+      restore: widget.restoreSpeech,
+    ),
+    null => null,
+  };
 
   @override
   void dispose() {
-    if (_listening) unawaited(widget.speech?.stop());
+    _speech?.dispose();
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -101,7 +76,7 @@ class _AiModePanelState extends State<AiModePanel> {
   void _send(AiModeCubit cubit) {
     final text = _input.text;
     if (text.trim().isEmpty) return;
-    if (_listening) unawaited(widget.speech?.stop());
+    _speech?.discard();
     cubit.send(text, screen: widget.screen());
     _input.clear();
   }
@@ -266,34 +241,22 @@ class _AiModePanelState extends State<AiModePanel> {
                               ],
                             ),
                           ),
-                        _InputRow(
+                        AiComposer(
                           controller: _input,
-                          focus: _focus,
-                          running: state.running,
+                          focusNode: _focus,
+                          autofocus: true,
+                          maxLines: 4,
+                          maxLength: AiModeCubit.maxQuestionLength,
                           hint: state.turns.isEmpty
                               ? l10n.walkAiModeHint
                               : l10n.walkAiModeFollowUpHint,
+                          busy: state.running,
                           onSend: () => _send(cubit),
                           onStop: cubit.stop,
-                          listening: _listening,
-                          onSpeech: widget.speech == null
-                              ? null
-                              : () => unawaited(_toggleSpeech()),
+                          sendTooltip: l10n.walkAiModeSend,
+                          stopTooltip: l10n.walkAiModeStop,
+                          speech: _speech,
                         ),
-                        if (_listening || _speechFailed)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.xs),
-                            child: Text(
-                              _listening
-                                  ? l10n.walkAiModeListening
-                                  : l10n.walkAiModeSpeechUnavailable,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: _listening
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   },
@@ -410,82 +373,6 @@ class _TurnView extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _InputRow extends StatelessWidget {
-  const _InputRow({
-    required this.controller,
-    required this.focus,
-    required this.running,
-    required this.hint,
-    required this.onSend,
-    required this.onStop,
-    required this.listening,
-    required this.onSpeech,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focus;
-  final bool running;
-  final String hint;
-  final VoidCallback onSend;
-  final VoidCallback onStop;
-
-  /// 말로 하기 — 듣는 중인가, 누르면 시작 · 멈춤. [onSpeech] 가 null 이면 마이크가 없다.
-  final bool listening;
-  final VoidCallback? onSpeech;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            focusNode: focus,
-            autofocus: true,
-            minLines: 1,
-            maxLines: 4,
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => onSend(),
-            decoration: InputDecoration(hintText: hint),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        if (running)
-          IconButton.filledTonal(
-            tooltip: l10n.walkAiModeStop,
-            icon: const Icon(Icons.stop),
-            onPressed: onStop,
-          )
-        else
-          // 칸이 비었으면 마이크(말로 하기), 글이 있으면 보내기. 듣는 중엔 멈추기 마이크.
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: controller,
-            builder: (context, value, _) => switch ((onSpeech, listening)) {
-              (final speech?, true) => IconButton.filledTonal(
-                tooltip: l10n.walkAiModeStopListening,
-                icon: const Icon(Icons.mic),
-                onPressed: speech,
-              ),
-              (final speech?, false) when value.text.trim().isEmpty =>
-                IconButton.filledTonal(
-                  tooltip: l10n.walkAiModeSpeak,
-                  icon: const Icon(Icons.mic_none_outlined),
-                  onPressed: speech,
-                ),
-              _ => IconButton.filled(
-                tooltip: l10n.walkAiModeSend,
-                icon: const Icon(Icons.arrow_upward),
-                onPressed: onSend,
-              ),
-            },
-          ),
-      ],
     );
   }
 }

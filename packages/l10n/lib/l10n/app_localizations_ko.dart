@@ -9,6 +9,9 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get walkDiaryViewTooltip => '보기 방식';
+
+  @override
   String get walkDiaryViewFeed => '피드';
 
   @override
@@ -2510,7 +2513,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get failureRecordTypeInUse => '행사가 있는 유형은 지울 수 없어요';
 
   @override
-  String get failureRecordTypeBuiltin => '기본 유형은 바꾸거나 지울 수 없어요';
+  String get failureRecordTypeLast => '유형은 하나 이상 있어야 해요';
+
+  @override
+  String get failureRecordTypeBuiltin => '기본 유형은 이름을 바꿀 수 없어요';
 
   @override
   String get failureGiveEntryEmpty => '금액이나 물건 이름을 적어 주세요';
@@ -3692,7 +3698,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
+    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록 · 주고받기 기록(사람 이름 · 금액)이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
   }
 
   @override
@@ -7497,86 +7503,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get walkShellTabFeed => '피드';
-
-  @override
-  String get walkFunFeedNotConfigured => '피드 서버 설정이 없어요';
-
-  @override
-  String get walkFunFeedNotConfiguredHint =>
-      'config/feed.json 에 주소와 키를 넣고 --dart-define-from-file=config/feed.json 으로 빌드해 주세요';
-
-  @override
-  String get walkFunFeedUnreachable => '맥에서 Supabase 가 켜져 있나요?';
-
-  @override
-  String get walkFunFeedUnreachableHint => '피드 서버에 닿지 못했어요';
-
-  @override
-  String walkFunFeedServerError(int status) {
-    return '피드를 불러오지 못했어요 ($status)';
-  }
-
-  @override
-  String get walkFunFeedEmpty => '새 글이 없어요';
-
-  @override
-  String get walkFunFeedEmptyHint => '새 글이 모이면 여기에 보여요';
-
-  @override
-  String get walkFunFeedBookmarks => '북마크';
-
-  @override
-  String get walkFunFeedLike => '좋아요';
-
-  @override
-  String get walkFunFeedBookmark => '북마크';
-
-  @override
-  String get walkFunFeedOpenOriginal => '원문 보기';
-
-  @override
-  String get walkFunFeedBestComments => '베스트 댓글';
-
-  @override
-  String walkFunFeedReplies(int count) {
-    return '답글 $count';
-  }
-
-  @override
-  String get walkFunFeedLikeFailed => '좋아요를 저장하지 못했어요';
-
-  @override
-  String get walkFunFeedBookmarkFailed => '북마크를 저장하지 못했어요';
-
-  @override
-  String get walkFunFeedOpenFailed => '원문을 열지 못했어요';
-
-  @override
-  String get walkFunFeedImageFailed => '이미지를 불러오지 못했어요';
-
-  @override
-  String get walkFunFeedBookmarksEmpty => '북마크한 글이 없어요';
-
-  @override
-  String get walkFunFeedBookmarksLoadFailed => '북마크를 불러오지 못했어요';
-
-  @override
-  String get walkFunFeedBookmarkRemove => '북마크 해제';
-
-  @override
-  String get walkFunFeedBookmarksFootnote => '길게 누르면 북마크를 해제해요';
-
-  @override
-  String get walkFunFeedEnd => '새 글을 다 봤어요';
-
-  @override
-  String get walkFunFeedEndHint => '다시 불러오면 그 사이 모인 글을 보여 줘요';
-
-  @override
-  String get walkFunFeedReload => '다시 불러오기';
-
-  @override
   String get walkChatUsageDiaryMemory => '일기 자동 기억';
 
   @override
@@ -7630,15 +7556,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkTranslatePickPhoto => '앨범에서';
 
   @override
-  String walkTranslateTarget(String language) {
-    return '$language로 번역';
-  }
-
-  @override
   String get walkTranslateEmpty => '메뉴판이나 안내문을 찍으면 번역하고 설명해 드려요';
-
-  @override
-  String get walkTranslateRecent => '최근 번역';
 
   @override
   String get walkTranslateNoKey => '번역하려면 물어보기에 AI 키를 연결해 주세요';
@@ -7816,7 +7734,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get walkTranslateSearch => '번역 찾기';
+  String get walkTranslateAllPairs => '전체';
+
+  @override
+  String get walkTranslateSearchClear => '지우기';
+
+  @override
+  String get walkTranslateAutoDetect => '자동 감지';
+
+  @override
+  String get walkTranslateNew => '새 번역';
 
   @override
   String get walkTranslateSearchHint => '원문 · 번역 · 설명으로 찾기';
@@ -7887,7 +7814,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
+    return 'AI 가 일정 · 할 일과 주고받기 기록(사람 이름 · 금액)을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
   }
 
   @override
@@ -7946,12 +7873,14 @@ class AppLocalizationsKo extends AppLocalizations {
       'diary_created': '일기 올림',
       'diary_deleted': '일기 휴지통으로',
       'walk_updated': '걸음 목표 바꿈',
-      'feed_turnedOn': '북마크함',
-      'feed_turnedOff': '북마크 뺌',
       'settings_updated': '화면 테마 바꿈',
       'alarm_paused': '알람 쉬기',
       'alarm_resumed': '알람 쉬기 끝',
       'diary_updated': '일기 고침',
+      'gift_given': '준 것 적음',
+      'gift_received': '받은 것 적음',
+      'gift_updated': '주고받기 고침',
+      'gift_deleted': '주고받기 지움',
       'other': '바꿈',
     });
     return '$_temp0';
@@ -7967,6 +7896,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'alarm_deleted': '알람 지우기',
       'diary_deleted': '일기 휴지통으로 보내기',
       'diary_updated': '일기 고치기',
+      'gift_deleted': '주고받기 기록 $count개 지우기',
       'other': '확인',
     });
     return '$_temp0';
@@ -7986,10 +7916,20 @@ class AppLocalizationsKo extends AppLocalizations {
       'event': '예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가',
       'alarm': '예: 평일 7시 기상 · 30분 뒤 깨워 줘',
       'diary': '예: 오늘 한강에서 걸었는데 노을이 예뻤어',
+      'gift': '예: 민수 결혼식에 10만 원 냈어 · 엄마한테 생일 선물로 신발 받았어',
       'other': '시킬 일을 적어 주세요',
     });
     return '$_temp0';
   }
+
+  @override
+  String get walkSpeechRestoring => '말로 한 글을 다듬는 중…';
+
+  @override
+  String get walkSpeechRestored => 'AI가 잘못 들은 말을 고쳤어요. 보고 보내세요';
+
+  @override
+  String get walkSpeechRevert => '원래대로';
 
   @override
   String get walkAiModeSpeak => '말로 하기';
@@ -8412,7 +8352,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkGiveTypeEventsEmpty => '아직 행사가 없어요';
 
   @override
-  String get walkGiveTypeActionsHint => '직접 만든 유형은 길게 눌러 이름을 바꾸거나 지워요';
+  String get walkGiveTypeManage => '유형 관리';
+
+  @override
+  String get walkGiveTypesHeader => '유형별 합계';
+
+  @override
+  String get walkGiveTypesEmpty => '기록을 적으면 유형별로 모아 보여요';
+
+  @override
+  String get walkGiveTypeDeleteBody => '같은 이름으로 다시 만들 수 있어요.';
+
+  @override
+  String walkGiveTypeInUse(int count) {
+    return '행사 $count개에서 쓰는 중';
+  }
 
   @override
   String get walkGiveTypeRename => '이름 바꾸기';
@@ -8524,4 +8478,86 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkGiveCsvMemo => '메모';
+
+  @override
+  String get walkGalleryClose => '닫기';
+
+  @override
+  String get walkGalleryRecent => '최근 항목';
+
+  @override
+  String get walkGalleryAlbums => '앨범';
+
+  @override
+  String get walkGalleryDone => '완료';
+
+  @override
+  String walkGalleryDoneCount(int count) {
+    return '완료 $count';
+  }
+
+  @override
+  String walkGalleryLimit(int count) {
+    return '$count개까지 고를 수 있어요';
+  }
+
+  @override
+  String get walkGalleryOpenFailed => '사진을 가져오지 못했어요';
+
+  @override
+  String get walkGalleryLoadFailed => '앨범을 읽지 못했어요';
+
+  @override
+  String get walkGalleryEmpty => '사진이 없어요';
+
+  @override
+  String get walkGalleryLimitedAccess => '허용한 사진만 보여요';
+
+  @override
+  String get walkGalleryAllowMore => '더 허용';
+
+  @override
+  String get walkGalleryDenied => '사진을 볼 수 없어요';
+
+  @override
+  String get walkGalleryDeniedHint => '설정에서 사진 권한을 켜면 앨범이 여기에 보여요.';
+
+  @override
+  String get walkGalleryOpenSettings => '설정 열기';
+
+  @override
+  String get walkGalleryUseSystem => '다른 앱으로 고르기';
+
+  @override
+  String get walkGalleryPhoto => '사진';
+
+  @override
+  String get walkGalleryVideo => '영상';
+
+  @override
+  String get walkSettingsPalette => '앱 색';
+
+  @override
+  String get walkPaletteGreen => '초록';
+
+  @override
+  String get walkPaletteBlue => '파랑';
+
+  @override
+  String get walkPaletteIndigo => '남색';
+
+  @override
+  String get walkPaletteViolet => '보라';
+
+  @override
+  String get walkPalettePink => '분홍';
+
+  @override
+  String get walkPaletteRed => '빨강';
+
+  @override
+  String get walkPaletteOrange => '주황';
+
+  @override
+  String get walkPaletteGraphite => '먹색';
 }

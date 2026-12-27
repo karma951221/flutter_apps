@@ -18,10 +18,12 @@ flutter test test/domain/gift test/data/gift test/presentation/gift test/data/ba
 | `domain/gift/ledger/policy/comparison_test.dart` | 결혼 한 줄 · 생일 · 명절 연도별 · 반대쪽 최근 두 건 |
 | `domain/gift/ledger/usecase/ledger_use_case_test.dart` | 한 트랜잭션 저장 · 실패하면 아무것도 안 남음 · 빈 행사 지우기 · 사람 지우기 · 사용자 유형 |
 | `domain/gift/ledger/export/ledger_csv_test.dart` | BOM · CRLF · 열 순서 · 따옴표 · 수식 막기 · 맨 앞 0 · 파일 이름 |
+| `domain/gift/ai_action/gift_actions_test.dart` | AI 도구 — 거르기 · 합계 · 비슷한 이름 · 동명이인 · 되돌리기 · 확인 전 미삭제 · 전화번호 안 보냄 |
 | `domain/gift/person/` | 전화번호 맞추기 · 연락처 맞추기 · 사람 저장 · 찾기 |
 | `domain/gift/common/calendar_date_test.dart` | 날짜 변환 · 비교 |
-| `data/gift/database/gift_database_test.dart` | 기본 유형 여섯 · check · 외래 키 · 스키마 1 → 2 |
+| `data/gift/database/gift_database_test.dart` | check · 외래 키 · 스키마 1 → 3 · 2 → 3(유형 옮기기 · 기록 보존 · 실패하면 그대로) |
 | `data/gift/ledger/ledger_exporter_test.dart` | 캐시 비우고 파일 쓰기 · 공유 실패 |
+| `data/gift/ledger/prefs_event_type_store_test.dart` | 유형 목록 저장 · 순서 · 깨진 값이면 기본 유형 |
 | `data/gift/ledger/prefs_last_event_type_store_test.dart` | 마지막 유형 기억 · 깨진 값 |
 | `data/gift/person/contacts_permission_source_test.dart` | 묻지 않은 권한은 거부로 |
 | `data/backup/area/gift_backup_area_test.dart` | 다른 기기로 복원 · 주인 지운 행사 · 깨진 데이터 막기 |
@@ -64,3 +66,10 @@ GT-1~GT-5 는 2026-12-25 에뮬레이터(Android 17, arm64)의 release APK 로 �
 | GT-6 | 내보낸 CSV 를 엑셀에서 열기 — 한글 · 전화번호 · 금액 | 사용자 확인 대기 |
 | GT-7 | 실제 폰의 연락처 — 권한 창 · 제조사 전화번호부 | 사용자 확인 대기 |
 | GT-8 | 장례 이름 훑어보기 — 줬어요 "민수네 장례" · 받았어요 "우리 집 장례"가 첫 화면 · 상세 · 기록 적기에서 자연스러운지 | 통과(2026-12-26). "민수네 돌잔치"도 봤다 |
+
+## 유형 관리 기기 시나리오 (2026-12-27) — 대기
+
+| # | 할 것 | 기대 |
+|---|---|---|
+| GT-9 | 직접 만든 유형과 기록이 있는 이전 판 위에 업데이트 | 기록 · 금액 · 만든 유형이 그대로 보인다 |
+| GT-10 | 유형 칸 → 설정 버튼 → 새 유형 · 지우기 | 시트에서 바로 바뀌고, 기록 적기의 유형 칩도 따라 바뀐다. 앱을 껐다 켜도 남는다 |

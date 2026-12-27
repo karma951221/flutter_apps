@@ -37,8 +37,9 @@ class SecureChatSettings implements ChatSettings {
   static const consentScopeKey = 'chat.consentScope';
 
   /// 지금 동의 범위 — 2 = 위치 기록(머문 곳 이름 · 시간) 포함, 3 = AI 가 일정 · 알람 · 할 일 · 일기 등을
-  /// 바로 만들고 바꾼다(AI 모드 · 물어보기 앱 조작, 2026-12-19).
-  static const consentScope = 3;
+  /// 바로 만들고 바꾼다(AI 모드 · 물어보기 앱 조작, 2026-12-19), 4 = 주고받기 기록(사람 이름 · 금액 · 물건 ·
+  /// 메모) 포함(2026-12-27).
+  static const consentScope = 4;
   static const modelKey = 'chat.model';
   static const fastModeKey = 'chat.fastMode';
   static const fastModeAckKey = 'chat.fastMode.ack';
@@ -223,7 +224,8 @@ class SecureChatSettings implements ChatSettings {
   Future<void> acknowledgeFastMode() => _prefs.setBool(fastModeAckKey, true);
 
   /// 저장된 범위 버전이 [consentScope] 보다 낮으면 동의가 없는 것으로 본다 — 보내는 기록에
-  /// 위치가 더해져(2026-11-16), AI 가 앱을 바로 바꾸게 되어(2026-12-19) 한 번씩 다시 받는다.
+  /// 위치가 더해져(2026-11-16), AI 가 앱을 바로 바꾸게 되어(2026-12-19),
+  /// 주고받기가 더해져(2026-12-27) 한 번씩 다시 받는다.
   @override
   ChatVendor? get consentedVendor {
     final vendor = draftConsentedVendor;

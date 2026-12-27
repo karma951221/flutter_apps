@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../domain/gift/ledger/entity/event_type.dart';
 import '../../../../domain/gift/ledger/entity/gift_event.dart';
 import '../../../../domain/gift/ledger/entity/ledger.dart';
 import '../../../../domain/gift/ledger/usecase/ledger_use_case.dart';
@@ -25,6 +26,12 @@ class LedgerCubit extends Cubit<Loadable<Ledger>>
   }
 
   /// [shownNames] 는 기본 유형의 지금 언어 이름.
+  Future<Result<EventType>> addType(
+    String name, {
+    required List<String> shownNames,
+  }) => _ledger.addType(name, shownNames: shownNames);
+
+  /// [shownNames] 는 [addType] 과 같다.
   Future<Result<void>> renameType(
     String id,
     String name, {

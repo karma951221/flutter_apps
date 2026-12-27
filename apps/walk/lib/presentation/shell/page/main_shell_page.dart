@@ -23,6 +23,7 @@ import '../../../domain/ai_action/ai_action.dart';
 import '../../../domain/ai_action/ai_action_changes.dart';
 import '../../../domain/ai_action/ai_screen.dart';
 import '../../../domain/ai_action/speech_input.dart';
+import '../../../domain/ai_action/speech_restorer.dart';
 import '../../../domain/chat/chat_history_settings.dart';
 import '../../../domain/chat/memory/auto_memory.dart';
 import '../../../domain/chat/memory/memory_notices.dart';
@@ -55,7 +56,6 @@ import '../../chat/wiki/memory_notice_presenter.dart';
 import '../../chat/wiki/open_wiki.dart';
 import '../../diary/page/diary_tab.dart';
 import '../../gift/home/widget/gift_new_record_button.dart';
-import '../../feed/page/feed_tab.dart';
 import '../../lock/cubit/diary_lock_cubit.dart';
 import '../../lock/cubit/diary_lock_state.dart';
 import '../../map/cubit/map_record_cubit.dart';
@@ -69,6 +69,7 @@ import '../../settings/cubit/holiday_settings_cubit.dart';
 import '../../settings/cubit/settings_permissions_cubit.dart';
 import '../../settings/open_settings.dart';
 import '../../translate/translate_flow.dart';
+import '../../translate/widget/translate_add_sheet.dart';
 import '../../settings/cubit/connection_status_cubit.dart';
 import '../../settings/cubit/theme_cubit.dart';
 import '../../settings/page/settings_tab.dart';
@@ -86,9 +87,9 @@ import 'tools_tab.dart';
 
 /// 하단 탭 순서. 첫 탭(시작 탭)은 [tools] — 앞으로 할 일에 쓰는 알람 · 일정 · 날씨를
 /// 상단 탭([ToolsSection])으로 묶는다. [log] 는 지나온 하루 — 일기 · 지도 · 걷기를
-/// 상단 탭([LogSection])으로 묶는다. [feed] 는 웃긴 글을 세로로 넘겨 보는 피드([FeedTab]).
+/// 상단 탭([LogSection])으로 묶는다.
 /// 물어보기는 덜 써서 그 뒤, 앱 전역 설정([SettingsTab])이 맨 끝이다.
-enum ShellTab { tools, log, feed, chat, settings }
+enum ShellTab { tools, log, chat, settings }
 
 /// 하단 탭 셸. 탭마다 자기 `Scaffold` · `AppBar` 를 둔다. 앱 전역 설정은 마지막 탭([SettingsTab])이고,
 /// 기능 설정은 각 탭 앱바 ⋮ 가 여는 화면([openSettings])이다 — 설정 탭에도 바로가기가 있다.
@@ -208,14 +209,14 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         tools(ToolsSection.schedule);
       case AiScreen.weather:
         tools(ToolsSection.weather);
+      case AiScreen.gift:
+        tools(ToolsSection.gift);
       case AiScreen.diary:
         log(LogSection.diary);
       case AiScreen.map:
         log(LogSection.map);
       case AiScreen.walk:
         log(LogSection.walk);
-      case AiScreen.feed:
-        _select(ShellTab.feed);
       case AiScreen.chat:
         _openChat();
       case AiScreen.settings:
@@ -334,7 +335,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                 case AiActionArea.event ||
                     AiActionArea.todo ||
                     AiActionArea.diary ||
-                    AiActionArea.feed:
+                    AiActionArea.gift:
                   break; // 저장소 변화를 화면이 스스로 듣는다.
               }
             });
@@ -724,7 +725,6 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         LogSection.map => '지도',
         LogSection.walk => '걷기',
       }}',
-    ShellTab.feed => '피드',
     ShellTab.chat => '물어보기',
     ShellTab.settings => '설정',
   };
@@ -739,22 +739,20 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
     await _aiMode?.recheck();
   }
 
-  /// 탭바 칸 ↔ 탭. 가운데 칸(null)은 탭이 아니라 ✨(AI 모드 입력 줄)다 — 물어보기는 ✨ 의 전체 화면이다.
+  /// 탭바 칸 ↔ 탭. 셋째 칸(null)은 탭이 아니라 ✨(AI 모드 입력 줄)다 — 물어보기는 ✨ 의 전체 화면이다.
   static const _navTabs = [
     ShellTab.tools,
     ShellTab.log,
     null,
-    ShellTab.feed,
     ShellTab.settings,
   ];
 
-  /// 지금 탭의 탭바 칸. 물어보기(✨ 전체 화면)는 가운데 칸.
+  /// 지금 탭의 탭바 칸. 물어보기(✨ 전체 화면)는 ✨ 칸.
   int get _navIndex => switch (_tab) {
     ShellTab.tools => 0,
     ShellTab.log => 1,
     ShellTab.chat => 2,
-    ShellTab.feed => 3,
-    ShellTab.settings => 4,
+    ShellTab.settings => 3,
   };
 
   void _onNav(int index) {
@@ -894,8 +892,6 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                         onSectionChanged: (section) =>
                             setState(() => _logSection = section),
                       ),
-                      // 숨은 동안 · 위에 화면이 얹힌 동안은 읽지 않고 '본 글' 도 남기지 않는다.
-                      FeedTab(active: _tab == ShellTab.feed && !_covered),
                       ChatTab(
                         active: _tab == ShellTab.chat,
                         back: _chatBack,
@@ -914,7 +910,7 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   );
                 },
               ),
-              // 알람 · 일기 · 일정 · 주고받기의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
+              // 알람 · 일기 · 일정 · 주고받기 · 번역의 ＋ 는 탭이 아니라 여기 둔다 — 스낵바(앱 전체 메신저)는 이 Scaffold 의
               // 맨 아래(하단 탭 위)에 뜨고, 같은 Scaffold 의 ＋ 만 그 위로 비킨다.
               floatingActionButton: switch (_tab) {
                 ShellTab.tools when _toolsSection == ToolsSection.alarm =>
@@ -925,6 +921,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   const ScheduleNewEventButton(),
                 ShellTab.tools when _toolsSection == ToolsSection.gift =>
                   const GiftNewRecordButton(),
+                ShellTab.tools when _toolsSection == ToolsSection.translate =>
+                  const TranslateNewButton(),
                 _ => null,
               },
               // 아래 여백은 viewPadding(시스템 내비 높이) 기준 — IME inset 이 남아도 시스템 바와 겹치지 않는다.
@@ -943,17 +941,12 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                       selectedIcon: const Icon(Icons.auto_stories),
                       label: l10n.walkShellTabLog,
                     ),
-                    // 가운데 ✨ — 누르면 AI 모드 입력 줄(탭이 아니다). 물어보기 전체 화면에 있으면 채운다.
+                    // ✨ — 누르면 AI 모드 입력 줄(탭이 아니다). 물어보기 전체 화면에 있으면 채운다.
                     NavigationDestination(
                       icon: const Icon(Icons.auto_awesome_outlined),
                       selectedIcon: const Icon(Icons.auto_awesome),
                       label: l10n.walkShellTabAi,
                       tooltip: l10n.walkAiModeOpen,
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(Icons.dynamic_feed_outlined),
-                      selectedIcon: const Icon(Icons.dynamic_feed),
-                      label: l10n.walkShellTabFeed,
                     ),
                     NavigationDestination(
                       icon: const Icon(Icons.settings_outlined),
@@ -980,6 +973,9 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                             onOpenChat: _openChat,
                             speech: getIt.isRegistered<SpeechInput>()
                                 ? getIt<SpeechInput>()
+                                : null,
+                            restoreSpeech: getIt.isRegistered<SpeechRestorer>()
+                                ? getIt<SpeechRestorer>().restore
                                 : null,
                             onOpenSettings: () => unawaited(_openAiSettings()),
                           )

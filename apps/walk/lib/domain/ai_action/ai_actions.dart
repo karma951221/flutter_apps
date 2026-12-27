@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../alarm/ai_action/alarm_actions.dart';
 import '../diary/ai_action/diary_actions.dart';
-import '../feed/ai_action/feed_actions.dart';
+import '../gift/ai_action/gift_actions.dart';
 import '../schedule/ai_action/event_actions.dart';
 import '../schedule/ai_action/todo_actions.dart';
 import '../walk/ai_action/walk_actions.dart';
@@ -19,9 +19,9 @@ class AiActions {
     AlarmActions alarms,
     DiaryActions diary,
     WalkActions walk,
-    FeedActions feed,
     AppActions app,
-  ) : groups = [events, todos, alarms, diary, walk, feed, app];
+    GiftActions gift,
+  ) : groups = [events, todos, alarms, diary, walk, app, gift];
 
   /// 테스트 · 직접 조립용.
   const AiActions.of(this.groups);

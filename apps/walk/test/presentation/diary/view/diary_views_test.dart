@@ -126,10 +126,7 @@ void main() {
 
   group('폴더', () {
     testWidgets('달 폴더는 해 머리 아래, 기준을 바꾸면 장소 폴더', (tester) async {
-      await pump(
-        tester,
-        DiaryFolderView(entries: _entries, stories: _stories),
-      );
+      await pump(tester, DiaryFolderView(entries: _entries, stories: _stories));
       expect(find.text('2026년'), findsOneWidget);
       expect(find.text('12월'), findsOneWidget);
       expect(find.text('11월'), findsOneWidget);

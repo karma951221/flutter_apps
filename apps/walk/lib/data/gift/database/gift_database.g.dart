@@ -358,412 +358,6 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   }
 }
 
-class $EventTypesTable extends EventTypes
-    with TableInfo<$EventTypesTable, EventTypeRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $EventTypesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
-  );
-  static const VerificationMeta _isBuiltinMeta = const VerificationMeta(
-    'isBuiltin',
-  );
-  @override
-  late final GeneratedColumn<bool> isBuiltin = GeneratedColumn<bool>(
-    'is_builtin',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_builtin" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
-    'sortOrder',
-  );
-  @override
-  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
-    'sort_order',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    isBuiltin,
-    sortOrder,
-    createdAt,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'event_types';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<EventTypeRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('is_builtin')) {
-      context.handle(
-        _isBuiltinMeta,
-        isBuiltin.isAcceptableOrUnknown(data['is_builtin']!, _isBuiltinMeta),
-      );
-    }
-    if (data.containsKey('sort_order')) {
-      context.handle(
-        _sortOrderMeta,
-        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_sortOrderMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  EventTypeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return EventTypeRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      isBuiltin: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_builtin'],
-      )!,
-      sortOrder: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort_order'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $EventTypesTable createAlias(String alias) {
-    return $EventTypesTable(attachedDatabase, alias);
-  }
-}
-
-class EventTypeRow extends DataClass implements Insertable<EventTypeRow> {
-  final String id;
-  final String name;
-  final bool isBuiltin;
-  final int sortOrder;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  const EventTypeRow({
-    required this.id,
-    required this.name,
-    required this.isBuiltin,
-    required this.sortOrder,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    map['is_builtin'] = Variable<bool>(isBuiltin);
-    map['sort_order'] = Variable<int>(sortOrder);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  EventTypesCompanion toCompanion(bool nullToAbsent) {
-    return EventTypesCompanion(
-      id: Value(id),
-      name: Value(name),
-      isBuiltin: Value(isBuiltin),
-      sortOrder: Value(sortOrder),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory EventTypeRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return EventTypeRow(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      isBuiltin: serializer.fromJson<bool>(json['isBuiltin']),
-      sortOrder: serializer.fromJson<int>(json['sortOrder']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'isBuiltin': serializer.toJson<bool>(isBuiltin),
-      'sortOrder': serializer.toJson<int>(sortOrder),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  EventTypeRow copyWith({
-    String? id,
-    String? name,
-    bool? isBuiltin,
-    int? sortOrder,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) => EventTypeRow(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    isBuiltin: isBuiltin ?? this.isBuiltin,
-    sortOrder: sortOrder ?? this.sortOrder,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  EventTypeRow copyWithCompanion(EventTypesCompanion data) {
-    return EventTypeRow(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      isBuiltin: data.isBuiltin.present ? data.isBuiltin.value : this.isBuiltin,
-      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EventTypeRow(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('isBuiltin: $isBuiltin, ')
-          ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(id, name, isBuiltin, sortOrder, createdAt, updatedAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is EventTypeRow &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.isBuiltin == this.isBuiltin &&
-          other.sortOrder == this.sortOrder &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class EventTypesCompanion extends UpdateCompanion<EventTypeRow> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<bool> isBuiltin;
-  final Value<int> sortOrder;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const EventTypesCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.isBuiltin = const Value.absent(),
-    this.sortOrder = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  EventTypesCompanion.insert({
-    required String id,
-    required String name,
-    this.isBuiltin = const Value.absent(),
-    required int sortOrder,
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       sortOrder = Value(sortOrder);
-  static Insertable<EventTypeRow> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<bool>? isBuiltin,
-    Expression<int>? sortOrder,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (isBuiltin != null) 'is_builtin': isBuiltin,
-      if (sortOrder != null) 'sort_order': sortOrder,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  EventTypesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<bool>? isBuiltin,
-    Value<int>? sortOrder,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return EventTypesCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      isBuiltin: isBuiltin ?? this.isBuiltin,
-      sortOrder: sortOrder ?? this.sortOrder,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (isBuiltin.present) {
-      map['is_builtin'] = Variable<bool>(isBuiltin.value);
-    }
-    if (sortOrder.present) {
-      map['sort_order'] = Variable<int>(sortOrder.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('EventTypesCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('isBuiltin: $isBuiltin, ')
-          ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $GiftEventsTable extends GiftEvents
     with TableInfo<$GiftEventsTable, GiftEventRow> {
   @override
@@ -787,9 +381,6 @@ class $GiftEventsTable extends GiftEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES event_types (id) ON DELETE RESTRICT',
-    ),
   );
   @override
   late final GeneratedColumnWithTypeConverter<EventOwner, String> owner =
@@ -989,7 +580,7 @@ class $GiftEventsTable extends GiftEvents
 class GiftEventRow extends DataClass implements Insertable<GiftEventRow> {
   final String id;
 
-  /// 행사가 있는 유형은 지울 수 없다.
+  /// `EventTypeStore` 의 유형 id. 유형은 DB 밖에 있어 외래 키가 없다.
   final String typeId;
 
   /// 주인을 지워 [ownerPersonId] 가 비어도 내 행사로 바뀌지 않게 따로 둔다.
@@ -1873,7 +1464,6 @@ abstract class _$GiftDatabase extends GeneratedDatabase {
   _$GiftDatabase(QueryExecutor e) : super(e);
   $GiftDatabaseManager get managers => $GiftDatabaseManager(this);
   late final $PeopleTable people = $PeopleTable(this);
-  late final $EventTypesTable eventTypes = $EventTypesTable(this);
   late final $GiftEventsTable giftEvents = $GiftEventsTable(this);
   late final $GiftEntriesTable giftEntries = $GiftEntriesTable(this);
   late final Index eventsTypeId = Index(
@@ -1898,7 +1488,6 @@ abstract class _$GiftDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     people,
-    eventTypes,
     giftEvents,
     giftEntries,
     eventsTypeId,
@@ -2329,326 +1918,6 @@ typedef $$PeopleTableProcessedTableManager =
       PersonRow,
       PrefetchHooks Function({bool giftEventsRefs, bool giftEntriesRefs})
     >;
-typedef $$EventTypesTableCreateCompanionBuilder =
-    EventTypesCompanion Function({
-      required String id,
-      required String name,
-      Value<bool> isBuiltin,
-      required int sortOrder,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$EventTypesTableUpdateCompanionBuilder =
-    EventTypesCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<bool> isBuiltin,
-      Value<int> sortOrder,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-final class $$EventTypesTableReferences
-    extends BaseReferences<_$GiftDatabase, $EventTypesTable, EventTypeRow> {
-  $$EventTypesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$GiftEventsTable, List<GiftEventRow>>
-  _giftEventsRefsTable(_$GiftDatabase db) => MultiTypedResultKey.fromTable(
-    db.giftEvents,
-    aliasName: 'event_types__id__events__type_id',
-  );
-
-  $$GiftEventsTableProcessedTableManager get giftEventsRefs {
-    final manager = $$GiftEventsTableTableManager(
-      $_db,
-      $_db.giftEvents,
-    ).filter((f) => f.typeId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_giftEventsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$EventTypesTableFilterComposer
-    extends Composer<_$GiftDatabase, $EventTypesTable> {
-  $$EventTypesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isBuiltin => $composableBuilder(
-    column: $table.isBuiltin,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  Expression<bool> giftEventsRefs(
-    Expression<bool> Function($$GiftEventsTableFilterComposer f) f,
-  ) {
-    final $$GiftEventsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.giftEvents,
-      getReferencedColumn: (t) => t.typeId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$GiftEventsTableFilterComposer(
-            $db: $db,
-            $table: $db.giftEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$EventTypesTableOrderingComposer
-    extends Composer<_$GiftDatabase, $EventTypesTable> {
-  $$EventTypesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isBuiltin => $composableBuilder(
-    column: $table.isBuiltin,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get sortOrder => $composableBuilder(
-    column: $table.sortOrder,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$EventTypesTableAnnotationComposer
-    extends Composer<_$GiftDatabase, $EventTypesTable> {
-  $$EventTypesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<bool> get isBuiltin =>
-      $composableBuilder(column: $table.isBuiltin, builder: (column) => column);
-
-  GeneratedColumn<int> get sortOrder =>
-      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  Expression<T> giftEventsRefs<T extends Object>(
-    Expression<T> Function($$GiftEventsTableAnnotationComposer a) f,
-  ) {
-    final $$GiftEventsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.giftEvents,
-      getReferencedColumn: (t) => t.typeId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$GiftEventsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.giftEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$EventTypesTableTableManager
-    extends
-        RootTableManager<
-          _$GiftDatabase,
-          $EventTypesTable,
-          EventTypeRow,
-          $$EventTypesTableFilterComposer,
-          $$EventTypesTableOrderingComposer,
-          $$EventTypesTableAnnotationComposer,
-          $$EventTypesTableCreateCompanionBuilder,
-          $$EventTypesTableUpdateCompanionBuilder,
-          (EventTypeRow, $$EventTypesTableReferences),
-          EventTypeRow,
-          PrefetchHooks Function({bool giftEventsRefs})
-        > {
-  $$EventTypesTableTableManager(_$GiftDatabase db, $EventTypesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$EventTypesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$EventTypesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$EventTypesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<bool> isBuiltin = const Value.absent(),
-                Value<int> sortOrder = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => EventTypesCompanion(
-                id: id,
-                name: name,
-                isBuiltin: isBuiltin,
-                sortOrder: sortOrder,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String name,
-                Value<bool> isBuiltin = const Value.absent(),
-                required int sortOrder,
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => EventTypesCompanion.insert(
-                id: id,
-                name: name,
-                isBuiltin: isBuiltin,
-                sortOrder: sortOrder,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$EventTypesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({giftEventsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (giftEventsRefs) db.giftEvents],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (giftEventsRefs)
-                    await $_getPrefetchedData<
-                      EventTypeRow,
-                      $EventTypesTable,
-                      GiftEventRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$EventTypesTableReferences
-                          ._giftEventsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$EventTypesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).giftEventsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.typeId == item.id),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$EventTypesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$GiftDatabase,
-      $EventTypesTable,
-      EventTypeRow,
-      $$EventTypesTableFilterComposer,
-      $$EventTypesTableOrderingComposer,
-      $$EventTypesTableAnnotationComposer,
-      $$EventTypesTableCreateCompanionBuilder,
-      $$EventTypesTableUpdateCompanionBuilder,
-      (EventTypeRow, $$EventTypesTableReferences),
-      EventTypeRow,
-      PrefetchHooks Function({bool giftEventsRefs})
-    >;
 typedef $$GiftEventsTableCreateCompanionBuilder =
     GiftEventsCompanion Function({
       required String id,
@@ -2677,23 +1946,6 @@ typedef $$GiftEventsTableUpdateCompanionBuilder =
 final class $$GiftEventsTableReferences
     extends BaseReferences<_$GiftDatabase, $GiftEventsTable, GiftEventRow> {
   $$GiftEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $EventTypesTable _typeIdTable(_$GiftDatabase db) =>
-      db.eventTypes.createAlias('events__type_id__event_types__id');
-
-  $$EventTypesTableProcessedTableManager get typeId {
-    final $_column = $_itemColumn<String>('type_id')!;
-
-    final manager = $$EventTypesTableTableManager(
-      $_db,
-      $_db.eventTypes,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_typeIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
 
   static $PeopleTable _ownerPersonIdTable(_$GiftDatabase db) =>
       db.people.createAlias('events__owner_person_id__people__id');
@@ -2745,6 +1997,11 @@ class $$GiftEventsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get typeId => $composableBuilder(
+    column: $table.typeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnWithTypeConverterFilters<EventOwner, EventOwner, String> get owner =>
       $composableBuilder(
         column: $table.owner,
@@ -2770,29 +2027,6 @@ class $$GiftEventsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$EventTypesTableFilterComposer get typeId {
-    final $$EventTypesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.typeId,
-      referencedTable: $db.eventTypes,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$EventTypesTableFilterComposer(
-            $db: $db,
-            $table: $db.eventTypes,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 
   $$PeopleTableFilterComposer get ownerPersonId {
     final $$PeopleTableFilterComposer composer = $composerBuilder(
@@ -2857,6 +2091,11 @@ class $$GiftEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get typeId => $composableBuilder(
+    column: $table.typeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get owner => $composableBuilder(
     column: $table.owner,
     builder: (column) => ColumnOrderings(column),
@@ -2881,29 +2120,6 @@ class $$GiftEventsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$EventTypesTableOrderingComposer get typeId {
-    final $$EventTypesTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.typeId,
-      referencedTable: $db.eventTypes,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$EventTypesTableOrderingComposer(
-            $db: $db,
-            $table: $db.eventTypes,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 
   $$PeopleTableOrderingComposer get ownerPersonId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
@@ -2941,6 +2157,9 @@ class $$GiftEventsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get typeId =>
+      $composableBuilder(column: $table.typeId, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<EventOwner, String> get owner =>
       $composableBuilder(column: $table.owner, builder: (column) => column);
 
@@ -2957,29 +2176,6 @@ class $$GiftEventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  $$EventTypesTableAnnotationComposer get typeId {
-    final $$EventTypesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.typeId,
-      referencedTable: $db.eventTypes,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$EventTypesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.eventTypes,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 
   $$PeopleTableAnnotationComposer get ownerPersonId {
     final $$PeopleTableAnnotationComposer composer = $composerBuilder(
@@ -3043,11 +2239,7 @@ class $$GiftEventsTableTableManager
           $$GiftEventsTableUpdateCompanionBuilder,
           (GiftEventRow, $$GiftEventsTableReferences),
           GiftEventRow,
-          PrefetchHooks Function({
-            bool typeId,
-            bool ownerPersonId,
-            bool giftEntriesRefs,
-          })
+          PrefetchHooks Function({bool ownerPersonId, bool giftEntriesRefs})
         > {
   $$GiftEventsTableTableManager(_$GiftDatabase db, $GiftEventsTable table)
     : super(
@@ -3113,11 +2305,7 @@ class $$GiftEventsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({
-                typeId = false,
-                ownerPersonId = false,
-                giftEntriesRefs = false,
-              }) {
+              ({ownerPersonId = false, giftEntriesRefs = false}) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
@@ -3139,20 +2327,6 @@ class $$GiftEventsTableTableManager
                           dynamic
                         >
                       >(state) {
-                        if (typeId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.typeId,
-                                    referencedTable: $$GiftEventsTableReferences
-                                        ._typeIdTable(db),
-                                    referencedColumn:
-                                        $$GiftEventsTableReferences
-                                            ._typeIdTable(db)
-                                            .id,
-                                  )
-                                  as T;
-                        }
                         if (ownerPersonId) {
                           state =
                               state.withJoin(
@@ -3213,11 +2387,7 @@ typedef $$GiftEventsTableProcessedTableManager =
       $$GiftEventsTableUpdateCompanionBuilder,
       (GiftEventRow, $$GiftEventsTableReferences),
       GiftEventRow,
-      PrefetchHooks Function({
-        bool typeId,
-        bool ownerPersonId,
-        bool giftEntriesRefs,
-      })
+      PrefetchHooks Function({bool ownerPersonId, bool giftEntriesRefs})
     >;
 typedef $$GiftEntriesTableCreateCompanionBuilder =
     GiftEntriesCompanion Function({
@@ -3705,8 +2875,6 @@ class $GiftDatabaseManager {
   $GiftDatabaseManager(this._db);
   $$PeopleTableTableManager get people =>
       $$PeopleTableTableManager(_db, _db.people);
-  $$EventTypesTableTableManager get eventTypes =>
-      $$EventTypesTableTableManager(_db, _db.eventTypes);
   $$GiftEventsTableTableManager get giftEvents =>
       $$GiftEventsTableTableManager(_db, _db.giftEvents);
   $$GiftEntriesTableTableManager get giftEntries =>

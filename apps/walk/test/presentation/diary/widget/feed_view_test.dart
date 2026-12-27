@@ -13,6 +13,7 @@ import 'package:walk/domain/diary/entity/entry_media.dart';
 import 'package:walk/domain/diary/entity/story.dart';
 import 'package:walk/domain/diary/media/media_store.dart';
 import 'package:walk/presentation/diary/widget/entry_media_view.dart';
+import 'package:walk/presentation/diary/widget/entry_meta.dart';
 import 'package:walk/presentation/diary/widget/feed_view.dart';
 
 import '../../../support/diary_fixtures.dart';
@@ -91,7 +92,6 @@ void main() {
             header: header,
             onOpen: (e) => log.add('open ${e.id}'),
             onOpenStory: (s) => log.add('story ${s.id}'),
-            onTag: (t) => log.add('tag $t'),
             onAction: actions ? (e, a) => log.add('${a.name} ${e.id}') : null,
           ),
         ),
@@ -169,40 +169,41 @@ void main() {
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
   });
 
-  testWidgets('사진 탭 → onOpen, 스토리 이름 탭 → onOpenStory, 태그 탭 → onTag', (
+  testWidgets('사진 · 글 · 머리 어디를 눌러도 onOpen, 스토리 이름만 onOpenStory', (
     tester,
   ) async {
     await pump(tester, [trip]);
 
-    await tester.tap(find.byType(MediaPager));
-    await tester.pump();
+    for (final target in [
+      find.byType(MediaPager),
+      find.text('노을'),
+      find.text('오늘 · 오전 7:00'),
+    ]) {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pump();
+    }
+    await tester.ensureVisible(find.text('제주 여행'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('제주 여행'));
     await tester.pump();
-    await tester.ensureVisible(find.text('#노을'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('#노을'));
-    await tester.pump();
 
-    expect(log, ['open a', 'story jeju', 'tag 노을']);
+    expect(log, ['open a', 'open a', 'open a', 'story jeju']);
   });
 
-  testWidgets('글 · 머리 날짜를 눌러도 onOpen 하지 않는다', (tester) async {
+  testWidgets('해시태그와 수정 버튼은 피드에 없다(상세에서 본다)', (tester) async {
     await pump(tester, [trip]);
 
-    await tester.tap(find.text('노을'));
-    await tester.pump();
-    await tester.tap(find.text('오늘 · 오전 7:00'));
-    await tester.pump();
-
-    expect(log, isEmpty);
+    expect(find.byType(EntryTags), findsNothing);
+    expect(find.text('#노을'), findsNothing);
+    expect(find.byTooltip('수정'), findsNothing);
   });
 
-  testWidgets('긴 글은 눌러도 뷰어 대신 더 보기로만 펼친다', (tester) async {
+  testWidgets('[더 보기]는 상세를 열지 않고 그 자리에서 펼친다', (tester) async {
     final long = List.filled(10000, '가').join();
     await pump(tester, [_entry('a', body: long)]);
 
-    await tester.tap(find.text(long));
-    await tester.pump();
     await tester.tap(find.text('더 보기'));
     await tester.pumpAndSettle();
 
@@ -234,26 +235,16 @@ void main() {
     await tester.longPress(find.byType(Card));
     await tester.pumpAndSettle();
     final trash = find.descendant(
-      of: find.byKey(const Key('feed-action-trash')),
+      of: find.byKey(const Key('entry-action-trash')),
       matching: find.byType(Text),
     );
     final theme = Theme.of(tester.element(trash));
     expect(tester.widget<Text>(trash).style?.color, theme.colorScheme.error);
   });
 
-  testWidgets('머리의 고치기 아이콘(툴팁 수정)은 바로 수정', (tester) async {
-    await pump(tester, [trip]);
-
-    expect(find.byTooltip('수정'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('feed-edit')));
-    await tester.pumpAndSettle();
-    expect(log.last, 'edit a');
-  });
-
-  testWidgets('onAction 이 없으면 고치기 아이콘 · 길게 누르기 시트를 두지 않는다', (tester) async {
+  testWidgets('onAction 이 없으면 길게 누르기 시트를 두지 않는다', (tester) async {
     await pump(tester, [trip], actions: false);
 
-    expect(find.byKey(const Key('feed-edit')), findsNothing);
     await tester.longPress(find.byType(Card));
     await tester.pumpAndSettle();
     expect(find.byType(AppSheetScaffold), findsNothing);

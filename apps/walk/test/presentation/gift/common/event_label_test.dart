@@ -23,25 +23,21 @@ void main() {
   const wedding = EventType(
     id: BuiltinEventTypes.wedding,
     name: '결혼',
-    isBuiltin: true,
     sortOrder: 0,
   );
   const holiday = EventType(
     id: BuiltinEventTypes.holiday,
     name: '명절',
-    isBuiltin: true,
     sortOrder: 4,
   );
   const funeral = EventType(
     id: BuiltinEventTypes.funeral,
     name: '장례',
-    isBuiltin: true,
     sortOrder: 1,
   );
   const firstBirthday = EventType(
     id: BuiltinEventTypes.firstBirthday,
     name: '돌잔치',
-    isBuiltin: true,
     sortOrder: 3,
   );
   const custom = EventType(id: 'c', name: '집들이', sortOrder: 9);
