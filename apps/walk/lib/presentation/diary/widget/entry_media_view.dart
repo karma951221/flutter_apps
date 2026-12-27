@@ -105,6 +105,9 @@ class _Missing extends StatelessWidget {
 class MediaPager extends StatefulWidget {
   const MediaPager({required this.media, this.fit = BoxFit.cover, super.key});
 
+  /// 피드 카드 · 상세에서 미디어 칸의 가로세로 비(인스타 세로 사진).
+  static const feedAspect = 4 / 5;
+
   final List<EntryMedia> media;
   final BoxFit fit;
 
