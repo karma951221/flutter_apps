@@ -72,6 +72,31 @@ void main() {
     expect(find.text('앱 정보'), findsOneWidget);
   });
 
+  testWidgets('앱 색: 색마다 이름 있는 동그라미, 고른 것에 체크, 누르면 바뀐다', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    for (final p in AppPalette.values) {
+      expect(row('palette-${p.name}'), findsOneWidget);
+      expect(
+        tester.getSize(row('palette-${p.name}')).shortestSide,
+        greaterThanOrEqualTo(48),
+      );
+    }
+    Finder check(String name) => find.descendant(
+      of: row('palette-$name'),
+      matching: find.byIcon(Icons.check),
+    );
+    expect(check('green'), findsOneWidget);
+    expect(find.bySemanticsLabel('보라'), findsOneWidget);
+
+    await tester.tap(row('palette-violet'));
+    await tester.pumpAndSettle();
+    expect(h.palette.state, AppPalette.violet);
+    expect(check('violet'), findsOneWidget);
+    expect(check('green'), findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('프로필이 없으면 "프로필 만들기", 있으면 이름 · 소개', (tester) async {
     await pump(tester);
     expect(find.text('프로필 만들기'), findsOneWidget);

@@ -1,6 +1,7 @@
 import '../support/schedule_fakes.dart';
 import '../support/fake_profile_repository.dart';
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
@@ -43,6 +44,7 @@ import 'package:walk/presentation/chat/attachment/chat_file_picker.dart';
 import 'package:walk/presentation/lock/media_pick_guard.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
 import 'package:walk/presentation/shell/page/main_shell_page.dart';
+import 'package:walk/presentation/theme/walk_theme.dart';
 import 'package:walk/domain/chat/attachment/attachment_loader.dart';
 import 'package:walk/domain/chat/workspace/workspace.dart';
 import '../support/unused_chat_attachments.dart';
@@ -245,6 +247,94 @@ void main() {
       final context = tester.element(find.byType(MainShellPage));
       expect(Theme.of(context).brightness, Brightness.dark);
 
+      await tester.pumpAndSettle();
+    });
+
+    /// 셸 화면의 지금 색.
+    ColorScheme scheme(WidgetTester tester) => Theme.of(
+      tester.element(find.byType(MainShellPage, skipOffstage: false)),
+    ).colorScheme;
+
+    Future<void> openSettings(WidgetTester tester) async {
+      when(() => settings.save(any())).thenAnswer((_) async {});
+      await tester.pumpWidget(const WalkApp());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          AppLocalizations.of(
+            tester.element(find.byType(MainShellPage)),
+          ).walkShellTabSettings,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// [key] 를 누르고 전환 중간 색이 처음 · 끝 사이인지 본다(한 번에 바뀌면 번쩍인다).
+    Future<void> expectGradual(WidgetTester tester, Key key) async {
+      final before = scheme(tester);
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(key));
+      await tester.pump();
+      expect(scheme(tester).surface, before.surface);
+      await tester.pump(AppMotion.long ~/ 2);
+      final middle = scheme(tester);
+      await tester.pumpAndSettle();
+      final after = scheme(tester);
+      expect(middle.primary, isNot(before.primary));
+      expect(middle.primary, isNot(after.primary));
+      expect(middle.surface, isNot(after.surface));
+      expect(after.primary, isNot(before.primary));
+    }
+
+    testWidgets('앱 색을 고르면 서서히 바뀐다', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      when(settings.load).thenReturn(const AppSettings());
+      await openSettings(tester);
+      await expectGradual(tester, const Key('settings-palette-orange'));
+      expect(
+        scheme(tester).primary,
+        WalkTheme.light(AppPalette.orange).colorScheme.primary,
+      );
+    });
+
+    testWidgets('라이트 ↔ 다크도 같은 속도로 서서히 바뀐다', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      when(settings.load).thenReturn(const AppSettings());
+      await openSettings(tester);
+      await expectGradual(tester, const Key('settings-theme-dark'));
+    });
+
+    testWidgets("'애니메이션 줄이기'면 바로 바뀐다", (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      when(settings.load).thenReturn(const AppSettings());
+      await openSettings(tester);
+      await tester.tap(find.byKey(const Key('settings-theme-dark')));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        scheme(tester).surface,
+        WalkTheme.dark(AppPalette.green).colorScheme.surface,
+      );
+    });
+
+    testWidgets('저장된 앱 색으로 첫 프레임부터 뜬다', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      when(
+        settings.load,
+      ).thenReturn(const AppSettings(palette: AppPalette.blue));
+      await tester.pumpWidget(const WalkApp());
+      expect(
+        scheme(tester).primary,
+        WalkTheme.light(AppPalette.blue).colorScheme.primary,
+      );
       await tester.pumpAndSettle();
     });
 

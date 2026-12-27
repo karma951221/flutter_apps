@@ -8518,4 +8518,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get walkGalleryVideo => '動画';
+
+  @override
+  String get walkSettingsPalette => 'アプリの色';
+
+  @override
+  String get walkPaletteGreen => 'グリーン';
+
+  @override
+  String get walkPaletteBlue => 'ブルー';
+
+  @override
+  String get walkPaletteIndigo => 'インディゴ';
+
+  @override
+  String get walkPaletteViolet => 'バイオレット';
+
+  @override
+  String get walkPalettePink => 'ピンク';
+
+  @override
+  String get walkPaletteRed => 'レッド';
+
+  @override
+  String get walkPaletteOrange => 'オレンジ';
+
+  @override
+  String get walkPaletteGraphite => 'グラファイト';
 }

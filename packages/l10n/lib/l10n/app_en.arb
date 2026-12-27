@@ -2591,5 +2591,14 @@
   "walkGalleryOpenSettings": "Open settings",
   "walkGalleryUseSystem": "Pick with another app",
   "walkGalleryPhoto": "Photo",
-  "walkGalleryVideo": "Video"
+  "walkGalleryVideo": "Video",
+  "walkSettingsPalette": "App color",
+  "walkPaletteGreen": "Green",
+  "walkPaletteBlue": "Blue",
+  "walkPaletteIndigo": "Indigo",
+  "walkPaletteViolet": "Violet",
+  "walkPalettePink": "Pink",
+  "walkPaletteRed": "Red",
+  "walkPaletteOrange": "Orange",
+  "walkPaletteGraphite": "Graphite"
 }

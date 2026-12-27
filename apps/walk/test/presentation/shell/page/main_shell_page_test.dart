@@ -111,6 +111,7 @@ import 'package:walk/presentation/schedule/page/event_editor_page.dart';
 import 'package:walk/presentation/schedule/page/schedule_page.dart';
 import 'package:walk/presentation/schedule/widget/month_cell.dart';
 import 'package:walk/presentation/schedule/widget/schedule_new_event_button.dart';
+import 'package:walk/presentation/settings/cubit/app_palette_cubit.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/map/map_open_requests.dart';
 import 'package:walk/domain/diary/entity/story.dart';
@@ -430,12 +431,15 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final theme = ThemeCubit(settings);
     addTearDown(theme.close);
+    final palette = AppPaletteCubit(settings);
+    addTearDown(palette.close);
     final goal = StepGoalCubit(settings);
     addTearDown(goal.close);
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
           BlocProvider.value(value: theme),
+          BlocProvider.value(value: palette),
           BlocProvider.value(value: goal),
         ],
         child: MaterialApp(

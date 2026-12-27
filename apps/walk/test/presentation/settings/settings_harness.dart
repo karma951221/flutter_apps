@@ -49,6 +49,7 @@ import 'package:walk/presentation/settings/cubit/connection_status_cubit.dart';
 import 'package:walk/presentation/settings/cubit/diary_settings_cubit.dart';
 import 'package:walk/presentation/settings/cubit/holiday_settings_cubit.dart';
 import 'package:walk/presentation/settings/cubit/settings_permissions_cubit.dart';
+import 'package:walk/presentation/settings/cubit/app_palette_cubit.dart';
 import 'package:walk/presentation/settings/cubit/theme_cubit.dart';
 import 'package:walk/presentation/walk/cubit/step_goal_cubit.dart';
 
@@ -127,6 +128,7 @@ class SettingsHarness {
   late FakeMapStylePreferences mapStylePrefs;
   late SettingsPermissionsCubit permissions;
   late ThemeCubit theme;
+  late AppPaletteCubit palette;
   late StepGoalCubit goal;
   late HolidaySettingsCubit holiday;
   late DiaryLockCubit diaryLock;
@@ -217,6 +219,7 @@ class SettingsHarness {
       walk,
     );
     theme = ThemeCubit(settings);
+    palette = AppPaletteCubit(settings);
     goal = StepGoalCubit(settings);
     when(holidayAccess.check).thenAnswer((_) async => PermissionStatus.denied);
     when(alarms.sync).thenAnswer((_) async {});
@@ -243,6 +246,7 @@ class SettingsHarness {
   Future<void> tearDown() async {
     await permissions.close();
     await theme.close();
+    await palette.close();
     await goal.close();
     await holiday.close();
     await diaryLock.close();
@@ -269,6 +273,7 @@ class SettingsHarness {
       MultiBlocProvider(
         providers: [
           BlocProvider.value(value: theme),
+          BlocProvider.value(value: palette),
           BlocProvider.value(value: goal),
         ],
         child: MaterialApp(

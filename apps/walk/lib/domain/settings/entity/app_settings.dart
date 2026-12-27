@@ -8,10 +8,16 @@ part 'app_settings.freezed.dart';
 /// 화면 테마 선택. Flutter `ThemeMode` 와 같은 뜻이지만 domain 이 Flutter 에 기대지 않게 따로 둔다.
 enum AppThemeMode { system, light, dark }
 
+/// 앱 색 프리셋. 실제 색은 presentation 의 `AppPaletteSeed` 가 정한다. 이름이 저장 값이라 바꾸지 않는다.
+enum AppPalette { green, blue, indigo, violet, pink, red, orange, graphite }
+
 @freezed
 class AppSettings with _$AppSettings {
   @override
   final AppThemeMode themeMode;
+
+  @override
+  final AppPalette palette;
 
   /// 하루 걸음 목표.
   @override
@@ -31,6 +37,7 @@ class AppSettings with _$AppSettings {
 
   const AppSettings({
     this.themeMode = AppThemeMode.system,
+    this.palette = AppPalette.green,
     this.stepGoal = StepGoal.defaultSteps,
     this.goalCelebratedOn,
     this.holidayReminder = true,

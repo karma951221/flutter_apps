@@ -8533,4 +8533,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get walkGalleryVideo => '영상';
+
+  @override
+  String get walkSettingsPalette => '앱 색';
+
+  @override
+  String get walkPaletteGreen => '초록';
+
+  @override
+  String get walkPaletteBlue => '파랑';
+
+  @override
+  String get walkPaletteIndigo => '남색';
+
+  @override
+  String get walkPaletteViolet => '보라';
+
+  @override
+  String get walkPalettePink => '분홍';
+
+  @override
+  String get walkPaletteRed => '빨강';
+
+  @override
+  String get walkPaletteOrange => '주황';
+
+  @override
+  String get walkPaletteGraphite => '먹색';
 }

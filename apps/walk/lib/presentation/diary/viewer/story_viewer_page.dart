@@ -598,7 +598,7 @@ class _StoryViewerPageState extends State<StoryViewerPage>
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: WalkTheme.dark(),
+    data: WalkTheme.darkOf(context),
     child: Builder(
       builder: (context) {
         final colors = Theme.of(context).colorScheme;

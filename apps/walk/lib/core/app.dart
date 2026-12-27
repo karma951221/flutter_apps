@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:l10n/l10n.dart';
@@ -6,6 +7,7 @@ import 'package:l10n/l10n.dart';
 import '../domain/settings/entity/app_settings.dart';
 import '../domain/settings/repository/settings_repository.dart';
 import '../presentation/alarm/page/alarm_ringing_page.dart';
+import '../presentation/settings/cubit/app_palette_cubit.dart';
 import '../presentation/settings/cubit/theme_cubit.dart';
 import '../presentation/shell/page/main_shell_page.dart';
 import '../presentation/theme/walk_theme.dart';
@@ -25,6 +27,7 @@ class WalkApp extends StatefulWidget {
 
 class _WalkAppState extends State<WalkApp> {
   late final _theme = ThemeCubit(getIt<SettingsRepository>());
+  late final _palette = AppPaletteCubit(getIt<SettingsRepository>());
   late final _goal = StepGoalCubit(getIt<SettingsRepository>());
   late final _ringListener = AlarmRingListener(
     navigatorKey: walkNavigatorKey,
@@ -46,6 +49,7 @@ class _WalkAppState extends State<WalkApp> {
   void dispose() {
     _ringListener.dispose();
     _theme.close();
+    _palette.close();
     _goal.close();
     super.dispose();
   }
@@ -55,22 +59,34 @@ class _WalkAppState extends State<WalkApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _theme),
+        BlocProvider.value(value: _palette),
         BlocProvider.value(value: _goal),
       ],
-      child: BlocBuilder<ThemeCubit, AppThemeMode>(
-        builder: (context, mode) => MaterialApp(
-          navigatorKey: walkNavigatorKey,
-          navigatorObservers: [appRouteObserver],
-          onGenerateTitle: (context) =>
-              AppLocalizations.of(context).walkAppTitle,
-          theme: WalkTheme.light(),
-          darkTheme: WalkTheme.dark(),
-          themeMode: themeModeOf(mode),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          debugShowCheckedModeBanner: false,
-          home: const MainShellPage(),
-        ),
+      child: Builder(
+        builder: (context) {
+          final mode = context.watch<ThemeCubit>().state;
+          final palette = context.watch<AppPaletteCubit>().state;
+          return MaterialApp(
+            navigatorKey: walkNavigatorKey,
+            navigatorObservers: [appRouteObserver],
+            onGenerateTitle: (context) =>
+                AppLocalizations.of(context).walkAppTitle,
+            theme: WalkTheme.light(palette),
+            darkTheme: WalkTheme.dark(palette),
+            themeMode: themeModeOf(mode),
+            // 앱 색 · 라이트 ↔ 다크 모두 이 전환을 탄다.
+            themeAnimationStyle: AppMotion.enabled(context)
+                ? const AnimationStyle(
+                    duration: AppMotion.long,
+                    curve: AppMotion.recolor,
+                  )
+                : AnimationStyle.noAnimation,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            debugShowCheckedModeBanner: false,
+            home: const MainShellPage(),
+          );
+        },
       ),
     );
   }

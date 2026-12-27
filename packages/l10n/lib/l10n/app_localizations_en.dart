@@ -9307,4 +9307,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walkGalleryVideo => 'Video';
+
+  @override
+  String get walkSettingsPalette => 'App color';
+
+  @override
+  String get walkPaletteGreen => 'Green';
+
+  @override
+  String get walkPaletteBlue => 'Blue';
+
+  @override
+  String get walkPaletteIndigo => 'Indigo';
+
+  @override
+  String get walkPaletteViolet => 'Violet';
+
+  @override
+  String get walkPalettePink => 'Pink';
+
+  @override
+  String get walkPaletteRed => 'Red';
+
+  @override
+  String get walkPaletteOrange => 'Orange';
+
+  @override
+  String get walkPaletteGraphite => 'Graphite';
 }

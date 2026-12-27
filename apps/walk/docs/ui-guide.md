@@ -9,6 +9,9 @@
 `WalkTheme`(`lib/presentation/theme/walk_theme.dart`)이 공유 `AppTheme` 위에 걷기 앱에서만
 컴포넌트 테마를 얹는다. 공유 테마에 넣으면 트레이더 · pawlog 모양이 바뀌기 때문이다.
 
+색은 사용자가 고른 앱 색(`AppPalette`)에서 온다. 화면은 `Theme.of(context).colorScheme` 만 쓰고 특정 색을 가정하지
+않는다. 라이트에서도 늘 어두운 자리는 `WalkTheme.darkOf(context)` 를 쓴다.
+
 | 컴포넌트 | 값 |
 |---|---|
 | 바텀시트 | 손잡이 켬, 바탕 `surfaceContainerLow`, 위 모서리 `AppRadius.lg`(`appSheetShape`) |

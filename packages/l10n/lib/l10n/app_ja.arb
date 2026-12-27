@@ -2591,5 +2591,14 @@
   "walkGalleryOpenSettings": "設定を開く",
   "walkGalleryUseSystem": "他のアプリで選ぶ",
   "walkGalleryPhoto": "写真",
-  "walkGalleryVideo": "動画"
+  "walkGalleryVideo": "動画",
+  "walkSettingsPalette": "アプリの色",
+  "walkPaletteGreen": "グリーン",
+  "walkPaletteBlue": "ブルー",
+  "walkPaletteIndigo": "インディゴ",
+  "walkPaletteViolet": "バイオレット",
+  "walkPalettePink": "ピンク",
+  "walkPaletteRed": "レッド",
+  "walkPaletteOrange": "オレンジ",
+  "walkPaletteGraphite": "グラファイト"
 }

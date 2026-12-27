@@ -15016,6 +15016,60 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'영상'**
   String get walkGalleryVideo;
+
+  /// 설정 › 화면: 앱 색(primary) 고르기 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 색'**
+  String get walkSettingsPalette;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'초록'**
+  String get walkPaletteGreen;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'파랑'**
+  String get walkPaletteBlue;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'남색'**
+  String get walkPaletteIndigo;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'보라'**
+  String get walkPaletteViolet;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'분홍'**
+  String get walkPalettePink;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'빨강'**
+  String get walkPaletteRed;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'주황'**
+  String get walkPaletteOrange;
+
+  /// 앱 색 프리셋 이름(스크린리더 · 툴팁)
+  ///
+  /// In ko, this message translates to:
+  /// **'먹색'**
+  String get walkPaletteGraphite;
 }
 
 class _AppLocalizationsDelegate

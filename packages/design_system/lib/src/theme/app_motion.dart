@@ -18,6 +18,9 @@ abstract final class AppMotion {
   /// 대부분의 전환. 빠르게 출발해 부드럽게 멈춘다.
   static const standard = Curves.easeOutCubic;
 
+  /// 화면 전체 색 바꾸기 — 천천히 시작해 천천히 멈춰 번쩍이지 않는다.
+  static const recolor = Curves.easeInOut;
+
   /// 살짝 넘쳤다 돌아오는 탄성 — 좋아요 아이콘처럼 눌렀다는 손맛이 필요한 곳.
   static const emphasized = Curves.easeOutBack;
 

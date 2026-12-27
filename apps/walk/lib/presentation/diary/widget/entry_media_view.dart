@@ -66,7 +66,7 @@ class _PlayBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 어두운 테마의 글자색이 늘 밝다 — 뷰어처럼 어두운 바탕 위 표시라 그 색을 쓴다.
-    final onDark = WalkTheme.dark().colorScheme.onSurface;
+    final onDark = WalkTheme.darkOf(context).colorScheme.onSurface;
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
