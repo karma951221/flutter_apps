@@ -207,6 +207,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
         tools(ToolsSection.schedule);
       case AiScreen.weather:
         tools(ToolsSection.weather);
+      case AiScreen.gift:
+        tools(ToolsSection.gift);
       case AiScreen.diary:
         log(LogSection.diary);
       case AiScreen.map:
@@ -330,7 +332,8 @@ class _MainShellPageState extends State<MainShellPage> with RouteAware {
                   if (mounted) context.read<ThemeCubit>().reload();
                 case AiActionArea.event ||
                     AiActionArea.todo ||
-                    AiActionArea.diary:
+                    AiActionArea.diary ||
+                    AiActionArea.gift:
                   break; // 저장소 변화를 화면이 스스로 듣는다.
               }
             });

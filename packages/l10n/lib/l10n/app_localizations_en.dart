@@ -4013,7 +4013,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms and wake-up records needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question. When you ask, the AI adds or changes your schedule, to-dos, alarms, diary and more right away — each change shows as a card you can undo, and nothing is deleted until you confirm.';
+    return 'Your questions and the diary entries, photos, location history (names and times of places you stayed), steps, alarms, wake-up records and Give & Take records (names and amounts) needed to answer are sent to the AI you connected ($vendor). Your key stays only in this phone\'s secure storage. Titles and summaries from your wiki are also sent with each question. When you ask, the AI adds or changes your schedule, to-dos, alarms, diary and more right away — each change shows as a card you can undo, and nothing is deleted until you confirm.';
   }
 
   @override
@@ -8472,7 +8472,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AI reads your schedule and to-dos and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
+    return 'AI reads your schedule, to-dos and Give & Take records (names and amounts) and adds or changes them right away when you ask. Each change shows as a card you can undo. Nothing is deleted until you confirm. Content is sent to $vendor.';
   }
 
   @override
@@ -8535,6 +8535,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'alarm_paused': 'Alarms paused',
       'alarm_resumed': 'Alarm pause ended',
       'diary_updated': 'Diary edited',
+      'gift_given': 'Given recorded',
+      'gift_received': 'Received recorded',
+      'gift_updated': 'Give & Take changed',
+      'gift_deleted': 'Give & Take deleted',
       'other': 'Changed',
     });
     return '$_temp0';
@@ -8550,6 +8554,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'alarm_deleted': 'Delete alarm',
       'diary_deleted': 'Move diary to trash',
       'diary_updated': 'Edit diary',
+      'gift_deleted': 'Delete $count Give & Take records',
       'other': 'Confirm',
     });
     return '$_temp0';
@@ -8569,6 +8574,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'event': 'e.g. Dentist tomorrow at 3pm · Yoga every Friday at 7pm',
       'alarm': 'e.g. Weekdays at 7 · Wake me in 30 minutes',
       'diary': 'e.g. Walked by the river today, the sunset was lovely',
+      'gift':
+          'e.g. Gave Minsu 100,000 won for his wedding · Got shoes from Mom for my birthday',
       'other': 'Tell me what to do',
     });
     return '$_temp0';

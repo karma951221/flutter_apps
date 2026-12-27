@@ -101,6 +101,7 @@ const aiActionPrefixes = [
   'walk_',
   'screen_',
   'settings_',
+  'gift_',
 ];
 
 /// 도구 입력에서 라벨용으로 꺼낸 것만. 잘못된 날짜는 null.

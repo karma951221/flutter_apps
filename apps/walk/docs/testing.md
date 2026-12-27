@@ -1139,7 +1139,7 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 
 자동 테스트: `test/domain/schedule/ai_action/{event,todo}_actions_test.dart`(도구 검증 · 저장 · 되돌리기 · 확인 전 미저장) ·
 `test/domain/chat/usecase/chat_session_ai_action_test.dart`(도구 · 시스템 줄 싣기, actionDone · actionConfirm · 취소 · 멈춤 · tool_failed) ·
-`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/presentation/chat/cubit/chat_cubit_ai_action_test.dart`(물어보기 말풍선 카드) · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
+`test/domain/alarm/ai_action/alarm_actions_test.dart` · `test/domain/diary/ai_action/diary_actions_test.dart` · `test/domain/walk/ai_action/walk_actions_test.dart` · `test/domain/ai_action/app_actions_test.dart` · `test/domain/gift/ai_action/gift_actions_test.dart` · `test/presentation/chat/cubit/chat_cubit_ai_action_test.dart`(물어보기 말풍선 카드) · `test/presentation/ai_mode/cubit/ai_mode_cubit_test.dart`(＋ 진입 · 바뀐 기능 알림 포함) · `test/presentation/ai_mode/widget/ai_mode_panel_test.dart`(키 없음 · 동의 · 카드 · 되돌리기 · 360dp 글자 1.3배 ko/en/ja).
 
 | # | 할 일 | 기대 |
 |---|---|---|
@@ -1167,6 +1167,11 @@ sync 까지 위젯에 없다(알고 둔 한계, 웨이브 4 스펙 C5).
 | AM-23 | "이번 주말 알람 다 쉬어 줘" → "쉬는 거 취소해" | 알람 탭에 쉬는 기간 띠가 곧바로 보이고 그 날 울림이 빠진다. 취소하면 띠가 사라진다 |
 | AM-24 | ✨ → 빈 칸의 마이크 → 처음엔 마이크 권한 → "내일 세 시 치과 넣어 줘" | 듣는 중 안내, 말을 멈추면 칸에 적힘(자동 전송 없음) → 보내면 일정 추가 카드. 권한 거절 · 음성 인식 앱 없음이면 안내 한 줄 |
 | AM-25 | 기록 탭에서 탭바 가운데 ✨ → 줄의 [대화 기록 · 전체 화면] → 뒤로가기 | 줄이 열려도 기록 탭 그대로. 전체 화면(물어보기)에선 ✨ 칸이 채워지고 대화 기록 · 위키 메뉴가 있다. 뒤로가기면 기록 탭 |
+| AM-26 | 도구 › 주고받기 ＋ → "민수 결혼식에 10만 원 냈어" | AI 모드가 주고받기 예시로 열림 → "준 것 적음 · 민수 · ₩100,000" 카드 · 목록에 바로 보임 → [되돌리기]면 기록과 새 사람이 사라짐 |
+| AM-27 | "김민수"가 있을 때 "민수한테 5만 원 받았어" | 같은 사람인지 묻고, 답하면 그 사람에게 적힘(새 사람을 만들지 않음) |
+| AM-28 | "올해 경조사비 얼마 냈어?" · "엄마한테 받은 거 뭐야?" | 앱 화면의 합계와 같은 금액 · 기록을 말함 |
+| AM-29 | "아까 민수 거 15만 원으로 고쳐 줘" → "그거 지워 줘" | 고침 카드 → 확인 카드에서 [지우기]를 눌러야 지워짐 |
+| AM-30 | 이전 판에서 동의한 채 업데이트 → ✨ | 주고받기 기록이 적힌 동의를 한 번 다시 물음 |
 
 ## 할 일 기기 시나리오 — 대기
 

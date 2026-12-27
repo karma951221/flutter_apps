@@ -152,6 +152,7 @@ class AiModeCubit extends Cubit<AiModeState> {
             AiModeEntry.event => '새 일정 ＋ 로 열었다',
             AiModeEntry.alarm => '새 알람 ＋ 로 열었다',
             AiModeEntry.diary => '새 일기 ＋ 로 열었다',
+            AiModeEntry.gift => '주고받기 새 기록 ＋ 로 열었다',
           },
     ];
     final prompt = where.isEmpty

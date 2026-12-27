@@ -6827,7 +6827,7 @@ abstract class AppLocalizations {
   /// 채팅 탭: 전송 동의 안내 — 연결한 벤더 이름
   ///
   /// In ko, this message translates to:
-  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.'**
+  /// **'질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록 · 주고받기 기록(사람 이름 · 금액)이 연결한 AI({vendor})로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.'**
   String walkChatConsentNotice(String vendor);
 
   /// 채팅 탭: 전송 안내 동의 버튼
@@ -13826,7 +13826,7 @@ abstract class AppLocalizations {
   /// AI 모드: 처음 켤 때 동의 안내
   ///
   /// In ko, this message translates to:
-  /// **'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
+  /// **'AI 가 일정 · 할 일과 주고받기 기록(사람 이름 · 금액)을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 {vendor} 로 보내져요.'**
   String walkAiModeConsent(String vendor);
 
   /// AI 모드: 동의 버튼
@@ -13898,13 +13898,13 @@ abstract class AppLocalizations {
   /// AI 모드 결과 카드: 기능_동사 라벨
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} settings_updated{화면 테마 바꿈} alarm_paused{알람 쉬기} alarm_resumed{알람 쉬기 끝} diary_updated{일기 고침} other{바꿈}}'**
+  /// **'{action, select, event_created{일정 추가} event_updated{일정 고침} event_moved{일정 옮김} event_deleted{일정 지움} todo_created{할 일 추가} todo_updated{할 일 고침} todo_completed{할 일 끝냄} todo_reopened{할 일 되살림} todo_deleted{할 일 지움} alarm_created{알람 추가} alarm_updated{알람 고침} alarm_turnedOn{알람 켬} alarm_turnedOff{알람 끔} alarm_skipped{다음 알람 건너뜀} alarm_deleted{알람 지움} diary_created{일기 올림} diary_deleted{일기 휴지통으로} walk_updated{걸음 목표 바꿈} settings_updated{화면 테마 바꿈} alarm_paused{알람 쉬기} alarm_resumed{알람 쉬기 끝} diary_updated{일기 고침} gift_given{준 것 적음} gift_received{받은 것 적음} gift_updated{주고받기 고침} gift_deleted{주고받기 지움} other{바꿈}}'**
   String walkAiModeAction(String action);
 
   /// AI 모드 확인 카드: 머리
   ///
   /// In ko, this message translates to:
-  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} diary_deleted{일기 휴지통으로 보내기} diary_updated{일기 고치기} other{확인}}'**
+  /// **'{action, select, event_deleted{일정 지우기} event_updated{반복 일정 고치기} event_moved{반복 일정 옮기기} todo_deleted{할 일 {count}개 지우기} alarm_deleted{알람 지우기} diary_deleted{일기 휴지통으로 보내기} diary_updated{일기 고치기} gift_deleted{주고받기 기록 {count}개 지우기} other{확인}}'**
   String walkAiModeConfirmTitle(String action, int count);
 
   /// AI 모드 결과 카드: 여러 개를 한 번에 넣었을 때
@@ -13922,7 +13922,7 @@ abstract class AppLocalizations {
   /// AI 모드: ＋ 로 열었을 때 기능별 예시 한 줄
   ///
   /// In ko, this message translates to:
-  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} other{시킬 일을 적어 주세요}}'**
+  /// **'{entry, select, event{예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가} alarm{예: 평일 7시 기상 · 30분 뒤 깨워 줘} diary{예: 오늘 한강에서 걸었는데 노을이 예뻤어} gift{예: 민수 결혼식에 10만 원 냈어 · 엄마한테 생일 선물로 신발 받았어} other{시킬 일을 적어 주세요}}'**
   String walkAiModeEntryExample(String entry);
 
   /// AI 모드: 마이크 버튼 툴팁

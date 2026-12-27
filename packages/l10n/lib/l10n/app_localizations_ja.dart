@@ -3689,7 +3689,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。';
+    return '質問と、回答に必要な日記・写真・位置記録（滞在した場所の名前・時間）・歩数・アラーム・起床記録・やりとりの記録（名前・金額）が接続した AI（$vendor）に送信されます。キーはこの端末の安全な保管領域にだけ保存されます。整理したWikiのタイトル・要約も質問ごとに送信されます。頼むとAIが予定・ToDo・アラーム・日記などをすぐ追加・変更します。したことはカードで表示されて元に戻せ、削除は確認してからだけです。';
   }
 
   @override
@@ -7792,7 +7792,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AIが予定・ToDoを読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
+    return 'AIが予定・ToDoとやりとりの記録（名前・金額）を読み、頼んだとおりにすぐ追加・変更します。したことはカードで表示され、元に戻せます。削除は確認してからだけです。内容は$vendorに送信されます。';
   }
 
   @override
@@ -7855,6 +7855,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'alarm_paused': 'アラームを休止',
       'alarm_resumed': 'アラーム休止を終了',
       'diary_updated': '日記を修正',
+      'gift_given': 'あげたものを記録',
+      'gift_received': 'もらったものを記録',
+      'gift_updated': 'やりとりを変更',
+      'gift_deleted': 'やりとりを削除',
       'other': '変更',
     });
     return '$_temp0';
@@ -7870,6 +7874,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'alarm_deleted': 'アラームを削除',
       'diary_deleted': '日記をゴミ箱へ移動',
       'diary_updated': '日記を修正',
+      'gift_deleted': 'やりとりの記録を$count件削除',
       'other': '確認',
     });
     return '$_temp0';
@@ -7889,6 +7894,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'event': '例: 明日15時に歯医者・毎週金曜19時にヨガ',
       'alarm': '例: 平日7時に起床・30分後に起こして',
       'diary': '例: 今日は川沿いを歩いた、夕焼けがきれいだった',
+      'gift': '例: ミンスの結婚式に10万ウォン包んだ・母から誕生日に靴をもらった',
       'other': 'してほしいことを入力',
     });
     return '$_temp0';

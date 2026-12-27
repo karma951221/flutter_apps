@@ -3692,7 +3692,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkChatConsentNotice(String vendor) {
-    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
+    return '질문과, 답에 필요한 일기 · 사진 · 위치 기록(머문 곳 이름 · 시간) · 걸음 · 알람 · 기상 기록 · 주고받기 기록(사람 이름 · 금액)이 연결한 AI($vendor)로 전송돼요. 키는 이 폰의 보안 저장소에만 있어요. 정리해 둔 위키의 제목 · 요약도 질문마다 함께 보내져요. 시키면 AI 가 일정 · 할 일 · 알람 · 일기 등을 바로 만들고 바꿔요 — 한 일은 카드로 보이고 되돌릴 수 있으며, 지우기는 확인한 뒤에만 해요.';
   }
 
   @override
@@ -7807,7 +7807,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String walkAiModeConsent(String vendor) {
-    return 'AI 가 일정 · 할 일을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
+    return 'AI 가 일정 · 할 일과 주고받기 기록(사람 이름 · 금액)을 읽고, 시키는 대로 바로 넣고 고쳐요. 한 일은 카드로 보이고 되돌릴 수 있어요. 지우기는 확인한 뒤에만 해요. 내용은 $vendor 로 보내져요.';
   }
 
   @override
@@ -7870,6 +7870,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'alarm_paused': '알람 쉬기',
       'alarm_resumed': '알람 쉬기 끝',
       'diary_updated': '일기 고침',
+      'gift_given': '준 것 적음',
+      'gift_received': '받은 것 적음',
+      'gift_updated': '주고받기 고침',
+      'gift_deleted': '주고받기 지움',
       'other': '바꿈',
     });
     return '$_temp0';
@@ -7885,6 +7889,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'alarm_deleted': '알람 지우기',
       'diary_deleted': '일기 휴지통으로 보내기',
       'diary_updated': '일기 고치기',
+      'gift_deleted': '주고받기 기록 $count개 지우기',
       'other': '확인',
     });
     return '$_temp0';
@@ -7904,6 +7909,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'event': '예: 내일 오후 3시 치과 · 금요일마다 저녁 7시 요가',
       'alarm': '예: 평일 7시 기상 · 30분 뒤 깨워 줘',
       'diary': '예: 오늘 한강에서 걸었는데 노을이 예뻤어',
+      'gift': '예: 민수 결혼식에 10만 원 냈어 · 엄마한테 생일 선물로 신발 받았어',
       'other': '시킬 일을 적어 주세요',
     });
     return '$_temp0';

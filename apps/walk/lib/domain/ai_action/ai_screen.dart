@@ -19,6 +19,7 @@ enum AiScreen {
   mapSettings,
   chatSettings,
   backup,
+  gift,
 }
 
 /// `screen_open` 이 낸 화면 열기 요청. 셸이 듣는다(도메인은 화면을 모른다).

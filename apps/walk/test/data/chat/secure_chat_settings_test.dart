@@ -465,10 +465,19 @@ void main() {
       expect(SecureChatSettings(secure, oldPrefs).consentedVendor, isNull);
     });
 
-    test('setConsented 는 지금 범위 버전(3)을 함께 쓴다', () async {
+    test('범위 버전 3(주고받기 이전)도 다시 받는다', () async {
+      SharedPreferences.setMockInitialValues({
+        'chat.consentedVendor': 'anthropic',
+        'chat.consentScope': 3,
+      });
+      final oldPrefs = await SharedPreferences.getInstance();
+      expect(SecureChatSettings(secure, oldPrefs).consentedVendor, isNull);
+    });
+
+    test('setConsented 는 지금 범위 버전(4)을 함께 쓴다', () async {
       await settings.setConsented(ChatVendor.anthropic);
-      expect(prefs.getInt('chat.consentScope'), 3);
-      expect(SecureChatSettings.consentScope, 3);
+      expect(prefs.getInt('chat.consentScope'), 4);
+      expect(SecureChatSettings.consentScope, 4);
     });
 
     test('옛 chat.consented 가 false 면 동의 없음으로 보고 지운다', () async {

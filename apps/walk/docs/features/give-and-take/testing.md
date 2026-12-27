@@ -18,6 +18,7 @@ flutter test test/domain/gift test/data/gift test/presentation/gift test/data/ba
 | `domain/gift/ledger/policy/comparison_test.dart` | 결혼 한 줄 · 생일 · 명절 연도별 · 반대쪽 최근 두 건 |
 | `domain/gift/ledger/usecase/ledger_use_case_test.dart` | 한 트랜잭션 저장 · 실패하면 아무것도 안 남음 · 빈 행사 지우기 · 사람 지우기 · 사용자 유형 |
 | `domain/gift/ledger/export/ledger_csv_test.dart` | BOM · CRLF · 열 순서 · 따옴표 · 수식 막기 · 맨 앞 0 · 파일 이름 |
+| `domain/gift/ai_action/gift_actions_test.dart` | AI 도구 — 거르기 · 합계 · 비슷한 이름 · 동명이인 · 되돌리기 · 확인 전 미삭제 · 전화번호 안 보냄 |
 | `domain/gift/person/` | 전화번호 맞추기 · 연락처 맞추기 · 사람 저장 · 찾기 |
 | `domain/gift/common/calendar_date_test.dart` | 날짜 변환 · 비교 |
 | `data/gift/database/gift_database_test.dart` | 기본 유형 여섯 · check · 외래 키 · 스키마 1 → 2 |

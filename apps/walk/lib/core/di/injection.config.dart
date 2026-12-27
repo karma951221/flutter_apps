@@ -226,6 +226,7 @@ import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
+import '../../domain/gift/ai_action/gift_actions.dart' as _i1027;
 import '../../domain/gift/ledger/export/ledger_csv.dart' as _i923;
 import '../../domain/gift/ledger/repository/last_event_type_store.dart'
     as _i1009;
@@ -1016,6 +1017,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i933.AlarmPermissions>(),
       ),
     );
+    gh.lazySingleton<_i1027.GiftActions>(
+      () => _i1027.GiftActions(gh<_i754.LedgerUseCase>(), gh<_i494.Clock>()),
+    );
     gh.lazySingleton<_i283.WeatherLocator>(
       () => _i1033.WeatherLocationSource(
         gh<_i645.LocationAccess>(),
@@ -1326,6 +1330,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1041.BackupFiles>(),
       ),
     );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(
+        gh<_i723.EventActions>(),
+        gh<_i840.TodoActions>(),
+        gh<_i407.AlarmActions>(),
+        gh<_i756.DiaryActions>(),
+        gh<_i84.WalkActions>(),
+        gh<_i569.AppActions>(),
+        gh<_i1027.GiftActions>(),
+      ),
+    );
     gh.factory<_i245.TransitCubit>(
       () => _i245.TransitCubit(
         gh<_i510.FindTransitRoutes>(),
@@ -1397,16 +1412,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i625.BackupPreferences>(),
         gh<_i494.Clock>(),
         gh<_i488.MediaPickGuard>(),
-      ),
-    );
-    gh.lazySingleton<_i286.AiActions>(
-      () => _i286.AiActions(
-        gh<_i723.EventActions>(),
-        gh<_i840.TodoActions>(),
-        gh<_i407.AlarmActions>(),
-        gh<_i756.DiaryActions>(),
-        gh<_i84.WalkActions>(),
-        gh<_i569.AppActions>(),
       ),
     );
     gh.lazySingleton<_i913.DiaryMemorizer>(
