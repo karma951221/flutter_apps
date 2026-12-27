@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:walk/domain/ai_action/ai_action.dart';
-import 'package:walk/domain/ai_action/speech_input.dart';
 import 'package:walk/domain/chat/chat_vendor.dart';
 import 'package:walk/domain/chat/usecase/chat_model_choice.dart';
 import 'package:walk/domain/chat/usecase/chat_session.dart';
@@ -14,38 +13,12 @@ import 'package:walk/presentation/ai_mode/cubit/ai_mode_state.dart';
 import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
 
 import '../../../support/fake_chat_settings.dart';
+import '../../../support/fake_speech_input.dart';
 import '../../schedule/schedule_test_app.dart';
 
 class _Session extends Mock implements ChatSession {}
 
 class _Choice extends Mock implements ChatModelChoice {}
-
-/// 정해 둔 말을 돌려주는 말로 하기.
-class _Speech implements SpeechInput {
-  bool available = true;
-  int starts = 0;
-  int stops = 0;
-  void Function(String, bool)? onWords;
-  void Function()? onEnd;
-
-  @override
-  Future<bool> start({
-    required void Function(String words, bool done) onWords,
-    required void Function() onEnd,
-  }) async {
-    starts++;
-    if (!available) return false;
-    this.onWords = onWords;
-    this.onEnd = onEnd;
-    return true;
-  }
-
-  @override
-  Future<void> stop() async {
-    stops++;
-    onEnd?.call();
-  }
-}
 
 void main() {
   late _Session session;
@@ -297,7 +270,7 @@ void main() {
   });
 
   group('말로 하기', () {
-    late _Speech speech;
+    late FakeSpeechInput speech;
 
     Future<void> pumpWithSpeech(WidgetTester tester) async {
       await cubit.open();
@@ -317,7 +290,7 @@ void main() {
       );
     }
 
-    setUp(() => speech = _Speech());
+    setUp(() => speech = FakeSpeechInput());
 
     testWidgets('칸이 비면 마이크 — 들은 말이 칸에 적히고, 보내기는 사람이', (tester) async {
       await pumpWithSpeech(tester);

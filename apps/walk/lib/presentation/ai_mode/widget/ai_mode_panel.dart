@@ -9,6 +9,7 @@ import '../../../domain/ai_action/speech_input.dart';
 import '../../ai_fill/ai_fill_openers.dart';
 import '../../chat/widget/chat_failure_text.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
+import '../../common/speech_typing.dart';
 import '../cubit/ai_mode_cubit.dart';
 import '../cubit/ai_mode_state.dart';
 import 'ai_mode_card_view.dart';
@@ -47,55 +48,22 @@ class _AiModePanelState extends State<AiModePanel> {
   final _focus = FocusNode();
   final _scroll = ScrollController();
 
-  /// 듣는 중인가.
-  bool _listening = false;
+  /// 말로 하기. [AiModePanel.speech] 가 없으면 null.
+  late final SpeechTyping? _speech = switch (widget.speech) {
+    final speech? => SpeechTyping(
+      speech,
+      _input,
+      maxLength: AiModeCubit.maxQuestionLength,
+    )..addListener(() => setState(() {})),
+    null => null,
+  };
 
-  /// 말로 하기를 시작하지 못했다(권한 거절 · 인식기 없음) — 입력 줄 아래 한 줄로 알린다.
-  bool _speechFailed = false;
-
-  /// 듣기를 시작하기 전 입력 칸의 글 — 알아들은 말을 그 뒤에 붙인다.
-  String _beforeSpeech = '';
-
-  Future<void> _toggleSpeech() async {
-    final speech = widget.speech;
-    if (speech == null) return;
-    if (_listening) {
-      await speech.stop();
-      return;
-    }
-    _beforeSpeech = _input.text.trim();
-    setState(() {
-      _listening = true;
-      _speechFailed = false;
-    });
-    final started = await speech.start(
-      onWords: (words, _) {
-        if (!mounted) return;
-        final spoken = _beforeSpeech.isEmpty ? words : '$_beforeSpeech $words';
-        // 칸에 직접 넣는 값은 maxLength 를 거치지 않는다.
-        final text = spoken.characters
-            .take(AiModeCubit.maxQuestionLength)
-            .toString();
-        _input.value = TextEditingValue(
-          text: text,
-          selection: TextSelection.collapsed(offset: text.length),
-        );
-      },
-      onEnd: () {
-        if (mounted) setState(() => _listening = false);
-      },
-    );
-    if (!started && mounted) {
-      setState(() {
-        _listening = false;
-        _speechFailed = true;
-      });
-    }
-  }
+  bool get _listening => _speech?.listening ?? false;
+  bool get _speechFailed => _speech?.failed ?? false;
 
   @override
   void dispose() {
-    if (_listening) unawaited(widget.speech?.stop());
+    _speech?.dispose();
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -105,7 +73,7 @@ class _AiModePanelState extends State<AiModePanel> {
   void _send(AiModeCubit cubit) {
     final text = _input.text;
     if (text.trim().isEmpty) return;
-    if (_listening) unawaited(widget.speech?.stop());
+    unawaited(_speech?.stop());
     cubit.send(text, screen: widget.screen());
     _input.clear();
   }
@@ -280,9 +248,10 @@ class _AiModePanelState extends State<AiModePanel> {
                           onSend: () => _send(cubit),
                           onStop: cubit.stop,
                           listening: _listening,
-                          onSpeech: widget.speech == null
-                              ? null
-                              : () => unawaited(_toggleSpeech()),
+                          onSpeech: switch (_speech) {
+                            final speech? => () => unawaited(speech.toggle()),
+                            null => null,
+                          },
                         ),
                         if (_listening || _speechFailed)
                           Padding(

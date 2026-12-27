@@ -6,6 +6,8 @@ import 'package:walk/domain/chat/attachment/chat_attachment.dart';
 import 'package:walk/presentation/chat/widget/attachment_chip.dart';
 import 'package:walk/presentation/chat/widget/chat_input.dart';
 
+import '../../../support/fake_speech_input.dart';
+
 void main() {
   Widget host(Widget child) => MaterialApp(
     theme: AppTheme.light(),
@@ -346,6 +348,71 @@ void main() {
       expect(button.onPressed, isNull);
       expect(button.tooltip, '한 번에 3개까지 첨부할 수 있어요');
       expect(attached, 0);
+    });
+  });
+
+  group('말로 하기', () {
+    late FakeSpeechInput speech;
+    late List<String> sent;
+
+    setUp(() {
+      speech = FakeSpeechInput();
+      sent = [];
+    });
+
+    Future<void> pump(WidgetTester tester, {bool busy = false}) =>
+        tester.pumpWidget(
+          host(
+            ChatInput(
+              busy: busy,
+              onSend: sent.add,
+              onStop: () {},
+              speech: speech,
+            ),
+          ),
+        );
+
+    testWidgets('비면 마이크, 들은 말은 칸에만 적히고 보내기는 사람이', (tester) async {
+      await pump(tester);
+      expect(find.byIcon(Icons.send), findsNothing);
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pump();
+      expect(find.textContaining('듣는 중'), findsOneWidget);
+
+      speech.onWords!('어제 뭐 했어', true);
+      speech.onEnd!();
+      await tester.pump();
+      expect(find.textContaining('듣는 중'), findsNothing);
+      expect(sent, isEmpty);
+      await tester.tap(find.byIcon(Icons.send));
+      await tester.pump();
+      expect(sent, ['어제 뭐 했어']);
+      expect(find.byTooltip('말로 하기'), findsOneWidget);
+    });
+
+    testWidgets('다시 누르면 멈추고, 시작하지 못하면 알린다', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('듣기 멈추기'));
+      await tester.pump();
+      expect(speech.stops, 1);
+
+      speech.available = false;
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('음성 인식을 쓸 수 없어요'), findsOneWidget);
+    });
+
+    testWidgets('답하는 중에는 멈춤 버튼, 듣는 중에 화면이 닫히면 듣기를 멈춘다', (tester) async {
+      await pump(tester, busy: true);
+      expect(find.byTooltip('말로 하기'), findsNothing);
+      await pump(tester);
+      await tester.tap(find.byTooltip('말로 하기'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      expect(speech.stops, 1);
+      expect(tester.takeException(), isNull);
     });
   });
 }

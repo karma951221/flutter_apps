@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../../domain/ai_action/speech_input.dart';
 import '../../../domain/chat/attachment/chat_attachment.dart';
+import '../../common/speech_typing.dart';
 import 'attachment_chip.dart';
 
 /// 질문 입력칸 + 전송 버튼. [busy](답하는 중)면 전송 자리에 [■ 멈춤] — 입력은 계속 할 수 있다.
@@ -18,6 +22,8 @@ import 'attachment_chip.dart';
 /// [onAttach] 가 있으면 입력칸 바깥 왼쪽에 [＋]. [canAttach] 가 false 면 꺼지고 툴팁이
 /// [attachBlockedReason]. 담긴 [attachments] 는 입력칸 위에 칩(✕ 로 빼기)으로 보이고,
 /// 첨부가 있으면 글이 비어도 보낸다(빈 글 그대로 [onSend]).
+///
+/// [speech] 가 있으면 보낼 것이 없을 때 전송 자리에 마이크(말로 하기). 알아들은 말은 칸에만 적는다.
 class ChatInput extends StatefulWidget {
   const ChatInput({
     required this.busy,
@@ -32,6 +38,7 @@ class ChatInput extends StatefulWidget {
     this.onAttach,
     this.canAttach = true,
     this.attachBlockedReason,
+    this.speech,
     super.key,
   });
 
@@ -65,12 +72,20 @@ class ChatInput extends StatefulWidget {
   /// [canAttach] 가 false 일 때 [＋] 툴팁.
   final String? attachBlockedReason;
 
+  /// 말로 하기. null 이면 마이크가 없다.
+  final SpeechInput? speech;
+
   @override
   State<ChatInput> createState() => _ChatInputState();
 }
 
 class _ChatInputState extends State<ChatInput> {
   final _controller = TextEditingController();
+
+  late final SpeechTyping? _speech = switch (widget.speech) {
+    final speech? => SpeechTyping(speech, _controller),
+    null => null,
+  };
 
   /// 입력칸이 늘어나는 최대 줄 수.
   static const _maxLines = 5;
@@ -105,6 +120,7 @@ class _ChatInputState extends State<ChatInput> {
 
   @override
   void dispose() {
+    _speech?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -115,6 +131,56 @@ class _ChatInputState extends State<ChatInput> {
     if (text.isEmpty && widget.attachments.isEmpty) return;
     widget.onSend(text);
     _controller.clear();
+  }
+
+  Widget _sendOrSpeak(AppLocalizations l10n) {
+    final ready = widget.enabled && !widget.preparing;
+    final speech = _speech;
+    if (speech != null && speech.listening) {
+      return IconButton.filledTonal(
+        icon: const Icon(Icons.mic),
+        tooltip: l10n.walkAiModeStopListening,
+        onPressed: () => unawaited(speech.stop()),
+      );
+    }
+    if (speech != null &&
+        widget.attachments.isEmpty &&
+        _controller.text.trim().isEmpty) {
+      return IconButton(
+        icon: const Icon(Icons.mic_none_outlined),
+        tooltip: l10n.walkAiModeSpeak,
+        onPressed: ready ? () => unawaited(speech.toggle()) : null,
+      );
+    }
+    return IconButton(
+      icon: const Icon(Icons.send),
+      tooltip: l10n.walkChatSend,
+      onPressed: ready ? _submit : null,
+    );
+  }
+
+  /// 듣는 중 · 시작하지 못함을 입력칸 아래 한 줄로.
+  Widget _speechNote(AppLocalizations l10n, SpeechTyping speech) {
+    if (!speech.listening && !speech.failed) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        0,
+      ),
+      child: Text(
+        speech.listening
+            ? l10n.walkAiModeListening
+            : l10n.walkAiModeSpeechUnavailable,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: speech.listening
+              ? theme.colorScheme.primary
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 
   @override
@@ -151,10 +217,9 @@ class _ChatInputState extends State<ChatInput> {
             onPressed: widget.onStop,
           )
         else
-          IconButton(
-            icon: const Icon(Icons.send),
-            tooltip: l10n.walkChatSend,
-            onPressed: widget.enabled && !widget.preparing ? _submit : null,
+          ListenableBuilder(
+            listenable: Listenable.merge([_controller, _speech]),
+            builder: (context, _) => _sendOrSpeak(l10n),
           ),
       ],
     );
@@ -165,35 +230,41 @@ class _ChatInputState extends State<ChatInput> {
         AppSpacing.xs,
         AppSpacing.sm,
       ),
-      child: widget.attachments.isEmpty
+      child: widget.attachments.isEmpty && _speech == null
           ? row
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                if (widget.attachments.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final (i, a) in widget.attachments.indexed)
+                          AttachmentChip.of(
+                            a,
+                            key: ValueKey('pending-attachment-$i'),
+                            onRemove:
+                                onRemove == null ||
+                                    !widget.enabled ||
+                                    widget.preparing
+                                ? null
+                                : () => onRemove(i),
+                          ),
+                      ],
+                    ),
                   ),
-                  child: Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final (i, a) in widget.attachments.indexed)
-                        AttachmentChip.of(
-                          a,
-                          key: ValueKey('pending-attachment-$i'),
-                          onRemove:
-                              onRemove == null ||
-                                  !widget.enabled ||
-                                  widget.preparing
-                              ? null
-                              : () => onRemove(i),
-                        ),
-                    ],
-                  ),
-                ),
                 row,
+                if (_speech case final speech?)
+                  ListenableBuilder(
+                    listenable: speech,
+                    builder: (context, _) => _speechNote(l10n, speech),
+                  ),
               ],
             ),
     );
