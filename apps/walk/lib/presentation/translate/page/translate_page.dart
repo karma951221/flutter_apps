@@ -199,6 +199,11 @@ class _TranslatePageState extends State<TranslatePage> {
     );
   }
 
+  static const _searchBorder = OutlineInputBorder(
+    borderRadius: AppRadius.lgAll,
+    borderSide: BorderSide.none,
+  );
+
   Widget _searchField(AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.symmetric(
       horizontal: AppSpacing.md,
@@ -214,6 +219,12 @@ class _TranslatePageState extends State<TranslatePage> {
       decoration: InputDecoration(
         hintText: l10n.walkTranslateSearchHint,
         prefixIcon: const Icon(Icons.search),
+        // 기록이 주인공이라 테두리 대신 옅은 바탕으로.
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+        border: _searchBorder,
+        enabledBorder: _searchBorder,
+        focusedBorder: _searchBorder,
         suffixIcon: _query.text.isEmpty
             ? null
             : IconButton(

@@ -35,6 +35,6 @@ String translateHeadline(AppLocalizations l10n, Translation t) {
   return parts.join(' · ');
 }
 
-/// 기록 행의 시각 — 로캘 날짜 + 시각.
-String translateWhen(String locale, DateTime at) =>
-    '${DateFormat.MMMd(locale).format(at)} ${DateFormat.Hm(locale).format(at)}';
+/// 기록 카드의 날짜 — `12월 20일`.
+String translateDay(String locale, DateTime at) =>
+    DateFormat.MMMd(locale).format(at);

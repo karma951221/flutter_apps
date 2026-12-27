@@ -85,15 +85,12 @@ class TranslationHistoryCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  if (pair != null)
-                    Text(
-                      languagePairLabel(pair),
-                      style: caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  // 날짜를 앞에 둔다 — 좁아서 잘려도 언어만 줄고, 언어는 위 칩으로도 안다.
                   Text(
-                    translateWhen(locale, t.createdAt),
+                    [
+                      translateDay(locale, t.createdAt),
+                      if (pair != null) languagePairLabel(pair),
+                    ].join(' · '),
                     style: caption,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
