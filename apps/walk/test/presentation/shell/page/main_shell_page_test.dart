@@ -4,7 +4,6 @@ import '../../../support/fake_chat_model_registry.dart';
 import '../../../support/fake_chat_usage_log.dart';
 import '../../../support/translate_fakes.dart';
 import '../../../support/fake_profile_repository.dart';
-import '../../../support/fake_feed_repository.dart';
 import 'package:uuid/uuid.dart';
 import 'package:walk/domain/gift/ledger/repository/last_event_type_store.dart';
 import 'package:walk/domain/gift/ledger/usecase/ledger_use_case.dart';
@@ -17,10 +16,8 @@ import 'package:walk/domain/translate/translation_repository.dart';
 import 'package:walk/domain/translate/translator.dart';
 import 'package:walk/presentation/diary/media_picker.dart';
 import 'package:walk/presentation/translate/page/translate_page.dart';
-import 'package:walk/domain/feed/feed_repository.dart';
 import 'package:walk/core/di/ai_mode_module.dart';
 import 'package:walk/presentation/ai_mode/widget/ai_mode_panel.dart';
-import 'package:walk/presentation/feed/page/feed_tab.dart';
 import 'dart:async';
 import 'package:walk/domain/chat/chat_style_settings.dart';
 import 'package:walk/domain/chat/suggest/chat_suggester.dart';
@@ -268,7 +265,6 @@ void main() {
   late FakeSchedulePreferences schedulePrefs;
   late SpyScheduleUseCase schedule;
   late RingScreen ringScreen;
-  late FakeFeedRepository feedRepo;
   GlobalKey<NavigatorState>? navigatorKey;
 
   setUpAll(() {
@@ -337,14 +333,12 @@ void main() {
       () => diaryRepo.watchEntries(any()),
     ).thenAnswer((_) => Stream.value(const []));
     final chatSettings = FakeChatSettings();
-    feedRepo = FakeFeedRepository(posts: [fakeFeedPost(1)]);
     final chatVerifier = FakeChatKeyVerifier();
     final chatCatalog = FakeChatModelCatalog();
     getIt
       ..registerSingleton<DiaryUseCase>(diary)
       ..registerSingleton<ChatSettings>(chatSettings)
       ..registerSingleton<ProfileRepository>(FakeProfileRepository())
-      ..registerSingleton<FeedRepository>(feedRepo)
       ..registerSingleton<ChatKeyVerifier>(chatVerifier)
       ..registerSingleton<ChatModelCatalog>(chatCatalog)
       ..registerSingleton<ChatModelChoice>(
@@ -515,11 +509,11 @@ void main() {
     expect(icon(destinations[1].selectedIcon), Icons.auto_stories);
     expect(icon(destinations[2].icon), Icons.auto_awesome_outlined);
     expect(icon(destinations[2].selectedIcon), Icons.auto_awesome);
-    expect(icon(destinations[3].icon), Icons.dynamic_feed_outlined);
-    expect(icon(destinations[3].selectedIcon), Icons.dynamic_feed);
+    expect(icon(destinations[3].icon), Icons.settings_outlined);
+    expect(icon(destinations[3].selectedIcon), Icons.settings);
   });
 
-  testWidgets('하단 탭은 도구 · 기록 · ✨(AI) · 피드 · 설정 다섯이고 통근 탭은 없다', (tester) async {
+  testWidgets('하단 탭은 도구 · 기록 · ✨(AI) · 설정 넷이고 통근 탭은 없다', (tester) async {
     await pump(tester);
 
     final labels = [
@@ -528,12 +522,11 @@ void main() {
       ))
         d.label,
     ];
-    expect(labels, ['도구', '기록', 'AI', '피드', '설정']);
+    expect(labels, ['도구', '기록', 'AI', '설정']);
     expect(find.byType(CommuteTab, skipOffstage: false), findsNothing);
     expect(ShellTab.values, [
       ShellTab.tools,
       ShellTab.log,
-      ShellTab.feed,
       ShellTab.chat,
       ShellTab.settings,
     ]);
@@ -542,45 +535,6 @@ void main() {
     await tapTab(tester, '기록');
     expect(onstage(LogTab), isTrue);
     expect(diaryTimeline(), findsOneWidget);
-  });
-
-  testWidgets('피드 탭은 처음 고를 때 읽고, 숨은 동안은 본 글을 남기지 않는다', (tester) async {
-    await pump(tester);
-    expect(feedRepo.loadCalls, 0);
-
-    // pumpAndSettle 은 시간을 흘려 '본 글' 1초를 넘길 수 있어 프레임만 넘긴다.
-    Future<void> select(String label) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(label),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-    }
-
-    await select('피드');
-    expect(onstage(FeedTab), isTrue);
-    expect(feedRepo.loadCalls, 1);
-    expect(find.text('글 1'), findsOneWidget);
-
-    // 1초가 차기 전에 다른 탭으로 — 숨은 동안은 시간이 가도 남기지 않는다.
-    await tester.pump(const Duration(milliseconds: 500));
-    await select('도구');
-    await tester.pump(const Duration(seconds: 3));
-    expect(feedRepo.seen, isEmpty);
-
-    // 돌아오면 처음부터 다시 읽지 않고(카드 그대로 · 이어 붙이기 확인만 한 번), 지금 장을 처음부터 다시 잰다.
-    await select('피드');
-    expect(feedRepo.loadCalls, 2);
-    expect(find.byType(AppLoading), findsNothing);
-    expect(find.text('글 1'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(feedRepo.seen, isEmpty);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(feedRepo.seen.map((p) => p.postNo), ['1']);
-    await tester.pumpAndSettle();
   });
 
   testWidgets('기록 › 일기: 스낵바가 떠도 ＋ 를 가리지 않는다(＋ 가 위로 비킨다)', (tester) async {

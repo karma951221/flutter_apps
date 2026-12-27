@@ -82,7 +82,7 @@ presentation/shell/        탭바 가운데 ✨ 칸 · 패널 자리 · 물어�
 ### 화면 열기 · 테마 · 피드 (5단계, 2026-12-18)
 
 - [x] `AppActions` — `screen_open`(탭 · 상단 탭 · 기능 설정) · `settings_update`(테마). **도구로 할 수 없는 일은 새 도구를 만들기 전에 `screen_open` 으로 화면을 연다** — 화면을 더하면 `AiScreen` 과 셸 `_openAiScreen` 에 한 줄
-- [x] `FeedActions` — `feed_list` · `feed_bookmark`
+- [x] `FeedActions` — `feed_list` · `feed_bookmark` (2026-12-27 피드와 함께 제거)
 - [ ] 실제 키 · 기기 — [AM-17~AM-19](../../testing.md#ai-모드-기기-시나리오--대기)
 
 ### 물어보기 탭에도 같은 도구 (6단계, 2026-12-18)

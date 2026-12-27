@@ -10,7 +10,6 @@ enum AiScreen {
   diary,
   map,
   walk,
-  feed,
   chat,
   settings,
   alarmSettings,

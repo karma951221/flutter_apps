@@ -5,10 +5,8 @@ import 'package:walk/domain/alarm/ring_log/ring_archive.dart';
 import 'package:walk/domain/chat/memory/taste_signals.dart';
 import 'package:walk/domain/diary/entity/named_count.dart';
 import 'package:walk/domain/diary/repository/diary_repository.dart';
-import 'package:walk/domain/feed/feed_failure.dart';
 
 import '../../../support/diary_fixtures.dart';
-import '../../../support/fake_feed_repository.dart';
 
 class _Diary implements DiaryRepository {
   List<NamedCount> tags = const [];
@@ -59,15 +57,13 @@ DateTime _day(int offset, int hour, int minute) =>
 void main() {
   late _Diary diary;
   late _Rings rings;
-  late FakeFeedRepository feed;
   late TasteSignals signals;
   final now = DateTime(2026, 12, 21, 9);
 
   setUp(() {
     diary = _Diary();
     rings = _Rings();
-    feed = FakeFeedRepository();
-    signals = TasteSignals(diary, rings, feed, MutableClock(now));
+    signals = TasteSignals(diary, rings, MutableClock(now));
   });
 
   test('출처가 모두 비면 빈 목록', () async {
@@ -104,23 +100,10 @@ void main() {
     expect(rings.asked?.to, now);
   });
 
-  test('피드 좋아요는 태그 · 종류를 세어 많은 순(같으면 이름 순)', () async {
-    feed.liked = [
-      fakeFeedPost(1, tags: ['고양이'], types: ['드립']),
-      fakeFeedPost(2, tags: ['고양이', '회사'], types: ['드립']),
-      fakeFeedPost(3, tags: ['회사'], types: const []),
-    ];
-
-    expect(await signals.collect(), [
-      '- 피드에서 좋아요한 글(3개)의 태그: 고양이 2 · 드립 2 · 회사 2',
-    ]);
-  });
-
   test('한 출처가 실패해도 나머지는 싣는다', () async {
     diary
       ..fail = true
       ..places = [_count('성수동', 5)];
-    feed.failure = const FeedFailure.unreachable();
 
     expect(await signals.collect(), ['- 일기에 많이 적힌 장소: 성수동 5']);
   });

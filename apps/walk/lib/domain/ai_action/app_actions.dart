@@ -48,7 +48,7 @@ class _ScreenOpen extends AiAction {
   ToolSpec get spec => ToolSpec(
     name: AppActions.screenOpenName,
     description:
-        '앱 화면을 연다. 탭(alarm · schedule · weather · diary · map · walk · feed · chat · settings)이나 '
+        '앱 화면을 연다. 탭(alarm · schedule · weather · diary · map · walk · chat · settings)이나 '
         '기능 설정(alarmSettings · scheduleSettings · diarySettings · walkSettings · mapSettings(위치 '
         '기록 · 권한) · chatSettings(API 키 · 동의) · backup). 바꾸지는 않는다.',
     parameters: {

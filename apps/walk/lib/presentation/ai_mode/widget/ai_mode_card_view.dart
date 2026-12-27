@@ -46,7 +46,6 @@ IconData _iconOf(AiActionArea area) => switch (area) {
   AiActionArea.alarm => Icons.alarm_outlined,
   AiActionArea.diary => Icons.auto_stories_outlined,
   AiActionArea.walk => Icons.directions_walk_outlined,
-  AiActionArea.feed => Icons.bookmark_outline,
   AiActionArea.settings => Icons.palette_outlined,
 };
 

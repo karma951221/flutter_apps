@@ -88,8 +88,6 @@ import '../../data/diary/media/file_media_store.dart' as _i928;
 import '../../data/diary/media/plugin_media_processor.dart' as _i17;
 import '../../data/diary/prefs_diary_preferences.dart' as _i383;
 import '../../data/diary/prefs_diary_view_preferences.dart' as _i478;
-import '../../data/feed/feed_config.dart' as _i690;
-import '../../data/feed/rest_feed_repository.dart' as _i320;
 import '../../data/gift/database/gift_database.dart' as _i842;
 import '../../data/gift/gift_module.dart' as _i803;
 import '../../data/gift/ledger/drift_ledger_repository.dart' as _i542;
@@ -228,8 +226,6 @@ import '../../domain/diary/repository/diary_preferences.dart' as _i300;
 import '../../domain/diary/repository/diary_repository.dart' as _i122;
 import '../../domain/diary/usecase/diary_use_case.dart' as _i567;
 import '../../domain/diary/view/diary_view_preferences.dart' as _i660;
-import '../../domain/feed/ai_action/feed_actions.dart' as _i14;
-import '../../domain/feed/feed_repository.dart' as _i540;
 import '../../domain/gift/ledger/export/ledger_csv.dart' as _i923;
 import '../../domain/gift/ledger/repository/last_event_type_store.dart'
     as _i1009;
@@ -338,7 +334,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i693.PlaceNamer>(() => registerModule.placeNamer);
     gh.lazySingleton<_i519.Client>(() => registerModule.httpClient);
     gh.lazySingleton<_i546.CommuteApiKeys>(() => registerModule.commuteApiKeys);
-    gh.lazySingleton<_i690.FeedConfig>(() => registerModule.feedConfig);
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
     );
@@ -659,10 +654,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i497.Directory>(instanceName: 'appDocs'),
       ),
     );
-    gh.lazySingleton<_i540.FeedRepository>(
-      () =>
-          _i320.RestFeedRepository(gh<_i519.Client>(), gh<_i690.FeedConfig>()),
-    );
     gh.lazySingleton<_i903.WeatherRepository>(
       () => _i850.OpenMeteoWeatherRepository(gh<_i519.Client>()),
     );
@@ -979,9 +970,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
-    gh.lazySingleton<_i14.FeedActions>(
-      () => _i14.FeedActions(gh<_i540.FeedRepository>()),
-    );
     gh.lazySingleton<_i873.AlarmUseCase>(
       () => _i873.DefaultAlarmUseCase(
         gh<_i296.AlarmRepository>(),
@@ -1062,14 +1050,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i583.CategoriesCubit(
         gh<_i870.ScheduleUseCase>(),
         gh<_i494.IdGenerator>(),
-      ),
-    );
-    gh.lazySingleton<_i923.TasteSignals>(
-      () => _i923.TasteSignals(
-        gh<_i122.DiaryRepository>(),
-        gh<_i361.RingArchive>(),
-        gh<_i540.FeedRepository>(),
-        gh<_i494.Clock>(),
       ),
     );
     gh.lazySingleton<_i684.PersonaImporter>(
@@ -1295,6 +1275,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i494.Clock>(),
       ),
     );
+    gh.lazySingleton<_i923.TasteSignals>(
+      () => _i923.TasteSignals(
+        gh<_i122.DiaryRepository>(),
+        gh<_i361.RingArchive>(),
+        gh<_i494.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i470.StoryClassifier>(
       () => _i470.StoryClassifier(
         gh<_i1004.ChatModelRegistry>(),
@@ -1345,17 +1332,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i693.PlaceSource>(),
         gh<_i496.RecentPoints>(),
         gh<_i910.TransitKeyStore>(),
-      ),
-    );
-    gh.lazySingleton<_i286.AiActions>(
-      () => _i286.AiActions(
-        gh<_i723.EventActions>(),
-        gh<_i840.TodoActions>(),
-        gh<_i407.AlarmActions>(),
-        gh<_i756.DiaryActions>(),
-        gh<_i84.WalkActions>(),
-        gh<_i14.FeedActions>(),
-        gh<_i569.AppActions>(),
       ),
     );
     gh.lazySingleton<_i502.ChatSession>(
@@ -1421,6 +1397,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i625.BackupPreferences>(),
         gh<_i494.Clock>(),
         gh<_i488.MediaPickGuard>(),
+      ),
+    );
+    gh.lazySingleton<_i286.AiActions>(
+      () => _i286.AiActions(
+        gh<_i723.EventActions>(),
+        gh<_i840.TodoActions>(),
+        gh<_i407.AlarmActions>(),
+        gh<_i756.DiaryActions>(),
+        gh<_i84.WalkActions>(),
+        gh<_i569.AppActions>(),
       ),
     );
     gh.lazySingleton<_i913.DiaryMemorizer>(

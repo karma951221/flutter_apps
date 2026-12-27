@@ -99,7 +99,6 @@ const aiActionPrefixes = [
   'alarm_',
   'diary_',
   'walk_',
-  'feed_',
   'screen_',
   'settings_',
 ];
