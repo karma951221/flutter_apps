@@ -67,8 +67,11 @@ Future<bool> moveEntry(BuildContext context, DiaryEntry entry) async {
   }
 }
 
+/// 휴지통 되돌리기 스낵바가 떠 있는 시간. 지나도 휴지통에서 복원할 수 있다.
+const _trashUndoDuration = Duration(seconds: 5);
+
 /// 휴지통으로 보낸다([confirm] 이면 먼저 확인을 받는다 — 뷰어는 되돌리기가 있어 묻지 않는다).
-/// 보냈으면 되돌리기(복원) 스낵바를 띄우고 true. 취소 · 실패면 false(실패는 오류 스낵바).
+/// 보냈으면 잠깐 되돌리기(복원) 스낵바를 띄우고 true. 취소 · 실패면 false(실패는 오류 스낵바).
 Future<bool> trashEntry(
   BuildContext context,
   DiaryEntry entry, {
@@ -95,6 +98,8 @@ Future<bool> trashEntry(
         type: AppSnackBarType.success,
         actionLabel: l10n.walkDiaryUndo,
         onAction: () => useCase.restore(entry.id),
+        duration: _trashUndoDuration,
+        persist: false,
       );
       return true;
     case Err():

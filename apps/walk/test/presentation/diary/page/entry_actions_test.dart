@@ -178,6 +178,23 @@ void main() {
       verify(() => useCase.restore('e1')).called(1);
     });
 
+    testWidgets('되돌리기 스낵바는 5초 뒤 저절로 닫힌다 — 휴지통에 그대로 둔다', (tester) async {
+      await pumpHost(tester);
+      await tester.tap(find.text('trash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, '삭제'));
+      await tester.pumpAndSettle();
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      verifyNever(() => useCase.restore(any()));
+    });
+
     testWidgets('실패하면 오류를 알리고 false', (tester) async {
       when(
         () => useCase.trash(any()),
