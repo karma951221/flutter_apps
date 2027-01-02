@@ -12,6 +12,7 @@ import '../../domain/chat/chat_model_rules.dart';
 import '../../domain/chat/chat_trace.dart';
 import '../../domain/chat/chat_vendor.dart';
 import 'chat_request_limits.dart';
+import 'mac_relay_client.dart';
 import 'sse_lines.dart';
 import 'vendor_error.dart';
 
@@ -44,7 +45,7 @@ final class AnthropicTurnState implements VendorTurnState {
 @lazySingleton
 class AnthropicChatModel implements ChatModel {
   AnthropicChatModel(http.Client client, ChatTrace trace)
-    : this.withTimeouts(client, trace);
+    : this.withTimeouts(MacRelayClient(client), trace);
 
   /// 테스트가 짧은 대기 시간을 넣을 때 쓴다.
   AnthropicChatModel.withTimeouts(

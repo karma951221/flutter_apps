@@ -4230,6 +4230,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get walkChatCostWarningConfirm => '확인';
 
   @override
+  String get walkChatMacRelayTitle => '맥북에 연결할까요?';
+
+  @override
+  String get walkChatMacRelayBody =>
+      '질문과 답에 필요한 기록이 이 맥북을 거쳐 Claude 로 전송돼요. API 요금 대신 맥북에 로그인한 Claude 구독의 사용 한도를 써요.';
+
+  @override
   String walkChatConnected(String vendor) {
     return '$vendor 에 연결했어요';
   }

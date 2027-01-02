@@ -1380,6 +1380,8 @@
   "walkChatCostWarningTitle": "{vendor} のキーを登録しますか？",
   "walkChatCostWarningBody": "この API を使うと {company} から料金が請求されることがあります。",
   "walkChatCostWarningConfirm": "OK",
+  "walkChatMacRelayTitle": "Mac に接続しますか？",
+  "walkChatMacRelayBody": "質問と回答に必要な記録は、この Mac を経由して Claude に送信されます。API 料金の代わりに、Mac でログインしている Claude サブスクリプションの利用枠を使います。",
   "walkChatConnected": "{vendor} に接続しました",
   "walkChatSavedUnverified": "キーを保存しました。接続できたら確認します",
   "walkChatVendorSheetTitle": "AI を選ぶ",

@@ -4629,6 +4629,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkChatCostWarningConfirm => 'OK';
 
   @override
+  String get walkChatMacRelayTitle => 'Connect to your Mac?';
+
+  @override
+  String get walkChatMacRelayBody =>
+      'Your questions and the records needed to answer are sent to Claude through this Mac. This uses the limits of the Claude subscription signed in on the Mac instead of API charges.';
+
+  @override
   String walkChatConnected(String vendor) {
     return 'Connected to $vendor';
   }

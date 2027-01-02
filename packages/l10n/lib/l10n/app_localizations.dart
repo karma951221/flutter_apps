@@ -7748,6 +7748,18 @@ abstract class AppLocalizations {
   /// **'확인'**
   String get walkChatCostWarningConfirm;
 
+  /// 맥북 연결 코드 등록 전 확인 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'맥북에 연결할까요?'**
+  String get walkChatMacRelayTitle;
+
+  /// 맥북 연결 코드 등록 전 확인 본문
+  ///
+  /// In ko, this message translates to:
+  /// **'질문과 답에 필요한 기록이 이 맥북을 거쳐 Claude 로 전송돼요. API 요금 대신 맥북에 로그인한 Claude 구독의 사용 한도를 써요.'**
+  String get walkChatMacRelayBody;
+
   /// 키 확인 · 등록 성공 스낵바
   ///
   /// In ko, this message translates to:

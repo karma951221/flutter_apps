@@ -4225,6 +4225,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get walkChatCostWarningConfirm => 'OK';
 
   @override
+  String get walkChatMacRelayTitle => 'Mac に接続しますか？';
+
+  @override
+  String get walkChatMacRelayBody =>
+      '質問と回答に必要な記録は、この Mac を経由して Claude に送信されます。API 料金の代わりに、Mac でログインしている Claude サブスクリプションの利用枠を使います。';
+
+  @override
   String walkChatConnected(String vendor) {
     return '$vendor に接続しました';
   }

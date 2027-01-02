@@ -5,6 +5,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../../domain/chat/api_key_mask.dart';
 import '../../../domain/chat/chat_vendor.dart';
+import '../../../domain/chat/mac_relay_code.dart';
 import '../../chat/widget/chat_vendor_icon.dart';
 import '../cubit/chat_settings_cubit.dart';
 
@@ -165,6 +166,15 @@ class _ChatKeyDialogState extends State<ChatKeyDialog> {
     final name = chatVendorName(l10n, vendor);
     final company = chatVendorCompany(l10n, vendor);
     final from = widget.switchingFrom;
+    if (from == null && _key.startsWith(MacRelayCode.prefix)) {
+      return AppConfirmDialog.show(
+        context,
+        title: l10n.walkChatMacRelayTitle,
+        content: l10n.walkChatMacRelayBody,
+        confirmLabel: l10n.walkChatCostWarningConfirm,
+        isDestructive: false,
+      );
+    }
     if (from == null) {
       return AppConfirmDialog.show(
         context,

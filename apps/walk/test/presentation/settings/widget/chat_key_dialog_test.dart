@@ -245,6 +245,21 @@ void main() {
     expect(settings.status, ChatKeyStatus.valid);
   });
 
+  testWidgets('맥북 연결 코드면 API 요금 대신 맥북을 거친다고 알린다', (tester) async {
+    await show(tester);
+    await enterAndSave(tester, 'lifelog-mac.eyJ2IjoxfQ');
+
+    expect(find.text('맥북에 연결할까요?'), findsOneWidget);
+    expect(find.textContaining('이 맥북을 거쳐 Claude'), findsOneWidget);
+    expect(find.textContaining('요금이 청구될 수 있어요'), findsNothing);
+
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
+
+    expect(result, ChatKeyDialogResult.connected);
+    expect(settings.key, 'lifelog-mac.eyJ2IjoxfQ');
+  });
+
   testWidgets('확인 못 함이어도 요금 경고가 뜨고 [확인]이면 unverified 로 저장, savedUnverified', (
     tester,
   ) async {

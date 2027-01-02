@@ -13,6 +13,8 @@ const chatKeyPrefixes = <(ChatVendor?, String)>[
   (ChatVendor.anthropic, r'sk-ant-api\d+-'),
   (ChatVendor.anthropic, r'sk-ant-[a-z]+\d*-'),
   (ChatVendor.anthropic, 'sk-ant-'),
+  // 맥북 중계 연결 코드(MacRelayCode) — Claude 로 답한다.
+  (ChatVendor.anthropic, r'lifelog-mac\.'),
   (null, 'sk-admin-'),
   (ChatVendor.openai, 'sk-svcacct-'),
   (ChatVendor.openai, 'sk-proj-'),

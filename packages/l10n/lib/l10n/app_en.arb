@@ -1380,6 +1380,8 @@
   "walkChatCostWarningTitle": "Add this {vendor} key?",
   "walkChatCostWarningBody": "Using this API may incur charges from {company}.",
   "walkChatCostWarningConfirm": "OK",
+  "walkChatMacRelayTitle": "Connect to your Mac?",
+  "walkChatMacRelayBody": "Your questions and the records needed to answer are sent to Claude through this Mac. This uses the limits of the Claude subscription signed in on the Mac instead of API charges.",
   "walkChatConnected": "Connected to {vendor}",
   "walkChatSavedUnverified": "Key saved. We'll verify it once you're online",
   "walkChatVendorSheetTitle": "Choose an AI",
